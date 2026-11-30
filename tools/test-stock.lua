@@ -327,7 +327,7 @@ end
 do
   local real = { enable = true, turn_color = "Red" }
   Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x) if k ~= "turn_color" then real[k] = x end end })
-  said = {}; now = now + 5; setTurn(3); settleTable(); eq(real.enable, false, "turned off"); assert(heard("Use the End turn button"), "and said so"); eq(TURN, 3, "the game's turn is unaffected")
+  TTS_AT = nil; said = {}; now = now + 5; setTurn(3); settleTable(); eq(real.enable, false, "turned off"); assert(heard("Use the End turn button"), "and said so"); eq(TURN, 3, "the game's turn is unaffected")
 end
 Turns = { enable = false }
 -- testing alone: TTS's turns are off, and the bar's button does it all
@@ -338,7 +338,9 @@ do
 end
 do
   local reads, old = 0, getObjects; getObjects = function() reads = reads + 1; return old() end
-  openOperate(1); reads = 0; refreshPanels(); assert(reads < 15, "one refresh read the table " .. reads .. " times"); getObjects = old
+  newGame(firstSeats(4)); settleTable(); for _, s in ipairs(DATA.seats) do setCounter(s.counter, 3000) end
+  for k = 1, 4 do drag(DATA.companies[k].ipo, seatPoint(k)); choose(1); for _ = 1, 4 do buy(k, k) end end
+  openOperate(1); reads = 0; refreshPanels(); print("   table reads per panel refresh, four companies: " .. reads); assert(reads < 8, "one refresh read the table " .. reads .. " times"); getObjects = old
   local ok = pcall(function() readingOnce(function() error("x") end) end); assert(not ok, "errors get through")
   local before = where(1, "ipo"); drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); eq(where(1, "ipo"), before, "nothing stale is left behind after an error")
 end
