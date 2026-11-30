@@ -73,14 +73,17 @@ for (const e of edges) { const s = spot(e); snap({ x: s.x, y: TOP, z: s.z }, "ro
 
 // ---------------------------------------------------------------- mats
 const mat = (k, img, x, z, d, size) => { put(tile(k, img, { x, y: 1, z }, d, { locked: true, name: k })); return { k, x, z, d, w: (d * size.w) / size.h, y: MAT_Y }; };
-const stockMat = mat("Stock market", "stock.png", -9.5, 17.6, 12.4, L.stock);
+const stockMat = mat("Stock market", "stock.png", -8.4, 18.0, 15.4, L.stock);
 const goodsMat = mat("Resource market", "goods.png", 15.5, 16.6, 14.5, L.goods);
 for (const c of L.stock.cells) snap(onMat(stockMat, c.fx, c.fy), "price");
 const roundSpots = L.stock.rounds.map((r) => onMat(stockMat, r.fx, r.fy));
 const phaseSpots = L.stock.phases.map((p) => onMat(stockMat, p.fx, p.fy));
 roundSpots.forEach((p) => snap(p, "round"));
 phaseSpots.forEach((p) => snap(p, "phase"));
-const poolMat = mat("Bank pool", "pool.png", -17.6, -2.6, 2.5, L.pool);
+for (const par of L.stock.pars) for (const s of par.spots) snap(onMat(stockMat, s.fx, s.fy), "par");
+const ipoSpots = L.stock.ipo.map((s) => onMat(stockMat, s.fx, s.fy));
+ipoSpots.forEach((p) => snap(p, "cert", 180));
+const poolMat = mat("Bank pool", "pool.png", -16.6, 0.4, 8, L.pool);
 const seatMats = SEATS.map(([n], i) => mat(`seat:${n}`, `seat-${n}.png`, (i - 2) * 10.4, -15, SEAT.d, { w: SEAT.w, h: SEAT.d }));
 
 // ---------------------------------------------------------------- settlements, roads, goods: endless bags
@@ -124,11 +127,11 @@ function cardOf(deck, index, name, p, tags) {
 function pile(k, deck, cards, p) {
   if (cards.length === 1) return put(cardOf(deck, cards[0].i, cards[0].n, p));
   const inside = cards.map((c, j) => cardOf(deck, c.i, c.n, { ...p, y: p.y + j * 0.02 }));
-  return put(make("Deck", k, p, { scale: { x: CARD_SCALE, y: 1, z: CARD_SCALE }, snap: false,
+  return put(make("Deck", k, p, { scale: { x: CARD_SCALE, y: 1, z: CARD_SCALE }, snap: deck === "certs", tags: deck === "certs" ? ["cert"] : undefined,
     extra: { SidewaysCard: false, DeckIDs: inside.map((c) => c.CardID), CustomDeck: inside[0].CustomDeck, ContainedObjects: inside } }));
 }
 harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Array.from({ length: h.count }, () => ({ i, n: `${h.phase}: ${h.faces.join(" / ")}, $${h.price}` })),
-  { x: -23 + (i % 4) * 3.6, y: 1.2, z: 8.6 - Math.floor(i / 4) * 2.6 }));
+  { x: -23 + (i % 4) * 3.6, y: 1.2, z: 8.6 - Math.floor(i / 4) * 2.2 }));
 privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: 10.4 + (i % 4) * 3.6, y: 1.2, z: 7.8 - Math.floor(i / 4) * 2.6 })));
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
@@ -149,10 +152,12 @@ companies.forEach((c, i) => {
   }
   const cash = onMat(charter, 0.25, 0.4);
   companyCounters.push(counter(`treasury:${c.id}`, 0, { x: cash.x, y: 1.15, z: cash.z }, `${c.name} treasury`, rgb(c.color), 0.5));
-  put(model(`price:${c.id}`, "disc.obj", `marker-${c.id}.png`, { x: -16.5 + i * 1, y: 1.25, z: 24.8 }, { x: 0.5, y: 0.1, z: 0.5 }, { name: `${c.name} share price`, tags: ["price"] }));
-  // certificates: the IPO, left of the island
+  const tok = (kind, name, fx) => { const p = onMat(charter, fx, 0.68); put(model(`${kind}:${c.id}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: 0.1, z: 0.5 }, { name: `${c.name} ${name}`, tags: [kind] })); };
+  tok("price", "share price (stock market)", 0.1);
+  tok("par", "par (par chart)", 0.23);
+  // certificates: the IPO column on the stock market
   pile(`deck:certs:${c.id}`, "certs", [...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` })), { i: 2 * i, n: `${c.name} 20% president` }],
-    { x: -23 + (i % 4) * 3.6, y: 1.2, z: 2.9 - Math.floor(i / 4) * 2.6 });
+    { x: ipoSpots[i].x, y: 1.25, z: ipoSpots[i].z });
 });
 
 // ---------------------------------------------------------------- money, round marker, plate
@@ -172,7 +177,7 @@ const data = {
   roundMarker: roundMarker.GUID, roundStart: roundSpots[0], phaseMarker: phaseMarker.GUID, phaseStart: phaseSpots[0],
 };
 const lua = readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8").replace("{{DATA}}", () => JSON.stringify(data));
-const tags = ["site", "road", "marker", "good", "price", "price-marker", "round", "phase"];
+const tags = ["site", "road", "marker", "good", "price", "price-marker", "round", "phase", "par", "cert"];
 const save = {
   SaveName: "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
   Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: "",
@@ -195,11 +200,12 @@ unlinkSync(tmp);
 for (const o of objects.filter((o) => o.GMNotes.startsWith("deck:certs:")))
   if (!o.ContainedObjects.at(-1).Nickname.includes("president")) problems.push(`president is not on top: ${o.GMNotes}`);
 // flat things must not overlap each other, and must sit on the felt (measured half-width 26.25)
-const CARD_W = 3.3, CARD_D = 2.2;
+const CARD_W = 2.45, CARD_D = 1.63; // measured in game at CARD_SCALE, against the stock market cells
 const foot = objects.flatMap((o) => {
   const t = o.Transform, s = (w, d) => [{ k: o.GMNotes, x0: t.posX - w / 2, x1: t.posX + w / 2, z0: t.posZ - d / 2, z1: t.posZ + d / 2 }];
   if (o.GMNotes.startsWith("charter:")) return s(CH_W, CH_D);
   if (o.Name === "Custom_Tile") { const m = [stockMat, goodsMat, poolMat, ...seatMats].find((q) => q.k === o.GMNotes); return s(m.w, m.d); }
+  if (o.GMNotes.startsWith("deck:certs:")) return []; // they lie on the stock market; checked below
   if (o.Name === "Deck" || o.Name === "Card") return s(CARD_W, CARD_D);
   if (o.Name === "Infinite_Bag") return s(1.8, 1.8);
   if (o.Name === "Counter") return /^(treasury|cash):/.test(o.GMNotes) ? [] : s(2.2, 1.2); // those two sit on charters and seat mats
@@ -211,6 +217,7 @@ for (const a of foot.filter((f) => f.z0 < SHELF.z - SHELF.d / 2)) if (Math.max(M
 foot.forEach((a, i) => foot.slice(i + 1).forEach((b) => {
   if (a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.z0 < b.z1 - 0.01 && b.z0 < a.z1 - 0.01) problems.push(`overlap: ${a.k} / ${b.k}`);
 }));
+ipoSpots.forEach((p, i) => { if (i && ipoSpots[i - 1].z - p.z < CARD_D + 0.1) problems.push("IPO certificates overlap"); });
 if (problems.length) { console.error(`NOT WRITTEN. ${problems.length} problem(s):\n  ${problems.slice(0, 25).join("\n  ")}`); process.exit(1); }
 
 const out = resolve(ROOT, "print/tts/18colonizers.json");
