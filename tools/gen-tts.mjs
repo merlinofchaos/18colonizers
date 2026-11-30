@@ -218,7 +218,7 @@ const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readF
 const xml = panelXml(goods, companies, harvesters);
 const tags = ["site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert", "priority"];
 const save = {
-  SaveName: "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
+  SaveName: arg("out")?.endsWith("-online") ? "18Colonizers online" : "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
   Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: xml,
   Grid: { Type: 0, Lines: false, Color: { r: 0, g: 0, b: 0 }, Opacity: 0.75, ThickLines: false, Snapping: false, Offset: false, BothSnapping: false, xSize: 2, ySize: 2, PosOffset: { x: 0, y: 1, z: 0 } },
   Lighting: { LightIntensity: 0.54, LightColor: { r: 1, g: 1, b: 1 }, AmbientIntensity: 1.3, AmbientColor: { r: 0.5, g: 0.5, b: 0.5 }, AmbientType: 0, ReflectionIntensity: 1, LutContribution: 1 },
@@ -283,11 +283,12 @@ if (problems.length) { console.error(`NOT WRITTEN. ${problems.length} problem(s)
 rmSync(LIVE, { recursive: true, force: true });
 mkdirSync(LIVE, { recursive: true });
 for (const [f, h] of hashed) copyFileSync(resolve(ART, f), resolve(LIVE, h));
-const out = resolve(ROOT, "print/tts/18colonizers.json");
+const outName = arg("out") ?? "18colonizers", online = outName.endsWith("-online");
+const out = resolve(ROOT, `print/tts/${outName}.json`);
 writeFileSync(out, JSON.stringify(save, null, 1));
 console.log(`wrote ${out}: ${objects.length} objects, ${snaps.length} snap points, ${used.size} art files, art from ${BASE}`);
 if (process.argv.includes("--install")) {
-  const dest = resolve(homedir(), "Library/Tabletop Simulator/Saves/18Colonizers.json");
+  const dest = resolve(homedir(), `Library/Tabletop Simulator/Saves/18Colonizers${online ? " online" : ""}.json`);
   copyFileSync(out, dest);
   console.log(`installed: ${dest}`);
 }
