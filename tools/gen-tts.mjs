@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+// Builds the Tabletop Simulator save from data/ and print/tts/art.
+// Usage: node tools/gen-tts.mjs [--base-url URL] [--install]
+//   --base-url  where the art is served from. Default: file:// paths to this folder (solo testing only).
+//   --install   copy the save into TTS's Saves folder as 18Colonizers.json.
+import { readFileSync, writeFileSync, existsSync, copyFileSync, unlinkSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
+import { homedir } from "node:os";
+import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges } from "./lib.mjs";
+
+const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1]; };
+const BASE = (arg("base-url") ?? `file://${ART}`).replace(/\/+$/, "");
+const used = new Set();
+const url = (f) => { used.add(f); return `${BASE}/${f}`; };
+const L = JSON.parse(readFileSync(resolve(ART, "layout.json"), "utf8"));
+
+// ---------------------------------------------------------------- scale facts (measured by 18Dragon)
+const TILE_D = 2.0;   // a Custom_Tile at scale 1 is 2.0 deep; its width follows the image aspect
+const BLOCK = 1.3;    // a BlockSquare at scale 1 is 1.3 across
+const EDGE = 1.6;     // hex edge in table units
+const HEX_Y = 1.06, TOP = 1.13, MAT_Y = 1.1;
+
+// ---------------------------------------------------------------- helpers
+const guids = new Map();
+function guid(k) {
+  let h = 0xcbf29ce484222325n;
+  for (const ch of k) h = ((h ^ BigInt(ch.charCodeAt(0))) * 0x100000001b3n) & ((1n << 64n) - 1n);
+  const g = (h & 0xffffffn).toString(16).padStart(6, "0");
+  if (guids.has(g)) throw new Error(`GUID collision: ${k} / ${guids.get(g)}`);
+  guids.set(g, k);
+  return g;
+}
+const rgb = (hex) => ({ r: parseInt(hex.slice(1, 3), 16) / 255, g: parseInt(hex.slice(3, 5), 16) / 255, b: parseInt(hex.slice(5, 7), 16) / 255 });
+const objects = [];
+function make(Name, k, p, o = {}) {
+  const s = typeof o.scale === "number" ? { x: o.scale, y: o.scale, z: o.scale } : o.scale ?? { x: 1, y: 1, z: 1 };
+  return {
+    GUID: guid(k), Name,
+    Transform: { posX: p.x, posY: p.y, posZ: p.z, rotX: 0, rotY: o.rotY ?? 180, rotZ: 0, scaleX: s.x, scaleY: s.y, scaleZ: s.z },
+    Nickname: o.name ?? "", Description: o.desc ?? "", GMNotes: k, ColorDiffuse: o.color ?? { r: 1, g: 1, b: 1 },
+    Locked: !!o.locked, Grid: false, Snap: o.snap ?? !!o.tags, IgnoreFoW: false, MeasureMovement: false, DragSelectable: true,
+    Autoraise: true, Sticky: o.sticky ?? true, Tooltip: true, GridProjection: false, HideWhenFaceDown: false, Hands: false,
+    LuaScript: "", LuaScriptState: "", XmlUI: "", ...(o.tags ? { Tags: o.tags } : {}), ...(o.extra ?? {}),
+  };
+}
+const put = (o) => (objects.push(o), o);
+const tile = (k, img, p, depth, o = {}) => make("Custom_Tile", k, p, {
+  ...o, scale: { x: depth / TILE_D, y: 1, z: depth / TILE_D },
+  extra: { CustomImage: { ImageURL: url(img), ImageSecondaryURL: "", ImageScalar: 1, WidthScale: 0, CustomTile: { Type: 0, Thickness: 0.1, Stackable: false, Stretch: true } } },
+});
+const block = (k, p, size, o = {}) => make("BlockSquare", k, p, { ...o, rotY: o.rotY ?? 0, scale: { x: size.x / BLOCK, y: size.y / BLOCK, z: size.z / BLOCK } });
+const model = (k, mesh, img, p, scale, o = {}) => make("Custom_Model", k, p, {
+  ...o, rotY: o.rotY ?? 0, scale,
+  extra: { ...(o.extra ?? {}), CustomMesh: { MeshURL: url(mesh), DiffuseURL: url(img), NormalURL: "", ColliderURL: url(mesh), Convex: true, MaterialIndex: 1, TypeIndex: 0, CastShadows: true } },
+});
+const bag = (k, p, name, color, content) => put(make("Infinite_Bag", k, p, { name, color: rgb(color), locked: true, scale: 0.6, extra: { MaterialIndex: -1, MeshIndex: -1, Bag: { Order: 0 }, ContainedObjects: [content] } }));
+const counter = (k, v, p, name, color) => put(make("Counter", k, p, { name, rotY: 0, scale: 0.8, color, snap: false, extra: { Counter: { value: v } } })).GUID;
+// a point on a mat, from fractions of its image (origin top left)
+const onMat = (m, fx, fy) => ({ x: m.x + (fx - 0.5) * m.w, y: m.y, z: m.z + (0.5 - fy) * m.d });
+const snaps = [];
+const snap = (p, tag, rot) => snaps.push({ Position: { x: p.x, y: p.y, z: p.z }, ...(rot === undefined ? {} : { Rotation: { x: 0, y: rot, z: 0 } }), Tags: [tag] });
+
+// ---------------------------------------------------------------- the island
+const IS = { x: 0, z: -1 };
+const spot = (p) => ({ x: IS.x + p.x * EDGE, z: IS.z + p.y * EDGE });
+const spots = hexes.map(spot);
+const goodsList = goods.flatMap((g) => Array(g.tiles).fill(g));
+const hexGuids = goodsList.map((g, i) => put(model(`hex:${g.id}:${i}`, "hex.obj", `hex-${g.id}.png`, { x: spots[i].x, y: HEX_Y, z: spots[i].z },
+  { x: EDGE * 0.985, y: 1, z: EDGE * 0.985 }, { name: g.name, locked: true, snap: false })).GUID);
+for (const c of corners) { const s = spot(c); snap({ x: s.x, y: TOP, z: s.z }, "site"); }
+for (const e of edges) { const s = spot(e); snap({ x: s.x, y: TOP, z: s.z }, "road", (360 - e.deg) % 180); }
+
+// ---------------------------------------------------------------- mats
+const mat = (k, img, x, z, d, size) => { put(tile(k, img, { x, y: 1, z }, d, { locked: true, name: k })); return { x, z, d, w: (d * size.w) / size.h, y: MAT_Y }; };
+const stockMat = mat("Stock market", "stock.png", -9.5, 17.6, 12.4, L.stock);
+const goodsMat = mat("Resource market", "goods.png", 15.5, 16.6, 14.5, L.goods);
+for (const c of L.stock.cells) snap(onMat(stockMat, c.fx, c.fy), "price");
+const roundMat = mat("Rounds", "round.png", 3.6, 9.6, 1.9, L.round);
+
+// ---------------------------------------------------------------- settlements, roads, goods: endless bags
+const SITE = { village: 0.62, town: 0.88, city: 1.0 };
+const tray = { x: 0, z: -12.2 };
+Object.entries(SITE).forEach(([kind, dia], i) => {
+  const wells = L.wells[kind].map(([x, y]) => ({ Position: { x: x, y: 0.6, z: -y }, Tags: ["marker"] }));
+  const item = model(`piece:${kind}`, "disc.obj", `site-${kind}.png`, { x: 0, y: 0, z: 0 }, { x: dia, y: 0.12, z: dia },
+    { name: kind[0].toUpperCase() + kind.slice(1), tags: ["site"], extra: { AttachedSnapPoints: wells } });
+  bag(`bag:${kind}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z }, `${kind} (endless)`, "#8d8472", item);
+});
+bag("bag:road", { x: tray.x + 1.8, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4632",
+  block("piece:road", { x: 0, y: 0, z: 0 }, { x: 0.85, y: 0.14, z: 0.2 }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
+const goodsOut = goods.map((g, i) => {
+  const col = L.goods.cols[i];
+  const b = bag(`bag:good:${g.id}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z - 2.3 }, `${g.name} (endless)`, g.color,
+    block(`piece:good:${g.id}`, { x: 0, y: 0, z: 0 }, { x: 0.45, y: 0.45, z: 0.45 }, { name: g.name, color: rgb(g.color), tags: ["good"], snap: false }));
+  const step = col.steps.find((s) => s.price === market.goods.start);
+  const at = onMat(goodsMat, step.fx, step.fy);
+  for (const s of col.steps) snap(onMat(goodsMat, s.fx, s.fy), "price-marker");
+  const m = put(block(`price:${g.id}`, { x: at.x, y: MAT_Y + 0.15, z: at.z }, { x: 0.5, y: 0.25, z: 0.5 }, { name: `${g.name} price`, color: rgb(g.color), tags: ["price-marker"] }));
+  const st = onMat(goodsMat, col.stock.fx, col.stock.fy);
+  return { id: g.id, bag: b.GUID, marker: m.GUID, start: { x: at.x, z: at.z }, stock: { x: st.x, z: st.z } };
+});
+
+// ---------------------------------------------------------------- cards
+const CARD_SCALE = 0.55;
+const deckDef = (id, face, backImg, unique) => ({ [id]: { FaceURL: url(face), BackURL: url(backImg), NumWidth: 0, NumHeight: 0, BackIsHidden: true, UniqueBack: unique, Type: 0 } });
+const DECKS = {
+  certs: { id: 1, s: L.sheets.certs, back: "card-back.png", unique: false },
+  harvesters: { id: 2, s: L.sheets.harvesters, back: "harvesters-back.png", unique: true },
+  privates: { id: 3, s: L.sheets.privates, back: "card-back.png", unique: false },
+};
+let seq = 0;
+function cardOf(deck, index, name, p, tags) {
+  const d = DECKS[deck], def = deckDef(d.id, `${d.s.name}.png`, d.back, d.unique);
+  def[d.id].NumWidth = d.s.cols; def[d.id].NumHeight = d.s.rows;
+  return make("Card", `card:${deck}:${index}:${seq++}`, p, { name, scale: { x: CARD_SCALE, y: 1, z: CARD_SCALE }, snap: false, tags,
+    extra: { CardID: d.id * 100 + index, SidewaysCard: false, CustomDeck: def } });
+}
+function pile(k, deck, cards, p) {
+  if (cards.length === 1) return put(cardOf(deck, cards[0].i, cards[0].n, p));
+  const inside = cards.map((c, j) => cardOf(deck, c.i, c.n, { ...p, y: p.y + j * 0.02 }));
+  return put(make("Deck", k, p, { scale: { x: CARD_SCALE, y: 1, z: CARD_SCALE }, snap: false,
+    extra: { SidewaysCard: false, DeckIDs: inside.map((c) => c.CardID), CustomDeck: inside[0].CustomDeck, ContainedObjects: inside } }));
+}
+harvesters.forEach((h, i) => pile(`deck:harvester:${h.id}`, "harvesters", Array.from({ length: h.count }, () => ({ i, n: `Harvester ${h.faces.join(" / ")}, $${h.price}` })),
+  { x: -24 + (i % 2) * 3.7, y: 1.2, z: 10.2 - Math.floor(i / 2) * 2.6 }));
+privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: 10.2 + (i % 2) * 3.7, y: 1.2, z: 4.6 - Math.floor(i / 2) * 2.6 })));
+
+// ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
+const companyCounters = [];
+const CH_D = 3.6, CH_W = (CH_D * L.charter.w) / L.charter.h;
+companies.forEach((c, i) => {
+  const side = i < 4 ? -1 : 1, row = i % 4; // four charters down each side
+  const x = side * 21.5, z = -2.8 - row * 5.4;
+  const charter = { x, z, w: CH_W, d: CH_D, y: MAT_Y };
+  put(tile(`charter:${c.id}`, `charter-${c.id}.png`, { x, y: 1, z }, CH_D, { name: c.name, sticky: true }));
+  // the four marker circles, measured from the charter art
+  for (let m = 0; m < 4; m++) {
+    const p = onMat(charter, (627 + 50 + m * 134) / 1200, 505 / 800);
+    put(model(`marker:${c.id}:${m}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.34, y: 0.16, z: 0.34 }, { name: `${c.name} marker`, tags: ["marker"] }));
+  }
+  put(model(`price:${c.id}`, "disc.obj", `marker-${c.id}.png`, { x: -19 + i * 1, y: 1.25, z: 24.6 }, { x: 0.5, y: 0.1, z: 0.5 }, { name: `${c.name} share price`, tags: ["price"] }));
+  companyCounters.push(counter(`treasury:${c.id}`, 0, { x: x - side * 4.1, y: 1.1, z: z + 0.9 }, `${c.name} treasury`, rgb(c.color)));
+  pile(`deck:certs:${c.id}`, "certs", [{ i: 2 * i, n: `${c.name} 20% president` }, ...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` }))],
+    { x: x - side * 4.6, y: 1.2, z: z - 1.2 });
+});
+
+// ---------------------------------------------------------------- money, round marker, plate
+const SEATS = [["Red", "#da1917"], ["Blue", "#1e87ff"], ["Green", "#31b32b"], ["Yellow", "#e6e42b"], ["Purple", "#a020f0"]];
+const playerCounters = SEATS.map(([n, c], i) => counter(`cash:${n}`, 0, { x: -10 + i * 5, y: 1.1, z: -18.2 }, `${n} player's cash`, rgb(c)));
+SEATS.forEach(([n, c], i) => put(make("HandTrigger", `hand:${n}`, { x: -10 + i * 5, y: 2.5, z: -30 }, { rotY: 0, locked: true, color: { ...rgb(c), a: 0 }, scale: { x: 4, y: 3, z: 4 }, extra: { FogColor: n } })));
+const bankCounter = counter("bank", market.bank, { x: 12, y: 1.1, z: 7.6 }, "Bank", { r: 0.1, g: 0.1, b: 0.1 });
+const rm = onMat(roundMat, 0.125, 0.65);
+put(block("round marker", { x: rm.x, y: 1.3, z: rm.z }, { x: 0.5, y: 0.3, z: 0.5 }, { name: "Round", color: { r: 0.8, g: 0.2, b: 0.15 } }));
+const plate = put(block("new game plate", { x: -3.6, y: 1.05, z: 9.6 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
+
+// ---------------------------------------------------------------- script and save
+const data = {
+  plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut, startStock: market.goods.startStock,
+  cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
+  certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
+  bank: market.bank, playerCounters, companyCounters, bankCounter,
+};
+const lua = readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8").replace("{{DATA}}", () => JSON.stringify(data));
+const tags = ["site", "road", "marker", "good", "price", "price-marker"];
+const save = {
+  SaveName: "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
+  Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: "",
+  Grid: { Type: 0, Lines: false, Color: { r: 0, g: 0, b: 0 }, Opacity: 0.75, ThickLines: false, Snapping: false, Offset: false, BothSnapping: false, xSize: 2, ySize: 2, PosOffset: { x: 0, y: 1, z: 0 } },
+  Lighting: { LightIntensity: 0.54, LightColor: { r: 1, g: 1, b: 1 }, AmbientIntensity: 1.3, AmbientColor: { r: 0.5, g: 0.5, b: 0.5 }, AmbientType: 0, ReflectionIntensity: 1, LutContribution: 1 },
+  Hands: { Enable: true, DisableUnused: true, Hiding: 2 },
+  Turns: { Enable: false, Type: 0, TurnOrder: [], Reverse: false, SkipEmpty: false, DisableInteractions: false, PassTurns: true, TurnColor: "" },
+  SnapPoints: snaps, ComponentTags: { labels: tags.map((t) => ({ displayed: t, normalized: t })) },
+  DecalPallet: [], TabStates: {}, MusicPlayer: {}, ObjectStates: objects,
+};
+
+// ---------------------------------------------------------------- checks before anything is written
+const problems = [];
+for (const f of used) if (!existsSync(resolve(ART, f))) problems.push(`missing art: ${f}`);
+const tmp = resolve(ART, "_check.lua");
+writeFileSync(tmp, lua);
+try { execFileSync("luac", ["-p", tmp], { stdio: ["ignore", "ignore", "pipe"] }); } catch (e) { problems.push(`Lua does not parse: ${e.stderr ?? e.message}`); }
+unlinkSync(tmp);
+// flat things must not overlap each other, and must sit on the felt (measured half-width 26.25)
+const CARD_W = 3.3, CARD_D = 2.2;
+const foot = objects.flatMap((o) => {
+  const t = o.Transform, s = (w, d) => [{ k: o.GMNotes, x0: t.posX - w / 2, x1: t.posX + w / 2, z0: t.posZ - d / 2, z1: t.posZ + d / 2 }];
+  if (o.GMNotes.startsWith("charter:")) return s(CH_W, CH_D);
+  if (o.Name === "Custom_Tile") { const m = { "Stock market": stockMat, "Resource market": goodsMat, Rounds: roundMat }[o.GMNotes]; return s(m.w, m.d); }
+  if (o.Name === "Deck" || o.Name === "Card") return s(CARD_W, CARD_D);
+  if (o.Name === "Infinite_Bag") return s(1.8, 1.8);
+  if (o.Name === "Counter") return s(2.2, 1.2);
+  if (o.GMNotes === "new game plate") return s(2.6, 2.6);
+  return [];
+});
+foot.push({ k: "island", x0: IS.x - 2.5 * Math.sqrt(3) * EDGE, x1: IS.x + 2.5 * Math.sqrt(3) * EDGE, z0: IS.z - 4 * EDGE, z1: IS.z + 4 * EDGE });
+for (const a of foot) if (Math.max(Math.abs(a.x0), Math.abs(a.x1), Math.abs(a.z0), Math.abs(a.z1)) > 26.25) problems.push(`off the felt: ${a.k} x ${a.x0.toFixed(1)}..${a.x1.toFixed(1)} z ${a.z0.toFixed(1)}..${a.z1.toFixed(1)}`);
+foot.forEach((a, i) => foot.slice(i + 1).forEach((b) => {
+  if (a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.z0 < b.z1 - 0.01 && b.z0 < a.z1 - 0.01) problems.push(`overlap: ${a.k} / ${b.k}`);
+}));
+if (problems.length) { console.error(`NOT WRITTEN. ${problems.length} problem(s):\n  ${problems.slice(0, 25).join("\n  ")}`); process.exit(1); }
+
+const out = resolve(ROOT, "print/tts/18colonizers.json");
+writeFileSync(out, JSON.stringify(save, null, 1));
+console.log(`wrote ${out}: ${objects.length} objects, ${snaps.length} snap points, ${used.size} art files, art from ${BASE}`);
+if (process.argv.includes("--install")) {
+  const dest = resolve(homedir(), "Library/Tabletop Simulator/Saves/18Colonizers.json");
+  copyFileSync(out, dest);
+  console.log(`installed: ${dest}`);
+}

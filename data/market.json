@@ -1,0 +1,35 @@
+{
+  "goods": {
+    "receive": [10, 15, 20, 25, 30, 35, 40],
+    "pay":     [13, 20, 26, 33, 40, 46, 52],
+    "import": 60, "start": 20, "startStock": 5, "riseBelow": 3, "fallAbove": 7,
+    "exports": {
+      "yellow": {"budget": 20,  "ceiling": 15},
+      "green":  {"budget": 60,  "ceiling": 20},
+      "brown":  {"budget": 150, "ceiling": 25}
+    }
+  },
+  "stock": {
+    "note": "1889's market, with a 60 par and a bankruptcy column. p = par, y = yellow zone.",
+    "bankruptRows": [5, 6, 7, 8, 9, 10],
+    "rows": [
+      "75 80 90 100p 110 125 140 155 175 200 225 255 285 315 350",
+      "70 75 80 90p 100 110 125 140 155 175 200 225 255 285 315",
+      "65 70 75 80p 90 100 110 125 140 155 175 200",
+      "60 65 70 75p 80 90 100 110 125 140",
+      "55 60 65 70p 75 80 90 100",
+      "50y 55 60 65p 70 75 80",
+      "45y 50y 55 60p 65 70",
+      "40y 45y 50y 55 60",
+      "30 40y 45y 50y",
+      "20 30 40y 45y",
+      "10 20 30 40y"
+    ]
+  },
+  "bank": 12000,
+  "players": {
+    "3": {"cash": 800, "certLimit": 20},
+    "4": {"cash": 600, "certLimit": 16},
+    "5": {"cash": 480, "certLimit": 13}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "goods": [
+    {"id": "brick",  "name": "Brick",  "color": "#a8452f", "tiles": 3},
+    {"id": "lumber", "name": "Lumber", "color": "#2f6b3a", "tiles": 4},
+    {"id": "meat",   "name": "Meat",   "color": "#d98c9a", "tiles": 5},
+    {"id": "bread",  "name": "Bread",  "color": "#d9a441", "tiles": 4},
+    {"id": "iron",   "name": "Iron",   "color": "#5d6670", "tiles": 3}
+  ],
+  "recipes": {
+    "road":    {"brick": 1, "lumber": 1},
+    "village": {"iron": 1, "bread": 1, "meat": 1},
+    "town":    {"lumber": 1, "brick": 1, "bread": 1, "meat": 1},
+    "city":    {"iron": 2, "meat": 2, "bread": 1}
+  },
+  "slotFee": {"village": 40, "town": 60, "city": 100},
+  "bonus":   {"village": 0, "town": 1, "city": 2},
+  "supplyPerGood": 30
+}

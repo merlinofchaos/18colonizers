@@ -1,0 +1,14 @@
+{
+  "companies": [
+    {"id": "TW", "name": "Tidewater Company",     "color": "#1f5fa8", "ink": "#ffffff", "symbol": "wave"},
+    {"id": "CC", "name": "Cinder Cape Company",   "color": "#b3261e", "ink": "#ffffff", "symbol": "flame"},
+    {"id": "HH", "name": "Harvest Home Society",  "color": "#f0c419", "ink": "#1c1a17", "symbol": "sheaf"},
+    {"id": "FH", "name": "Fernhollow Colony",     "color": "#2e9e5b", "ink": "#ffffff", "symbol": "fern"},
+    {"id": "AS", "name": "Amber Shoals Company",  "color": "#ee7f1a", "ink": "#1c1a17", "symbol": "fish"},
+    {"id": "SV", "name": "Stargazer Venture",     "color": "#7b3fa0", "ink": "#ffffff", "symbol": "star"},
+    {"id": "RC", "name": "Ravensport Charter",    "color": "#26262b", "ink": "#ffffff", "symbol": "raven"},
+    {"id": "LP", "name": "Lantern Point Company", "color": "#f4f1e8", "ink": "#1c1a17", "symbol": "lantern"}
+  ],
+  "shares": {"president": 20, "regular": 10, "regularCount": 8},
+  "floatPercent": 60, "capitalization": "full", "markers": 4
+}

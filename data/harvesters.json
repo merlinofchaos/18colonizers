@@ -1,0 +1,12 @@
+{
+  "harvesters": [
+    {"rank": 1, "id": "1",   "faces": ["1"],          "price": 80,  "count": 6,  "phase": "yellow", "limit": 4, "rusts": null},
+    {"rank": 2, "id": "2",   "faces": ["2", "1+1"],   "price": 150, "count": 4,  "phase": "green",  "limit": 4, "rusts": null},
+    {"rank": 3, "id": "2+1", "faces": ["2+1"],        "price": 250, "count": 3,  "phase": "green",  "limit": 4, "rusts": 1},
+    {"rank": 4, "id": "3+1", "faces": ["3+1", "2+2"], "price": 330, "count": 2,  "phase": "green",  "limit": 3, "rusts": 2},
+    {"rank": 5, "id": "3+2", "faces": ["3+2", "2+3"], "price": 550, "count": 3,  "phase": "brown",  "limit": 2, "rusts": 3, "closesPrivates": true},
+    {"rank": 6, "id": "4+2", "faces": ["4+2", "3+3"], "price": 650, "count": 2,  "phase": "brown",  "limit": 2, "rusts": null},
+    {"rank": 7, "id": "4+4", "faces": ["4+4"],        "price": 800, "count": 12, "phase": "brown",  "limit": 2, "rusts": 4, "unlimited": true}
+  ],
+  "phases": {"yellow": {"ors": 1}, "green": {"ors": 2}, "brown": {"ors": 3}}
+}
