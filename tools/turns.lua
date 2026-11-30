@@ -242,6 +242,14 @@ function endTurn()
       return
     end
   end
+  if NOW ~= nil and stackOf(company(NOW).token) ~= nil then
+    local why = turnProblem(NOW)
+    if why ~= nil then
+      broadcastToAll(why, { 1, 0.8, 0.5 })
+      syncTurns()
+      return
+    end
+  end
   if not nextCompany() then endRound() end
 end
 

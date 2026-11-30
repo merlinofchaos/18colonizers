@@ -30,7 +30,7 @@ local function obj(f)
   local function v(p) return { x = p.x or p[1], y = p.y or p[2], z = p.z or p[3] } end
   f.getGUID = function() return f.guid end; f.getName = function() return f.name end; f.hasTag = function(t) return f.tag == t end
   f.getPosition = function() return f.pos end; f.setPosition = function(p) f.pos = v(p) end; f.setPositionSmooth = function(p) f.pos = v(p) end
-  f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function() end; f.getLock = function() return false end
+  f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function() end; f.setScale = function() end; f.getLock = function() return false end
   f.clearButtons = function() f.buttons = {} end; f.buttons = {}; f.createButton = function(b) f.buttons[#f.buttons + 1] = b end; f.editButton = function(b) for k, v in pairs(b) do f.buttons[b.index + 1][k] = v end end; f.addContextMenuItem = function() f.menu = (f.menu or 0) + 1 end; f.clearContextMenu = function() f.menu = 0 end; f.getScale = function() return { x = 1.8, y = 1, z = 1.8 } end
   objs[f.guid] = f; return f
 end
@@ -60,9 +60,9 @@ local function deck(names, at) local o = obj({ type = "Deck", tag = "cert", pos 
     assert(objs[o.guid], "took a card from a deck that no longer exists")
     for k, c in ipairs(o.cards) do
       if c.guid == t.guid then
-        table.remove(o.cards, k); obj({ type = "Card", name = c.nickname, pos = { x = t.position[1], y = t.position[2], z = t.position[3] } })
+        table.remove(o.cards, k); local taken = obj({ type = "Card", name = c.nickname, pos = { x = t.position[1], y = t.position[2], z = t.position[3] } })
         if #o.cards == 1 then o.remainder = obj({ type = "Card", name = o.cards[1].nickname, pos = o.pos }); objs[o.guid] = nil end
-        return
+        return taken
       end
     end
     error("no such card in the deck")

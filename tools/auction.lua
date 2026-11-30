@@ -34,7 +34,7 @@ function minBid(i)
 end
 
 -- ---------------------------------------------------------------- private cards
-local function privateCard(i)
+function privateCard(i)
   for _, o in ipairs(getObjects()) do
     if o.type == "Card" and o.getName():sub(1, #DATA.privates[i].name + 1) == DATA.privates[i].name .. "," then return o end
   end
@@ -42,7 +42,7 @@ local function privateCard(i)
 end
 
 -- private cards lie along the bottom of their owner's area
-local function privateHome(s, o)
+function privateHome(s, o)
   local seat = DATA.seats[s]
   for k = 0, 5 do
     local p = { x = seat.x - 0.5 * seat.w + 1.35 + (k % 4) * 2.5, z = seat.z - 0.5 * seat.d + 0.95 + math.floor(k / 4) * 1.75 }

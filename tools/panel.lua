@@ -69,7 +69,7 @@ end
 local function stepOf(g) return nearest(g.marker, g.steps) or 1 end
 
 -- every card in an object: itself, or a deck's contents
-local function cardsIn(o)
+function cardsIn(o)
   if o.type == "Card" then return { { name = o.getName() } } end
   local list = {}
   for _, e in ipairs(o.getObjects()) do list[#list + 1] = { name = (e.nickname ~= nil and e.nickname ~= "") and e.nickname or e.name or "", guid = e.guid } end
@@ -164,7 +164,7 @@ end
 function harvestersOf(c)
   local list = {}
   for _, o in ipairs(getObjects()) do
-    if (o.type == "Card" or o.type == "Deck") and onCharter(c, o.getPosition()) then
+    if (o.type == "Card" or o.type == "Deck") and not HELD[o.getGUID()] and onCharter(c, o.getPosition()) then
       for _, k in ipairs(cardsIn(o)) do
         local ph = k.name:match("^(%d): ")
         if ph ~= nil then list[#list + 1] = { phase = tonumber(ph), obj = o, guid = k.guid } end
@@ -297,6 +297,10 @@ local function payDividend()
   say(c.name .. (total > 0 and (" pays $" .. total .. ", $" .. d.per .. " a share: " .. table.concat(parts, ", ")) or " pays nothing")
     .. ". Share price " .. (b.bankrupt and "is BANKRUPT" or to == from and ("stays $" .. a.value) or ("$" .. a.value .. " to $" .. b.value)) .. ".",
     { 1, 0.95, 0.7 })
+  if b.bankrupt then
+    failCompany(OP.c)
+    return
+  end
   OP.sold, OP.got, OP.undo, OP.paid = 0, { 0, 0, 0, 0, 0 }, {}, true
   refreshPanels()
 end
@@ -346,7 +350,7 @@ function refreshOperate()
     txt("op_h" .. gi, have .. (OP.got[gi] > 0 and ("  (+" .. OP.got[gi] .. ")") or ""))
     btn("op_buy_" .. gi, (stock > 0 and "Buy $" or "Import $") .. price, cash >= price and not BUSY)
     btn("op_sell_" .. gi, "Sell $" .. g.steps[i].price, have > 0 and not BUSY)
-    btn("op_harv_" .. gi, "Harvest +1", not BUSY)
+    btn("op_harv_" .. gi, (OP.free or 0) > 0 and "Take 1" or "Harvest +1", not BUSY)
     btn("op_div_" .. gi, "Dividend $" .. g.steps[i].price, have > 0 and OP.got[gi] > 0 and not BUSY)
   end
   local ph = DATA.phaseNumbers[phaseNow()]
@@ -372,6 +376,7 @@ function refreshOperate()
   txt("op_div", OP.paid and "This company's dividend is done. Buy harvesters, then go to the next company."
     or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move))
   btn("op_pay", OP.sold > 0 and ("Pay $" .. OP.sold) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
+  refreshEffects()
   btn("op_undo", #OP.undo > 0 and ("Undo: " .. OP.undo[#OP.undo].what) or "Undo", #OP.undo > 0 and not BUSY)
 end
 
@@ -396,6 +401,12 @@ function opClick(player, value, id)
   elseif kind == "sell" then
     local price = g.steps[stepOf(g)].price
     if goodsOf(OP.c, gi) > 0 then act("sells 1 " .. g.name:lower() .. " for $" .. price, { { g = gi, from = OP.c, to = "stock" } }, price) end
+  elseif kind == "eff" then
+    useEffect(gi)
+  elseif kind == "harv" and (OP.free or 0) > 0 then
+    OP.free = OP.free - 1 -- the Importer's goods aren't harvested, so they can't be sold for the dividend
+    addGoods(OP.c, gi, 1)
+    say(c.name .. ": takes 1 " .. g.name:lower() .. " with the Importer.")
   elseif kind == "harv" then
     act("harvests 1 " .. g.name:lower(), { { g = gi, from = "supply", to = OP.c } }, 0, { g = gi, n = 1 })
   elseif kind == "div" then
@@ -563,9 +574,11 @@ local function carryOut()
           local at = charterPoint(company(to), DATA.harvX, DATA.harvZ, 0.5 + placed * 0.25)
           placed = placed + 1
           -- taking a deck's second-last card destroys the deck; the last card is then its remainder
-          if h.guid ~= nil and h.obj.remainder ~= nil then h.obj.remainder.setPositionSmooth(at, false, true)
-          elseif h.guid ~= nil then h.obj.takeObject({ guid = h.guid, position = at, smooth = false })
-          else h.obj.setPositionSmooth(at, false, true) end
+          local card = h.obj
+          if h.guid ~= nil and h.obj.remainder ~= nil then card = h.obj.remainder
+          elseif h.guid ~= nil then card = h.obj.takeObject({ guid = h.guid, position = at, smooth = false }) end
+          HARV_FROM[card.getGUID()] = nil -- the script moved it, nobody is dragging it
+          placeHarvester(to, card, isFlipped(h.obj))
           break
         end
       end

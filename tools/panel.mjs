@@ -27,6 +27,8 @@ export function panelXml(goods, companies, harvesters, privates) {
   op.push(button("op_transfer", "opClick", 502, 380, 158, 30, "Deal with company"));
   op.push(text("op_div", 16, 416, 644, 48, 15, 'alignment="UpperLeft"'));
   op.push(button("op_pay", "opClick", 16, 470, 200, 34), button("op_undo", "opClick", 224, 470, 436, 34, "-", 14));
+  for (let k = 1; k <= 3; k++) op.push(button(`op_eff_${k}`, "opClick", 16 + (k - 1) * 217, 510, 210, 30, "-", 14));
+  op.push(text("op_free", 16, 542, 644, 22, 14, 'color="#ffe08a"'));
 
   const tr = [];
   tr.push(text("tr_title", 16, 8, 520, 30, 18, 'fontStyle="Bold"'));
@@ -66,5 +68,5 @@ export function panelXml(goods, companies, harvesters, privates) {
   });
   const ay = 46 + privates.length * 38;
   au.push(text("au_cash", 16, ay + 2, 598, 34, 13), button("au_pass", "auClick", 16, ay + 34, 460, 34, "Pass"), button("au_skip", "auClick", 484, ay + 34, 130, 34, "Skip auction", 13));
-  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 540, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 290, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 516, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
+  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 540, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 290, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 568, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
 }

@@ -288,6 +288,10 @@ function onObjectDrop(color, o)
     end, 2)
     return
   end
+  if isHarvester(o) or o.hasTag("private") then
+    cardDropped(o)
+    return
+  end
   if o.hasTag("priority") then
     Wait.frames(function() seatPriority(o) end, 2)
     return
@@ -506,7 +510,7 @@ function onLoad(saved)
     UI.setAttribute("sd", "active", "false")
     UI.setAttribute("mp", "active", "false")
     for _, o in ipairs(getObjects()) do
-      if isCertCard(o) and o.getLock() then o.setLock(false) end
+      if (isCertCard(o) or isHarvester(o) or o.hasTag("private")) and o.getLock() then o.setLock(false) end
     end
   end, 1.5)
   Wait.time(function() refreshPanels() end, 1, -1) -- follow changes made by hand

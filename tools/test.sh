@@ -6,5 +6,5 @@ install=""
 args=()
 for a in "$@"; do if [ "$a" = "--install" ]; then install=1; else args+=("$a"); fi; done
 node tools/gen-tts.mjs ${args[@]+"${args[@]}"}
-for t in market panel stock; do lua tools/test-$t.lua; done
+for t in market panel stock harvest; do lua tools/test-$t.lua; done
 if [ -n "$install" ]; then node tools/gen-tts.mjs ${args[@]+"${args[@]}"} --install | tail -1; fi

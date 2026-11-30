@@ -80,7 +80,7 @@ function addTreasuryButton(i, o, sc)
   MONEY_SHOWN[c.counter] = counterValue(c.counter)
   o.createButton({
     click_function = "payFromCompany" .. i, function_owner = Global, label = "$" .. counterValue(c.counter), tooltip = c.name .. ": click to transfer money",
-    position = { -0.25 * DATA.charterW / sc.x, 0.15, -0.14 * DATA.charterD / sc.z }, rotation = { 0, 0, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
+    position = { -0.25 * DATA.charterW / sc.x, 0.15, -0.2 * DATA.charterD / sc.z }, rotation = { 0, 0, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
     width = 900, height = 330, font_size = 280, color = { 0.1, 0.11, 0.13 }, font_color = { 0.85, 0.95, 0.85 },
   })
 end
@@ -358,7 +358,7 @@ local function poolShares(ci)
   return (sharesWhere(c, function(p) return inSlot(p, c.pool) end))
 end
 
-local function ask(p, title, body, options)
+function ask(p, title, body, options)
   PEND = p
   p.options = options
   UI.setAttribute("sd", "active", "true")
@@ -381,7 +381,7 @@ function askFreePar(o, ci, s)
     "Choose its par price. The certificate came with a private, so it costs nothing.", options)
 end
 
-local function closeAsk()
+function closeAsk()
   PEND = nil
   UI.setAttribute("sd", "active", "false")
 end
@@ -405,6 +405,7 @@ function handleCert(o, from)
   if to.kind ~= "seat" and to.c ~= ci then refuse(o, from, "That is not " .. c.name .. "'s space.") return end
 
   if to.kind == "seat" and from.kind ~= "seat" then
+    if roundIndex() ~= 1 then refuse(o, from, "Shares are bought in stock rounds.") return end
     local seat = DATA.seats[to.s]
     local cash = counterValue(seat.counter)
     if info.cards > 1 then refuse(o, from, "Buy one certificate at a time.") return end
@@ -431,6 +432,11 @@ function handleCert(o, from)
   end
 
   if from.kind == "seat" and to.kind == "pool" then
+    if roundIndex() ~= 1 then -- only a president forced to buy a harvester sells shares now
+      local s = NOW ~= nil and presidentSeat(NOW) or nil
+      if s ~= from.s or #harvestersOf(company(NOW)) > 0 then refuse(o, from, "Shares are sold in stock rounds, or by a president who must buy a harvester.") return end
+      if NOW == ci then refuse(o, from, "The company's own shares can't be sold to pay for its harvester.") return end
+    end
     local seat, price = DATA.seats[from.s], marketPrice(ci)
     if price == nil then refuse(o, from, c.name .. " has no share price.") return end
     local already = poolShares(ci) - info.shares -- the dropped ones are lying in the pool now
@@ -505,6 +511,10 @@ function sdClick(player, value, id)
   if p == nil then return end
   local o = getObjectFromGUID(p.o)
   if p.kind == "freepar" and id == "sd_cancel" then return end -- it must be answered
+  if (id == "sd_cancel" or o == nil) and cardCancelled(p, o) then
+    closeAsk()
+    return
+  end
   if id == "sd_cancel" or o == nil then
     if o ~= nil then putBack(o, p.from) end
     closeAsk()
@@ -512,8 +522,9 @@ function sdClick(player, value, id)
   end
   local op = p.options[tonumber(id:match("^sd_opt_(%d)$"))]
   if op == nil or op.ok == false then return end
+  if cardAnswer(p, op, o) then return end
   if p.kind ~= "freepar" then
-    LAST_SEAT = p.s
+    if roundIndex() == 1 then LAST_SEAT = p.s end -- a forced sale in an operating round doesn't touch priority
     acted(p.s)
   end
   local c, ci, seat = company(p.ci), p.ci, DATA.seats[p.s]
@@ -615,11 +626,13 @@ end
 
 -- a card leaves a deck before it is picked up, so its place is the deck's
 function onObjectLeaveContainer(container, o)
+  cardLifted(o, container)
   if container.type ~= "Deck" or not o.hasTag("cert") then return end
   ORIGIN[o.getGUID()] = placeAt(container.getPosition())
 end
 
 function onObjectPickUp(color, o)
+  cardLifted(o, nil)
   if not isCertCard(o) then return end
   local guid = o.getGUID()
   if ORIGIN[guid] == nil then ORIGIN[guid] = placeAt(o.getPosition()) end
@@ -641,12 +654,14 @@ function resetTable(done)
     if not keep[o.getGUID()] and o.type ~= "Hand" then destroyObject(o) end
   end
   STACKS, RANK, NEXT_RANK = {}, {}, 1
+  HARV_FROM = {}
   ORIGIN, PAR, FLOATED, HELD, PEND, XFER, OP, TR, LAST_SEAT, AUC = {}, {}, {}, {}, nil, nil, nil, nil, nil, nil
   for _, id in ipairs({ "op", "tr", "sd", "mp", "au" }) do UI.setAttribute(id, "active", "false") end
   for _, s in ipairs(START) do
     local o = keep[s.guid]
     if o ~= nil then
       o.setLock(s.lock)
+      if o.hasTag("private") then o.setScale({ DATA.fullCard, 1, DATA.fullCard }) end
       o.setRotation({ 0, s.ry, 0 })
       o.setPosition({ s.x, s.y, s.z })
     else

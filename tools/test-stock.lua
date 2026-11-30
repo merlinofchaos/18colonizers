@@ -43,7 +43,7 @@ spawn = function(d)
   f.hasTag = function(x) for _, k in ipairs(d.Tags or {}) do if k == x then return true end end return false end
   f.getPosition = function() return v(f.pos) end; f.setPosition = function(p) f.pos = v(p) end; f.setPositionSmooth = function(p) f.pos = v(p) end
   f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function(x) f.locked = x end; f.getLock = function() return f.locked end
-  f.getScale = function() return { x = t.scaleX, y = t.scaleY, z = t.scaleZ } end
+  f.getScale = function() return { x = t.scaleX, y = t.scaleY, z = t.scaleZ } end; f.setScale = function(k) t.scaleX, t.scaleY, t.scaleZ = k[1], k[2], k[3] end
   f.clearButtons = function() f.buttons = {} end; f.createButton = function(b) f.buttons[#f.buttons + 1] = b end
   f.editButton = function(b) assert(f.buttons[b.index + 1], "no button " .. b.index); for k, x in pairs(b) do f.buttons[b.index + 1][k] = x end end
   f.addContextMenuItem = function() f.menu = (f.menu or 0) + 1 end; f.clearContextMenu = function() f.menu = 0 end
@@ -69,7 +69,7 @@ spawn = function(d)
     assert(not q.locked, "put a locked card into a pile")
     local into = f
     if f.type == "Card" then
-      local nd = { Name = "Deck", Nickname = "", Tags = { "cert" }, Transform = { posX = f.pos.x, posY = f.pos.y, posZ = f.pos.z, rotX = 0, rotY = 180, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 }, ContainedObjects = { f.data } }
+      local nd = { Name = "Deck", Nickname = "", Tags = f.hasTag("cert") and { "cert" } or {}, Transform = { posX = f.pos.x, posY = f.pos.y, posZ = f.pos.z, rotX = 0, rotY = 180, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 }, ContainedObjects = { f.data } }
       f.data.GUID = f.guid; objs[f.guid] = nil; into = spawn(nd)
     end
     for _, c in ipairs(q.type == "Deck" and q.cards or { q.data }) do if q.type == "Card" then c.GUID = q.guid end; into.cards[#into.cards + 1] = c end
@@ -94,6 +94,7 @@ spawnObjectJSON = function(p)
 end
 spawnObjectData = function(p) Wait.time(function() spawn(p.data) end, 0.35) end -- a spawned object takes time to exist
 assert(load(src))()
+REAL_TURN_PROBLEM = turnProblem; turnProblem = function() return nil end -- these companies needn't buy harvesters; test-harvest.lua checks that
 SKIP_AUCTION = true -- most of these tests start at the stock round; the auction has its own below
 local save = decode(assert(io.popen([[node -e 'const s=JSON.parse(require("fs").readFileSync("print/tts/18colonizers.json","utf8"));process.stdout.write(JSON.stringify(s.ObjectStates))']])):read("a"))
 for _, d in ipairs(save) do spawn(d) end
