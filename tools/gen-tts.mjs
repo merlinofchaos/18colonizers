@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync, copyFileSync, unlinkSync } fro
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
-import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges } from "./lib.mjs";
+import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT } from "./lib.mjs";
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1]; };
 const BASE = (arg("base-url") ?? `file://${ART}`).replace(/\/+$/, "");
@@ -55,14 +55,14 @@ const model = (k, mesh, img, p, scale, o = {}) => make("Custom_Model", k, p, {
   extra: { ...(o.extra ?? {}), CustomMesh: { MeshURL: url(mesh), DiffuseURL: url(img), NormalURL: "", ColliderURL: url(mesh), Convex: true, MaterialIndex: 1, TypeIndex: 0, CastShadows: true } },
 });
 const bag = (k, p, name, color, content) => put(make("Infinite_Bag", k, p, { name, color: rgb(color), locked: true, scale: 0.6, extra: { MaterialIndex: -1, MeshIndex: -1, Bag: { Order: 0 }, ContainedObjects: [content] } }));
-const counter = (k, v, p, name, color) => put(make("Counter", k, p, { name, rotY: 0, scale: 0.8, color, snap: false, extra: { Counter: { value: v } } })).GUID;
+const counter = (k, v, p, name, color, scale = 0.8) => put(make("Counter", k, p, { name, rotY: 0, scale, color, snap: false, extra: { Counter: { value: v } } })).GUID;
 // a point on a mat, from fractions of its image (origin top left)
 const onMat = (m, fx, fy) => ({ x: m.x + (fx - 0.5) * m.w, y: m.y, z: m.z + (0.5 - fy) * m.d });
 const snaps = [];
 const snap = (p, tag, rot) => snaps.push({ Position: { x: p.x, y: p.y, z: p.z }, ...(rot === undefined ? {} : { Rotation: { x: 0, y: rot, z: 0 } }), Tags: [tag] });
 
 // ---------------------------------------------------------------- the island
-const IS = { x: 0, z: -1 };
+const IS = { x: 0, z: 3 };
 const spot = (p) => ({ x: IS.x + p.x * EDGE, z: IS.z + p.y * EDGE });
 const spots = hexes.map(spot);
 const goodsList = goods.flatMap((g) => Array(g.tiles).fill(g));
@@ -72,15 +72,20 @@ for (const c of corners) { const s = spot(c); snap({ x: s.x, y: TOP, z: s.z }, "
 for (const e of edges) { const s = spot(e); snap({ x: s.x, y: TOP, z: s.z }, "road", (360 - e.deg) % 180); }
 
 // ---------------------------------------------------------------- mats
-const mat = (k, img, x, z, d, size) => { put(tile(k, img, { x, y: 1, z }, d, { locked: true, name: k })); return { x, z, d, w: (d * size.w) / size.h, y: MAT_Y }; };
+const mat = (k, img, x, z, d, size) => { put(tile(k, img, { x, y: 1, z }, d, { locked: true, name: k })); return { k, x, z, d, w: (d * size.w) / size.h, y: MAT_Y }; };
 const stockMat = mat("Stock market", "stock.png", -9.5, 17.6, 12.4, L.stock);
 const goodsMat = mat("Resource market", "goods.png", 15.5, 16.6, 14.5, L.goods);
 for (const c of L.stock.cells) snap(onMat(stockMat, c.fx, c.fy), "price");
-const roundMat = mat("Rounds", "round.png", 3.6, 9.6, 1.9, L.round);
+const roundSpots = L.stock.rounds.map((r) => onMat(stockMat, r.fx, r.fy));
+const phaseSpots = L.stock.phases.map((p) => onMat(stockMat, p.fx, p.fy));
+roundSpots.forEach((p) => snap(p, "round"));
+phaseSpots.forEach((p) => snap(p, "phase"));
+const poolMat = mat("Bank pool", "pool.png", -17.6, -2.6, 2.5, L.pool);
+const seatMats = SEATS.map(([n], i) => mat(`seat:${n}`, `seat-${n}.png`, (i - 2) * 10.4, -15, SEAT.d, { w: SEAT.w, h: SEAT.d }));
 
 // ---------------------------------------------------------------- settlements, roads, goods: endless bags
 const SITE = { village: 0.62, town: 0.88, city: 1.0 };
-const tray = { x: 0, z: -12.2 };
+const tray = { x: 15.4, z: 2.2 };
 Object.entries(SITE).forEach(([kind, dia], i) => {
   const wells = L.wells[kind].map(([x, y]) => ({ Position: { x: x, y: 0.6, z: -y }, Tags: ["marker"] }));
   const item = model(`piece:${kind}`, "disc.obj", `site-${kind}.png`, { x: 0, y: 0, z: 0 }, { x: dia, y: 0.12, z: dia },
@@ -91,7 +96,7 @@ bag("bag:road", { x: tray.x + 1.8, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4
   block("piece:road", { x: 0, y: 0, z: 0 }, { x: 0.85, y: 0.14, z: 0.2 }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
 const goodsOut = goods.map((g, i) => {
   const col = L.goods.cols[i];
-  const b = bag(`bag:good:${g.id}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z - 2.3 }, `${g.name} (endless)`, g.color,
+  const b = bag(`bag:good:${g.id}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z - 2.4 }, `${g.name} (endless)`, g.color,
     block(`piece:good:${g.id}`, { x: 0, y: 0, z: 0 }, { x: 0.45, y: 0.45, z: 0.45 }, { name: g.name, color: rgb(g.color), tags: ["good"], snap: false }));
   const step = col.steps.find((s) => s.price === market.goods.start);
   const at = onMat(goodsMat, step.fx, step.fy);
@@ -123,15 +128,18 @@ function pile(k, deck, cards, p) {
     extra: { SidewaysCard: false, DeckIDs: inside.map((c) => c.CardID), CustomDeck: inside[0].CustomDeck, ContainedObjects: inside } }));
 }
 harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Array.from({ length: h.count }, () => ({ i, n: `${h.phase}: ${h.faces.join(" / ")}, $${h.price}` })),
-  { x: -24 + (i % 2) * 3.7, y: 1.2, z: 10.2 - Math.floor(i / 2) * 2.6 }));
-privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: 10.2 + (i % 2) * 3.7, y: 1.2, z: 4.6 - Math.floor(i / 2) * 2.6 })));
+  { x: -23 + (i % 4) * 3.6, y: 1.2, z: 8.6 - Math.floor(i / 4) * 2.6 }));
+privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: 10.4 + (i % 4) * 3.6, y: 1.2, z: 7.8 - Math.floor(i / 4) * 2.6 })));
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
 const companyCounters = [];
 const CH_D = 3.6, CH_W = (CH_D * L.charter.w) / L.charter.h;
+// Unstarted companies wait on a shelf behind the table. The charter is sticky: dragging it carries its
+// markers and treasury along to a player's area.
+const SHELF = { x: 0, z: 34, w: 25, d: 9.4 };
+put(block("shelf", { x: SHELF.x, y: 0.75, z: SHELF.z }, { x: SHELF.w, y: 0.4, z: SHELF.d }, { name: "Companies not yet started", color: { r: 0.36, g: 0.25, b: 0.15 }, locked: true, snap: false }));
 companies.forEach((c, i) => {
-  const side = i < 4 ? -1 : 1, row = i % 4; // four charters down each side
-  const x = side * 21.5, z = -2.8 - row * 5.4;
+  const x = SHELF.x + ((i % 4) - 1.5) * 6, z = SHELF.z + (i < 4 ? 2.2 : -2.2);
   const charter = { x, z, w: CH_W, d: CH_D, y: MAT_Y };
   put(tile(`charter:${c.id}`, `charter-${c.id}.png`, { x, y: 1, z }, CH_D, { name: c.name, sticky: true }));
   // the four marker circles, measured from the charter art
@@ -139,20 +147,21 @@ companies.forEach((c, i) => {
     const p = onMat(charter, (627 + 50 + m * 134) / 1200, 505 / 800);
     put(model(`marker:${c.id}:${m}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.34, y: 0.16, z: 0.34 }, { name: `${c.name} marker`, tags: ["marker"] }));
   }
-  put(model(`price:${c.id}`, "disc.obj", `marker-${c.id}.png`, { x: -19 + i * 1, y: 1.25, z: 24.6 }, { x: 0.5, y: 0.1, z: 0.5 }, { name: `${c.name} share price`, tags: ["price"] }));
-  companyCounters.push(counter(`treasury:${c.id}`, 0, { x: x - side * 4.1, y: 1.1, z: z + 0.9 }, `${c.name} treasury`, rgb(c.color)));
-  pile(`deck:certs:${c.id}`, "certs", [{ i: 2 * i, n: `${c.name} 20% president` }, ...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` }))],
-    { x: x - side * 4.6, y: 1.2, z: z - 1.2 });
+  const cash = onMat(charter, 0.25, 0.4);
+  companyCounters.push(counter(`treasury:${c.id}`, 0, { x: cash.x, y: 1.15, z: cash.z }, `${c.name} treasury`, rgb(c.color), 0.5));
+  put(model(`price:${c.id}`, "disc.obj", `marker-${c.id}.png`, { x: -16.5 + i * 1, y: 1.25, z: 24.8 }, { x: 0.5, y: 0.1, z: 0.5 }, { name: `${c.name} share price`, tags: ["price"] }));
+  // certificates: the IPO, left of the island
+  pile(`deck:certs:${c.id}`, "certs", [...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` })), { i: 2 * i, n: `${c.name} 20% president` }],
+    { x: -23 + (i % 4) * 3.6, y: 1.2, z: 2.9 - Math.floor(i / 4) * 2.6 });
 });
 
 // ---------------------------------------------------------------- money, round marker, plate
-const SEATS = [["Red", "#da1917"], ["Blue", "#1e87ff"], ["Green", "#31b32b"], ["Yellow", "#e6e42b"], ["Purple", "#a020f0"]];
-const playerCounters = SEATS.map(([n, c], i) => counter(`cash:${n}`, 0, { x: -10 + i * 5, y: 1.1, z: -18.2 }, `${n} player's cash`, rgb(c)));
-SEATS.forEach(([n, c], i) => put(make("HandTrigger", `hand:${n}`, { x: -10 + i * 5, y: 2.5, z: -30 }, { rotY: 0, locked: true, color: { ...rgb(c), a: 0 }, scale: { x: 4, y: 3, z: 4 }, extra: { FogColor: n } })));
-const bankCounter = counter("bank", market.bank, { x: 12, y: 1.1, z: 7.6 }, "Bank", { r: 0.1, g: 0.1, b: 0.1 });
-const rm = onMat(roundMat, 0.125, 0.65);
-put(block("round marker", { x: rm.x, y: 1.3, z: rm.z }, { x: 0.5, y: 0.3, z: 0.5 }, { name: "Round", color: { r: 0.8, g: 0.2, b: 0.15 } }));
-const plate = put(block("new game plate", { x: -3.6, y: 1.05, z: 9.6 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
+const playerCounters = SEATS.map(([n, c], i) => counter(`cash:${n}`, 0, { x: seatMats[i].x, y: 1.15, z: seatMats[i].z + SEAT.d / 2 - 1 }, `${n} player's cash`, rgb(c), 0.7));
+SEATS.forEach(([n, c], i) => put(make("HandTrigger", `hand:${n}`, { x: seatMats[i].x, y: 2.5, z: -30 }, { rotY: 0, locked: true, color: { ...rgb(c), a: 0 }, scale: { x: 4, y: 3, z: 4 }, extra: { FogColor: n } })));
+const bankCounter = counter("bank", market.bank, { x: 18.2, y: 1.1, z: 5 }, "Bank", { r: 0.1, g: 0.1, b: 0.1 });
+const roundMarker = put(block("round marker", { x: roundSpots[0].x, y: 1.25, z: roundSpots[0].z }, { x: 0.5, y: 0.3, z: 0.5 }, { name: "Round", color: { r: 0.8, g: 0.2, b: 0.15 }, tags: ["round"] }));
+const phaseMarker = put(block("phase marker", { x: phaseSpots[0].x, y: 1.25, z: phaseSpots[0].z }, { x: 0.36, y: 0.3, z: 0.36 }, { name: "Phase", color: { r: 0.1, g: 0.1, b: 0.1 }, tags: ["phase"] }));
+const plate = put(block("new game plate", { x: 22.2, y: 1.05, z: 4.9 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
 
 // ---------------------------------------------------------------- script and save
 const data = {
@@ -160,9 +169,10 @@ const data = {
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, playerCounters, companyCounters, bankCounter,
+  roundMarker: roundMarker.GUID, roundStart: roundSpots[0], phaseMarker: phaseMarker.GUID, phaseStart: phaseSpots[0],
 };
 const lua = readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8").replace("{{DATA}}", () => JSON.stringify(data));
-const tags = ["site", "road", "marker", "good", "price", "price-marker"];
+const tags = ["site", "road", "marker", "good", "price", "price-marker", "round", "phase"];
 const save = {
   SaveName: "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
   Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: "",
@@ -181,20 +191,23 @@ const tmp = resolve(ART, "_check.lua");
 writeFileSync(tmp, lua);
 try { execFileSync("luac", ["-p", tmp], { stdio: ["ignore", "ignore", "pipe"] }); } catch (e) { problems.push(`Lua does not parse: ${e.stderr ?? e.message}`); }
 unlinkSync(tmp);
+// a face-up deck's LAST card is its top one, and the president's certificate is always bought first
+for (const o of objects.filter((o) => o.GMNotes.startsWith("deck:certs:")))
+  if (!o.ContainedObjects.at(-1).Nickname.includes("president")) problems.push(`president is not on top: ${o.GMNotes}`);
 // flat things must not overlap each other, and must sit on the felt (measured half-width 26.25)
 const CARD_W = 3.3, CARD_D = 2.2;
 const foot = objects.flatMap((o) => {
   const t = o.Transform, s = (w, d) => [{ k: o.GMNotes, x0: t.posX - w / 2, x1: t.posX + w / 2, z0: t.posZ - d / 2, z1: t.posZ + d / 2 }];
   if (o.GMNotes.startsWith("charter:")) return s(CH_W, CH_D);
-  if (o.Name === "Custom_Tile") { const m = { "Stock market": stockMat, "Resource market": goodsMat, Rounds: roundMat }[o.GMNotes]; return s(m.w, m.d); }
+  if (o.Name === "Custom_Tile") { const m = [stockMat, goodsMat, poolMat, ...seatMats].find((q) => q.k === o.GMNotes); return s(m.w, m.d); }
   if (o.Name === "Deck" || o.Name === "Card") return s(CARD_W, CARD_D);
   if (o.Name === "Infinite_Bag") return s(1.8, 1.8);
-  if (o.Name === "Counter") return s(2.2, 1.2);
+  if (o.Name === "Counter") return /^(treasury|cash):/.test(o.GMNotes) ? [] : s(2.2, 1.2); // those two sit on charters and seat mats
   if (o.GMNotes === "new game plate") return s(2.6, 2.6);
   return [];
 });
 foot.push({ k: "island", x0: IS.x - 2.5 * Math.sqrt(3) * EDGE, x1: IS.x + 2.5 * Math.sqrt(3) * EDGE, z0: IS.z - 4 * EDGE, z1: IS.z + 4 * EDGE });
-for (const a of foot) if (Math.max(Math.abs(a.x0), Math.abs(a.x1), Math.abs(a.z0), Math.abs(a.z1)) > 26.25) problems.push(`off the felt: ${a.k} x ${a.x0.toFixed(1)}..${a.x1.toFixed(1)} z ${a.z0.toFixed(1)}..${a.z1.toFixed(1)}`);
+for (const a of foot.filter((f) => f.z0 < SHELF.z - SHELF.d / 2)) if (Math.max(Math.abs(a.x0), Math.abs(a.x1), Math.abs(a.z0), Math.abs(a.z1)) > 26.25) problems.push(`off the felt: ${a.k} x ${a.x0.toFixed(1)}..${a.x1.toFixed(1)} z ${a.z0.toFixed(1)}..${a.z1.toFixed(1)}`);
 foot.forEach((a, i) => foot.slice(i + 1).forEach((b) => {
   if (a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.z0 < b.z1 - 0.01 && b.z0 < a.z1 - 0.01) problems.push(`overlap: ${a.k} / ${b.k}`);
 }));

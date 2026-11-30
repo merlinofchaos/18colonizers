@@ -17,6 +17,8 @@ export const goodsData = load("goods");
 export const goods = goodsData.goods;
 export const market = load("market");
 export const island = load("island");
+export const SEATS = [["Red", "#da1917"], ["Blue", "#1e87ff"], ["Green", "#31b32b"], ["Yellow", "#e6e42b"], ["Purple", "#a020f0"]];
+export const SEAT = { w: 10.2, d: 20.4 }; // one player's area, in table units
 
 // ---- island geometry, in hex-edge units, pointy-top, origin at the centre, +y up the table ----
 const S3 = Math.sqrt(3);

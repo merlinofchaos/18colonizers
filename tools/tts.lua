@@ -62,6 +62,11 @@ function resetMarket()
   end
 end
 
+function place(guid, p)
+  local o = getObjectFromGUID(guid)
+  if o ~= nil then o.setPosition({ p.x, DATA.matY, p.z }) end
+end
+
 function setCounter(guid, value)
   local o = getObjectFromGUID(guid)
   if o ~= nil then o.Counter.setValue(value) end
@@ -79,6 +84,8 @@ function newGame(n, color)
   dealIsland()
   resetMarket()
   resetMoney(n)
+  place(DATA.roundMarker, DATA.roundStart)
+  place(DATA.phaseMarker, DATA.phaseStart)
   broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
     .. DATA.certLimit[tostring(n)] .. ". Reload the save to put other pieces back.", { 1, 1, 1 })
 end

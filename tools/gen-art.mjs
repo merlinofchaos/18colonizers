@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ART, companies, harvesters, privates, goods, goodsData, market, stockCells, icon } from "./lib.mjs";
+import { ART, companies, harvesters, privates, goods, goodsData, market, stockCells, icon, SEATS, SEAT } from "./lib.mjs";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 mkdirSync(ART, { recursive: true });
@@ -70,7 +70,7 @@ const cert = (c, pres) => card(`<div style="background:${c.color};color:${c.ink}
 const harv = (h, f) => card(`<div style="background:${PHASE[h.color]};height:100%;padding:18px 26px">
   <div style="display:flex;justify-content:space-between;font-size:40px;font-weight:700"><span>Phase ${h.phase}</span><span>$${h.price}</span></div>
   <div style="text-align:center;font-size:190px;font-weight:800;line-height:1.1">${f}</div>
-  <div style="font-size:28px;line-height:1.3">${h.rusts ? `First purchase rusts all ${h.rusts}s (${harvesters.find((x) => x.phase === h.rusts).faces.join(", ")}).<br>` : ""}${h.closesPrivates ? "First purchase closes privates.<br>" : ""}Limit ${h.limit}.${h.faces.length > 1 ? ` Other side: ${h.faces.find((x) => x !== f)}.` : ""}</div></div>`);
+  <div style="font-size:28px;line-height:1.3">${h.rusts ? `First purchase rusts all ${h.rusts}s (${harvesters.find((x) => x.phase === h.rusts).faces.join(", ")}).<br>` : ""}${h.closesPrivates ? "First purchase closes privates.<br>" : ""}${h.faces.length > 1 ? `Other side: ${h.faces.find((x) => x !== f)}.` : ""}</div></div>`);
 const priv = (p) => card(`<div style="padding:22px 28px"><div style="display:flex;justify-content:space-between;font-size:44px;font-weight:800"><span>${p.name}</span><span>$${p.face}</span></div>
   <div style="font-size:34px;margin:8px 0 18px">Pays $${p.pays} each operating round</div><div style="font-size:32px;line-height:1.3">${p.text}</div></div>`, "#f6f1e3");
 const back = card(`<div style="height:100%;display:flex;align-items:center;justify-content:center;background:#2b4a5e;color:#fff;font-size:70px;font-weight:800">18Colonizers</div>`);
@@ -106,8 +106,17 @@ const cols = Math.max(...stockCells.map((c) => c.col)) + 2, rowsN = market.stock
 const SW = PAD * 2 + cols * CW, SH = PAD * 2 + HEAD + rowsN * CH;
 const cellXY = (c) => ({ x: PAD + (c.col + 1) * CW, y: PAD + HEAD + c.row * CH });
 const bankruptLabel = "B";
+// the empty corner holds the round tracker and the phase chart
+const RX = PAD + 9 * CW, RW = SW - RX - PAD, RY = PAD + HEAD + 4 * CH + 24, RH = 120;
+const ROUNDS = ["SR", "OR 1", "OR 2", "OR 3"];
+const roundsHtml = ROUNDS.map((x, i) => `<div style="position:absolute;left:${RX + (i * RW) / 4}px;top:${RY}px;width:${RW / 4}px;height:${RH}px;border:3px solid #4a443b;background:#fff;font-size:38px;font-weight:700;padding:6px 12px">${x}</div>`).join("");
+const PY = RY + RH + 18, PH = 52, PCOL = [0, 150, 340, 440, 540];
+const phaseText = (h) => [h.phase === 2 ? "Towns, private sales" : "", h.phase === 5 ? "Cities, privates close" : "", h.rusts ? `${h.rusts}s rust` : ""].filter(Boolean).join(". ");
+const phaseRow = (cells, y, bg, bold) => `<div style="position:absolute;left:${RX}px;top:${y}px;width:${RW}px;height:${PH}px;background:${bg};border:1px solid #4a443b;font-size:${bold ? 25 : 24}px;font-weight:${bold ? 800 : 500}">${cells.map((c, i) => `<span style="position:absolute;left:${PCOL[i] + (i ? 0 : 12)}px;top:11px;white-space:nowrap">${c}</span>`).join("")}</div>`;
+const phasesHtml = phaseRow(["Phase", "Harvester", "Limit", "ORs", ""], PY, "#efe7d3", true) +
+  harvesters.map((h, i) => phaseRow([h.phase, h.faces.join(" / "), h.limit, h.ors, `<span style="font-size:19px">${phaseText(h)}</span>`], PY + (i + 1) * PH, PHASE[h.color])).join("");
 shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:#efe7d3"><div style="position:absolute;left:${PAD}px;top:12px;font-size:56px;font-weight:800">Stock market</div>
- <div style="position:absolute;right:${PAD}px;bottom:${PAD}px;width:${CW * 7.5}px;font-size:34px;line-height:1.35;text-align:right">Paid $0: left. Below price: stay.<br>At least price: right. At least double: right twice.<br>Shares sold: down. Par spaces are outlined red.<br>Yellow: certificates don't count to the limit.</div>
+ ${roundsHtml}${phasesHtml}<div style="position:absolute;right:${PAD}px;bottom:10px;width:${RW}px;font-size:29px;line-height:1.3">Paid $0: left. Below price: stay.<br>At least price: right. At least double: right twice.<br>Shares sold: down. Par spaces are outlined red.<br>Yellow: certificates don't count to the limit.</div>
  ${stockCells.map((c) => { const p = cellXY(c); return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${CW}px;height:${CH}px;border:${c.par ? "6px solid #b3261e" : "2px solid #4a443b"};background:${c.bankrupt ? "#1c1a17" : c.yellow ? "#f7e27a" : "#fff"};color:${c.bankrupt ? "#fff" : "#1c1a17"};font-size:34px;font-weight:700;padding:6px 10px">${c.bankrupt ? bankruptLabel : c.value}</div>`; }).join("")}</div>`);
 const stockLayout = stockCells.map((c) => { const p = cellXY(c); return { ...c, fx: (p.x + CW / 2) / SW, fy: (p.y + CH * 0.6) / SH }; });
 
@@ -129,11 +138,19 @@ const goodsLayout = goods.map((g, i) => ({
   steps: M.receive.map((r, k) => ({ price: r, fx: (GX + (i + 0.62) * GW) / MW, fy: (GY + (M.receive.length - k + 0.5) * GH) / MH })),
   stock: { fx: (GX + (i + 0.5) * GW) / MW, fy: (GY + (M.receive.length + 1) * GH + 14 + 130) / MH },
 }));
-shoot("round", 900, 220, `<div style="width:900px;height:220px;background:#efe7d3;display:grid;grid-template-columns:repeat(4,1fr)">${["SR", "OR 1", "OR 2", "OR 3"].map((x) => `<div style="border:3px solid #4a443b;font-size:54px;font-weight:700;text-align:center;padding-top:20px">${x}</div>`).join("")}</div>`);
+// player areas
+const SPX = 60;
+for (const [n, c] of SEATS) {
+  const w = Math.round(SEAT.w * SPX), h = Math.round(SEAT.d * SPX);
+  shoot(`seat-${n}`, w, h, `<div style="width:${w}px;height:${h}px;background:#4b7386;border:10px solid ${c};color:#fff;font-size:30px;font-weight:700"><div style="position:absolute;left:28px;top:${h * 0.09}px">Companies</div><div style="position:absolute;right:26px;top:${h * 0.09}px">Certificates</div><div style="position:absolute;left:${w * 0.6}px;top:${h * 0.09}px;bottom:20px;border-left:3px dashed #ffffff88"></div></div>`);
+}
+shoot("pool", 1400, 260, `<div style="width:1400px;height:260px;background:#efe7d3;border:8px solid #4a443b;font-size:56px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#b9ae94">Bank pool</div>`);
 shoot("felt", 1024, 1024, `<div style="width:1024px;height:1024px;background:radial-gradient(#4b7386,#2f4c5b)"></div>`);
 
 writeFileSync(resolve(ART, "layout.json"), JSON.stringify({
-  sheets, wells: WELLS, stock: { w: SW, h: SH, cells: stockLayout }, goods: { w: MW, h: MH, cols: goodsLayout },
-  charter: { w: 1200, h: 800 }, round: { w: 900, h: 220 }, card: { w: W, h: H },
+  sheets, wells: WELLS, stock: { w: SW, h: SH, cells: stockLayout,
+    rounds: ROUNDS.map((_, i) => ({ fx: (RX + ((i + 0.5) * RW) / 4) / SW, fy: (RY + RH * 0.68) / SH })),
+    phases: harvesters.map((h, i) => ({ phase: h.phase, fx: (RX + 105) / SW, fy: (PY + (i + 1.5) * PH) / SH })) }, goods: { w: MW, h: MH, cols: goodsLayout },
+  charter: { w: 1200, h: 800 }, pool: { w: 1400, h: 260 }, card: { w: W, h: H },
 }, null, 1));
 console.log(`art written to print/tts/art: ${goods.length} hexes, ${companies.length} companies, ${stockCells.length} stock cells`);

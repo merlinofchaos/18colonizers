@@ -125,8 +125,8 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 | 2 | 2 / 1+1 | $150 | 4 | Green | 4 | 2 | towns; companies may buy privates; homes in open slots or by upgrade |
 | 3 | 2+1 | $250 | 3 | Green | 4 | 2 | 1s rust |
 | 4 | 3+1 / 2+2 | $330 | 2 | Green | 3 | 2 | 2s rust |
-| 5 | 3+2 / 2+3 | $550 | 3 | Brown | 2 | 3 | 3s rust; cities; privates close |
-| 6 | 4+2 / 3+3 | $650 | 2 | Brown | 2 | 3 | |
+| 5 | 3+2 / 2+3 | $550 | 3 | Brown | 2 | 3 | cities; privates close |
+| 6 | 4+2 / 3+3 | $650 | 2 | Brown | 2 | 3 | 3s rust |
 | 8 | 4+4 | $800 | unlimited | Brown | 2 | 3 | 4s rust |
 
 - There is no phase 7. 5s, 6s and 8s never rust.
