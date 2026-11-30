@@ -40,10 +40,10 @@ for _, n in ipairs({ 3, 4, 5 }) do
   end
   assert(count == 19)
   for _, sp in ipairs(DATA.spots) do assert(seen[string.format("%.3f,%.3f", sp.x, sp.z)], "a spot was left empty") end
-  assert(#taken == 25, "stock cubes: " .. #taken)
+  for gi = 1, 5 do assert(STOCK[gi] == 5, "stock of " .. gi .. " is " .. STOCK[gi]) end
   local total = bankValue()
   assert(total == 12000 - n * DATA.cash[tostring(n)], "bank is wrong: " .. total)
   for _, g in ipairs(DATA.playerCounters) do total = total + objs[g].value end
   assert(total == 12000, "money does not add up: " .. total)
-  print(n .. " players ok: 19 hexes dealt, 25 goods, money totals $" .. total)
+  print(n .. " players ok: 19 hexes dealt, 5 of each good, money totals $" .. total)
 end

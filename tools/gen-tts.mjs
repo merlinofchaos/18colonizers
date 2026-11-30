@@ -107,7 +107,7 @@ const ipoSpots = L.stock.ipo.map((s) => onMat(stockMat, s.fx, s.fy));
 const poolSpots = L.stock.pool.map((s) => onMat(stockMat, s.fx, s.fy)); // certificates are seated by the script
 const seatMats = SEATS.map(([n], i) => mat(`seat:${n}`, `seat-${n}.png`, (i - 2) * 10.4, -15, SEAT.d, { w: SEAT.w, h: SEAT.d }));
 
-// ---------------------------------------------------------------- settlements, roads, goods: endless bags
+// ---------------------------------------------------------------- settlements and roads: endless bags
 const tray = { x: 15.4, z: 2.2 };
 Object.entries(SITE).forEach(([kind, dia], i) => {
   const wells = L.wells[kind].map(([x, y]) => ({ Position: { x: x, y: 0.6, z: -y }, Tags: ["marker"] }));
@@ -119,16 +119,13 @@ bag("bag:road", { x: tray.x + 1.8, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4
   block("piece:road", { x: 0, y: 0, z: 0 }, { x: ROAD.len, y: ROAD.h, z: ROAD.wid }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
 const goodsOut = goods.map((g, i) => {
   const col = L.goods.cols[i];
-  const b = bag(`bag:good:${g.id}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z - 2.4 }, `${g.name} (endless)`, g.color,
-    block(`piece:good:${g.id}`, { x: 0, y: 0, z: 0 }, { x: 0.34, y: 0.34, z: 0.34 }, { name: g.name, color: rgb(g.color), tags: ["good"], snap: false }));
   const step = col.steps.find((s) => s.price === market.goods.start);
   const at = onMat(goodsMat, step.fx, step.fy);
   for (const s of col.steps) snap(onMat(goodsMat, s.fx, s.fy), "price-marker");
   const m = put(block(`price:${g.id}`, { x: at.x, y: MAT_Y + 0.15, z: at.z }, { x: 0.5, y: 0.25, z: 0.5 }, { name: `${g.name} price`, color: rgb(g.color), tags: ["price-marker"] }));
-  const st = onMat(goodsMat, col.stock.fx, col.stock.fy);
   const bx = onMat(goodsMat, col.stock.box.fx, col.stock.box.fy);
   const steps = col.steps.map((s) => { const q = onMat(goodsMat, s.fx, s.fy); return { price: s.price, x: q.x, z: q.z }; });
-  return { id: g.id, name: g.name, steps, color: rgb(g.color), slotX: ((676 + 110 * i) / 1200 - 0.5) * CH_W, slotZ: (0.5 - 290 / 800) * CH_D, box: { x: bx.x, z: bx.z, w: col.stock.box.fw * goodsMat.w, d: col.stock.box.fh * goodsMat.d }, bag: b.GUID, marker: m.GUID, start: { x: at.x, z: at.z }, stock: { x: st.x, z: st.z } };
+  return { id: g.id, name: g.name, steps, color: rgb(g.color), slotX: ((676 + 110 * i) / 1200 - 0.5) * CH_W, slotZ: (0.5 - 290 / 800) * CH_D, boxX: bx.x - goodsMat.x, boxZ: bx.z - goodsMat.z - 0.2, marker: m.GUID, start: { x: at.x, z: at.z } };
 });
 
 // ---------------------------------------------------------------- cards
@@ -198,7 +195,7 @@ const data = {
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
-  charterW: CH_W, charterD: CH_D, harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
+  goodsMat: guidFor("Resource market"), charterW: CH_W, charterD: CH_D, harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
   seats: SEATS.map(([color], i) => ({ color, counter: playerCounters[i], x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
   phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit),
@@ -207,7 +204,7 @@ const data = {
 };
 const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8")).replace("{{DATA}}", () => JSON.stringify(data));
 const xml = panelXml(goods, companies, harvesters);
-const tags = ["site", "road", "marker", "good", "price", "price-marker", "round", "phase", "par", "cert"];
+const tags = ["site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert"];
 const save = {
   SaveName: "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
   Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: xml,

@@ -1,11 +1,11 @@
 -- The operating panel and the transfer panel. Included into tools/tts.lua by gen-tts.mjs.
--- The table is the truth: cards, counters and the market's cubes are read where they lie, every time.
--- The exception is a company's goods, which are counted here and shown on its charter.
+-- Cards and counters are read where they lie, every time. Goods are never pieces: a company's are numbers
+-- shown on its charter, and the market's stock is a number in each stock box.
 OP = nil       -- { c = company index, sold = total sold for dividend, got = harvested this turn per good, undo = {} }
 TR = nil       -- { a =, b =, n = goods per good, h = harvesters per phase, cash =, ok = {} }; positive: a gives b
-BUSY = false   -- objects take a moment to appear or go; ignore clicks until they have
+BUSY = false   -- cards take a moment to move in a deal; ignore clicks until they have
 GOODS = {}     -- company index -> { count per good }. A charter's goods are numbers, not loose cubes
-DEAD = {}      -- guids of cubes destroyed but perhaps not gone yet
+STOCK = { 0, 0, 0, 0, 0 } -- the resource market's stock, per good
 UI_LAST = {}
 
 local function txt(id, s)
@@ -61,12 +61,9 @@ function addGoods(i, gi, n)
   showGoods(i)
 end
 
-function liveStock(g)
-  local list = {}
-  for _, o in ipairs(stockCubes(g)) do
-    if not DEAD[o.getGUID()] then list[#list + 1] = o end
-  end
-  return list
+function addStock(gi, n)
+  STOCK[gi] = math.max(0, STOCK[gi] + n)
+  showStock()
 end
 
 function counterValue(guid)
@@ -169,31 +166,15 @@ end
 
 local function phaseNow() return nearest(DATA.phaseMarker, DATA.phaseSpots) or 1 end
 
--- ---------------------------------------------------------------- moving cubes
--- n is how many are already there, so several added at once don't land inside each other
-function addStockCube(g, n)
-  getObjectFromGUID(g.bag).takeObject({ smooth = false, position = {
-    g.box.x + (n % 5 - 2) * 0.42, DATA.matY + 0.1 + math.floor(n / 25) * 0.36, g.box.z + (2 - math.floor(n / 5) % 5) * 0.42 } })
-end
-
-local function removeCube(list)
-  local o = list[1]
-  DEAD[o.getGUID()] = true
-  destroyObject(o)
-end
-
+-- ---------------------------------------------------------------- moving goods
 -- a list of { g = good index, from =, to = }, places being "stock", "supply" or a company index
-function moveCubes(moves)
-  local added = {}
+function moveGoods(moves)
+  local function change(place, gi, n)
+    if place == "stock" then addStock(gi, n) elseif place ~= "supply" then addGoods(place, gi, n) end
+  end
   for _, m in ipairs(moves) do
-    local g = DATA.goods[m.g]
-    if m.from == "stock" then removeCube(liveStock(g)) elseif m.from ~= "supply" then addGoods(m.from, m.g, -1) end
-    if m.to == "stock" then
-      added[m.g] = (added[m.g] or -1) + 1
-      addStockCube(g, #liveStock(g) + added[m.g])
-    elseif m.to ~= "supply" then
-      addGoods(m.to, m.g, 1)
-    end
+    change(m.from, m.g, -1)
+    change(m.to, m.g, 1)
   end
 end
 
@@ -207,13 +188,12 @@ local function say(s, color) printToAll(s, color or { 0.85, 0.92, 1 }) end
 -- carry out an action and remember how to take it back
 local function act(what, moves, cash, got, sold)
   local c = company(OP.c)
-  moveCubes(moves)
+  moveGoods(moves)
   addMoney(c.counter, cash)
   if got ~= nil then OP.got[got.g] = OP.got[got.g] + got.n end
   OP.sold = OP.sold + (sold or 0)
   table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0 })
   say(c.name .. ": " .. what)
-  busy()
 end
 
 local function undo()
@@ -221,19 +201,20 @@ local function undo()
   if u == nil then return end
   local back = {}
   for _, m in ipairs(u.moves) do
-    if m.to ~= "supply" and m.to ~= "stock" and goodsOf(m.to, m.g) == 0 then
-      say("Can't undo: the " .. DATA.goods[m.g].name .. " is no longer on the charter.", { 1, 0.7, 0.6 })
+    local there = m.to == "supply" and 1 or m.to == "stock" and STOCK[m.g] or m.to ~= "stock" and m.to ~= "supply" and goodsOf(m.to, m.g) or 0
+    if there == 0 then
+      say("Can't undo: the " .. DATA.goods[m.g].name .. " is no longer there.", { 1, 0.7, 0.6 })
       table.insert(OP.undo, u)
       return
     end
     back[#back + 1] = { g = m.g, from = m.to, to = m.from }
   end
-  moveCubes(back)
+  moveGoods(back)
   addMoney(company(OP.c).counter, -u.cash)
   if u.got ~= nil then OP.got[u.got.g] = OP.got[u.got.g] - u.got.n end
   OP.sold = OP.sold - u.sold
   say(company(OP.c).name .. ": took back: " .. u.what)
-  busy()
+  refreshPanels()
 end
 
 -- ---------------------------------------------------------------- dividends
@@ -301,7 +282,7 @@ local function payDividend()
     .. ". Share price " .. (b.bankrupt and "is BANKRUPT" or to == from and ("stays $" .. a.value) or ("$" .. a.value .. " to $" .. b.value)) .. ".",
     { 1, 0.95, 0.7 })
   OP.sold, OP.got, OP.undo, OP.paid = 0, { 0, 0, 0, 0, 0 }, {}, true
-  busy()
+  refreshPanels()
 end
 
 -- ---------------------------------------------------------------- the operating panel
@@ -342,7 +323,7 @@ function refreshOperate()
   btn("op_next", nextI ~= nil and ("Next: " .. company(nextI).id) or "Next: none", nextI ~= nil and nextI ~= OP.c and not BUSY)
   for gi, g in ipairs(DATA.goods) do
     local i = stepOf(g)
-    local stock, have = #liveStock(g), goodsOf(OP.c, gi)
+    local stock, have = STOCK[gi], goodsOf(OP.c, gi)
     local price = stock > 0 and DATA.pay[i] or DATA.import
     txt("op_g" .. gi, g.name)
     txt("op_s" .. gi, stock)
@@ -391,7 +372,7 @@ function opClick(player, value, id)
   if kind == "pay" then if not OP.paid then payDividend() end return end
   if kind == "transfer" then openTransfer() return end
   if kind == "buy" then
-    local fromStock = #liveStock(g) > 0
+    local fromStock = STOCK[gi] > 0
     local price = fromStock and DATA.pay[stepOf(g)] or DATA.import
     if cash >= price then
       act((fromStock and "buys 1 " or "imports 1 ") .. g.name:lower() .. " for $" .. price, { { g = gi, from = fromStock and "stock" or "supply", to = OP.c } }, -price)
@@ -574,7 +555,7 @@ local function carryOut()
       end
     end
   end
-  moveCubes(moves)
+  moveGoods(moves)
   addMoney(a.counter, -TR.cash)
   addMoney(b.counter, TR.cash)
   say("Deal: " .. s .. ".", { 0.8, 1, 0.8 })
@@ -620,8 +601,8 @@ for i = 1, 8 do
   _G["operate" .. i] = function() openOperate(i) end
 end
 
--- Goods on a charter: five numbers in its goods boxes. Drop a cube on the charter to put it in, click a
--- number to take one out.
+-- Goods on a charter and stock in the market: numbers in their boxes. Click one to add 1, right-click to take 1
+-- away. The panels do this for you, so it is only for putting something right.
 GOODS_SHOWN = {}
 function showGoods(i)
   local o = getObjectFromGUID(company(i).charter)
@@ -635,29 +616,56 @@ function showGoods(i)
   end
 end
 
-function takeOut(i, gi)
-  if goodsOf(i, gi) == 0 then return end
-  local c, g = company(i), DATA.goods[gi]
-  addGoods(i, gi, -1)
-  getObjectFromGUID(g.bag).takeObject({ smooth = false, position = charterPoint(c, g.slotX, -DATA.charterD / 2 - 0.6, 0.6) })
-  say(c.name .. ": 1 " .. g.name:lower() .. " taken off by hand.")
+local function byHand(what, n)
+  say(what .. (n > 0 and " +1" or " -1") .. " by hand.", { 1, 0.9, 0.7 })
 end
 
--- returns true if the dropped cube went onto a charter
-function storeCube(o)
-  for i, c in ipairs(DATA.companies) do
-    if onCharter(c, o.getPosition()) then
-      for gi, g in ipairs(DATA.goods) do
-        if g.name == o.getName() then
-          destroyObject(o)
-          addGoods(i, gi, 1)
-          say(c.name .. ": 1 " .. g.name:lower() .. " put on by hand.")
-          return true
-        end
-      end
+function clickGoods(i, gi, alt)
+  local n = alt and -1 or 1
+  if n < 0 and goodsOf(i, gi) == 0 then return end
+  addGoods(i, gi, n)
+  byHand(company(i).name .. ": " .. DATA.goods[gi].name:lower(), n)
+  refreshPanels()
+end
+
+function clickStock(gi, alt)
+  local n = alt and -1 or 1
+  if n < 0 and STOCK[gi] == 0 then return end
+  addStock(gi, n)
+  byHand("Market stock: " .. DATA.goods[gi].name:lower(), n)
+  refreshPanels()
+end
+
+STOCK_SHOWN = nil
+function showStock()
+  local o = getObjectFromGUID(DATA.goodsMat)
+  if o == nil or STOCK_SHOWN == nil then return end
+  for gi in ipairs(DATA.goods) do
+    if STOCK_SHOWN[gi] ~= STOCK[gi] then
+      STOCK_SHOWN[gi] = STOCK[gi]
+      o.editButton({ index = gi - 1, label = STOCK[gi] })
     end
   end
-  return false
+end
+
+function buildStockButtons()
+  local o = getObjectFromGUID(DATA.goodsMat)
+  if o == nil then Wait.time(buildStockButtons, 0.5) return end
+  o.clearButtons()
+  local sc = o.getScale()
+  STOCK_SHOWN = {}
+  for gi, g in ipairs(DATA.goods) do
+    o.createButton({
+      click_function = "stockClick" .. gi, function_owner = Global, label = "0", tooltip = g.name .. " in stock. Click +1, right-click -1",
+      position = { g.boxX / sc.x, 0.15, -g.boxZ / sc.z }, rotation = { 0, 0, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
+      width = 800, height = 700, font_size = 560, color = g.color, font_color = { 1, 1, 1 },
+    })
+  end
+  showStock()
+end
+
+for gi = 1, 5 do
+  _G["stockClick" .. gi] = function(_, color, alt) clickStock(gi, alt) end
 end
 
 function resetGoods()
@@ -667,7 +675,7 @@ end
 
 for i = 1, 8 do
   for gi = 1, 5 do
-    _G["takeGood" .. i .. "_" .. gi] = function() takeOut(i, gi) end
+    _G["goodsClick" .. i .. "_" .. gi] = function(_, color, alt) clickGoods(i, gi, alt) end
   end
 end
 
@@ -686,7 +694,7 @@ function buildCharterButtons()
     GOODS_SHOWN[i] = {}
     for gi, g in ipairs(DATA.goods) do
       o.createButton({
-        click_function = "takeGood" .. i .. "_" .. gi, function_owner = Global, label = "0", tooltip = g.name .. ": click to take one off",
+        click_function = "goodsClick" .. i .. "_" .. gi, function_owner = Global, label = "0", tooltip = g.name .. ". Click +1, right-click -1",
         position = { g.slotX / sc.x, 0.15, -(g.slotZ - 0.1) / sc.z }, rotation = { 0, 0, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
         width = 200, height = 250, font_size = 190, color = g.color, font_color = { 1, 1, 1 },
       })

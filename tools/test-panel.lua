@@ -43,10 +43,9 @@ for i, c in ipairs(DATA.companies) do
 end
 local function marker(g, s) obj({ guid = g, pos = { x = s.x, y = 1, z = s.z } }) end
 for _, g in ipairs(DATA.goods) do
-  local bag = obj({ guid = g.bag }); bag.takeObject = function(t) obj({ tag = "good", name = g.name, pos = { x = t.position[1], y = t.position[2], z = t.position[3] } }) end
   marker(g.marker, g.steps[3])
-  for k = 1, 5 do addStockCube(g, k - 1) end
 end
+obj({ guid = DATA.goodsMat }); buildStockButtons(); for gi = 1, 5 do addStock(gi, 5) end
 marker(DATA.phaseMarker, DATA.phaseSpots[1]); marker(DATA.roundMarker, DATA.roundSpots[2])
 local function cell(r, c) for i, x in ipairs(DATA.cells) do if x.row == r and x.col == c then return i end end end
 local function list(i, at, r) local c = DATA.companies[i]; STACKS[tostring(at)] = STACKS[tostring(at)] or {}; table.insert(STACKS[tostring(at)], c.token); RANK[c.token] = r end
@@ -81,7 +80,7 @@ local red, blue = { color = "Red" }, { color = "Blue" }
 local function click(id, who) opClick(who or red, "-1", id) end
 local function have(c, gi) for i, x in ipairs(DATA.companies) do if x == c then return goodsOf(i, gi) end end end
 buildCharterButtons()
-local function stock(gi) return #liveStock(DATA.goods[gi]) end
+local function stock(gi) return STOCK[gi] end
 
 -- reading the table
 eq(presidentOf(A), "Red", "president of A"); eq(presidentOf(B), "Blue", "president of B, card inside no deck")
@@ -98,20 +97,22 @@ for i = 1, 4 do
 end
 setCounter(A.counter, 200); setCounter(B.counter, 100)
 
--- goods are a number on the charter: cubes dropped on it go in, whichever way it is turned; clicking takes one out
-local function loose(gi) local n = 0; for _, o in pairs(objs) do if o.tag == "good" and o.name == DATA.goods[gi].name then n = n + 1 end end; return n - stock(gi) end
+-- goods and stock are numbers in their own boxes: click adds one, right-click takes one away
 for i = 1, 4 do
-  local c = DATA.companies[i]
-  for gi, g in ipairs(DATA.goods) do
-    local p = charterPoint(c, g.slotX, g.slotZ, 1); local q = obj({ tag = "good", name = g.name, pos = { x = p[1], y = p[2], z = p[3] } })
-    onObjectDrop("Red", q); eq(objs[q.guid], nil, "the cube went in"); eq(have(c, gi), 1, "and is counted"); eq(objs[c.charter].buttons[gi + 1].label, 1, "and shown in its own box")
-    _G["takeGood" .. i .. "_" .. gi](); eq(have(c, gi), 0, "taken out"); eq(loose(gi), 1, "as a cube"); eq(objs[c.charter].buttons[gi + 1].label, 0, "shown")
-    _G["takeGood" .. i .. "_" .. gi](); eq(loose(gi), 1, "nothing comes out of an empty box")
-    for k, o in pairs(objs) do if o.tag == "good" and not onCharter(c, o.pos) and o.name == g.name and math.abs(o.pos.z) < 30 and o.pos.z < 0 then objs[k] = nil end end
-    eq(loose(gi), 0, "cleaned up")
+  for gi in ipairs(DATA.goods) do
+    local c, f = DATA.companies[i], "goodsClick" .. i .. "_" .. gi
+    _G[f](nil, "Red", true); eq(have(c, gi), 0, "never below nothing"); _G[f](nil, "Red", false); eq(have(c, gi), 1, "added")
+    eq(objs[c.charter].buttons[gi + 1].label, 1, "shown in its own box"); eq(objs[c.charter].buttons[gi + 1].click_function, f, "and its box is the one clicked")
+    _G[f](nil, "Red", true); eq(have(c, gi), 0, "taken away"); eq(objs[c.charter].buttons[gi + 1].label, 0, "shown")
   end
 end
-local far = obj({ tag = "good", name = "Brick", pos = { x = 0, y = 1, z = 3 } }); onObjectDrop("Red", far); assert(objs[far.guid], "a cube dropped elsewhere stays a cube"); objs[far.guid] = nil
+for gi = 1, 5 do
+  _G["stockClick" .. gi](nil, "Red", false); eq(stock(gi), 6, "stock +1"); eq(objs[DATA.goodsMat].buttons[gi].label, 6, "shown in its own box")
+  _G["stockClick" .. gi](nil, "Red", true); eq(stock(gi), 5, "stock -1")
+end
+-- an undo can't create goods: the market no longer has what was sold to it
+openOperate(1); addGoods(1, 3, 1); click("op_sell_3"); local was = counterValue(A.counter); STOCK[3] = 0; click("op_undo")
+eq(counterValue(A.counter), was, "undo refused"); eq(have(A, 3), 0, "and nothing appears"); addStock(3, 5); setCounter(A.counter, 200)
 
 -- trade
 openOperate(1); assert(ui["op_turn"]:find("Cinder Cape Company's turn"), "out of turn is pointed out: " .. tostring(ui["op_turn"]))
@@ -182,7 +183,7 @@ deck({ "1: 1, $80", "1: 1, $80", "1: 1, $80" }, at(A)); click("op_transfer"); tr
 for _ = 1, 3 do tclick("tr_step_h1_p1") end; tclick("tr_step_c_m1"); tclick("tr_confirm")
 eq(#harvestersOf(A), 0, "all three left"); eq(#harvestersOf(B), 3, "all three arrived")
 -- something changes by hand while a deal is on the table
-click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_p1"); tclick("tr_step_c_m1"); for _ = 1, have(A, 1) do takeGood1_1() end
+click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_p1"); tclick("tr_step_c_m1"); for _ = 1, have(A, 1) do goodsClick1_1(nil, "Red", true) end
 assert(dealProblem():find("no longer has the goods"), "noticed"); tclick("tr_confirm"); assert(TR ~= nil, "and refused"); tclick("tr_cancel")
 -- clicks while objects are still settling are ignored
 BUSY = true; local m = counterValue(A.counter); openOperate(1); click("op_harv_1"); eq(have(A, 1), 0, "busy"); BUSY = false
@@ -192,6 +193,6 @@ for _, k in ipairs({ "plate", "flipPlate", "bankPlate" }) do obj({ guid = DATA[k
 local kept; JSON.encode = function(x) kept = x; return "x" end
 addGoods(3, 2, 4); onSave(); eq(kept.goods[3][2], 4, "saved")
 local text = {}; for k, v in pairs(kept.goods) do text[tostring(k)] = v end
-JSON.decode = function() return { goods = text } end; GOODS = {}; onLoad("x"); eq(goodsOf(3, 2), 4, "loaded, though JSON made the keys text")
+JSON.decode = function() return { goods = text, stock = kept.stock } end; local st = kept.stock[2]; kept.stock = { table.unpack(kept.stock) }; GOODS, STOCK = {}, { 0, 0, 0, 0, 0 }; onLoad("x"); eq(STOCK[2], st, "stock loaded"); eq(goodsOf(3, 2), 4, "loaded, though JSON made the keys text")
 resetGoods(); eq(goodsOf(3, 2), 0, "cleared"); eq(objs[DATA.companies[3].charter].buttons[3].label, 0, "and shown cleared")
 print("panels ok: order, trade, build, harvest, dividends, market moves, deals, harvesters, undo")

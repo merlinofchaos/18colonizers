@@ -251,28 +251,16 @@ function onObjectRandomize(o)
 end
 
 -- ---------------------------------------------------------------- the resource market at the end of an OR
-function stockCubes(g)
-  local list = {}
-  for _, o in ipairs(getObjectsWithTag("good")) do
-    local p = o.getPosition()
-    if o.getName() == g.name and math.abs(p.x - g.box.x) <= g.box.w / 2 and math.abs(p.z - g.box.z) <= g.box.d / 2 then
-      list[#list + 1] = o
-    end
-  end
-  table.sort(list, function(a, b) return a.getPosition().y > b.getPosition().y end)
-  return list
-end
-
--- exports first, then prices. Cubes are counted where they lie, in each good's stock box.
+-- exports first, then prices
 function closeMarket()
   local e = DATA.phaseExports[nearest(DATA.phaseMarker, DATA.phaseSpots) or 1]
-  for _, g in ipairs(DATA.goods) do
+  for gi, g in ipairs(DATA.goods) do
     local i = nearest(g.marker, g.steps)
     if i ~= nil then
-      local cubes, price = stockCubes(g), g.steps[i].price
-      local out = price <= e.ceiling and math.min(#cubes, math.floor(e.budget / price)) or 0
-      for k = 1, out do destroyObject(cubes[k]) end
-      local left, to = #cubes - out, i
+      local price = g.steps[i].price
+      local out = price <= e.ceiling and math.min(STOCK[gi], math.floor(e.budget / price)) or 0
+      addStock(gi, -out)
+      local left, to = STOCK[gi], i
       if left < DATA.riseBelow then to = i + 1 elseif left > DATA.fallAbove then to = i - 1 end
       to = math.max(1, math.min(#g.steps, to))
       place(g.marker, g.steps[to])
@@ -290,14 +278,6 @@ function onObjectDrop(color, o)
     Wait.frames(function()
       local c = getObjectFromGUID(guid)
       if c ~= nil then seatCert(c) end
-    end, 2)
-    return
-  end
-  if o.hasTag("good") then
-    local cube = o.getGUID()
-    Wait.frames(function()
-      local q = getObjectFromGUID(cube)
-      if q ~= nil then storeCube(q) end
     end, 2)
     return
   end
@@ -463,7 +443,7 @@ function buildMarketControls()
 end
 
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS })
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK })
 end
 
 function onLoad(saved)
@@ -471,6 +451,7 @@ function onLoad(saved)
     local st = JSON.decode(saved)
     if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
     if st ~= nil then SET_ORS, BROKE = st.setORs, st.broke == true end
+    if st ~= nil and st.stock ~= nil then STOCK = st.stock end
     if st ~= nil and st.goods ~= nil then
       GOODS = {}
       for k, v in pairs(st.goods) do GOODS[tonumber(k)] = v end -- JSON turns the keys into text
@@ -484,7 +465,8 @@ function onLoad(saved)
   Wait.time(buildButtons, 1.5)
   Wait.time(showBank, 1, -1)
   Wait.time(buildCharterButtons, 1.5)
-  Wait.time(function() if not BUSY then refreshPanels() end end, 1, -1) -- follow changes made by hand
+  Wait.time(buildStockButtons, 1.5)
+  Wait.time(function() refreshPanels() end, 1, -1) -- follow changes made by hand
 end
 
 function buildButtons()
@@ -563,14 +545,9 @@ function dealIsland()
 end
 
 function resetMarket()
-  for _, o in ipairs(getObjectsWithTag("good")) do destroyObject(o) end
-  for _, g in ipairs(DATA.goods) do
-    local m = getObjectFromGUID(g.marker)
-    if m ~= nil then m.setPosition({ g.start.x, DATA.matY, g.start.z }) end
-    local bag = getObjectFromGUID(g.bag)
-    if bag ~= nil then
-      for k = 1, DATA.startStock do addStockCube(g, k - 1) end
-    end
+  for gi, g in ipairs(DATA.goods) do
+    place(g.marker, g.start)
+    addStock(gi, DATA.startStock - STOCK[gi])
   end
 end
 

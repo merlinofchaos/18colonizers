@@ -160,18 +160,14 @@ end
 do
   destroyObject = function(o) objs[o.getGUID()] = nil end
   local lines = {}; printToAll = function(m) lines[#lines + 1] = m end
+  local function index(g) for i, x in ipairs(DATA.goods) do if x == g then return i end end end
   local function setup(g, n, price)
-    for k, o in pairs(objs) do if o.good == g.name then objs[k] = nil end end
-    for k = 1, n do
-      local o = { good = g.name, pos = { x = g.box.x + ((k % 5) - 2) * 0.4, y = 1 + k * 0.01, z = g.box.z + (math.floor(k / 5) % 4 - 1.5) * 0.45 } }
-      local id = g.name .. k; o.getGUID = function() return id end; o.hasTag = function(t) return t == "good" end
-      o.getName = function() return g.name end; o.getPosition = function() return o.pos end; objs[id] = o
-    end
+    STOCK[index(g)] = n
     for i, s in ipairs(g.steps) do if s.price == price then marker(g.marker, s) end end
   end
-  local function result(g) return #stockCubes(g), g.steps[nearest(g.marker, g.steps)].price end
+  local function result(g) return STOCK[index(g)], g.steps[nearest(g.marker, g.steps)].price end
   local function case(ph, g, n, price, wantN, wantP, what)
-    phase(ph); setup(g, n, price); eq(#stockCubes(g), n, what .. " (setup)"); closeMarket()
+    phase(ph); setup(g, n, price); closeMarket()
     local a, b = result(g); eq(a, wantN, what .. ": stock"); eq(b, wantP, what .. ": price")
   end
   local G = DATA.goods[1]
@@ -185,8 +181,7 @@ do
   case(5, G, 4, 25, 0, 30, "brown exports what there is")
   case(7, G, 18, 10, 3, 10, "brown exports 15 at $10")
   case(1, G, 0, 40, 0, 40, "cannot rise past the top"); case(1, G, 20, 10, 18, 10, "cannot fall past the bottom")
-  local other = DATA.goods[2]; setup(other, 5, 20); case(1, G, 5, 10, 3, 10, "one good's exports"); eq(#stockCubes(other), 5, "leave the others alone")
-  setup(G, 5, 10); objs[G.name .. 1].pos = { x = -15, y = 1, z = -15 }; eq(#stockCubes(G), 4, "a company's cubes are not stock")
+  local other = DATA.goods[2]; setup(other, 5, 20); case(1, G, 5, 10, 3, 10, "one good's exports"); eq(STOCK[2], 5, "leave the others alone")
   lines = {}; rm.pos = { x = DATA.roundSpots[1].x, y = 1, z = DATA.roundSpots[1].z }; go(); eq(#lines, 0, "starting the first OR doesn't move the market")
   phase(2); lines = {}; SET_ORS = 2; go(); eq(#lines, 5, "ending OR 1 moves it, before OR 2")
   lines = {}; go(); eq(#lines, 5, "and so does ending the last OR, before the stock round")
