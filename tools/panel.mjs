@@ -30,7 +30,8 @@ export function panelXml(goods, companies, harvesters) {
 
   const tr = [];
   tr.push(text("tr_title", 16, 8, 520, 30, 18, 'fontStyle="Bold"'));
-  tr.push(`<Dropdown id="tr_pick" onValueChanged="trPick" ${at(16, 42, 300, 32)} fontSize="16" textColor="#12171d" colors="#e8ecf2|#f4f7fa|#ccd3dc|#e8ecf2"><Option selected="true">Choose a company</Option>${companies.map((c) => `<Option>${esc(c.name)}</Option>`).join("")}</Dropdown>`);
+  // only floated companies are shown, packed to the left; a TTS dropdown's options can't change while it runs
+  for (let k = 1; k <= companies.length - 1; k++) tr.push(`<Button id="tr_pick_${k}" onClick="trPick" ${at(16 + (k - 1) * 75, 42, 70, 32)} fontSize="16" color="#33506e" textColor="#ffffff">-</Button>`);
   tr.push(text("tr_heada", 130, 78, 70, 22, 14), text("tr_headb", 206, 78, 70, 22, 14));
   const rows = [...goods.map((g, i) => [`g${i + 1}`, g.name]), ["c", "Cash"], ...harvesters.map((h, i) => [`h${i + 1}`, `${h.phase}-harvester`])];
   rows.forEach(([id, name], i) => {

@@ -27,7 +27,7 @@ local function obj(f)
   f.getGUID = function() return f.guid end; f.getName = function() return f.name end; f.hasTag = function(t) return f.tag == t end
   f.getPosition = function() return f.pos end; f.setPosition = function(p) f.pos = v(p) end; f.setPositionSmooth = function(p) f.pos = v(p) end
   f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function() end
-  f.clearButtons = function() end; f.createButton = function() end; f.addContextMenuItem = function() end; f.getScale = function() return { x = 1.8, y = 1, z = 1.8 } end
+  f.clearButtons = function() f.buttons = {} end; f.buttons = {}; f.createButton = function(b) f.buttons[#f.buttons + 1] = b end; f.editButton = function(b) for k, v in pairs(b) do f.buttons[b.index + 1][k] = v end end; f.addContextMenuItem = function() end; f.getScale = function() return { x = 1.8, y = 1, z = 1.8 } end
   objs[f.guid] = f; return f
 end
 assert(load(src))()
@@ -79,7 +79,8 @@ list(1, cell(2, 3), 1); list(2, cell(1, 3), 2); list(3, cell(0, 3), 3)
 setCounter(A.counter, 200); setCounter(B.counter, 100)
 local red, blue = { color = "Red" }, { color = "Blue" }
 local function click(id, who) opClick(who or red, "-1", id) end
-local function have(c, gi) return #cubesOf(c, DATA.goods[gi]) end
+local function have(c, gi) for i, x in ipairs(DATA.companies) do if x == c then return goodsOf(i, gi) end end end
+buildCharterButtons()
 local function stock(gi) return #liveStock(DATA.goods[gi]) end
 
 -- reading the table
@@ -90,12 +91,27 @@ local ord = operatingOrder(); eq(#ord, 2, "only floated companies operate"); eq(
 -- every charter rotation: a bought cube lands on its own charter, in all five goods boxes
 for i = 1, 4 do
   openOperate(i); setCounter(DATA.companies[i].counter, 500)
-  for gi = 1, 5 do click("op_buy_" .. gi); eq(have(DATA.companies[i], gi), 1, "cube lands on charter " .. i .. " good " .. gi) end
+  for gi = 1, 5 do click("op_buy_" .. gi); eq(have(DATA.companies[i], gi), 1, "bought onto charter " .. i .. " good " .. gi) end
   for _ = 1, 5 do click("op_undo") end
   for gi = 1, 5 do eq(have(DATA.companies[i], gi), 0, "undo takes it off"); eq(stock(gi), 5, "and back to stock") end
   eq(counterValue(DATA.companies[i].counter), 500, "and the money back")
 end
 setCounter(A.counter, 200); setCounter(B.counter, 100)
+
+-- goods are a number on the charter: cubes dropped on it go in, whichever way it is turned; clicking takes one out
+local function loose(gi) local n = 0; for _, o in pairs(objs) do if o.tag == "good" and o.name == DATA.goods[gi].name then n = n + 1 end end; return n - stock(gi) end
+for i = 1, 4 do
+  local c = DATA.companies[i]
+  for gi, g in ipairs(DATA.goods) do
+    local p = charterPoint(c, g.slotX, g.slotZ, 1); local q = obj({ tag = "good", name = g.name, pos = { x = p[1], y = p[2], z = p[3] } })
+    onObjectDrop("Red", q); eq(objs[q.guid], nil, "the cube went in"); eq(have(c, gi), 1, "and is counted"); eq(objs[c.charter].buttons[gi + 1].label, 1, "and shown in its own box")
+    _G["takeGood" .. i .. "_" .. gi](); eq(have(c, gi), 0, "taken out"); eq(loose(gi), 1, "as a cube"); eq(objs[c.charter].buttons[gi + 1].label, 0, "shown")
+    _G["takeGood" .. i .. "_" .. gi](); eq(loose(gi), 1, "nothing comes out of an empty box")
+    for k, o in pairs(objs) do if o.tag == "good" and not onCharter(c, o.pos) and o.name == g.name and math.abs(o.pos.z) < 30 and o.pos.z < 0 then objs[k] = nil end end
+    eq(loose(gi), 0, "cleaned up")
+  end
+end
+local far = obj({ tag = "good", name = "Brick", pos = { x = 0, y = 1, z = 3 } }); onObjectDrop("Red", far); assert(objs[far.guid], "a cube dropped elsewhere stays a cube"); objs[far.guid] = nil
 
 -- trade
 openOperate(1); assert(ui["op_turn"]:find("Cinder Cape Company's turn"), "out of turn is pointed out: " .. tostring(ui["op_turn"]))
@@ -132,7 +148,7 @@ openOperate(2); click("op_pay", blue); eq(stackOf(B.token), tostring(cell(1, 2))
 -- transfers
 local function tclick(id, who) trClick(who or red, "-1", id) end
 openOperate(1); click("op_transfer"); eq(dealProblem(), "Choose a company.", "no partner yet")
-trPick(red, "1", "tr_pick"); eq(TR.b, nil, "can't deal with itself"); trPick(red, "Cinder Cape Company", "tr_pick"); eq(TR.b, 2, "by name"); trPick(red, "2", "tr_pick"); eq(TR.b, 2, "by index")
+eq(#dealPartners(), 1, "only the other floated company is offered"); eq(ui["tr_pick_1.text"], "CC", "labelled"); eq(ui["tr_pick_2.active"], "false", "no second button"); trPick(red, "-1", "tr_pick_2"); eq(TR.b, nil, "no such company"); trPick(red, "-1", "tr_pick_1"); eq(TR.b, 2, "picked")
 eq(dealProblem(), "Nothing to transfer yet.", "empty deal")
 for _ = 1, 9 do tclick("tr_step_g1_p1") end; eq(TR.n[1], have(A, 1), "can't give more than it has"); tclick("tr_step_g2_m1"); eq(TR.n[2], 0, "can't take what the other hasn't got")
 assert(dealProblem():find("must pay at least"), "goods for nothing refused"); tclick("tr_step_c_m50"); eq(TR.cash, -50, "taking cash"); for _ = 1, 9 do tclick("tr_step_c_m50") end; eq(TR.cash, -counterValue(B.counter), "limited to the other's cash")
@@ -147,28 +163,35 @@ tclick("tr_step_c_p1", red); assert(not TR.ok.a, "changing the deal clears the a
 tclick("tr_confirm", blue); assert(TR ~= nil and TR.ok.b and not TR.ok.a, "Blue first is fine too"); tclick("tr_confirm", red); eq(TR, nil, "done")
 eq(counterValue(A.counter), ca + 30, "cash in"); eq(counterValue(B.counter), cb - 30, "cash out"); eq(have(A, 1), na - 2, "goods out"); eq(have(B, 1), 2, "goods in, on the right charter")
 -- the other president isn't at the table: one confirmation is enough
-seated = { "Red" }; click("op_transfer"); trPick(red, "2"); tclick("tr_step_g1_m1"); tclick("tr_step_c_p10"); tclick("tr_confirm"); eq(TR, nil, "absent president needn't confirm"); eq(have(B, 1), 1, "goods taken back")
+seated = { "Red" }; click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_c_p10"); tclick("tr_confirm"); eq(TR, nil, "absent president needn't confirm"); eq(have(B, 1), 1, "goods taken back")
 -- goods for goods needs no cash
-click("op_transfer"); trPick(red, "2"); tclick("tr_step_g1_m1"); tclick("tr_step_g2_p1"); eq(dealProblem(), nil, "a swap"); tclick("tr_cancel"); eq(TR, nil, "cancelled"); eq(have(B, 1), 1, "and nothing moved")
+click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_g2_p1"); eq(dealProblem(), nil, "a swap"); tclick("tr_cancel"); eq(TR, nil, "cancelled"); eq(have(B, 1), 1, "and nothing moved")
 -- harvesters, loose and inside a deck, and the limit
 local function at(c) local p = charterPoint(c, DATA.harvX, DATA.harvZ, 0.3); return { x = p[1], z = p[3] } end
 obj({ type = "Card", name = "2: 2 / 1+1, $150", pos = { x = at(A).x, y = 2, z = at(A).z } })
 local hd = deck({ "1: 1, $80", "1: 1, $80", "3: 2+1, $250" }, at(A))
 eq(#harvestersOf(A), 4, "harvesters counted, loose and in a deck"); eq(#harvestersOf(B), 0, "none on the other charter")
-click("op_transfer"); trPick(red, "2"); tclick("tr_step_h1_p1"); tclick("tr_step_h1_p1"); tclick("tr_step_h1_p1"); eq(TR.h[1], 2, "only the two 1s"); tclick("tr_step_h2_p1"); tclick("tr_step_c_m1"); eq(dealProblem(), nil, "harvesters for $1")
+click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_h1_p1"); tclick("tr_step_h1_p1"); tclick("tr_step_h1_p1"); eq(TR.h[1], 2, "only the two 1s"); tclick("tr_step_h2_p1"); tclick("tr_step_c_m1"); eq(dealProblem(), nil, "harvesters for $1")
 tclick("tr_confirm"); eq(#harvestersOf(A), 1, "three left A"); eq(#harvestersOf(B), 3, "three reached B"); eq(harvestersOf(A)[1].phase, 3, "the 3 stayed")
 objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[4].x, y = 1, z = DATA.phaseSpots[4].z }
-click("op_transfer"); trPick(red, "2"); tclick("tr_step_h3_p1"); tclick("tr_step_c_m1"); assert(dealProblem():find("over its harvester limit of 3"), "limit: " .. tostring(dealProblem())); tclick("tr_confirm"); assert(TR ~= nil, "refused"); tclick("tr_cancel")
+click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_h3_p1"); tclick("tr_step_c_m1"); assert(dealProblem():find("over its harvester limit of 3"), "limit: " .. tostring(dealProblem())); tclick("tr_confirm"); assert(TR ~= nil, "refused"); tclick("tr_cancel")
 -- a whole deck changes hands, the last card as the remainder
 objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }
 for _, h in ipairs(harvestersOf(A)) do objs[h.obj.guid] = nil end; for _, h in ipairs(harvestersOf(B)) do objs[h.obj.guid] = nil end
-deck({ "1: 1, $80", "1: 1, $80", "1: 1, $80" }, at(A)); click("op_transfer"); trPick(red, "2")
+deck({ "1: 1, $80", "1: 1, $80", "1: 1, $80" }, at(A)); click("op_transfer"); trPick(red, "-1", "tr_pick_1")
 for _ = 1, 3 do tclick("tr_step_h1_p1") end; tclick("tr_step_c_m1"); tclick("tr_confirm")
 eq(#harvestersOf(A), 0, "all three left"); eq(#harvestersOf(B), 3, "all three arrived")
 -- something changes by hand while a deal is on the table
-click("op_transfer"); trPick(red, "2"); tclick("tr_step_g1_p1"); tclick("tr_step_c_m1"); destroyObject(cubesOf(A, DATA.goods[1])[1]); if have(A, 1) > 0 then for _ = 1, have(A, 1) do destroyObject(cubesOf(A, DATA.goods[1])[1]) end end
+click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_p1"); tclick("tr_step_c_m1"); for _ = 1, have(A, 1) do takeGood1_1() end
 assert(dealProblem():find("no longer has the goods"), "noticed"); tclick("tr_confirm"); assert(TR ~= nil, "and refused"); tclick("tr_cancel")
 -- clicks while objects are still settling are ignored
 BUSY = true; local m = counterValue(A.counter); openOperate(1); click("op_harv_1"); eq(have(A, 1), 0, "busy"); BUSY = false
 click("op_close"); eq(OP, nil, "closed"); click("op_buy_1"); refreshPanels()
+-- goods survive a save, and New Game clears them
+for _, k in ipairs({ "plate", "flipPlate", "bankPlate" }) do obj({ guid = DATA[k] }) end
+local kept; JSON.encode = function(x) kept = x; return "x" end
+addGoods(3, 2, 4); onSave(); eq(kept.goods[3][2], 4, "saved")
+local text = {}; for k, v in pairs(kept.goods) do text[tostring(k)] = v end
+JSON.decode = function() return { goods = text } end; GOODS = {}; onLoad("x"); eq(goodsOf(3, 2), 4, "loaded, though JSON made the keys text")
+resetGoods(); eq(goodsOf(3, 2), 0, "cleared"); eq(objs[DATA.companies[3].charter].buttons[3].label, 0, "and shown cleared")
 print("panels ok: order, trade, build, harvest, dividends, market moves, deals, harvesters, undo")

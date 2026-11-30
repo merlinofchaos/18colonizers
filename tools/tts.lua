@@ -293,6 +293,14 @@ function onObjectDrop(color, o)
     end, 2)
     return
   end
+  if o.hasTag("good") then
+    local cube = o.getGUID()
+    Wait.frames(function()
+      local q = getObjectFromGUID(cube)
+      if q ~= nil then storeCube(q) end
+    end, 2)
+    return
+  end
   if not (isPriceToken(o) or o.hasTag("par")) then return end
   local guid = o.getGUID()
   -- wait for the hand to let go, and let a box-selected group land one at a time
@@ -455,7 +463,7 @@ function buildMarketControls()
 end
 
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP })
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS })
 end
 
 function onLoad(saved)
@@ -463,6 +471,10 @@ function onLoad(saved)
     local st = JSON.decode(saved)
     if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
     if st ~= nil then SET_ORS, BROKE = st.setORs, st.broke == true end
+    if st ~= nil and st.goods ~= nil then
+      GOODS = {}
+      for k, v in pairs(st.goods) do GOODS[tonumber(k)] = v end -- JSON turns the keys into text
+    end
     if st ~= nil and st.op ~= nil then -- a save or a rewind with the panel open
       OP = st.op
       Wait.time(function() UI.setAttribute("op", "active", "true") end, 1.5)
@@ -581,6 +593,7 @@ end
 function newGame(n, color)
   math.randomseed(os.time())
   OP, TR = nil, nil
+  resetGoods()
   UI.setAttribute("op", "active", "false")
   UI.setAttribute("tr", "active", "false")
   dealIsland()

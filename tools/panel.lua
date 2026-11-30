@@ -1,8 +1,10 @@
 -- The operating panel and the transfer panel. Included into tools/tts.lua by gen-tts.mjs.
--- The table is the truth: cubes, cards and counters are read where they lie, every time.
+-- The table is the truth: cards, counters and the market's cubes are read where they lie, every time.
+-- The exception is a company's goods, which are counted here and shown on its charter.
 OP = nil       -- { c = company index, sold = total sold for dividend, got = harvested this turn per good, undo = {} }
 TR = nil       -- { a =, b =, n = goods per good, h = harvesters per phase, cash =, ok = {} }; positive: a gives b
 BUSY = false   -- objects take a moment to appear or go; ignore clicks until they have
+GOODS = {}     -- company index -> { count per good }. A charter's goods are numbers, not loose cubes
 DEAD = {}      -- guids of cubes destroyed but perhaps not gone yet
 UI_LAST = {}
 
@@ -49,13 +51,14 @@ function charterPoint(c, lx, lz, up)
   return { f.x + lx * f.cos + lz * f.sin, f.y + up, f.z - lx * f.sin + lz * f.cos }
 end
 
-function cubesOf(c, g)
-  local list = {}
-  for _, o in ipairs(getObjectsWithTag("good")) do
-    if o.getName() == g.name and not DEAD[o.getGUID()] and onCharter(c, o.getPosition()) then list[#list + 1] = o end
-  end
-  table.sort(list, function(a, b) return a.getPosition().y > b.getPosition().y end)
-  return list
+function goodsOf(i, gi)
+  return GOODS[i] ~= nil and GOODS[i][gi] or 0
+end
+
+function addGoods(i, gi, n)
+  if GOODS[i] == nil then GOODS[i] = { 0, 0, 0, 0, 0 } end
+  GOODS[i][gi] = math.max(0, GOODS[i][gi] + n)
+  showGoods(i)
 end
 
 function liveStock(g)
@@ -173,12 +176,6 @@ function addStockCube(g, n)
     g.box.x + (n % 5 - 2) * 0.42, DATA.matY + 0.1 + math.floor(n / 25) * 0.36, g.box.z + (2 - math.floor(n / 5) % 5) * 0.42 } })
 end
 
-local function addCharterCube(c, gi, n)
-  local g = DATA.goods[gi]
-  getObjectFromGUID(g.bag).takeObject({ smooth = false, rotation = { 0, 0, 0 },
-    position = charterPoint(c, g.slotX, g.slotZ + (n % 2 == 0 and 0.21 or -0.21), 0.3 + math.floor(n / 2) * 0.36) })
-end
-
 local function removeCube(list)
   local o = list[1]
   DEAD[o.getGUID()] = true
@@ -190,13 +187,12 @@ function moveCubes(moves)
   local added = {}
   for _, m in ipairs(moves) do
     local g = DATA.goods[m.g]
-    if m.from == "stock" then removeCube(liveStock(g))
-    elseif m.from ~= "supply" then removeCube(cubesOf(company(m.from), g)) end
-    if m.to ~= "supply" then
-      local key = m.g .. ":" .. m.to
-      added[key] = (added[key] or -1) + 1
-      if m.to == "stock" then addStockCube(g, #liveStock(g) + added[key])
-      else addCharterCube(company(m.to), m.g, #cubesOf(company(m.to), g) + added[key]) end
+    if m.from == "stock" then removeCube(liveStock(g)) elseif m.from ~= "supply" then addGoods(m.from, m.g, -1) end
+    if m.to == "stock" then
+      added[m.g] = (added[m.g] or -1) + 1
+      addStockCube(g, #liveStock(g) + added[m.g])
+    elseif m.to ~= "supply" then
+      addGoods(m.to, m.g, 1)
     end
   end
 end
@@ -225,7 +221,7 @@ local function undo()
   if u == nil then return end
   local back = {}
   for _, m in ipairs(u.moves) do
-    if m.to ~= "supply" and m.to ~= "stock" and #cubesOf(company(m.to), DATA.goods[m.g]) == 0 then
+    if m.to ~= "supply" and m.to ~= "stock" and goodsOf(m.to, m.g) == 0 then
       say("Can't undo: the " .. DATA.goods[m.g].name .. " is no longer on the charter.", { 1, 0.7, 0.6 })
       table.insert(OP.undo, u)
       return
@@ -320,7 +316,7 @@ end
 local function missing(recipe)
   local out = {}
   for gi, g in ipairs(DATA.goods) do
-    local short = (recipe[g.id] or 0) - #cubesOf(company(OP.c), g)
+    local short = (recipe[g.id] or 0) - goodsOf(OP.c, gi)
     if short > 0 then out[#out + 1] = short .. " " .. g.name:lower() end
   end
   return out
@@ -346,7 +342,7 @@ function refreshOperate()
   btn("op_next", nextI ~= nil and ("Next: " .. company(nextI).id) or "Next: none", nextI ~= nil and nextI ~= OP.c and not BUSY)
   for gi, g in ipairs(DATA.goods) do
     local i = stepOf(g)
-    local stock, have = #liveStock(g), #cubesOf(c, g)
+    local stock, have = #liveStock(g), goodsOf(OP.c, gi)
     local price = stock > 0 and DATA.pay[i] or DATA.import
     txt("op_g" .. gi, g.name)
     txt("op_s" .. gi, stock)
@@ -402,12 +398,12 @@ function opClick(player, value, id)
     end
   elseif kind == "sell" then
     local price = g.steps[stepOf(g)].price
-    if #cubesOf(c, g) > 0 then act("sells 1 " .. g.name:lower() .. " for $" .. price, { { g = gi, from = OP.c, to = "stock" } }, price) end
+    if goodsOf(OP.c, gi) > 0 then act("sells 1 " .. g.name:lower() .. " for $" .. price, { { g = gi, from = OP.c, to = "stock" } }, price) end
   elseif kind == "harv" then
     act("harvests 1 " .. g.name:lower(), { { g = gi, from = "supply", to = OP.c } }, 0, { g = gi, n = 1 })
   elseif kind == "div" then
     local price = g.steps[stepOf(g)].price
-    if OP.got[gi] > 0 and #cubesOf(c, g) > 0 then
+    if OP.got[gi] > 0 and goodsOf(OP.c, gi) > 0 then
       act("sells 1 " .. g.name:lower() .. " for the dividend, $" .. price, { { g = gi, from = OP.c, to = "stock" } }, 0, { g = gi, n = -1 }, price)
     end
   elseif kind == "build" then
@@ -428,7 +424,6 @@ end
 function openTransfer()
   TR = { a = OP.c, b = nil, n = { 0, 0, 0, 0, 0 }, h = {}, cash = 0, ok = {} }
   for i = 1, #DATA.phaseNumbers do TR.h[i] = 0 end
-  UI.setAttribute("tr_pick", "value", "0")
   UI.setAttribute("tr", "active", "true")
   refreshPanels()
 end
@@ -438,14 +433,18 @@ local function closeTransfer()
   UI.setAttribute("tr", "active", "false")
 end
 
--- A Dropdown reports an index or the option's text, depending on the build. Option 0 is "choose".
+-- the companies a deal can be made with: floated, and not the one operating
+function dealPartners()
+  local list = {}
+  for i, c in ipairs(DATA.companies) do
+    if i ~= TR.a and floated(c) and cellOf(c) ~= nil then list[#list + 1] = i end
+  end
+  return list
+end
+
 function trPick(player, value, id)
   if TR == nil then return end
-  local n = tonumber(value)
-  if n == nil then
-    for i, c in ipairs(DATA.companies) do if c.name == value then n = i end end
-  end
-  TR.b = (n ~= nil and DATA.companies[n] ~= nil and n ~= TR.a) and n or nil
+  TR.b = dealPartners()[tonumber(id:match("^tr_pick_(%d)$"))]
   TR.n, TR.cash, TR.ok = { 0, 0, 0, 0, 0 }, 0, {}
   for i = 1, #DATA.phaseNumbers do TR.h[i] = 0 end
   refreshPanels()
@@ -454,14 +453,14 @@ end
 -- what each side can give of row kind/index
 local function bounds(kind, i)
   local a, b = company(TR.a), company(TR.b)
-  if kind == "g" then return #cubesOf(a, DATA.goods[i]), #cubesOf(b, DATA.goods[i]) end
+  if kind == "g" then return goodsOf(TR.a, i), goodsOf(TR.b, i) end
   if kind == "h" then return countPhase(harvestersOf(a), DATA.phaseNumbers[i]), countPhase(harvestersOf(b), DATA.phaseNumbers[i]) end
   return counterValue(a.counter), counterValue(b.counter)
 end
 
 -- nil if the deal may be made, otherwise why not
 function dealProblem()
-  if TR.b == nil then return "Choose a company." end
+  if TR.b == nil then return #dealPartners() > 0 and "Choose a company." or "No other company has floated." end
   local gives, takes = false, false
   for i, n in ipairs(TR.n) do
     local x, y = bounds("g", i)
@@ -510,6 +509,15 @@ function refreshTransfer()
   local a = company(TR.a)
   local b = TR.b ~= nil and company(TR.b) or nil
   txt("tr_title", a.name .. " deals with" .. (b ~= nil and (" " .. b.name) or "..."))
+  local partners = dealPartners()
+  for k = 1, 7 do
+    local i = partners[k]
+    att("tr_pick_" .. k, "active", i ~= nil and "true" or "false")
+    if i ~= nil then
+      att("tr_pick_" .. k, "text", company(i).id)
+      att("tr_pick_" .. k, "color", i == TR.b and "#c9a227" or "#33506e")
+    end
+  end
   txt("tr_heada", a.id .. " has")
   txt("tr_headb", b ~= nil and (b.id .. " has") or "")
   local function row(id, kind, i, n, show)
@@ -612,6 +620,57 @@ for i = 1, 8 do
   _G["operate" .. i] = function() openOperate(i) end
 end
 
+-- Goods on a charter: five numbers in its goods boxes. Drop a cube on the charter to put it in, click a
+-- number to take one out.
+GOODS_SHOWN = {}
+function showGoods(i)
+  local o = getObjectFromGUID(company(i).charter)
+  if o == nil or GOODS_SHOWN[i] == nil then return end
+  for gi in ipairs(DATA.goods) do
+    local n = goodsOf(i, gi)
+    if GOODS_SHOWN[i][gi] ~= n then
+      GOODS_SHOWN[i][gi] = n
+      o.editButton({ index = gi, label = n, font_color = n > 0 and { 1, 1, 1 } or { 1, 1, 1, 0.35 } })
+    end
+  end
+end
+
+function takeOut(i, gi)
+  if goodsOf(i, gi) == 0 then return end
+  local c, g = company(i), DATA.goods[gi]
+  addGoods(i, gi, -1)
+  getObjectFromGUID(g.bag).takeObject({ smooth = false, position = charterPoint(c, g.slotX, -DATA.charterD / 2 - 0.6, 0.6) })
+  say(c.name .. ": 1 " .. g.name:lower() .. " taken off by hand.")
+end
+
+-- returns true if the dropped cube went onto a charter
+function storeCube(o)
+  for i, c in ipairs(DATA.companies) do
+    if onCharter(c, o.getPosition()) then
+      for gi, g in ipairs(DATA.goods) do
+        if g.name == o.getName() then
+          destroyObject(o)
+          addGoods(i, gi, 1)
+          say(c.name .. ": 1 " .. g.name:lower() .. " put on by hand.")
+          return true
+        end
+      end
+    end
+  end
+  return false
+end
+
+function resetGoods()
+  GOODS = {}
+  for i in ipairs(DATA.companies) do showGoods(i) end
+end
+
+for i = 1, 8 do
+  for gi = 1, 5 do
+    _G["takeGood" .. i .. "_" .. gi] = function() takeOut(i, gi) end
+  end
+end
+
 function buildCharterButtons()
   for i, c in ipairs(DATA.companies) do
     local o = getObjectFromGUID(c.charter)
@@ -623,5 +682,15 @@ function buildCharterButtons()
       position = { 0, 0.15, 1.1 }, rotation = { 0, 0, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
       width = 620, height = 160, font_size = 110, color = { 0.95, 0.9, 0.75 },
     })
+    -- a button's x runs the same way as the charter's art here, and its z the opposite way
+    GOODS_SHOWN[i] = {}
+    for gi, g in ipairs(DATA.goods) do
+      o.createButton({
+        click_function = "takeGood" .. i .. "_" .. gi, function_owner = Global, label = "0", tooltip = g.name .. ": click to take one off",
+        position = { g.slotX / sc.x, 0.15, -(g.slotZ - 0.1) / sc.z }, rotation = { 0, 0, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
+        width = 200, height = 250, font_size = 190, color = g.color, font_color = { 1, 1, 1 },
+      })
+    end
+    showGoods(i)
   end
 end

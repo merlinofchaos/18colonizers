@@ -19,6 +19,7 @@ function getObjectFromGUID(g)
     o.takeObject = function(t) taken[#taken + 1] = { bag = g, pos = t.position } end
     o.clearButtons = function() end
     o.createButton = function() end
+    o.editButton = function() end
     objs[g] = o
   end
   return objs[g]

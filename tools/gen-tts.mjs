@@ -128,7 +128,7 @@ const goodsOut = goods.map((g, i) => {
   const st = onMat(goodsMat, col.stock.fx, col.stock.fy);
   const bx = onMat(goodsMat, col.stock.box.fx, col.stock.box.fy);
   const steps = col.steps.map((s) => { const q = onMat(goodsMat, s.fx, s.fy); return { price: s.price, x: q.x, z: q.z }; });
-  return { id: g.id, name: g.name, steps, slotX: ((676 + 110 * i) / 1200 - 0.5) * CH_W, slotZ: (0.5 - 290 / 800) * CH_D, box: { x: bx.x, z: bx.z, w: col.stock.box.fw * goodsMat.w, d: col.stock.box.fh * goodsMat.d }, bag: b.GUID, marker: m.GUID, start: { x: at.x, z: at.z }, stock: { x: st.x, z: st.z } };
+  return { id: g.id, name: g.name, steps, color: rgb(g.color), slotX: ((676 + 110 * i) / 1200 - 0.5) * CH_W, slotZ: (0.5 - 290 / 800) * CH_D, box: { x: bx.x, z: bx.z, w: col.stock.box.fw * goodsMat.w, d: col.stock.box.fh * goodsMat.d }, bag: b.GUID, marker: m.GUID, start: { x: at.x, z: at.z }, stock: { x: st.x, z: st.z } };
 });
 
 // ---------------------------------------------------------------- cards
