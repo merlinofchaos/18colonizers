@@ -16,9 +16,9 @@ LIMIT = [4,4,4,3,2,2,2]
 BUDGET = [(20,15),(60,25),(220,35)]
 SITE_FEE = (40,60,100)
 
-def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True, pool0=2400, ors=16, first_n=3, priv=False, push=0, g1=1, atk=0.0, noclose=False, reform=False, knows_end=True, diag=None, reach=20, hold="none", track=None, tiles=(4,4,4,4,3), lo=3, hi=12, st0=(4,4,4,4,4), budget=None, leave=0):
+def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True, pool0=2400, ors=16, first_n=3, priv=False, push=0, g1=1, atk=0.0, noclose=False, reform=False, knows_end=True, diag=None, reach=20, hold="none", track=None, tiles=(4,4,4,4,3), lo=3, hi=12, st0=(4,4,4,4,4), budget=None, leave=0, rung0=(2,2,2,2,2), storage=(3,5,7)):
     R=random.Random(seed); H,V,A=mk.island(); gl=[g for g in range(5) for _ in range(tiles[g])]; R.shuffle(gl); G=dict(zip(H,gl))
-    stock=list(st0); BUD=budget or BUDGET; rung=[2]*5; lvl={}; slots=defaultdict(list); cos=[]; pool=pool0; left=list(counts); tier=0; top=0
+    stock=list(st0); BUD=budget or BUDGET; rung=list(rung0); lvl={}; slots=defaultdict(list); cos=[]; pool=pool0; left=list(counts); tier=0; top=0
     first={}; forced=0; PV=[[f,i,None] for f,i in ((20,5),(40,10),(70,15),(110,20),(160,25))] if priv else []; pool-=sum(x[0] for x in PV); aid=0.0; dead=0; tr=defaultdict(float); path=[[] for _ in range(5)]; floats=[]
     phase=lambda: 0 if top<g1 else 1 if top<4 else 2
     coast=[v for v in V if len(V[v])==2]
@@ -50,6 +50,7 @@ def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True,
                     if x[2] is None: pool+=x[1]
                     elif x[2] in cos: x[2]['cash']+=x[1]
             for g in range(5):
+                if o==1: break                       # exports and prices come at the END of an OR: nothing before the first
                 b,c_=BUD[p]; q=min(max(0,stock[g]-leave), b//SELL[rung[g]] if SELL[rung[g]]<=c_ else 0); stock[g]-=q; tr[('exp',p,g)]+=q; old_=rung[g]
                 rung[g]=max(0,min(6,rung[g]+(1 if stock[g]<lo else -1 if stock[g]>hi else 0)))
             for g in range(5):
@@ -172,6 +173,9 @@ def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True,
                     left[k]-=1
                     if k not in first: first[k]=o
                     top=max(top,k); c["h"].append((k,shape)); rust(cos,k)
+                cap=storage[phase()]
+                while sum(c["g"])>cap:
+                    g=max(range(5),key=lambda x:c["g"][x]); c["g"][g]-=1; stock[g]+=1
     if track is not None:
         for g in range(5):
             tr[('turns',g)]+=sum(1 for a,b,c in zip(path[g],path[g][1:],path[g][2:]) if (b-a)*(c-b)<0); tr[('ups',g)]+=sum(b>a for a,b in zip(path[g],path[g][1:])); tr[('downs',g)]+=sum(b<a for a,b in zip(path[g],path[g][1:]))
@@ -192,10 +196,16 @@ def report(label, **kw):
     g=[r[0].get(4,kw.get("ors",20)+1)-r[0][1] for r in rs if 1 in r[0]]
     print(f"{label:38}", " ".join(s), f"| green lasts {st.mean(g):4.1f} ORs | floated {st.mean(len(r[2]) for r in rs):.1f} closed {st.mean(r[5] for r in rs):.1f} | forced {st.mean(r[3] for r in rs):.1f}, players paid ${st.mean(r[4] for r in rs):.0f}")
 if __name__=="__main__":
-    BUDG=[(20,15),(60,20),(150,25)]
-    base=dict(first_n=4,par=80,ors=20,g1=1,atk=.25,priv=True,push=100,counts=(6,4,3,2,3,2,99),reform=True,hold="build",budget=BUDG,tiles=(3,4,5,4,3),st0=(5,)*5)
-    print("opening stock 5, village = meat bread iron, exports 15/20/25. price rises when stock is below lo, falls when above hi")
-    for lo,hi in ((2,6),(3,6),(3,7),(3,8),(4,8)):
-        for par in (80,90):
-            d=defaultdict(float); report(f"rise <{lo}, fall >{hi}, par {par}",track=d,**{**base,"lo":lo,"hi":hi,"par":par}); n=d["n"]
-            print("     price OR2/4/7/10/20: "+" | ".join(" ".join(f"{d[('price',o,g)]/n:3.0f}" for g in range(5)) for o in(2,4,7,10,20))+"  ORs at $35+: "+" ".join(f"{d[('top',g)]/d[('obs',g)]:3.0%}" for g in range(5)))
+    names="brick lumber meat bread iron".split(); TILES=(3,4,5,4,3)
+    B15=[(20,15),(60,20),(150,25)]; B20=[(20,20),(60,20),(150,25)]; B20b=[(40,20),(60,20),(150,25)]; B25=[(25,25),(60,25),(150,25)]
+    base=dict(first_n=4,par=80,ors=20,g1=1,atk=.25,priv=True,push=100,counts=(6,4,3,2,3,2,99),reform=True,hold="build",lo=3,hi=7,tiles=TILES,st0=(5,)*5)
+    flat=(2,2,2,2,2); low=(2,2,1,1,2); rare=(3,2,1,2,3); rare2=(3,2,1,1,3); all15=(1,)*5; steep=(4,2,1,2,4)
+    cases=[("now: all $20, yellow to $15",flat,B15),("all $20, yellow exports 1 at $20",flat,B20),("all $20, yellow exports 2 at $20",flat,B20b),("all $15, yellow to $15",all15,B15),
+      ("meat and bread $15",low,B15),("by rarity: iron brick 25, meat 15",rare,B15),("by rarity, yellow exports 1 at $20",rare,B20),("by rarity, yellow exports 1 at $25",rare,B25),("rarity, bread 15 too",rare2,B15),("steep: iron brick 30, meat 15",steep,B15)]
+    print("goods: "+" ".join(names)+f", tiles {TILES}. 120 games a line\n")
+    for label,r0,B in cases:
+        d=defaultdict(float); report(label,track=d,**{**base,"rung0":r0,"budget":B}); n=d["n"]
+        v=sum(BUY[r0[g]] for g in (2,3,4)); rd=sum(BUY[r0[g]] for g in (0,1))
+        print(f"     opening village ${v}, road ${rd} | yellow exports a game: "+" ".join(f"{d[('exp',0,g)]/n:.1f}" for g in range(5))+" | imported: "+" ".join(f"{d[('imp',g)]/n:.1f}" for g in range(5))+f" | green {sum(d[('exp',1,g)] for g in range(5))/n:.0f}, brown {sum(d[('exp',2,g)] for g in range(5))/n:.0f}")
+        print("     price during OR1/2/3/5/8/14: "+" | ".join(" ".join(f"{d[('price',o,g)]/n:2.0f}" for g in range(5)) for o in(1,2,3,5,8,14))+"   at $35+: "+" ".join(f"{d[('top',g)]/d[('obs',g)]:3.0%}" for g in range(5)))
+    print("\nhow long yellow lasts: first 2 bought at OR (average above, column 2/1+1); ORs of exports it allows are one fewer")

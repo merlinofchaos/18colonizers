@@ -440,6 +440,18 @@ Drift, introduced without the designer deciding. All answered on 2026-11-30:
 | i | not stated | **DECIDED:** all building needs a road connection, except the home | |
 | j | the dividend is sold from the produced goods | **DECIDED:** only goods harvested this turn, to the market or to another company at any price | |
 
+### Starting prices and yellow exports (designer's questions)
+
+`model/game.py`, brought up to date (exports and prices at the end of the OR, storage, current recipes and tiles). 120 games a line.
+
+- **Yellow never exports**, as the designer noticed: 0.0 goods a game at $20 with a $15 ceiling. Prices only rise in yellow, so nothing ever comes down to $15.
+- Starting prices matter for about the first five ORs. By OR 8 every version is at the same prices, because production and building set them.
+- By rarity (iron and brick $25, lumber and bread $20, meat $15) the opening village costs $79 instead of $78, the road $59 instead of $52, and green comes slightly sooner (OR 2.1 against 2.3).
+- All at $15 delays green to OR 3.4. Prices by rarity don't.
+- A yellow ceiling of $20 exports 2.7 goods a game by rarity (5.3 with everything at $20), for about one more import. It's a small change either way: yellow lasts one or two ORs of exports.
+
+PROPOSED: iron and brick $25, lumber and bread $20, meat $15, and a yellow ceiling of $20 with the $20 budget. OPEN.
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.
