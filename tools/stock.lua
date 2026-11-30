@@ -433,6 +433,7 @@ function handleCert(o, from)
   end
 
   if from.kind == "seat" and to.kind == "pool" then
+    if NO_FIRST_SALES and FIRST_SR and roundIndex() == 1 then refuse(o, from, "Nothing may be sold in the first stock round.") return end
     if roundIndex() ~= 1 then -- only a president forced to buy a harvester sells shares now
       local s = NOW ~= nil and presidentSeat(NOW) or nil
       if s ~= from.s or #harvestersOf(company(NOW)) > 0 then refuse(o, from, "Shares are sold in stock rounds, or by a president who must buy a harvester.") return end

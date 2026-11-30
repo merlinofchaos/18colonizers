@@ -95,6 +95,7 @@ end
 spawnObjectData = function(p) Wait.time(function() spawn(p.data) end, 0.35) end -- a spawned object takes time to exist
 assert(load(src))()
 REAL_TURN_PROBLEM = turnProblem; turnProblem = function() return nil end -- these companies needn't buy harvesters; test-harvest.lua checks that
+NO_FIRST_SALES = false -- these tests sell whenever they like; the rule has its own test
 ONE_PURCHASE = false -- and buy as fast as they like; that rule has its own test
 SKIP_AUCTION = true -- most of these tests start at the stock round; the auction has its own below
 local save = decode(assert(io.popen([[node -e 'const s=JSON.parse(require("fs").readFileSync("print/tts/18colonizers.json","utf8"));process.stdout.write(JSON.stringify(s.ObjectStates))']])):read("a"))
@@ -266,6 +267,17 @@ do
   toSR(); buy(1, 2); drag(DATA.companies[1].ipo, seatPoint(3)); cancel(); endRound(); settleTable(); eq(holder(), 3, "a cancelled purchase isn't acting: Blue was last")
   toSR(); sell(1, 3); choose(1); endRound(); settleTable(); eq(holder(), 1, "selling is acting")
   local o = objs[DATA.priority]; o.pos = { x = DATA.seats[2].x, y = 3, z = -14 }; onObjectDrop("Red", o); settleTable(); eq(holder(), 2, "moved by hand: beside Blue's money")
+end
+-- nothing is sold in the first stock round, however the sale is tried; afterwards it is, also when loaded from a save
+do
+  NO_FIRST_SALES = true; newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end; beginTurns()
+  drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); for _ = 1, 4 do buy(1, 1) end; for _ = 1, 2 do buy(1, 2) end; local a = cash(1)
+  for _, try in ipairs({ sell, dump }) do said = {}; try(1, 1); assert(not open(), "asked"); assert(heard("in the first stock round"), "explained"); eq(sh(1, 1), 6, "kept") end
+  local pl = pileAt(home(1, 1)); said = {}; onObjectPickUp("Red", pl); pl.pos = { x = DATA.companies[1].pool.x, y = 3, z = DATA.companies[1].pool.z }; onObjectDrop("Red", pl); settleTable(); assert(heard("in the first stock round"), "nor a pile"); eq(sh(1, 1), 6, "kept"); eq(where(1, "pool"), 0, "nothing in the pool"); eq(cash(1), a, "no money"); everything(); noneLocked()
+  local kept; local oE, oD = JSON.encode, JSON.decode; JSON.encode = function(x) kept = x; return "x" end; onSave(); eq(kept.firstSR, true, "saved"); JSON.decode = function() return { money = kept.money, par = { ["1"] = 80 }, floated = { ["1"] = true }, players = 3, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank, active = kept.active, turn = 1, firstSR = kept.firstSR } end
+  FIRST_SR = false; onLoad("x"); settleTable(); JSON.encode, JSON.decode = oE, oD; sell(1, 1); assert(not open(), "still refused after loading")
+  endRound(); settleTable(); while roundIndex() ~= 1 do endRound(); settleTable() end; sell(1, 1); assert(open(), "the second stock round allows it"); choose(1); eq(where(1, "pool"), 1, "sold")
+  newGame(firstSeats(3)); settleTable(); eq(FIRST_SR, true, "a new game starts over"); NO_FIRST_SALES = false
 end
 -- one purchase a turn; selling is free before and after it; a new turn, or somebody else, may buy
 do

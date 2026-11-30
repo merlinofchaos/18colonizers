@@ -22,7 +22,6 @@ Gaps that were filled without a decision. The game does the left column now.
 
 ## The table must watch these; the game doesn't
 
-- **No selling in the first stock round** (1830).
 - **Where pieces go**: spacing, connection, blocking, one marker a company on a settlement, four in all, one build an OR.
 - **The harvest**: which hexes, each once per company per OR, and the count.
 - Roads and the Builder private use up that OR's build.

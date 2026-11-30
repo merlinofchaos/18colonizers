@@ -6,6 +6,8 @@ TURN = nil              -- the seat whose turn it is
 ACTED = false           -- has that player bought or sold this turn
 BOUGHT = false          -- and have they bought
 ONE_PURCHASE = true     -- a player buys one certificate a turn
+FIRST_SR = false        -- the first stock round, when nothing may be sold
+NO_FIRST_SALES = true
 PASSES = 0              -- consecutive passes in this stock round
 NOW = nil               -- the company operating
 
