@@ -181,7 +181,7 @@ const goodsLayout = goods.map((g, i) => ({
 const SPX = 60;
 for (const [n, c] of SEATS) {
   const w = Math.round(SEAT.w * SPX), h = Math.round(SEAT.d * SPX);
-  shoot(`seat-${n}`, w, h, `<div style="width:${w}px;height:${h}px;background:#4b7386;border:10px solid ${c};color:#fff;font-size:30px;font-weight:700"><div style="position:absolute;left:28px;top:${h * 0.09}px">Companies</div><div style="position:absolute;right:26px;top:${h * 0.09}px">Certificates</div><div style="position:absolute;left:${w * 0.6}px;top:${h * 0.09}px;bottom:20px;border-left:3px dashed #ffffff88"></div></div>`);
+  shoot(`seat-${n}`, w, h, `<div style="width:${w}px;height:${h}px;background:#4b7386;border:10px solid ${c};color:#fff;font-size:30px;font-weight:700"><div style="position:absolute;left:28px;top:${h * 0.09}px">Companies</div><div style="position:absolute;right:26px;top:${h * 0.09}px">Certificates</div><div style="position:absolute;left:${w * 0.548}px;top:${h * 0.09}px;bottom:20px;border-left:3px dashed #ffffff88"></div></div>`);
 }
 shoot("felt", 1024, 1024, `<div style="width:1024px;height:1024px;background:radial-gradient(#4b7386,#2f4c5b)"></div>`);
 

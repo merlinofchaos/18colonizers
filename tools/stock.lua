@@ -166,10 +166,11 @@ function certInfo(o)
   return info
 end
 
--- each company has its own spot in a player's certificate column, so holdings stay sorted
-function certHome(s, ci)
+-- Each company has a row in a player's certificate area: the president's certificate on the left, the ordinary
+-- shares piled on the right, so that either can be picked up and the president can be seen.
+function certHome(s, ci, pres)
   local seat = DATA.seats[s]
-  return { x = seat.x + 0.3 * seat.w, z = seat.z + 0.5 * seat.d - 3 - (ci - 1) * 2.05 }
+  return { x = seat.x + (pres and DATA.presX or DATA.shareX), z = seat.z + 0.5 * seat.d - 3 - (ci - 1) * 2.05 }
 end
 
 -- put a certificate onto the pile at a spot, or start the pile
@@ -199,7 +200,7 @@ end
 function putBack(o, place)
   if place.kind == "seat" then
     local info = certInfo(o)
-    putCert(o, certHome(place.s, info ~= nil and info.c or 1))
+    putCert(o, certHome(place.s, info ~= nil and info.c or 1, info ~= nil and info.pres and info.cards == 1))
   else
     putCert(o, company(place.c)[place.kind])
   end
@@ -276,7 +277,7 @@ end
 function charterSlot(s)
   local seat = DATA.seats[s]
   for k = 0, 5 do
-    local p = { x = seat.x - 0.5 * seat.w + 0.35 + DATA.charterW / 2, z = seat.z + 0.5 * seat.d - 4.2 - k * 4.1 }
+    local p = { x = seat.x - 0.5 * seat.w + 0.15 + DATA.charterW / 2, z = seat.z + 0.5 * seat.d - 4.2 - k * 4.1 }
     if k == 4 then return { x = p.x + 0.4, z = seat.z + 0.5 * seat.d - 6 } end
     local free = true
     for _, c in ipairs(DATA.companies) do
@@ -331,13 +332,13 @@ function swapPresident(ci, p, q)
   local pres = takeCerts(ci, inSeat(DATA.seats[p]), 1, true)
   local two = takeCerts(ci, inSeat(DATA.seats[q]), 2, false)
   if #pres < 1 or #two < 2 then
-    for _, o in ipairs(pres) do putCert(o, certHome(p, ci)) end
+    for _, o in ipairs(pres) do putCert(o, certHome(p, ci, true)) end
     for _, o in ipairs(two) do putCert(o, certHome(q, ci)) end
     broadcastToAll(c.name .. "'s president should become " .. DATA.seats[q].color .. ", but the certificates couldn't be found. Please swap them by hand.", { 1, 0.6, 0.5 })
     return false
   end
   for _, o in ipairs(two) do putCert(o, certHome(p, ci)) end
-  putCert(pres[1], certHome(q, ci))
+  putCert(pres[1], certHome(q, ci, true))
   teleportCharter(ci, charterSlot(q))
   broadcastToAll(DATA.seats[q].color .. " becomes president of " .. c.name .. ".", { 1, 0.95, 0.7 })
   return true
@@ -501,7 +502,7 @@ function sdClick(player, value, id)
     if cash < 2 * op.par.value then return end
     PAR[ci] = op.par.value
     transfer(seat.counter, "bank", 2 * PAR[ci])
-    putCert(o, certHome(p.s, ci))
+    putCert(o, certHome(p.s, ci, true))
     teleportCharter(ci, charterSlot(p.s)) -- first, so the tokens leave from wherever it lands
     local par, price = getObjectFromGUID(c.parToken), getObjectFromGUID(c.token)
     if par ~= nil then
@@ -535,7 +536,7 @@ function sdClick(player, value, id)
     say(seat.color .. " sells " .. p.n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
   elseif p.kind == "dump" then
     local money = marketPrice(ci) * op.n
-    putCert(o, certHome(p.s, ci)) -- back where it was, then exchanged for two shares
+    putCert(o, certHome(p.s, ci, true)) -- back where it was, then exchanged for two shares
     closeAsk()
     whenSettled(ci, function()
       if swapPresident(ci, p.s, p.q) then

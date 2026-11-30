@@ -128,7 +128,7 @@ const goodsOut = goods.map((g, i) => {
 });
 
 // ---------------------------------------------------------------- cards
-const CARD_SCALE = 0.55;
+const CARD_SCALE = 0.55, CERT_SCALE = 0.49; // two certificates fit side by side next to a charter
 const deckDef = (id, face, backImg, unique) => ({ [id]: { FaceURL: url(face), BackURL: url(backImg), NumWidth: 0, NumHeight: 0, BackIsHidden: true, UniqueBack: unique, Type: 0 } });
 const DECKS = {
   certs: { id: 1, s: L.sheets.certs, back: "card-back.png", unique: false },
@@ -139,13 +139,15 @@ let seq = 0;
 function cardOf(deck, index, name, p, tags) {
   const d = DECKS[deck], def = deckDef(d.id, `${d.s.name}.png`, d.back, d.unique);
   def[d.id].NumWidth = d.s.cols; def[d.id].NumHeight = d.s.rows;
-  return make("Card", `card:${deck}:${index}:${seq++}`, p, { name, scale: { x: CARD_SCALE, y: 1, z: CARD_SCALE }, snap: false, tags,
+  const cs = deck === "certs" ? CERT_SCALE : CARD_SCALE;
+  return make("Card", `card:${deck}:${index}:${seq++}`, p, { name, scale: { x: cs, y: 1, z: cs }, snap: false, tags,
     extra: { CardID: d.id * 100 + index, SidewaysCard: false, CustomDeck: def } });
 }
 function pile(k, deck, cards, p) {
   if (cards.length === 1) return put(cardOf(deck, cards[0].i, cards[0].n, p));
   const inside = cards.map((c, j) => cardOf(deck, c.i, c.n, { ...p, y: p.y + j * 0.02 }, deck === "certs" ? ["cert"] : undefined));
-  return put(make("Deck", k, p, { scale: { x: CARD_SCALE, y: 1, z: CARD_SCALE }, snap: deck === "certs", tags: deck === "certs" ? ["cert"] : undefined,
+  const cs = deck === "certs" ? CERT_SCALE : CARD_SCALE;
+  return put(make("Deck", k, p, { scale: { x: cs, y: 1, z: cs }, snap: deck === "certs", tags: deck === "certs" ? ["cert"] : undefined,
     extra: { SidewaysCard: false, DeckIDs: inside.map((c) => c.CardID), CustomDeck: inside[0].CustomDeck, ContainedObjects: inside } }));
 }
 harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Array.from({ length: h.count }, () => ({ i, n: `${h.phase}: ${h.faces.join(" / ")}, $${h.price}` })),
@@ -189,12 +191,16 @@ const plate = put(block("new game plate", { x: 22.2, y: 1.05, z: 4.9 }, { x: 2.6
 // ---------------------------------------------------------------- script and save
 // what New Game leaves alone. Everything else (charters too, though they are locked) is laid out afresh.
 const isFixed = (o) => (o.Locked || o.Name === "HandTrigger") && !o.GMNotes.startsWith("charter:");
+// a player's area, across: a charter, then the president's certificate, then the other shares
+const CERT_W = 2.45 * (CERT_SCALE / CARD_SCALE), GAP = 0.1;
+const PRES_X = -SEAT.w / 2 + 0.15 + CH_W + GAP + CERT_W / 2, SHARE_X = PRES_X + CERT_W + GAP;
+if (SHARE_X + CERT_W / 2 > SEAT.w / 2) throw new Error("certificates don't fit in a player's area");
 const data = {
   plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut, startStock: market.goods.startStock,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
-  goodsMat: guidFor("Resource market"), charterW: CH_W, charterD: CH_D, charterY: 1.12,
+  goodsMat: guidFor("Resource market"), charterW: CH_W, charterD: CH_D, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
   fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
   seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
