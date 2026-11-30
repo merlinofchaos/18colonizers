@@ -13,6 +13,7 @@ A rule belongs if it supports one of these:
 2. Equipment goes obsolete, and a president can be hurt by that.
 3. Goods prices come from what the players produce and consume.
 4. Companies must keep expanding to stay alive.
+5. Players can manipulate the goods market, against each other and for profit. A manipulation should be strong, visible and answerable, never automatic or crippling. Limit how far one goes rather than forbidding it.
 
 ## What the numbers say
 
@@ -490,4 +491,4 @@ Where the discards go decides it: if they leave the game, a company can buy ever
 - **TTS stock round:** by dragging certificates, as in 18Dragon: par, buy, sell and dump each ask first. Money is a ledger in the script with transfers only, and the bank is the remainder. Charters are locked and teleported. New Game restores every piece. PROPOSED and built: a sale drops the price one space for each share (1830); the 60% holding limit and the certificate limit warn but don't refuse. Turn order, passing and the auction are by hand.
 - **TTS auction:** 1830's waterfall auction, run by a panel after New Game, checked against the 18xx engine. Priority afterwards goes by the last outright purchase. Private 5 brings 10% of Tidewater, private 6 Cinder Cape's president's certificate with a par chosen at once. Privates pay by where their card lies, until phase 5. Repository made public; art on gh-pages.
 - **TTS harvesters:** dragged to a charter; phases, rusting, limits, discards, forced purchases (goods, then the president's cash, then other companies' shares, then failure) and restarting failed companies. Privates are dragged to a company from phase 2, for half to twice face, and their effects are buttons. PROPOSED and built: discards leave the game; the harvester limit is checked before rusting, as in 1830; shares may only be traded in operating rounds by a president forced to.
-- **2.5** Storage limit 3 / 5 / 7, excess back to the stock. Buying stays unrestricted; "buy only for this build" was tested and not adopted.
+- **2.5** Storage limit 3 / 5 / 7, excess back to the stock. Buying stays unrestricted; "buy only for this build" is rejected by the designer: it would remove market manipulation, which the game wants.

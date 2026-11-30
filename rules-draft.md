@@ -1,12 +1,10 @@
-# 18Colonizers: rules draft 0.1 (first paper test)
+# 18Colonizers: rules draft 0.2 (first Tabletop Simulator playtest)
 
- Plain text on purpose. No art, no flavor.
-
-**[OPEN]** marks something not decided; the value shown is a placeholder so you can play. **[CHECK]** marks a choice I made to fill a gap that nobody has approved.
+**[OPEN]** marks something not decided; the value shown is a placeholder so you can play. **[CHECK]** marks a choice made to fill a gap that the designer hasn't approved. Both are gathered in `playtest-sheet.md`.
 
 ## 1. Object
 
-The player with the most cash plus share value at game end wins. Companies build settlements on an island, harvest goods with harvesters, and sell them into a shared market.
+The player with the most cash plus shares at their market price at game end wins **[CHECK]** (company treasuries and goods count for nothing). Companies build settlements on an island, harvest goods with harvesters, and sell them into a shared market.
 
 Players: 3 to 5. Test with 4 players. All 8 companies are used at every player count.
 
@@ -16,7 +14,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 - **Goods**: brick, lumber, meat, bread, iron. Tiles on a 19-hex test island **[OPEN]**: meat 5, lumber 4, bread 4, brick 3, iron 3.
 - **Settlements** (generic, no owner) on corners, **roads** (generic, no owner) on edges.
 - **Company markers**, 4 per company. Each company holds nothing on the map but markers.
-- Harvester cards, share certificates, charters, resource market, stock market, private cards, goods tokens.
+- Harvester cards, share certificates, charters, resource market, stock market, private cards. Goods are counted, not pieces.
 
 ## 3. Companies
 
@@ -24,13 +22,15 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 - **Full capitalization**: a company floats when 60% is sold, and takes 10 times par into its treasury.
 - Par values: $60 / $65 / $70 / $75 / $80 / $90 / $100.
 - Markers: 4 per company. One marker per company per settlement.
-- **Harvester limit**: 4 in phases 1 to 3. 3 in phase 4. 2 from phase 5. A company at its limit cannot buy a harvester. Over the limit after a phase change: discard down **[CHECK]** (owner chooses; discards leave the game).
+- **Harvester limit**: 4 in phases 1 to 3. 3 in phase 4. 2 from phase 5. A company at its limit cannot buy a harvester. Over the limit after a phase change: discard down **[CHECK]** (owner chooses; discards leave the game). The limit is checked before the purchase, so a company at its limit can't buy even a harvester that would rust its others **[CHECK]**.
 
 ## 4. Stock round
 
-In turn, a player may sell shares, then buy one share or start (par) one company. Round ends when all pass in succession.
+In turn, a player may sell any number of shares, and buy one share or start (par) one company. Round ends when all pass in succession. Whether selling may follow buying, and whether shares may be sold in the first stock round: **[CHECK]**, 1830 (sell, buy, sell; no selling in the first).
 
-Stock market: 1889's, with a $60 par added and a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Priority deal and pool limits: **[OPEN]**, use 1830's.
+Stock market: 1889's, with a $60 par added and a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
+
+Shares are bought from the IPO at par or from the pool at the market price. Each share sold moves the share price down one space **[CHECK]**.
 
 Players may not sell a company's president certificate so that nobody is president.
 
@@ -63,7 +63,7 @@ B   10  20  30  40y
 Number per set: **1 in yellow, 2 in green, 3 in brown**, fixed when the set starts. At the start of each operating round:
 
 1. **Private income** is paid.
-2. Companies operate in descending share price order.
+2. Companies operate in descending share price order; at the same price, the one further right, then higher, then first to arrive **[CHECK]**.
 
 At the end of each operating round:
 
@@ -112,12 +112,12 @@ One action per company per OR. Pay the goods, buying missing ones at the market 
 
 - **Upgrade** (by anyone connected to it): you may put a free marker in the new slot if you have none there. If you already have one, the slot stays open.
 - **Connection**: along roads from a settlement with your marker. A settlement with no open slot, where you have no marker, blocks: you may end there but not pass through. An empty slot does not block.
-- **Home**: a new company has no network. In its first operating round its build action is its home: a village on any legal edge-of-island corner (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price.
+- **Home**: a new company has no network. In its first operating round its build action is its home: a village on any legal edge-of-island corner, including those touching one hex **[CHECK]** (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price.
 - A marker may be used as soon as it is placed.
 
 ## 7. Harvest
 
-Each harvester X+Y visits up to X of your settlements, all connected to each other (as above), each settlement only once per harvester. It harvests one good from a different unharvested hex at each settlement visited, then up to Y extra goods spread over those settlements as you choose, each from a different hex at that settlement.
+Each harvester X+Y visits up to X of your settlements, all connected to each other (as above), each settlement only once per harvester. It must harvest one good from an unharvested hex at each settlement it visits **[CHECK]**, then up to Y extra goods spread over those settlements as you choose, each from a different hex at that settlement.
 
 - A hex is harvested at most once per company per OR. Different companies may harvest the same hex.
 - **Bonus**: each town visited gives 1 extra good matching one produced there; each city gives 2. Several harvesters visiting the same settlement each collect the bonus, if they each take a hex there.
@@ -139,22 +139,22 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 
 - There is no phase 7. 5s, 6s and 8s never rust.
 - Two-sided cards: choose the side when you buy.
-- Harvesters are bought in order. A company may buy a harvester from another company at any agreed price, as in 1830.
+- Harvesters are bought in order. A company may buy a harvester from another company at any agreed price of at least $1, in its Trade step **[CHECK]** (1830 allows it when buying trains, after the dividend).
 - From phase 2 until phase 5, a company may buy a private company from a player for half to twice face.
 
 ## 9. Forced purchase and bankruptcy
 
-A company with no harvester in step 5 must buy one.
+A company with no harvester in step 5 must buy one, whether or not it has anywhere to use it **[CHECK]**.
 
 1. Spend the treasury. Sell all goods the company holds, to the market only.
-2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). **The company's own shares may not be sold for this.**
-3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and discarded, and it may be parred again later by anyone.
+2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**
+3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and go back to the IPO, its harvesters and privates leave the game **[CHECK]**, and it may be parred again later by anyone. Roads and settlements stay.
 
 Also bankrupt: the company's share price token enters **B** on the stock market.
 
 ## 10. Privates
 
-Auctioned in the first stock round, 1830 order **[OPEN]**. Pay each operating round. All close when phase 5 starts. Names **[OPEN]**.
+Auctioned before the first stock round, by 1830's rules. A player chosen at random starts. Afterwards priority goes to the player after the last to buy a private outright. Pay each operating round. All close when phase 5 starts. Names **[OPEN]**.
 
 | # | Face | Pays | Effect |
 |---|---|---|---|
@@ -167,7 +167,7 @@ Auctioned in the first stock round, 1830 order **[OPEN]**. Pay each operating ro
 
 - Effects 2 to 4 are used by the company that owns the private, in its own turn, so a player must sell it to a company (from green) first.
 - Effects 3 and 4 use the build action of that OR, and only the goods are free. Free roads are placed one after the other, so the second may extend the first. The free upgrade places a marker as usual.
-- Privates 5 and 6 are fixed to particular companies, for easier accounting. Which ones **[OPEN]**, and it doesn't matter, since companies start alike.
+- Privates 5 and 6 are fixed to particular companies, for easier accounting. For now Tidewater (5) and Cinder Cape (6).
 
 ## 11. Market prices
 
@@ -176,13 +176,3 @@ Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 
 ## 12. End of game
 
 When the $12,000 bank breaks, finish the current set of operating rounds. If it breaks in a stock round, play the whole set that follows. A stock market ceiling is not used. Review after playtesting.
-
-## Things to watch in the first test
-
-- Does someone want to be first to start each phase?
-- Do companies fail, and did failing feel fair?
-- Does holding goods beat paying dividends?
-- Are there good corners left for late companies?
-- Did anyone get boxed in during yellow?
-- Did exports and prices stay in a sensible range?
-- How long did it take, in operating rounds and in hours?
