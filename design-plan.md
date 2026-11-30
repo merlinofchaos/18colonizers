@@ -421,6 +421,25 @@ PROPOSED: goods are bought from the market (or imported) only as part of buildin
 
 Where the discards go decides it: if they leave the game, a company can buy everything and throw it away. Storage is the only candidate that also limits a corner made by harvesting (a company keeping 3 of a good each OR has 6 / 12 / 18 after 2 / 4 / 6 ORs without it, 3 / 5 / 7 with it) and the sell-one-keep-the-rest way of withholding. PROPOSED: both, "buy only for this build" and storage 3 / 5 / 7 with discards to the market. OPEN.
 
+### Audit against ideas.md (2026-11-30)
+
+Changed by the designer, so not drift: one build action instead of a road and a settlement; slots instead of owned towns; three levels; whole-machine harvest; exports and prices at the end of the OR; no ports; full cap; no auction of a failed company's assets; the president pays; 1889's pars; goods and recipes; green starting at the 2 / 1+1.
+
+Drift, introduced without the designer deciding. All OPEN:
+
+| | ideas.md | now | introduced when |
+|---|---|---|---|
+| a | phase 3 is 2+1 / **3** | 2+1 only | the roster was rewritten for lower extras |
+| b | phase 5 is **4+1** / 3+2 | 3+2 / **2+3** | the same |
+| c | ends at 4+2 | ends at **4+4** (phase 8) | the same; the phase numbers were then built on it |
+| d | perhaps bankrupt a company that neither produces nor builds | left out | Stage 4 recommendation, never answered |
+| e | perhaps bribe the robber in stock rounds | left out | the same |
+| f | a hex already produced can't produce again "when multiple harvesters run" | read as once per **company** per OR; other companies may harvest it too | proposed as 1.6, never answered |
+| g | not stated | settlements may not be on adjacent corners | assumed for the first geometry |
+| h | a bonus good matches 1 produced | a city's two may match different goods | never asked |
+| i | not stated | upgrading or buying a slot needs a connection by road | proposed as 1.8 and 1.9, never answered |
+| j | the dividend is sold from the produced goods | only goods harvested this turn, not ones held from before | built that way |
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.
