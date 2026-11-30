@@ -221,9 +221,22 @@ do
   local pr = {}; for _, q in ipairs(getObjects()) do if q.name:find("pays $", 1, true) then pr[#pr + 1] = q end end; pr[1].putObject(pr[2])
   spawned = 0; newGame(5, "Red"); settleTable()
   eq(spawned, 18, "15 decks, the lost marker and two privates"); eq(#getObjects(), count, "piece for piece"); eq(objs.town01, nil, "settlement removed")
-  for g, s in pairs(want) do local q = assert(objs[g], "missing " .. g); assert(math.abs(q.pos.x - s.x) + math.abs(q.pos.z - s.z) < 0.01 and q.rot.z == 0, "not home: " .. q.name); eq(q.locked, s.lock, "lock of " .. q.name) end
+  for g, s in pairs(want) do local q = assert(objs[g], "missing " .. g); assert(g == DATA.priority or math.abs(q.pos.x - s.x) + math.abs(q.pos.z - s.z) < 0.01 and q.rot.z == 0, "not home: " .. q.name); eq(q.locked, s.lock, "lock of " .. q.name) end
   for _, g in ipairs(DATA.priceTokens) do eq(objs[g].menu, 3, "menu items don't pile up") end
   everything(); for k = 1, 5 do eq(cash(k), 480, "five players") end
+end
+-- priority: a random player at first, then whoever follows the last to buy or sell, among those playing
+local function holder() local p = objs[DATA.priority].pos; for s, q in ipairs(DATA.seats) do if math.abs(p.x - q.priority.x) + math.abs(p.z - q.priority.z) < 0.01 then return s end end end
+do
+  local seen = {}; for _ = 1, 40 do newGame(3, "Red"); settleTable(); seen[holder()] = true end
+  assert(seen[1] and seen[2] and seen[3] and not seen[4] and not seen[5], "first priority goes to one of the three players")
+  local before = holder(); endRound(); settleTable(); eq(roundIndex(), 2, "OR 1"); eq(holder(), before, "nobody acted: it stays")
+  local function toSR() while roundIndex() ~= 1 do endRound(); settleTable() end end
+  toSR(); drag(DATA.companies[1].ipo, seatPoint(1)); choose(1); endRound(); settleTable(); eq(holder(), 2, "Red acted last: Blue")
+  toSR(); buy(1, 3); endRound(); settleTable(); eq(holder(), 1, "Green acted last of three players: round to Red")
+  toSR(); buy(1, 2); drag(DATA.companies[1].ipo, seatPoint(3)); cancel(); endRound(); settleTable(); eq(holder(), 3, "a cancelled purchase isn't acting: Blue was last")
+  toSR(); sell(1, 3); choose(1); endRound(); settleTable(); eq(holder(), 1, "selling is acting")
+  local o = objs[DATA.priority]; o.pos = { x = DATA.seats[2].x, y = 3, z = -14 }; onObjectDrop("Red", o); settleTable(); eq(holder(), 2, "moved by hand: beside Blue's money")
 end
 -- a reload with a question open lets go of the certificate
 drag(DATA.companies[2].ipo, seatPoint(2)); local o = objs[PEND.o]; assert(o.locked, "held"); onLoad("x"); settleTable(); assert(not o.locked, "released on load")

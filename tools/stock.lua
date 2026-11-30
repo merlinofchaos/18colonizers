@@ -496,6 +496,7 @@ function sdClick(player, value, id)
   end
   local op = p.options[tonumber(id:match("^sd_opt_(%d)$"))]
   if op == nil or op.ok == false then return end
+  LAST_SEAT = p.s
   local c, ci, seat = company(p.ci), p.ci, DATA.seats[p.s]
   local cash = counterValue(seat.counter)
   if p.kind == "par" then
@@ -555,6 +556,33 @@ function sdClick(player, value, id)
   settle(ci)
 end
 
+-- ---------------------------------------------------------------- priority deal
+LAST_SEAT = nil -- the last player to buy or sell this stock round
+
+function givePriority(s)
+  local o = getObjectFromGUID(DATA.priority)
+  if o == nil then return end
+  local at = DATA.seats[s].priority
+  o.setRotation({ 0, 0, 0 })
+  o.setPositionSmooth({ at.x, DATA.cardY + 0.15, at.z }, false, true)
+end
+
+-- dropped in a player's area: beside their money
+function seatPriority(o)
+  for s, seat in ipairs(DATA.seats) do
+    if inSeat(seat)(o.getPosition()) then givePriority(s) end
+  end
+end
+
+-- at the end of a stock round it goes to the player after the last one to buy or sell; if nobody did, it stays
+function passPriority()
+  if LAST_SEAT == nil then return end
+  local s = LAST_SEAT % PLAYERS + 1
+  LAST_SEAT = nil
+  givePriority(s)
+  broadcastToAll(DATA.seats[s].color .. " has priority.", { 1, 0.95, 0.7 })
+end
+
 -- a card leaves a deck before it is picked up, so its place is the deck's
 function onObjectLeaveContainer(container, o)
   if container.type ~= "Deck" or not o.hasTag("cert") then return end
@@ -583,7 +611,7 @@ function resetTable(done)
     if not keep[o.getGUID()] and o.type ~= "Hand" then destroyObject(o) end
   end
   STACKS, RANK, NEXT_RANK = {}, {}, 1
-  ORIGIN, PAR, FLOATED, HELD, PEND, XFER, OP, TR = {}, {}, {}, {}, nil, nil, nil, nil
+  ORIGIN, PAR, FLOATED, HELD, PEND, XFER, OP, TR, LAST_SEAT = {}, {}, {}, {}, nil, nil, nil, nil, nil
   for _, id in ipairs({ "op", "tr", "sd", "mp" }) do UI.setAttribute(id, "active", "false") end
   for _, s in ipairs(START) do
     local o = keep[s.guid]

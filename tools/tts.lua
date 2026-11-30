@@ -288,6 +288,10 @@ function onObjectDrop(color, o)
     end, 2)
     return
   end
+  if o.hasTag("priority") then
+    Wait.frames(function() seatPriority(o) end, 2)
+    return
+  end
   if not (isPriceToken(o) or o.hasTag("par")) then return end
   local guid = o.getGUID()
   -- wait for the hand to let go, and let a box-selected group land one at a time
@@ -401,6 +405,7 @@ function endRound()
   if from == 1 then
     SET_ORS = phaseORs()
     moveUpSoldOut()
+    passPriority()
   end
   if from > 1 then
     turnAllStacks()
@@ -456,17 +461,18 @@ end
 
 function onSave()
   return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK,
-    money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS })
+    money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT })
 end
 
 function onLoad(saved)
+  math.randomseed(os.time()) -- once: seeding again within the same second deals the same island
   if saved ~= nil and saved ~= "" then
     local st = JSON.decode(saved)
     if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
     if st ~= nil then SET_ORS, BROKE = st.setORs, st.broke == true end
     if st ~= nil and st.stock ~= nil then STOCK = st.stock end
     if st ~= nil and st.money ~= nil then
-      MONEY, PLAYERS = st.money, st.players or 4
+      MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
       for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end
       for k, v in pairs(st.floated or {}) do FLOATED[tonumber(k)] = v end
     end
@@ -578,7 +584,6 @@ function resetMoney(n)
 end
 
 function newGame(n, color)
-  math.randomseed(os.time())
   broadcastToAll("Setting up a new game...", { 1, 1, 1 })
   local began = Time.time
   resetTable(function()
@@ -593,6 +598,9 @@ function newGame(n, color)
     buildCharterButtons()
     buildStockButtons()
     buildMoneyButtons()
+    local first = math.random(n)
+    givePriority(first)
+    broadcastToAll(DATA.seats[first].color .. " has priority.", { 1, 0.95, 0.7 })
     broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
       .. DATA.certLimit[tostring(n)] .. ". Ready in " .. string.format("%.1f", Time.time - began) .. " seconds.", { 1, 1, 1 })
   end)

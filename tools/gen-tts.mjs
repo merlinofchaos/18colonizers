@@ -186,6 +186,8 @@ const flipPlate = put(block("flip plate", { x: flipAt.x, y: MAT_Y + 0.03, z: fli
 const bankPlate = put(block("bank plate", { x: 18.2, y: 1.05, z: 4.9 }, { x: 2.4, y: 0.1, z: 1.4 }, { name: "Bank", color: { r: 0.1, g: 0.1, b: 0.1 }, locked: true }));
 const roundMarker = put(block("round marker", { x: roundSpots[0].x, y: 1.25, z: roundSpots[0].z }, { x: 0.5, y: 0.3, z: 0.5 }, { name: "Round", color: { r: 0.8, g: 0.2, b: 0.15 }, tags: ["round"] }));
 const phaseMarker = put(block("phase marker", { x: phaseSpots[0].x, y: 1.25, z: phaseSpots[0].z }, { x: 0.36, y: 0.3, z: 0.36 }, { name: "Phase", color: { r: 0.1, g: 0.1, b: 0.1 }, tags: ["phase"] }));
+const prioritySpots = seatMats.map((m) => ({ x: m.x - 3.6, z: m.z + SEAT.d / 2 - 0.95 })); // beside the player's money
+const priority = put(model("priority", "train.obj", "blank.png", { x: prioritySpots[0].x, y: 1.35, z: prioritySpots[0].z }, 1, { name: "Priority deal", color: { r: 0.12, g: 0.12, b: 0.14 }, tags: ["priority"] }));
 const plate = put(block("new game plate", { x: 22.2, y: 1.05, z: 4.9 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
 
 // ---------------------------------------------------------------- script and save
@@ -199,10 +201,10 @@ const data = {
   plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut, startStock: market.goods.startStock,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
+  bank: market.bank, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
   goodsMat: guidFor("Resource market"), charterW: CH_W, charterD: CH_D, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
   fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
-  seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
+  seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, priority: prioritySpots[i], plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
   phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit),
   companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parToken: parTokens[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
@@ -214,7 +216,7 @@ const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readF
     return `{ guid = "${o.GUID}", deck = ${o.Name === "Deck"}, lock = ${o.Locked}, x = ${t.posX}, y = ${t.posY}, z = ${t.posZ}, ry = ${t.rotY}, json = [==[${JSON.stringify(o)}]==] },`;
   }).join("\n") + "\n}\n").replace("{{DATA}}", () => JSON.stringify(data));
 const xml = panelXml(goods, companies, harvesters);
-const tags = ["site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert"];
+const tags = ["site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert", "priority"];
 const save = {
   SaveName: "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
   Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: xml,
