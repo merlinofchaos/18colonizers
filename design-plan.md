@@ -378,6 +378,16 @@ Companies (PROPOSED, made up, colony themed, name doesn't rely on color):
 | Ravensport Charter | black | raven |
 | Lantern Point Company | white | lantern |
 
+### The opening corner (designer)
+
+`model/corner.py`. The first company to operate can buy out iron, bread and meat before anyone else builds a village. Four companies, 5 of each good, pay $26, import $60:
+
+- It costs $312 for 12 goods beyond its own village. Every other company then pays $180 for its village instead of $78.
+- It is nearly free of risk. An empty market raises prices every OR, so the hoard resells at a profit from OR 3 ($48), $108 at OR 4 and $168 at OR 5. Sold straight to the others in deals at $50, it makes $216 in OR 1.
+- The cause is that any quantity can be bought at one price, while the only alternative costs more than twice as much.
+
+Options compared: a limit of 2 of each good bought from the market per company per OR (nobody is shut out by one hoarder; PROPOSED, with 6 of each at the start); a limit of 3 (the fourth company is shut out); import at $10 over the current price (village $108, corner weakened, scarcity weakened for good); a price step for each purchase (the corner costs $513, rivals still pay $180). OPEN.
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.
