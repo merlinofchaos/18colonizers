@@ -89,12 +89,16 @@ for (const e of edges) { const s = spot(e); snap({ x: s.x, y: TOP, z: s.z }, "ro
 const mat = (k, img, x, z, d, size) => { put(tile(k, img, { x, y: 1, z }, d, { locked: true, name: k })); return { k, x, z, d, w: (d * size.w) / size.h, y: MAT_Y }; };
 const stockMat = mat("Stock market", "stock.png", -8.4, 18.0, 15.4, L.stock);
 const goodsMat = mat("Resource market", "goods.png", 15.5, 16.6, 14.5, L.goods);
-for (const c of L.stock.cells) snap(onMat(stockMat, c.fx, c.fy), "price");
+// no snap points on the price cells: the script seats and stacks market tokens itself
+const cellSpots = L.stock.cells.map((c) => { const p = onMat(stockMat, c.fx, c.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4), value: c.value, bankrupt: !!c.bankrupt }; });
+const TOKEN_H = 0.1;
 const roundSpots = L.stock.rounds.map((r) => onMat(stockMat, r.fx, r.fy));
 const phaseSpots = L.stock.phases.map((p) => onMat(stockMat, p.fx, p.fy));
 roundSpots.forEach((p) => snap(p, "round"));
 phaseSpots.forEach((p) => snap(p, "phase"));
-for (const par of L.stock.pars) for (const s of par.spots) snap(onMat(stockMat, s.fx, s.fy), "par");
+// no snap points on the par chart either: the script seats tokens in its places
+const at2 = (f) => { const p = onMat(stockMat, f.fx, f.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4) }; };
+const parBoxes = L.stock.pars.map((p) => ({ value: p.value, ...at2(p.box), w: p.box.fw * stockMat.w, d: p.box.fh * stockMat.d, spots: p.spots.map(at2) }));
 const ipoSpots = L.stock.ipo.map((s) => onMat(stockMat, s.fx, s.fy));
 ipoSpots.forEach((p) => snap(p, "cert", 180));
 L.stock.pool.forEach((s) => snap(onMat(stockMat, s.fx, s.fy), "cert", 180));
@@ -148,7 +152,7 @@ harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Arr
 privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: 10.4 + (i % 4) * 3.6, y: 1.2, z: 7.8 - Math.floor(i / 4) * 2.6 })));
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
-const companyCounters = [];
+const companyCounters = [], priceTokens = [];
 const CH_D = 3.6, CH_W = (CH_D * L.charter.w) / L.charter.h;
 // Unstarted companies wait on a shelf behind the table. The charter is sticky: dragging it carries its
 // markers and treasury along to a player's area.
@@ -165,8 +169,8 @@ companies.forEach((c, i) => {
   }
   const cash = onMat(charter, 0.25, 0.4);
   companyCounters.push(counter(`treasury:${c.id}`, 0, { x: cash.x, y: 1.15, z: cash.z }, `${c.name} treasury`, rgb(c.color), 0.5));
-  const tok = (kind, name, fx) => { const p = onMat(charter, fx, 0.68); put(model(`${kind}:${c.id}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: 0.1, z: 0.5 }, { name: `${c.name} ${name}`, tags: [kind] })); };
-  tok("price", "share price (stock market)", 0.1);
+  const tok = (kind, name, fx) => { const p = onMat(charter, fx, 0.68); const flips = kind === "price"; return put(model(`${kind}:${c.id}`, flips ? "token.obj" : "disc.obj", `${flips ? "token" : "par"}-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} ${name}`, tags: [kind] })); };
+  priceTokens.push(tok("price", "share price (stock market)", 0.1).GUID);
   tok("par", "par (par chart)", 0.23);
   // certificates: the IPO column on the stock market
   pile(`deck:certs:${c.id}`, "certs", [...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` })), { i: 2 * i, n: `${c.name} 20% president` }],
@@ -177,6 +181,8 @@ companies.forEach((c, i) => {
 const playerCounters = SEATS.map(([n, c], i) => counter(`cash:${n}`, 0, { x: seatMats[i].x, y: 1.15, z: seatMats[i].z + SEAT.d / 2 - 1 }, `${n} player's cash`, rgb(c), 0.7));
 SEATS.forEach(([n, c], i) => put(make("HandTrigger", `hand:${n}`, { x: seatMats[i].x, y: 2.5, z: -30 }, { rotY: 0, locked: true, color: { ...rgb(c), a: 0 }, scale: { x: 4, y: 3, z: 4 }, extra: { FogColor: n } })));
 // a TTS counter shows four digits, and the bank needs five; the script works it out from everyone else's money
+const flipAt = onMat(stockMat, 0.43, 0.034);
+const flipPlate = put(block("flip plate", { x: flipAt.x, y: MAT_Y + 0.03, z: flipAt.z }, { x: 5, y: 0.06, z: 0.7 }, { name: "End of OR", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
 const bankPlate = put(block("bank plate", { x: 18.2, y: 1.05, z: 4.9 }, { x: 2.4, y: 0.1, z: 1.4 }, { name: "Bank", color: { r: 0.1, g: 0.1, b: 0.1 }, locked: true }));
 const roundMarker = put(block("round marker", { x: roundSpots[0].x, y: 1.25, z: roundSpots[0].z }, { x: 0.5, y: 0.3, z: 0.5 }, { name: "Round", color: { r: 0.8, g: 0.2, b: 0.15 }, tags: ["round"] }));
 const phaseMarker = put(block("phase marker", { x: phaseSpots[0].x, y: 1.25, z: phaseSpots[0].z }, { x: 0.36, y: 0.3, z: 0.36 }, { name: "Phase", color: { r: 0.1, g: 0.1, b: 0.1 }, tags: ["phase"] }));
@@ -187,7 +193,7 @@ const data = {
   plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut, startStock: market.goods.startStock,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID,
+  bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundStart: roundSpots[0], phaseMarker: phaseMarker.GUID, phaseStart: phaseSpots[0],
 };
 const lua = readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8").replace("{{DATA}}", () => JSON.stringify(data));
@@ -237,6 +243,10 @@ for (const [k, d] of Object.entries(SITE)) {
   const r = (SITE_BASE + (d - SITE_BASE) * (ROAD.h / SITE_H)) / 2;
   if (ROAD.len / 2 + r > EDGE / 2) problems.push(`road runs into a ${k}: ${(ROAD.len / 2 + r).toFixed(2)} > ${EDGE / 2}`);
 }
+for (const b of parBoxes) b.spots.forEach((s, i) => {
+  if (Math.abs(s.x - b.x) > b.w / 2 - 0.25 || Math.abs(s.z - b.z) > b.d / 2 - 0.25) problems.push(`par ${b.value}: a token would hang over the box edge`);
+  if (b.spots.slice(i + 1).some((q) => Math.hypot(q.x - s.x, q.z - s.z) < 0.5)) problems.push(`par ${b.value}: tokens overlap`);
+});
 ipoSpots.forEach((p, i) => { if (i && ipoSpots[i - 1].z - p.z < CARD_D + 0.1) problems.push("IPO certificates overlap"); });
 if (problems.length) { console.error(`NOT WRITTEN. ${problems.length} problem(s):\n  ${problems.slice(0, 25).join("\n  ")}`); process.exit(1); }
 
