@@ -386,7 +386,25 @@ Companies (PROPOSED, made up, colony themed, name doesn't rely on color):
 - It is nearly free of risk. An empty market raises prices every OR, so the hoard resells at a profit from OR 3 ($48), $108 at OR 4 and $168 at OR 5. Sold straight to the others in deals at $50, it makes $216 in OR 1.
 - The cause is that any quantity can be bought at one price, while the only alternative costs more than twice as much.
 
-Options compared: a limit of 2 of each good bought from the market per company per OR (nobody is shut out by one hoarder; PROPOSED, with 6 of each at the start); a limit of 3 (the fourth company is shut out); import at $10 over the current price (village $108, corner weakened, scarcity weakened for good); a price step for each purchase (the corner costs $513, rivals still pay $180). OPEN.
+`model/corner2.py` puts every candidate through the same attacks (opening, roads the next OR, one player with the first two companies, a late company). Extra cost to each other company in OR 1 / OR 2, and with one player running the first two:
+
+| Rule | one company | two companies | hoard after OR 2 |
+|---|---|---|---|
+| today | 102 / 68 | 102 / 68 | 20 goods |
+| limit 2 a good, 5 in stock | 0 / 45 | 51 / 68 | 9 |
+| limit 2, 6 in stock | 0 / 23 | 0 / 68 | 12 |
+| **buy only what you build with now** | 0 / 0 | 0 / 0 | 0 |
+| build, plus 1 other good | 0 / 0 | 17 / 17 | 2 |
+| market refilled to 1 or 2 after each turn | 0 / 14 | 0 / 14 | 25 to 30, at a profit |
+| import at price + $10 | 30 / 34 | 30 / 34 | 20 |
+| price climbs with each purchase | 61 / 41 | 51 / 34 | 20, at a loss |
+| hold at most 6 goods | 45 / 0 | 102 / 17 | 6 |
+| $5 a good held each OR | 102 / 68 | 102 / 68 | 20 |
+| 8 in stock | 102 / 45 | 102 / 68 | 33 |
+| free or flat-price home village | 0 / 68 | 0 / 68 | 23 |
+| OR 1 in reverse order | 0 / 68 | 0 / 68 | 11 |
+
+PROPOSED: goods are bought from the market (or imported) only as part of building, for that build. Selling, holding what was harvested, and deals between companies are unchanged. The earlier recommendation (limit 2, 6 in stock) is withdrawn: it fixes OR 1 but not OR 2. OPEN.
 
 ## Decision log
 
