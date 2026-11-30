@@ -472,7 +472,7 @@ end
 function onSave()
   return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
-    active = ACTIVE, turn = TURN, acted = ACTED, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
+    active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
 end
 
 function onLoad(saved)
@@ -486,6 +486,7 @@ function onLoad(saved)
       MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
       AUC, NAMES = st.auction, st.names or {}
       if AUC ~= nil then Wait.time(function() UI.setAttribute("au", "active", "true"); refreshAuction() end, 1.7) end
+      BOUGHT = st.bought == true
       ACTIVE, TURN, ACTED, PASSES, NOW = st.active or firstSeats(PLAYERS), st.turn, st.acted == true, st.passes or 0, st.now
       Wait.time(function() refreshNames(); decideTurns(); syncTurns(); showTurn() end, 1.6)
       for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end

@@ -4,6 +4,8 @@
 ACTIVE = { 1, 2, 3, 4 } -- the seats playing, in order round the table
 TURN = nil              -- the seat whose turn it is
 ACTED = false           -- has that player bought or sold this turn
+BOUGHT = false          -- and have they bought
+ONE_PURCHASE = true     -- a player buys one certificate a turn
 PASSES = 0              -- consecutive passes in this stock round
 NOW = nil               -- the company operating
 
@@ -145,7 +147,7 @@ function checkTurns(tries)
 end
 
 function setTurn(s)
-  TURN, ACTED = s, false
+  TURN, ACTED, BOUGHT = s, false, false
   syncTurns()
   showTurn()
 end

@@ -396,7 +396,7 @@ function refreshOperate()
     local b = DATA.cells[marketMove(from, marketSteps(OP.sold, cell.value))]
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
   end
-  btn("op_transfer", "Deal with company", not over and not BUSY)
+  btn("op_transfer", OP.paid and "Buy from company" or "Deal with company", (OP.paid or not over) and not BUSY)
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
     or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move))
   btn("op_pay", OP.sold > 0 and ("Pay $" .. OP.sold) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
@@ -416,11 +416,11 @@ function opClick(player, value, id)
   if kind == "undo" then undo() return end
   if kind == "pay" then if not OP.paid then payDividend() end return end
   if kind == "transfer" then
-    if not tradingOver() then openTransfer() end
+    if OP.paid or not tradingOver() then openTransfer() end
     return
   end
   local over = tradingOver()
-  if over and (kind == "buy" or kind == "build" or kind == "slot" or kind == "transfer") then return end
+  if over and (kind == "buy" or kind == "build" or kind == "slot") then return end
   if OP.paid and (kind == "harv" or kind == "div") then return end
   if kind == "sell" and over then -- after the dividend, only what it may not keep, and for nothing
     if OP.paid and goodsTotal(OP.c) > storageNow() and goodsOf(OP.c, gi) > 0 then
@@ -498,8 +498,11 @@ end
 -- what each side can give of row kind/index
 local function bounds(kind, i)
   local a, b = company(TR.a), company(TR.b)
+  -- goods change hands before harvesting; harvesters after the dividend, and only to the company operating
+  if kind == "g" and tradingOver() then return 0, 0 end
+  if kind == "h" and not OP.paid then return 0, 0 end
   if kind == "g" then return goodsOf(TR.a, i), goodsOf(TR.b, i) end
-  if kind == "h" then return countPhase(harvestersOf(a), DATA.phaseNumbers[i]), countPhase(harvestersOf(b), DATA.phaseNumbers[i]) end
+  if kind == "h" then return 0, countPhase(harvestersOf(b), DATA.phaseNumbers[i]) end
   return counterValue(a.counter), counterValue(b.counter)
 end
 
@@ -524,7 +527,6 @@ function dealProblem()
   if gives and not takes and TR.cash > -1 then return company(TR.b).name .. " must pay at least $1." end
   if takes and not gives and TR.cash < 1 then return company(TR.a).name .. " must pay at least $1." end
   local limit = DATA.phaseLimits[phaseNow()]
-  if netH > 0 and #harvestersOf(company(TR.b)) + netH > limit then return company(TR.b).name .. " would be over its harvester limit of " .. limit .. "." end
   if netH < 0 and #harvestersOf(company(TR.a)) - netH > limit then return company(TR.a).name .. " would be over its harvester limit of " .. limit .. "." end
   return nil
 end
@@ -574,7 +576,7 @@ function refreshTransfer()
     local m = (kind == "c" and "$" or "") .. math.abs(n)
     txt("tr_n_" .. id, n == 0 and (kind == "c" and "Cash: -" or "-") or kind == "c" and (n > 0 and "Cash: gives " or "Cash: takes ") .. m or n > 0 and ("gives " .. m) or ("takes " .. m))
   end
-  for i in ipairs(DATA.goods) do row("g" .. i, "g", i, TR.n[i], b ~= nil) end
+  for i in ipairs(DATA.goods) do row("g" .. i, "g", i, TR.n[i], b ~= nil and not tradingOver()) end
   for i in ipairs(DATA.phaseNumbers) do
     local show = false
     if b ~= nil then local x, y = bounds("h", i); show = x + y > 0 end

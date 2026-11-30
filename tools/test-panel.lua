@@ -150,7 +150,7 @@ eq(marketMove(cell(0, 0), -1), cell(1, 0), "left edge goes down"); assert(DATA.c
 openOperate(2); click("op_pay", blue); eq(stackOf(B.token), tostring(cell(1, 2)), "paying nothing moves left"); eq(nextToOperate(), nil, "everyone has operated")
 
 -- the order of a turn: after harvesting, no trading, building or dealing; after paying, no harvesting
-eq(ui["op_buy_1.interactable"], "false", "paid: no buying"); local n, k = counterValue(B.counter), have(B, 1); click("op_buy_1"); eq(counterValue(B.counter), n, "refused"); click("op_harv_1"); eq(have(B, 1), k, "no harvesting either"); click("op_transfer"); eq(TR, nil, "nor deals")
+eq(ui["op_buy_1.interactable"], "false", "paid: no buying"); local n, k = counterValue(B.counter), have(B, 1); click("op_buy_1"); eq(counterValue(B.counter), n, "refused"); click("op_harv_1"); eq(have(B, 1), k, "no harvesting either"); click("op_transfer"); assert(TR ~= nil, "but it may buy a harvester from another company"); TR = nil
 setFace(objs[B.token], false); OPS = {}; openOperate(2); addGoods(2, 1, 2); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "trading comes first"); click("op_harv_2"); eq(ui["op_sell_1.interactable"], "false", "harvested: trading is over"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "refused"); click("op_buy_3"); eq(have(B, 3), 0, "no buying"); click("op_transfer"); eq(TR, nil, "no deals"); click("op_slot_village"); eq(counterValue(B.counter), n + 20, "no slots"); addGoods(2, 1, 1); addGoods(2, 2, 1); click("op_build_road"); eq(have(B, 1), 2, "no building"); addGoods(2, 1, -1); addGoods(2, 2, -1)
 click("op_close"); openOperate(2); eq(OP.got[2], 1, "closing and opening the panel forgets nothing"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "nor lets trading start again"); click("op_undo"); eq(OP.harvested, 0, "the harvest undone"); click("op_sell_1"); eq(counterValue(B.counter), n + 40, "so trading is open again"); click("op_undo"); click("op_undo"); eq(counterValue(B.counter), n, "all undone"); addGoods(2, 1, -have(B, 1))
 -- storage: what can't be kept goes back to the market for nothing, and only that
@@ -184,21 +184,22 @@ click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_p1"); t
 seated = { "Red" }; click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_c_p10"); tclick("tr_confirm"); eq(TR, nil, "absent president needn't confirm"); eq(have(B, 1), 1, "goods taken back")
 -- goods for goods needs no cash
 click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_g2_p1"); eq(dealProblem(), nil, "a swap"); tclick("tr_cancel"); eq(TR, nil, "cancelled"); eq(have(B, 1), 1, "and nothing moved")
--- harvesters, loose and inside a deck, and the limit
+-- harvesters: only to the company operating, only after its dividend; loose and inside a deck, and the limit
 local function at(c) local p = charterPoint(c, DATA.harvX, DATA.harvZ, 0.3); return { x = p[1], z = p[3] } end
-obj({ type = "Card", name = "2: 2 / 1+1, $150", pos = { x = at(A).x, y = 2, z = at(A).z } })
-local hd = deck({ "1: 1, $80", "1: 1, $80", "3: 2+1, $250" }, at(A))
-eq(#harvestersOf(A), 4, "harvesters counted, loose and in a deck"); eq(#harvestersOf(B), 0, "none on the other charter")
-click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_h1_p1"); tclick("tr_step_h1_p1"); tclick("tr_step_h1_p1"); eq(TR.h[1], 2, "only the two 1s"); tclick("tr_step_h2_p1"); tclick("tr_step_c_m1"); eq(dealProblem(), nil, "harvesters for $1")
-tclick("tr_confirm"); eq(#harvestersOf(A), 1, "three left A"); eq(#harvestersOf(B), 3, "three reached B"); eq(harvestersOf(A)[1].phase, 3, "the 3 stayed")
-objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[4].x, y = 1, z = DATA.phaseSpots[4].z }
-click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_h3_p1"); tclick("tr_step_c_m1"); assert(dealProblem():find("over its harvester limit of 3"), "limit: " .. tostring(dealProblem())); tclick("tr_confirm"); assert(TR ~= nil, "refused"); tclick("tr_cancel")
--- a whole deck changes hands, the last card as the remainder
+local function deal(paid) OPS = {}; setFace(objs[A.token], paid); openOperate(1); TR = nil; click("op_transfer"); trPick(red, "-1", "tr_pick_1") end
+obj({ type = "Card", name = "2: 2 / 1+1, $150", pos = { x = at(B).x, y = 2, z = at(B).z } })
+deck({ "1: 1, $80", "1: 1, $80", "3: 2+1, $250" }, at(B)); obj({ type = "Card", name = "1: 1, $80", pos = { x = at(A).x, y = 2, z = at(A).z } })
+eq(#harvestersOf(B), 4, "counted, loose and in a deck"); eq(#harvestersOf(A), 1, "and A's one"); setCounter(A.counter, 300)
+deal(false); tclick("tr_step_h1_m1"); eq(TR.h[1], 0, "not before the dividend"); eq(ui["tr_row_h1.active"], "false", "not even shown"); tclick("tr_cancel")
+deal(true); addGoods(1, 1, 1); tclick("tr_step_g1_p1"); eq(TR.n[1], 0, "no goods after it"); eq(ui["tr_row_g1.active"], "false", "nor shown"); eq(ui["tr_row_h1.active"], "true", "harvesters are"); tclick("tr_step_h1_p1"); eq(TR.h[1], 0, "it can't sell its own"); for _ = 1, 3 do tclick("tr_step_h1_m1") end; eq(TR.h[1], -2, "only the two B has")
+assert(dealProblem():find("must pay at least"), "not for nothing"); tclick("tr_step_c_p1"); eq(dealProblem(), nil, "for $1"); tclick("tr_confirm"); eq(#harvestersOf(A), 3, "bought two"); eq(#harvestersOf(B), 2, "B has two left"); local left = {}; for _, h in ipairs(harvestersOf(B)) do left[#left + 1] = h.phase end; table.sort(left); eq(table.concat(left, ","), "2,3", "the right ones")
+objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[4].x, y = 1, z = DATA.phaseSpots[4].z }; deal(true); tclick("tr_step_h3_m1"); tclick("tr_step_c_p1"); assert(dealProblem():find("over its harvester limit of 3"), "limit: " .. tostring(dealProblem())); tclick("tr_confirm"); assert(TR ~= nil, "refused"); tclick("tr_cancel")
 objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }
-for _, h in ipairs(harvestersOf(A)) do objs[h.obj.guid] = nil end; for _, h in ipairs(harvestersOf(B)) do objs[h.obj.guid] = nil end
-deck({ "1: 1, $80", "1: 1, $80", "1: 1, $80" }, at(A)); click("op_transfer"); trPick(red, "-1", "tr_pick_1")
-for _ = 1, 3 do tclick("tr_step_h1_p1") end; tclick("tr_step_c_m1"); tclick("tr_confirm")
-eq(#harvestersOf(A), 0, "all three left"); eq(#harvestersOf(B), 3, "all three arrived")
+-- a whole deck changes hands, the last card as the remainder
+for _, c in ipairs({ A, B }) do for _, h in ipairs(harvestersOf(c)) do objs[h.obj.guid] = nil end end
+deck({ "1: 1, $80", "1: 1, $80", "1: 1, $80" }, at(B)); deal(true)
+for _ = 1, 3 do tclick("tr_step_h1_m1") end; tclick("tr_step_c_p1"); tclick("tr_confirm")
+eq(#harvestersOf(B), 0, "all three left"); eq(#harvestersOf(A), 3, "all three arrived"); deal(false); tclick("tr_cancel")
 -- something changes by hand while a deal is on the table
 click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_p1"); tclick("tr_step_c_m1"); for _ = 1, have(A, 1) do goodsClick1_1(nil, "Red", true) end
 assert(dealProblem():find("no longer has the goods"), "noticed"); tclick("tr_confirm"); assert(TR ~= nil, "and refused"); tclick("tr_cancel")

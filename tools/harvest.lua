@@ -262,8 +262,10 @@ function handleHarvester(o, from)
   if sale ~= i then no(o, from, "Harvesters are bought in order: the " .. table.concat(DATA.harvesters[sale].faces, " / ") .. " comes first.") return end
   local n = #harvestersOf(c)
   if n >= DATA.phaseLimits[phaseNow()] then no(o, from, c.name .. " is at its limit of " .. DATA.phaseLimits[phaseNow()] .. ".") return end
-  if NOW ~= nil and NOW ~= ci and roundIndex() ~= 1 then broadcastToAll("It is " .. company(NOW).name .. "'s turn.", { 1, 0.8, 0.5 }) end
   if roundIndex() == 1 then no(o, from, "Harvesters are bought in operating rounds.") return end
+  if NOW ~= ci then no(o, from, "A company buys harvesters on its own turn" .. (NOW ~= nil and (": it is " .. company(NOW).name .. "'s.") or ".")) return end
+  local token = getObjectFromGUID(c.token)
+  if token == nil or not isFlipped(token) then no(o, from, c.name .. " buys harvesters after paying its dividend, or paying nothing.") return end
   local cash = counterValue(c.counter)
   if cash < h.price then
     if n > 0 then no(o, from, c.name .. " has only $" .. cash .. ".") else askForced(o, from, ci, i) end
@@ -419,7 +421,7 @@ function turnProblem(ci)
   local c = company(ci)
   if #harvestersOf(c) == 0 and onSale() ~= nil then
     local h = DATA.harvesters[onSale()]
-    return c.name .. " must buy a harvester: drag the " .. table.concat(h.faces, " / ") .. " ($" .. h.price .. ") to its charter."
+    return c.name .. " must buy a harvester: drag the " .. table.concat(h.faces, " / ") .. " ($" .. h.price .. ") to its charter, or buy one from another company."
   end
   local excess = goodsTotal(ci) - storageNow()
   if excess > 0 then return c.name .. " may keep " .. storageNow() .. " goods and has " .. goodsTotal(ci) .. ": give up " .. excess .. " with the buttons in its panel. They go back to the market, unpaid." end

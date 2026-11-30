@@ -409,6 +409,7 @@ function handleCert(o, from)
     local seat = DATA.seats[to.s]
     local cash = counterValue(seat.counter)
     if info.cards > 1 then refuse(o, from, "Buy one certificate at a time.") return end
+    if ONE_PURCHASE and BOUGHT and to.s == TURN then refuse(o, from, playerName(seat.color) .. " has already bought this turn.") return end
     if info.pres and from.kind == "ipo" and PAR[ci] == nil then
       local options = {}
       for _, b in ipairs(DATA.parBoxes) do options[#options + 1] = { label = "$" .. b.value, par = b, ok = cash >= 2 * b.value } end
@@ -440,20 +441,26 @@ function handleCert(o, from)
     local seat, price = DATA.seats[from.s], marketPrice(ci)
     if price == nil then refuse(o, from, c.name .. " has no share price.") return end
     local already = poolShares(ci) - info.shares -- the dropped ones are lying in the pool now
-    if info.pres then
-      if info.cards > 1 then refuse(o, from, "Sell the president's certificate by itself.") return end
-      local q = successor(ci, from.s, 1)
-      if q == nil then refuse(o, from, "Nobody else has 20% of " .. c.name .. " to become president.") return end
-      ask({ kind = "dump", o = o.getGUID(), from = from, ci = ci, s = from.s, q = q }, playerName(seat.color) .. " gives up " .. c.name,
-        seatName(q) .. " becomes president, and " .. playerName(seat.color) .. " sells at $" .. price .. " a share. The price falls one space for each.",
-        { { label = "Sell 1, $" .. price, n = 1, ok = already + 1 <= 5 }, { label = "Sell 2, $" .. 2 * price, n = 2, ok = already + 2 <= 5 } })
-      return
+    local who = playerName(seat.color)
+    -- what the seller has: ordinary shares and perhaps the presidency, counting what was dropped
+    local inArea, presThere = sharesWhere(c, inSeat(seat))
+    local pres = presThere or info.pres
+    local loose = inArea + info.shares - (pres and 2 or 0)
+    local q = pres and successor(ci, from.s, 1) or nil
+    local most = math.min(5 - already, loose + (q ~= nil and 2 or 0))
+    if already >= 5 then refuse(o, from, "The bank pool may hold at most 50% of a company; it has " .. already * 10 .. "%.") return end
+    if info.pres and info.cards > 1 then refuse(o, from, "Drag the president's certificate, or ordinary shares, but not both at once: any number can be chosen.") return end
+    if most < 1 then refuse(o, from, "Nobody else has 20% of " .. c.name .. " to become president.") return end
+    if info.cards > 1 and info.shares > most then refuse(o, from, "The bank pool may hold at most 50% of a company; it has " .. already * 10 .. "%.") return end
+    -- all of them at today's price, and only then does the price fall, a space for each. A dragged pile is sold whole.
+    local options = {}
+    for n = info.cards > 1 and info.shares or 1, info.cards > 1 and info.shares or most do
+      options[#options + 1] = { label = n .. " for $" .. n * price, n = n }
     end
-    if already + info.shares > 5 then refuse(o, from, "The bank pool may hold at most 50% of a company; it has " .. already * 10 .. "%.") return end
-    local after = fallTo(ci, info.shares)
-    ask({ kind = "sell", o = o.getGUID(), from = from, ci = ci, s = from.s, n = info.shares }, playerName(seat.color) .. " sells " .. info.shares * 10 .. "% of " .. c.name,
-      "For $" .. price * info.shares .. ". The share price falls from $" .. price .. " to $" .. DATA.cells[after].value .. ".",
-      { { label = "Sell, $" .. price * info.shares } })
+    local to_ = DATA.cells[fallTo(ci, options[#options].n)].value
+    ask({ kind = "sell", o = o.getGUID(), from = from, ci = ci, s = from.s, pres = info.pres, loose = loose, q = q }, who .. " sells shares of " .. c.name,
+      "At $" .. price .. " each, and then the price falls one space a share" .. (#options > 1 and (": as far as $" .. to_) or (" to $" .. to_)) .. "."
+      .. (q ~= nil and most > loose and (" Selling more than " .. loose .. " makes " .. seatName(q) .. " president.") or ""), options)
     return
   end
 
@@ -523,6 +530,7 @@ function sdClick(player, value, id)
   local op = p.options[tonumber(id:match("^sd_opt_(%d)$"))]
   if op == nil or op.ok == false then return end
   if cardAnswer(p, op, o) then return end
+  if (p.kind == "par" or p.kind == "buy") and p.s == TURN then BOUGHT = true end
   if p.kind ~= "freepar" then
     if roundIndex() == 1 then LAST_SEAT = p.s end -- a forced sale in an operating round doesn't touch priority
     acted(p.s)
@@ -561,26 +569,35 @@ function sdClick(player, value, id)
     putCert(o, certHome(p.s, ci))
     say(playerName(seat.color) .. " buys " .. c.name .. " for $" .. p.cost .. ".")
   elseif p.kind == "sell" then
-    local money = marketPrice(ci) * p.n
-    transfer("bank", seat.counter, money)
-    putCert(o, c.pool)
-    drop(ci, p.n)
-    say(playerName(seat.color) .. " sells " .. p.n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
-  elseif p.kind == "dump" then
-    local money = marketPrice(ci) * op.n
-    putCert(o, certHome(p.s, ci, true)) -- back where it was, then exchanged for two shares
+    local n, money = op.n, marketPrice(ci) * op.n
+    local function sold()
+      transfer("bank", seat.counter, money)
+      drop(ci, n)
+      say(playerName(seat.color) .. " sells " .. n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
+      settle(ci)
+    end
     closeAsk()
-    whenSettled(ci, function()
-      if swapPresident(ci, p.s, p.q) then
+    if n > p.loose then -- includes the presidency: exchange it for two shares first
+      putBack(o, p.from)
+      whenSettled(ci, function()
+        if not swapPresident(ci, p.s, p.q) then return end
         whenSettled(ci, function()
-          for _, k in ipairs(takeCerts(ci, inSeat(seat), op.n, false)) do putCert(k, c.pool) end
-          transfer("bank", seat.counter, money)
-          drop(ci, op.n)
-          say(playerName(seat.color) .. " sells " .. op.n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
-          settle(ci)
+          for _, k in ipairs(takeCerts(ci, inSeat(seat), n, false)) do putCert(k, c.pool) end
+          sold()
         end)
-      end
-    end)
+      end)
+      return
+    end
+    local rest = n
+    if p.pres then putBack(o, p.from) else
+      local info = certInfo(o)
+      rest = n - info.shares
+      putCert(o, c.pool)
+    end
+    if rest > 0 then
+      for _, k in ipairs(takeCerts(ci, inSeat(seat), rest, false)) do putCert(k, c.pool) end
+    end
+    sold()
     return
   end
   closeAsk()

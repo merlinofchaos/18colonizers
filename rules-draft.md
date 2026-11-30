@@ -26,11 +26,11 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 
 ## 4. Stock round
 
-In turn, a player may sell any number of shares, and buy one share or start (par) one company. Round ends when all pass in succession. Whether selling may follow buying, and whether shares may be sold in the first stock round: **[CHECK]**, 1830 (sell, buy, sell; no selling in the first).
+In turn, a player may sell any number of shares, and buy **one** share or start (par) one company. Round ends when all pass in succession. Whether selling may follow buying, and whether shares may be sold in the first stock round: **[CHECK]**, 1830 (sell, buy, sell; no selling in the first).
 
 Stock market: 1889's, with a $60 par added and a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
 
-Shares are bought from the IPO at par or from the pool at the market price. Each share sold moves the share price down one space **[CHECK]**.
+Shares are bought from the IPO at par or from the pool at the market price. Any number may be sold together: all are paid at the price before the sale, and then it falls one space for each share. A block may include the presidency, if someone else has 20% to take over.
 
 Players may not sell a company's president certificate so that nobody is president.
 
@@ -94,7 +94,7 @@ At the end of each operating round:
    | at least twice share price | right twice |
 
    As in 1830: unsold shares in the IPO are paid nothing, and shares in the bank pool pay the company's treasury.
-5. **Buy harvesters**, up to the limit (section 8). Forced purchase if you own none.
+5. **Buy harvesters**, from the bank or from other companies, up to the limit (section 8). Forced purchase if you own none.
 6. **Storage.** A company holding more than **3 goods in yellow, 5 in green, 7 in brown** gives up the excess, of its choice, to the market for nothing. The limit in force when the turn ends applies, and it matters only at the end of the company's own turn: a deal on another company's turn may take it over.
 7. **Bankruptcy check** (section 9).
 
@@ -139,12 +139,12 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 
 - There is no phase 7. 5s, 6s and 8s never rust.
 - Two-sided cards: choose the side when you buy.
-- Harvesters are bought in order. A company may buy a harvester from another company at any agreed price of at least $1, in its Trade step **[CHECK]** (1830 allows it when buying trains, after the dividend).
+- Harvesters are bought in order. A company may buy a harvester from another company at any agreed price of at least $1. Only the operating company buys, and only in step 5, after its dividend.
 - From phase 2 until phase 5, a company may buy a private company from a player for half to twice face.
 
 ## 9. Forced purchase and bankruptcy
 
-A company with no harvester in step 5 must buy one, whether or not it has anywhere to use it **[CHECK]**.
+A company with no harvester in step 5 must buy one, whether or not it has anywhere to use it. (Nothing in this game could force a company out of owning none, so it isn't allowed.)
 
 1. Spend the treasury. Sell all goods the company holds, to the market only.
 2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**

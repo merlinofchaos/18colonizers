@@ -8,24 +8,21 @@ Gaps that were filled without a decision. The game does the left column now.
 
 | | The game does this | Or |
 |---|---|---|
-| 1 | Harvesters are sold between companies only in the **Trade** step | After the dividend, as 1830 sells trains |
-| 2 | A sale drops the price one space **per share** | One space per sale, as 1889 |
-| 3 | Over 60% of a company, or over the certificate limit: a **warning** | Refused |
-| 4 | Homes may go on edge corners touching **one** hex too | Only corners touching two |
-| 5 | A company must buy a harvester **even with nowhere to use it** | Only if it could harvest |
-| 6 | Each settlement a harvester visits must give **at least one** hex | A visit may be for the bonus alone |
-| 7 | Limit checked **before** a purchase rusts anything; discards leave the game | After; discards to the bank |
-| 8 | A failed company's harvesters and privates **leave the game** | Back to the bank |
-| 9 | Same share price: **right, then up, then first there** operates first | |
-| 10 | Odd dollars of a dividend go to the **treasury** | To the bank |
-| 11 | Final score is **cash plus shares at market price** | |
-| 12 | **B** lies left of the rows starting at $50 or less, and 1889's orange zone is gone | B elsewhere, or orange kept |
-| 13 | Deals: only the operating company, before harvesting, for at least $1 unless things go both ways, no promises | Looser |
-| 14 | In operating rounds only a president **forced** to buy a harvester sells shares | |
+| 1 | Over 60% of a company, or over the certificate limit: a **warning** | Refused |
+| 2 | Homes may go on edge corners touching **one** hex too | Only corners touching two |
+| 3 | Each settlement a harvester visits must give **at least one** hex | A visit may be for the bonus alone |
+| 4 | Limit checked **before** a purchase rusts anything; discards leave the game | After; discards to the bank |
+| 5 | A failed company's harvesters and privates **leave the game** | Back to the bank |
+| 6 | Same share price: **right, then up, then first there** operates first | |
+| 7 | Odd dollars of a dividend go to the **treasury** | To the bank |
+| 8 | Final score is **cash plus shares at market price** | |
+| 9 | **B** lies left of the rows starting at $50 or less, and 1889's orange zone is gone | B elsewhere, or orange kept |
+| 10 | Deals: only on the operating company's turn (goods before harvesting, harvesters after the dividend), for at least $1 unless things go both ways, no promises | Looser |
+| 11 | In operating rounds only a president **forced** to buy a harvester sells shares | |
 
 ## The table must watch these; the game doesn't
 
-- **One purchase a turn**, and selling before or after it (1830). No selling in the first stock round.
+- **No selling in the first stock round** (1830).
 - **Where pieces go**: spacing, connection, blocking, one marker a company on a settlement, four in all, one build an OR.
 - **The harvest**: which hexes, each once per company per OR, and the count.
 - Roads and the Builder private use up that OR's build.

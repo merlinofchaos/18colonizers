@@ -95,6 +95,7 @@ end
 spawnObjectData = function(p) Wait.time(function() spawn(p.data) end, 0.35) end -- a spawned object takes time to exist
 assert(load(src))()
 REAL_TURN_PROBLEM = turnProblem; turnProblem = function() return nil end -- these companies needn't buy harvesters; test-harvest.lua checks that
+ONE_PURCHASE = false -- and buy as fast as they like; that rule has its own test
 SKIP_AUCTION = true -- most of these tests start at the stock round; the auction has its own below
 local save = decode(assert(io.popen([[node -e 'const s=JSON.parse(require("fs").readFileSync("print/tts/18colonizers.json","utf8"));process.stdout.write(JSON.stringify(s.ObjectStates))']])):read("a"))
 for _, d in ipairs(save) do spawn(d) end
@@ -168,7 +169,8 @@ local p = pileAt(homeP(1, 1)); eq(p.type, "Card", "the president lies by itself"
 -- cancelling a purchase
 drag(DATA.companies[1].ipo, seatPoint(4)); cancel(); eq(where(1, "ipo"), 3, "back in the IPO"); eq(cash(4), 600, "not charged"); noneLocked()
 -- selling: price falls a space a share, the pool pays
-local before = cash(3); sell(1, 3); assert(open(), "asked"); assert(ui["sd_body"]:find("from $80 to $75", 1, true), ui["sd_body"]); choose(1); eq(cash(3), before + 80, "paid the price before the fall"); eq(where(1, "pool"), 1, "in the pool"); eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value, 75, "price fell"); everything(); noneLocked()
+local function offers() local r = {}; for k = 1, 7 do if ui["sd_opt_" .. k .. ".active"] == "true" then r[#r + 1] = ui["sd_opt_" .. k .. ".text"] end end return table.concat(r, " | ") end
+local before = cash(3); sell(1, 3); assert(open(), "asked"); eq(offers(), "1 for $80 | 2 for $160", "as many as it has"); choose(1); eq(cash(3), before + 80, "paid the price before the fall"); eq(where(1, "pool"), 1, "in the pool"); eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value, 75, "price fell"); everything(); noneLocked()
 -- buying from the pool at the market price, not par
 before = cash(4); buy(1, 4, "pool"); eq(cash(4), before - 75, "market price"); eq(where(1, "pool"), 0, "pool emptied"); everything()
 -- IPO shares still cost par
@@ -180,10 +182,11 @@ TWc = objs[DATA.companies[1].charter]; assert(math.abs(TWc.pos.x - DATA.seats[2]
 assert(isPresident(pileAt(homeP(2, 1)).name), "Blue has the president in its spot"); eq(pileAt(homeP(1, 1)), nil, "Red no longer does"); eq(#pileAt(home(1, 1)).cards, 3, "Red has three ordinary shares"); eq(#pileAt(home(2, 1)).cards, 2, "Blue has two")
 -- the president's certificate can be given up: Blue sells its other shares down, then dumps
 -- an ordinary share can be picked up and sold though its owner is president
-sell(1, 2); assert(ui["sd_title"]:find("sells 10%%"), "an ordinary sale: " .. ui["sd_title"]); choose(1)
+sell(1, 2); choose(1)
 eq(sh(2, 1), 3, "Blue down to 30%"); eq(presidentOf(DATA.companies[1]), "Blue", "a tie keeps the president")
 local fallFrom = tonumber((stackOf(DATA.companies[1].token))); before = cash(2); local price = DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value
-dump(1, 2); assert(ui["sd_title"]:find("gives up"), "the president's certificate asks differently: " .. tostring(ui["sd_title"])); assert(ui["sd_body"]:find("Red becomes president"), "names the successor"); choose(2)
+dump(1, 2); eq(offers(), "1 for $" .. price .. " | 2 for $" .. 2 * price .. " | 3 for $" .. 3 * price, "dragging the president's certificate offers everything"); assert(ui["sd_body"]:find("Selling more than 1 makes Red president", 1, true), ui["sd_body"]); cancel(); eq(presidentOf(DATA.companies[1]), "Blue", "cancelled"); eq(sh(2, 1), 3, "kept"); noneLocked()
+sell(1, 2); eq(offers(), "1 for $" .. price .. " | 2 for $" .. 2 * price .. " | 3 for $" .. 3 * price, "and so does dragging an ordinary one"); choose(2)
 eq(cash(2), before + 2 * price, "two shares sold"); eq(presidentOf(DATA.companies[1]), "Red", "Red takes over"); eq(sh(2, 1), 1, "Blue has 10% left"); eq(where(1, "pool"), 3, "pool 30%"); everything(); noneLocked()
 -- two shares sold at once fall two spaces (the dump above sold two from $75: 70 and then 65)
 eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].row, DATA.cells[fallFrom].row + 2, "one space for each share")
@@ -192,6 +195,26 @@ sell(1, 4); choose(1); sell(1, 4); choose(1); eq(where(1, "pool"), 5, "pool 50%"
 -- nobody to take over
 newGame(firstSeats(3)); settleTable(); eq(PAR[1], nil, "New Game forgets pars"); eq(next(STACKS), nil, "and the market"); eq(where(1, "ipo"), 10, "and puts the certificates back"); everything(); for k = 1, 3 do eq(cash(k), 800, "three players") end
 drag(DATA.companies[3].ipo, seatPoint(1)); choose(1); dump(3, 1); assert(not open(), "refused"); assert(heard("Nobody else has 20%"), "explained"); eq(sh(1, 3), 2, "kept"); everything(); noneLocked()
+-- a whole holding at once, all at one price, presidency and all
+do
+  newGame(firstSeats(4)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end
+  drag(DATA.companies[1].ipo, seatPoint(1)); choose(7); for _ = 1, 3 do buy(1, 1) end; for _ = 1, 3 do buy(1, 2) end; eq(sh(1, 1) .. sh(2, 1), "53", "Red 50%, Blue 30%")
+  local k = tonumber((stackOf(DATA.companies[1].token))); local a = cash(1); sell(1, 1); eq(offers(), "1 for $100 | 2 for $200 | 3 for $300 | 4 for $400 | 5 for $500", "all five"); choose(5)
+  eq(cash(1), a + 500, "full value for all five"); eq(sh(1, 1), 0, "sold out"); eq(where(1, "pool"), 5, "in the pool"); eq(presidentOf(DATA.companies[1]), "Blue", "Blue is president"); eq(sh(2, 1), 3, "with 30%"); eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].row, DATA.cells[k].row + 5, "down five spaces, afterwards"); everything(); noneLocked()
+  sell(1, 2); assert(not open(), "pool full"); assert(heard("at most 50%"), "explained"); eq(sh(2, 1), 3, "kept")
+  -- dragging the pile itself sells the pile, no more and no less
+  buy(1, 3, "pool"); buy(1, 3, "pool"); buy(1, 3, "pool"); local pl = pileAt(home(3, 1)); eq(#pl.cards, 3, "a pile of three"); a = cash(3); local price = DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value
+  onObjectPickUp("Green", pl); pl.pos = { x = DATA.companies[1].pool.x, y = 3, z = DATA.companies[1].pool.z }; onObjectDrop("Green", pl); settleTable(); eq(offers(), "3 for $" .. 3 * price, "the pile"); choose(1); eq(cash(3), a + 3 * price, "sold together"); eq(sh(3, 1), 0, "all gone"); eq(where(1, "pool"), 5, "pool"); everything(); noneLocked()
+  -- room in the pool is the limit
+  buy(1, 3, "pool"); buy(1, 4, "pool"); buy(1, 4, "pool"); a = cash(2); sell(1, 2); eq(offers():gsub("%$%d+", "$"), "1 for $ | 2 for $ | 3 for $", "Blue has three and there is room for three, Yellow being able to take over"); cancel(); buy(1, 3, "pool"); buy(1, 3, "ipo"); sell(1, 3); eq(offers():gsub("%$%d+", "$"), "1 for $ | 2 for $ | 3 for $", "Green's own three"); cancel(); everything(); noneLocked()
+end
+do -- more shares than the pool has room for; and the president's certificate dragged to sell an ordinary share
+  newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end
+  drag(DATA.companies[1].ipo, seatPoint(1)); choose(7); for _ = 1, 4 do buy(1, 1) end; for _ = 1, 2 do buy(1, 2) end; sell(1, 1); choose(3); eq(sh(1, 1) .. where(1, "pool"), "33", "Red 30%, pool 30%")
+  sell(1, 1); eq((offers():gsub("%$%d+", "$")), "1 for $ | 2 for $", "three held, room for two"); cancel()
+  dump(1, 1); eq((offers():gsub("%$%d+", "$")), "1 for $ | 2 for $", "the same from the president's certificate"); choose(1); eq(presidentOf(DATA.companies[1]), "Red", "an ordinary share was sold"); eq(sh(1, 1), 2, "and 20% kept"); eq(where(1, "pool"), 4, "pool 40%"); assert(isPresident(pileAt(homeP(1, 1)).name), "the certificate is back in its place"); everything(); noneLocked()
+end
+newGame(firstSeats(3)); settleTable(); drag(DATA.companies[3].ipo, seatPoint(1)); choose(1); said = {}
 -- things that aren't allowed
 drag(homeP(1, 3), seatPoint(2)); assert(heard("can't trade certificates"), "no trading between players"); eq(sh(1, 3), 2, "sent back")
 drag(homeP(1, 3), DATA.companies[3].ipo); assert(heard("can't go there"), "no selling to the IPO"); eq(sh(1, 3), 2, "sent back")
@@ -243,6 +266,12 @@ do
   toSR(); buy(1, 2); drag(DATA.companies[1].ipo, seatPoint(3)); cancel(); endRound(); settleTable(); eq(holder(), 3, "a cancelled purchase isn't acting: Blue was last")
   toSR(); sell(1, 3); choose(1); endRound(); settleTable(); eq(holder(), 1, "selling is acting")
   local o = objs[DATA.priority]; o.pos = { x = DATA.seats[2].x, y = 3, z = -14 }; onObjectDrop("Red", o); settleTable(); eq(holder(), 2, "moved by hand: beside Blue's money")
+end
+-- one purchase a turn; selling is free before and after it; a new turn, or somebody else, may buy
+do
+  ONE_PURCHASE = true; newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end; setTurn(1)
+  drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "a cancelled purchase isn't one"); choose(5); said = {}; drag(DATA.companies[1].ipo, seatPoint(1)); assert(not open(), "no second"); assert(heard("already bought this turn"), "explained"); eq(where(1, "ipo"), 8, "sent back"); drag(DATA.companies[2].ipo, seatPoint(1)); assert(not open(), "parring counts too"); noneLocked()
+  setTurn(2); buy(1, 2); setTurn(1); buy(1, 1); sell(1, 1); assert(open(), "selling after buying"); choose(1); drag(DATA.companies[1].ipo, seatPoint(1)); assert(not open(), "selling doesn't give another purchase"); ONE_PURCHASE = false
 end
 -- turns: the seated players, whichever seats they are in
 local function bar() return ui["tb_text"] or "" end
