@@ -476,7 +476,7 @@ function onLoad(saved)
     if st ~= nil and st.money ~= nil then
       MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
       ACTIVE, TURN, ACTED, PASSES, NOW = st.active or firstSeats(PLAYERS), st.turn, st.acted == true, st.passes or 0, st.now
-      Wait.time(function() syncTurns(); showTurn() end, 1.6)
+      Wait.time(function() decideTurns(); syncTurns(); showTurn() end, 1.6)
       for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end
       for k, v in pairs(st.floated or {}) do FLOATED[tonumber(k)] = v end
     end
@@ -600,6 +600,8 @@ function newGame(seats)
     local first = seats[math.random(n)]
     givePriority(first)
     broadcastToAll(DATA.seats[first].color .. " has priority.", { 1, 0.95, 0.7 })
+    decideTurns()
+    if isHotseat() then broadcastToAll("Hotseat: use the turn bar at the top. Either seat may click anything.", { 1, 1, 1 }) end
     setTurn(first)
     broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
       .. DATA.certLimit[tostring(n)] .. ". Ready in " .. string.format("%.1f", Time.time - began) .. " seconds.", { 1, 1, 1 })

@@ -58,5 +58,5 @@ export function panelXml(goods, companies, harvesters) {
   for (let k = 1; k <= 6 + companies.length; k++) mp.push(button(`mp_to_${k}`, "mpClick", 16 + ((k - 1) % 7) * 67, 136 + Math.floor((k - 1) / 7) * 38, 62, 32, "-", 14));
   mp.push(button("mp_cancel", "mpClick", 16, 216, 468, 32, "Cancel"));
   const tb = [text("tb_text", 14, 4, 400, 36, 17, 'fontStyle="Bold"'), button("tb_end", "tbClick", 420, 6, 110, 32)];
-  return panel("tb", 540, 44, "UpperCenter", "0 -64", tb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 258, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 516, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
+  return panel("tb", 540, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 258, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 516, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
 }

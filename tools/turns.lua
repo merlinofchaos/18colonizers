@@ -35,21 +35,40 @@ function seatOfPlayer(color)
   return nil
 end
 
--- TTS's turns are used only when every active player is there; alone, it has nobody to pass to
+-- Hotseat: several seats, one person. They share a Steam account.
+function isHotseat()
+  local ok, result = pcall(function()
+    local seen = {}
+    for _, p in ipairs(Player.getPlayers()) do
+      if seatOfPlayer(p.color) ~= nil and p.steam_id ~= nil and p.steam_id ~= "" then
+        if seen[p.steam_id] then return true end
+        seen[p.steam_id] = true
+      end
+    end
+    return false
+  end)
+  return ok and result
+end
+
+-- Whether TTS's turns are used: every active player is there, and they are different people. Decided when a game
+-- starts or loads and when the players really change, never in passing: seats flicker while TTS switches them.
+USE_TTS = false
+function decideTurns()
+  local here, all = {}, true
+  for _, s in ipairs(seatedSeats()) do here[s] = true end
+  for _, s in ipairs(ACTIVE) do all = all and here[s] == true end
+  USE_TTS = all and not isHotseat()
+  ORDER_SET = nil
+end
+
 function syncTurns()
-  local all = TURN ~= nil and #seatedSeats() >= #ACTIVE
-  for _, s in ipairs(ACTIVE) do
-    local here = false
-    for _, t in ipairs(seatedSeats()) do here = here or t == s end
-    all = all and here
-  end
-  if not all then
+  if TURN == nil then return end
+  if not USE_TTS then
     TTS_AT = nil
     if Turns.enable then Turns.enable = false end
     return
   end
-  local order = {}
-  for _, s in ipairs(ACTIVE) do order[#order + 1] = DATA.seats[s].color end
+  local order = activeColors()
   local key, want = table.concat(order, ","), DATA.seats[TURN].color
   -- Setting the type or order, or turning turns on, makes TTS restart the order and announce it, late. So do it
   -- only when something changed, and don't listen for a moment afterwards.
@@ -206,5 +225,25 @@ function onPlayerTurn(player, previous)
   syncTurns()
 end
 
-function onPlayerChangeColor() if TURN ~= nil then Wait.time(syncTurns, 0.5) end end
-function onPlayerDisconnect() if TURN ~= nil then Wait.time(syncTurns, 0.5) end end
+-- people coming and going: look again once it has been quiet for a while
+ROSTER = 0
+function rosterChanged()
+  if TURN == nil then return end
+  ROSTER = ROSTER + 1
+  local mine = ROSTER
+  Wait.time(function()
+    if mine ~= ROSTER then return end
+    local before = USE_TTS
+    decideTurns()
+    if USE_TTS == before then ORDER_SET = table.concat(activeColors(), ",") else syncTurns() end
+  end, 3)
+end
+
+function activeColors()
+  local list = {}
+  for _, s in ipairs(ACTIVE) do list[#list + 1] = DATA.seats[s].color end
+  return list
+end
+
+function onPlayerChangeColor() rosterChanged() end
+function onPlayerDisconnect() rosterChanged() end

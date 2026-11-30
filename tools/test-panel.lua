@@ -5,6 +5,8 @@ local function decode(json)
   p:write(json); p:close(); return dofile("/tmp/18c_data.lua")
 end
 Turns = { enable = false }
+PLAYERS_AT = {}
+Player = { getPlayers = function() return PLAYERS_AT end }
 JSON = { decode = decode, encode = function() return "" end }
 Wait = { time = function(f, t, n) if n == nil then f() end end, frames = function(f) f() end }
 local ui = {}
@@ -164,6 +166,9 @@ tclick("tr_confirm", red); assert(TR ~= nil, "Red can't confirm for Blue"); tcli
 tclick("tr_step_c_p1", red); assert(not TR.ok.a, "changing the deal clears the agreement"); tclick("tr_step_c_m1", red)
 tclick("tr_confirm", blue); assert(TR ~= nil and TR.ok.b and not TR.ok.a, "Blue first is fine too"); tclick("tr_confirm", red); eq(TR, nil, "done")
 eq(counterValue(A.counter), ca + 30, "cash in"); eq(counterValue(B.counter), cb - 30, "cash out"); eq(have(A, 1), na - 2, "goods out"); eq(have(B, 1), 2, "goods in, on the right charter")
+-- hotseat: both presidents are the same person, so one Confirm does it
+seated = { "Red", "Blue" }; PLAYERS_AT = { { color = "Red", steam_id = "me" }, { color = "Blue", steam_id = "me" } }
+click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_p1"); tclick("tr_step_c_m1"); tclick("tr_confirm"); eq(TR, nil, "hotseat: one confirmation"); click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_c_p1"); tclick("tr_confirm"); PLAYERS_AT = {}
 -- the other president isn't at the table: one confirmation is enough
 seated = { "Red" }; click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_c_p10"); tclick("tr_confirm"); eq(TR, nil, "absent president needn't confirm"); eq(have(B, 1), 1, "goods taken back")
 -- goods for goods needs no cash

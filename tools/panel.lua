@@ -497,7 +497,7 @@ end
 -- Must this president confirm? Only if they are a different player, and at the table.
 local function needs(side)
   local color = presidentOf(company(side == "a" and TR.a or TR.b))
-  if color == nil then return nil end
+  if color == nil or isHotseat() then return nil end -- one person plays every seat in hotseat
   for _, p in ipairs(getSeatedPlayers()) do if p == color then return color end end
   return nil
 end

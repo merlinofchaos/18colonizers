@@ -22,6 +22,8 @@ broadcastToAll = printToAll
 local seated = {}
 getSeatedPlayers = function() return seated end
 Turns = { enable = false }
+local steam = {}
+Player = { getPlayers = function() local r = {}; for _, c in ipairs(seated) do r[#r + 1] = { color = c, steam_id = steam[c] or c } end return r end }
 local function heard(s) for _, m in ipairs(said) do if m:find(s, 1, true) then return true end end return false end
 
 local objs, uid = {}, 0
@@ -323,6 +325,24 @@ do
   for _ = 1, 2 do announced = 0; local t = TURN; ttsButton(); eq(announced, 1, "TTS's button: announced once"); eq(TURN, afterSeat(t), "and the turn moved") end
   announced = 0; local t = TURN; endTurnNow(); now = now + 5; eq(announced, 1, "our button: announced once"); eq(TURN, afterSeat(t), "and the turn moved"); eq(shown, DATA.seats[TURN].color, "in step")
 end
+-- a seat flickering away and back isn't news, and doesn't announce anything again
+do
+  local touched, real = 0, { enable = true, turn_color = Turns.turn_color, order = {} }
+  Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x) touched = touched + 1; real[k] = x end })
+  local all = seated; seated = { "Red", "Blue", "Green" }; onPlayerChangeColor(); now = now + 0.5; seated = all; onPlayerChangeColor(); settleTable()
+  eq(touched, 0, "flicker ignored"); eq(USE_TTS, true, "still using TTS's turns")
+  seated = { "Red", "Blue", "Green" }; onPlayerDisconnect(); settleTable(); eq(real.enable, false, "someone really left: TTS's turns go off"); seated = all; onPlayerChangeColor(); settleTable(); eq(USE_TTS, true, "and back on when they return")
+end
+-- hotseat: one person in every seat. The bar runs it; TTS is never told about turns
+do
+  local touched, real = {}, { enable = true, turn_color = "Red", order = {} }
+  Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x) touched[#touched + 1] = k; real[k] = x end })
+  for _, c in ipairs(seated) do steam[c] = "me" end
+  assert(isHotseat(), "recognised"); said = {}; newGameSeated(); settleTable(); assert(heard("Hotseat"), "said so"); eq(real.enable, false, "TTS's turns off")
+  touched = {}; for _ = 1, 3 do endTurnNow(); onPlayerChangeColor(); settleTable() end; eq(#touched, 0, "and never touched again: " .. table.concat(touched, ",")); eq(PASSES, 3, "the bar passes")
+  steam = {}; assert(not isHotseat(), "different people aren't hotseat")
+end
+now = now + 5; newGameSeated(); settleTable()
 -- a TTS that won't follow at all: give up on its display rather than fight it
 do
   local real = { enable = true, turn_color = "Red" }

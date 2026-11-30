@@ -6,6 +6,8 @@ local function decode(json)
 end
 Time = { time = 0 }
 Turns = { enable = false }
+PLAYERS_AT = {}
+Player = { getPlayers = function() return PLAYERS_AT end }
 getSeatedPlayers = function() return {} end
 UI = { setAttribute = function() end, setValue = function() end }
 JSON = { decode = decode, encode = function() return "" end }
