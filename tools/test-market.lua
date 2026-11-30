@@ -75,7 +75,8 @@ for i = 1, 8 do
 end
 -- every cell claims its own centre, and no point is claimed by a cell it is not over
 for i, c in ipairs(DATA.cells) do eq(cellAt({ x = c.x, z = c.z }), i, "cell centre") end
--- rounds
+-- rounds (no certificates on the table yet, so every company here counts as sold out)
+function getObjects() return {} end
 broadcastToAll = function() end
 local function marker(g, p) local o = { pos = { x = p.x, y = 1, z = p.z } }; o.getPosition = function() return o.pos end
   o.setPosition = function(q) o.pos = { x = q[1], y = q[2], z = q[3] } end; objs[g] = o; return o end
@@ -90,4 +91,45 @@ phase(4); go(); phase(5); eq(go(), 3, "still two ORs"); eq(go(), 1, "and no thir
 phase(7); rm.pos = { x = DATA.roundSpots[3].x, y = 1, z = DATA.roundSpots[3].z }
 eq(go(), 4, "marker moved by hand: carries on from there"); eq(go(), 1, "and finishes")
 flip(1, true); go(); eq(isFlipped(objs[T[1]]), true, "ending a stock round doesn't turn stacks"); go(); eq(isFlipped(objs[T[1]]), false, "ending an OR does")
-print("market tokens ok: " .. #DATA.cells .. " cells, stacking, order, flipping, par chart, rounds")
+-- certificates and sold-out moves
+STACKS, RANK = {}, {}
+local said
+broadcastToAll = function(m) said = m end
+local function cert(company, kind, at)
+  local o = { type = kind, pos = { x = at.x, y = 2, z = at.z }, rot = { x = 0, y = 180, z = 0 }, held = 0 }
+  local g = "c" .. tostring(o); o.getGUID = function() return g end; o.hasTag = function(t) return t == "cert" end
+  o.getName = function() return kind == "Card" and company .. " 10%" or "" end
+  o.getPosition = function() return o.pos end; o.getRotation = function() return o.rot end; o.setRotation = function() end
+  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end
+  o.putObject = function(q) o.held = o.held + 1; objs[q.getGUID()] = nil end
+  objs[g] = o; return o
+end
+function getObjects() local r = {}; for _, o in pairs(objs) do if o.type then r[#r + 1] = o end end; return r end
+local A, B, C = DATA.companies[1], DATA.companies[2], DATA.companies[3]
+local c1 = cert(A.name, "Card", { x = A.pool.x + 0.6, z = A.pool.z - 0.5 }); onObjectDrop("Red", c1)
+eq(c1.pos.x, A.pool.x, "certificate centred in the pool place"); eq(c1.pos.z, A.pool.z, "and in depth")
+onObjectDrop("Red", cert(A.name, "Card", { x = A.pool.x - 0.4, z = A.pool.z })); eq(c1.held, 1, "a second certificate joins the first")
+local wrong = cert(B.name, "Card", { x = A.ipo.x + 0.3, z = A.ipo.z }); onObjectDrop("Red", wrong)
+eq(wrong.pos.x, A.ipo.x + 0.3, "another company's certificate is left alone"); assert(said:find("not a"), "and reported")
+objs[wrong.getGUID()] = nil
+local away = cert(B.name, "Card", { x = -10, z = -15 }); onObjectDrop("Red", away); eq(away.pos.x, -10, "cards elsewhere are left alone")
+-- A has shares in the pool, B is sold out, C has shares in the IPO, D (top row) is sold out
+cert(C.name, "Deck", C.ipo)
+local function cellRC(r, c) for i, x in ipairs(DATA.cells) do if x.row == r and x.col == c then return i end end end
+for i, at in ipairs({ { 2, 3 }, { 2, 3 }, { 2, 3 }, { 0, 5 }, { 1, 3 } }) do
+  local o = { pos = { x = 0, y = 1, z = 0 }, rot = { x = 0, y = 0, z = 0 } }
+  local g = T[i]; o.getGUID = function() return g end; o.hasTag = function(t) return t == "price" end
+  o.getPosition = function() return o.pos end; o.getRotation = function() return o.rot end
+  o.setRotation = function(r) o.rot = { x = r[1], y = r[2], z = r[3] } end
+  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end
+  objs[g] = o; drop(i, cellRC(at[1], at[2]))
+end
+rm.pos = { x = DATA.roundSpots[1].x, y = 1, z = DATA.roundSpots[1].z }
+cert(DATA.companies[5].name, "Deck", DATA.companies[5].ipo)
+local messages = {}; broadcastToAll = function(m) messages[#messages + 1] = m end
+go()
+eq(order(cellRC(2, 3)), "1,3", "companies with unsold shares stay"); eq(order(cellRC(1, 3)), "5,2", "the sold-out company moves up, under")
+eq(order(cellRC(0, 5)), "4", "nothing above the top row")
+assert(messages[1]:find("Cinder Cape Company %$80 to %$90"), "move announced: " .. messages[1])
+eq(roundIndex(), 2, "and the OR starts")
+print("market tokens ok: " .. #DATA.cells .. " cells, stacking, order, flipping, par chart, rounds, certificates, sold-out moves")

@@ -90,7 +90,7 @@ const mat = (k, img, x, z, d, size) => { put(tile(k, img, { x, y: 1, z }, d, { l
 const stockMat = mat("Stock market", "stock.png", -8.4, 18.0, 15.4, L.stock);
 const goodsMat = mat("Resource market", "goods.png", 15.5, 16.6, 14.5, L.goods);
 // no snap points on the price cells: the script seats and stacks market tokens itself
-const cellSpots = L.stock.cells.map((c) => { const p = onMat(stockMat, c.fx, c.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4), value: c.value, bankrupt: !!c.bankrupt }; });
+const cellSpots = L.stock.cells.map((c) => { const p = onMat(stockMat, c.fx, c.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4), value: c.value, bankrupt: !!c.bankrupt, row: c.row, col: c.col }; });
 const TOKEN_H = 0.1;
 const roundSpots = L.stock.rounds.map((r) => onMat(stockMat, r.fx, r.fy));
 const phaseSpots = L.stock.phases.map((p) => onMat(stockMat, p.fx, p.fy));
@@ -100,8 +100,7 @@ phaseSpots.forEach((p) => snap(p, "phase"));
 const at2 = (f) => { const p = onMat(stockMat, f.fx, f.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4) }; };
 const parBoxes = L.stock.pars.map((p) => ({ value: p.value, ...at2(p.box), w: p.box.fw * stockMat.w, d: p.box.fh * stockMat.d, spots: p.spots.map(at2) }));
 const ipoSpots = L.stock.ipo.map((s) => onMat(stockMat, s.fx, s.fy));
-ipoSpots.forEach((p) => snap(p, "cert", 180));
-L.stock.pool.forEach((s) => snap(onMat(stockMat, s.fx, s.fy), "cert", 180));
+const poolSpots = L.stock.pool.map((s) => onMat(stockMat, s.fx, s.fy)); // certificates are seated by the script
 const seatMats = SEATS.map(([n], i) => mat(`seat:${n}`, `seat-${n}.png`, (i - 2) * 10.4, -15, SEAT.d, { w: SEAT.w, h: SEAT.d }));
 
 // ---------------------------------------------------------------- settlements, roads, goods: endless bags
@@ -143,7 +142,7 @@ function cardOf(deck, index, name, p, tags) {
 }
 function pile(k, deck, cards, p) {
   if (cards.length === 1) return put(cardOf(deck, cards[0].i, cards[0].n, p));
-  const inside = cards.map((c, j) => cardOf(deck, c.i, c.n, { ...p, y: p.y + j * 0.02 }));
+  const inside = cards.map((c, j) => cardOf(deck, c.i, c.n, { ...p, y: p.y + j * 0.02 }, deck === "certs" ? ["cert"] : undefined));
   return put(make("Deck", k, p, { scale: { x: CARD_SCALE, y: 1, z: CARD_SCALE }, snap: deck === "certs", tags: deck === "certs" ? ["cert"] : undefined,
     extra: { SidewaysCard: false, DeckIDs: inside.map((c) => c.CardID), CustomDeck: inside[0].CustomDeck, ContainedObjects: inside } }));
 }
@@ -193,7 +192,8 @@ const data = {
   plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut, startStock: market.goods.startStock,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
+  bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
+  companies: companies.map((c, i) => ({ name: c.name, token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors),
 };
 const lua = readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8").replace("{{DATA}}", () => JSON.stringify(data));

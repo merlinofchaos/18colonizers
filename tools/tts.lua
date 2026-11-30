@@ -120,7 +120,91 @@ function seatOnPar(o)
   return false
 end
 
+-- ---------------------------------------------------------------- certificates: IPO and bank pool places
+function isCertCard(o)
+  return o ~= nil and (o.type == "Card" or o.type == "Deck") and o.hasTag("cert")
+end
+
+function inSlot(p, s)
+  return math.abs(p.x - s.x) <= DATA.slot.w / 2 and math.abs(p.z - s.z) <= DATA.slot.d / 2
+end
+
+function certsAt(s, except)
+  for _, o in ipairs(getObjects()) do
+    if o ~= except and (o.type == "Card" or o.type == "Deck") and inSlot(o.getPosition(), s) then return o end
+  end
+  return nil
+end
+
+-- a certificate only settles in its own company's places; a deck is trusted
+function seatCert(o)
+  local p = o.getPosition()
+  for _, c in ipairs(DATA.companies) do
+    for _, s in ipairs({ c.ipo, c.pool }) do
+      if inSlot(p, s) then
+        if o.type == "Card" and o.getName():sub(1, #c.name) ~= c.name then
+          broadcastToAll(o.getName() .. " is not a " .. c.name .. " certificate.", { 1, 0.8, 0.5 })
+          return
+        end
+        local there = certsAt(s, o)
+        if there ~= nil then
+          there.putObject(o)
+        else
+          o.setRotation({ 0, 180, o.getRotation().z })
+          o.setPositionSmooth({ s.x, DATA.cardY, s.z }, false, true)
+        end
+        return
+      end
+    end
+  end
+end
+
+-- End of a stock round: a company whose certificates are all with players moves up a space. Sold out means
+-- nothing of it lies in its IPO or pool place. Highest price first, then operating order.
+function moveUpSoldOut()
+  local list = {}
+  for _, c in ipairs(DATA.companies) do
+    local key = stackOf(c.token)
+    if key ~= nil and certsAt(c.ipo) == nil and certsAt(c.pool) == nil then
+      list[#list + 1] = { c = c, key = key, cell = DATA.cells[tonumber(key)] }
+    end
+  end
+  table.sort(list, function(a, b)
+    if a.cell.value ~= b.cell.value then return a.cell.value > b.cell.value end
+    if a.cell.col ~= b.cell.col then return a.cell.col > b.cell.col end
+    return (RANK[a.c.token] or 0) < (RANK[b.c.token] or 0)
+  end)
+  local said = {}
+  for _, m in ipairs(list) do
+    local to = nil
+    for i, c in ipairs(DATA.cells) do
+      if c.col == m.cell.col and c.row == m.cell.row - 1 and not c.bankrupt and not m.cell.bankrupt then to = i end
+    end
+    if to ~= nil then
+      removeFromStack(m.c.token)
+      tidy(m.key)
+      local key = tostring(to)
+      STACKS[key] = STACKS[key] or {}
+      table.insert(STACKS[key], m.c.token)
+      RANK[m.c.token] = newRank()
+      tidy(key)
+      said[#said + 1] = m.c.name .. " $" .. m.cell.value .. " to $" .. DATA.cells[to].value
+    else
+      said[#said + 1] = m.c.name .. " is already at the top"
+    end
+  end
+  if #said > 0 then broadcastToAll("Sold out, moving up: " .. table.concat(said, "; ") .. ".", { 0.8, 1, 0.8 }) end
+end
+
 function onObjectDrop(color, o)
+  if isCertCard(o) then
+    local guid = o.getGUID()
+    Wait.frames(function()
+      local c = getObjectFromGUID(guid)
+      if c ~= nil then seatCert(c) end
+    end, 2)
+    return
+  end
   if not (isPriceToken(o) or o.hasTag("par")) then return end
   local guid = o.getGUID()
   -- wait for the hand to let go, and let a box-selected group land one at a time
@@ -231,7 +315,10 @@ function endRound()
   if from == nil then return end
   if from > 1 then SET_ORS = SET_ORS or phaseORs() end -- marker was moved into an OR by hand
   local to = nextRound()
-  if from == 1 then SET_ORS = phaseORs() end
+  if from == 1 then
+    SET_ORS = phaseORs()
+    moveUpSoldOut()
+  end
   if from > 1 then turnAllStacks() end
   if to == 1 then SET_ORS = nil end
   place(DATA.roundMarker, DATA.roundSpots[to])

@@ -32,6 +32,10 @@ In turn, a player may sell shares, then buy one share or start (par) one company
 
 Stock market: 1889's, with a $60 par added and a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Priority deal and pool limits: **[OPEN]**, use 1830's.
 
+Players may not sell a company's president certificate so that nobody is president.
+
+At the end of a stock round, each company whose shares are all in players' hands (none in the IPO or the bank pool) moves its share price up one space, highest price first.
+
 Starting cash **$2,400 in total** ($600 each with 4 players).
 
 Par spaces are marked *p*. Yellow (*y*) is kept from 1889: those certificates don't count against the certificate limit. **B** is bankrupt.
@@ -167,7 +171,7 @@ Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 
 
 ## 12. End of game
 
-When the $12,000 bank breaks, finish the current set of operating rounds. A stock market ceiling is not used. Review after playtesting.
+When the $12,000 bank breaks, finish the current set of operating rounds. If it breaks in a stock round, play the whole set that follows. A stock market ceiling is not used. Review after playtesting.
 
 ## Things to watch in the first test
 
