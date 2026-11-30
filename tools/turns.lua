@@ -49,10 +49,43 @@ function syncTurns()
   end
   local order = {}
   for _, s in ipairs(ACTIVE) do order[#order + 1] = DATA.seats[s].color end
-  local want = DATA.seats[TURN].color
-  Turns.type, Turns.order = 2, order
-  if not Turns.enable then Turns.enable = true end
-  if Turns.turn_color ~= want then Turns.turn_color = want end
+  local key, want = table.concat(order, ","), DATA.seats[TURN].color
+  -- Setting the type or order, or turning turns on, makes TTS restart the order and announce it, late. So do it
+  -- only when something changed, and don't listen for a moment afterwards.
+  local touched = false
+  if ORDER_SET ~= key or not Turns.enable then
+    ORDER_SET, touched = key, true
+    Turns.type, Turns.order = 2, order
+    if not Turns.enable then Turns.enable = true end
+  end
+  if touched or Turns.turn_color ~= want then
+    Turns.turn_color = want
+    touched = true
+  end
+  if touched then
+    QUIET = Time.time + 1
+    CHECKS = CHECKS + 1
+    local mine = CHECKS
+    Wait.time(function() if mine == CHECKS then checkTurns(0) end end, 1.1)
+  end
+end
+
+ORDER_SET = nil -- the order TTS was last given
+QUIET = 0       -- announcements before this time are echoes of our own changes
+CHECKS = 0
+
+-- once TTS has settled, make sure it ended up on the right player; if it won't, do without it
+function checkTurns(tries)
+  if TURN == nil or not Turns.enable or Turns.turn_color == DATA.seats[TURN].color then return end
+  if tries >= 3 then
+    Turns.enable = false
+    broadcastToAll("TTS's turn display isn't following the game, so it is off. Use the End turn button at the top.", { 1, 0.8, 0.5 })
+    return
+  end
+  QUIET = Time.time + 1
+  Turns.turn_color = DATA.seats[TURN].color
+  local mine = CHECKS
+  Wait.time(function() if mine == CHECKS then checkTurns(tries + 1) end end, 1.1)
 end
 
 function setTurn(s)
@@ -150,15 +183,14 @@ end
 
 function tbClick() endTurn() end
 
--- TTS moved the turn. If it moved away from the player whose turn it is, they pressed End Turn. Our own changes
--- never look like that, because TURN is always set before TTS is told.
+-- TTS announced a turn. It is someone pressing End Turn only if it goes from the player whose turn it is to the
+-- next one, and isn't an echo of something we did.
 function onPlayerTurn(player, previous)
-  if TURN == nil or player == nil then return end
-  if previous ~= nil and previous.color == DATA.seats[TURN].color then
+  if TURN == nil or player == nil or previous == nil or Time.time < QUIET then return end
+  if previous.color == DATA.seats[TURN].color and player.color == DATA.seats[afterSeat(TURN)].color then
     endTurn()
-  else
-    syncTurns()
   end
+  syncTurns()
 end
 
 function onPlayerChangeColor() if TURN ~= nil then Wait.time(syncTurns, 0.5) end end

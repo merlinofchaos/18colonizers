@@ -259,10 +259,11 @@ local function ttsEnd()
 end
 do
   -- setting turn_color from the script fires the event too, as it does in TTS
+  now = now + 5
   local real = { enable = Turns.enable, type = 2, order = Turns.order, turn_color = Turns.turn_color }
   local quiet = false
   Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x) local old = real[k]; real[k] = x; if k == "turn_color" and x ~= old then onPlayerTurn({ color = x }, { color = old }) end end })
-  ttsEnd = function() local prev = real.turn_color; local k; for i, c in ipairs(real.order) do if c == prev then k = i end end; local nxt = real.order[k % #real.order + 1]; real.turn_color = nxt; onPlayerTurn({ color = nxt }, { color = prev }); settleTable() end
+  ttsEnd = function() local prev = real.turn_color; local k; for i, c in ipairs(real.order) do if c == prev then k = i end end; local nxt = real.order[k % #real.order + 1]; now = now + 5; real.turn_color = nxt; onPlayerTurn({ color = nxt }, { color = prev }); settleTable() end
   givePriority(1); settleTable(); beginTurns(); eq(TURN, 1, "Red starts"); eq(real.turn_color, "Red", "TTS agrees")
   assert(bar():find("Red's turn"), bar()); eq(ui["tb_end.text"], "Pass", "nothing done: Pass")
   go(1, 1, "par"); assert(bar():find("Red has acted"), bar()); eq(ui["tb_end.text"], "End turn", "acted: End turn")
@@ -292,6 +293,33 @@ do
   eq(NOW, 3, "$75 last"); eq(TURN, 1, "Red again"); eq(OP.c, 3, "the right panel"); opClick({}, "-1", "op_pay"); settleTable(); endTurnNow()
   eq(roundIndex(), 1, "stock round")
 end
+-- a TTS that is noisier than its documentation: turning turns on, or setting the order or the type, restarts the
+-- order and announces it, and every announcement arrives a moment late. Nobody presses anything, so nobody passes.
+do
+  local real = { enable = false, type = 1, order = {}, turn_color = "" }
+  local function announce(to) local from = real.turn_color; real.turn_color = to; Wait.time(function() if real.enable then onPlayerTurn({ color = to }, { color = from }) end end, 0.15) end
+  Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x)
+    local was = real[k]; real[k] = x
+    if k == "turn_color" then real.turn_color = was; if x ~= was then announce(x) end
+    elseif (k == "enable" and x) or k == "order" or k == "type" then if real.order[1] then announce(real.order[1]) end end
+  end })
+  seated = { "Red", "Blue", "Green", "Yellow" }
+  for first = 1, 4 do
+    said = {}; newGameSeated(); settleTable(); givePriority(first); settleTable(); beginTurns(); settleTable()
+    eq(TURN, first, "priority holder starts"); eq(PASSES, 0, "nobody has passed"); assert(not heard("passes"), "nobody passed by themselves"); eq(real.turn_color, DATA.seats[first].color, "and TTS ends up on the right player")
+  end
+  ttsEnd = function() local k; for i, c in ipairs(real.order) do if c == real.turn_color then k = i end end; announce(real.order[k % #real.order + 1]); settleTable() end
+  now = now + 5; local t0 = TURN; said = {}; ttsEnd(); eq(TURN, afterSeat(t0), "a real End Turn moves on one player"); eq(PASSES, 1, "and is one pass"); eq(real.turn_color, DATA.seats[TURN].color, "in step")
+  now = now + 5; ttsEnd(); eq(PASSES, 2, "the next is the second pass")
+  now = now + 5; onPlayerChangeColor(); settleTable(); eq(PASSES, 2, "someone changing seats isn't a pass")
+end
+-- a TTS that won't follow at all: give up on its display rather than fight it
+do
+  local real = { enable = true, turn_color = "Red" }
+  Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x) if k ~= "turn_color" then real[k] = x end end })
+  said = {}; now = now + 5; setTurn(3); settleTable(); eq(real.enable, false, "turned off"); assert(heard("Use the End turn button"), "and said so"); eq(TURN, 3, "the game's turn is unaffected")
+end
+Turns = { enable = false }
 -- testing alone: TTS's turns are off, and the bar's button does it all
 do
   seated = { "Red" }; newGame(firstSeats(4)); settleTable(); eq(Turns.enable, false, "off"); local first = TURN
