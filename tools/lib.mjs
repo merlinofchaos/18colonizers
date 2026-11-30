@@ -18,9 +18,10 @@ export const goods = goodsData.goods;
 export const market = load("market");
 export const island = load("island");
 // Settlements taper: wide on top for the marker spots, narrow at the base so roads can run close to the corner.
-export const SITE = { village: 0.62, town: 0.88, city: 1.0 }; // top diameter
+export const SITE = { village: 0.54, town: 0.76, city: 0.8 }; // top diameter: what the markers need, so roads can be long
 export const SITE_BASE = 0.4, SITE_H = 0.3;                    // base diameter, height
-export const ROAD = { len: 0.98, wid: 0.3, h: 0.1 };
+export const MARKER = 0.34;                                    // company marker diameter
+export const ROAD = { len: 0.78, wid: 0.3, h: 0.1 };
 export const SEATS = [["Red", "#da1917"], ["Blue", "#1e87ff"], ["Green", "#31b32b"], ["Yellow", "#e6e42b"], ["Purple", "#a020f0"]];
 export const SEAT = { w: 10.2, d: 20.4 }; // one player's area, in table units
 

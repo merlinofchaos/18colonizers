@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
-import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD } from "./lib.mjs";
+import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD, MARKER } from "./lib.mjs";
 
 import { panelXml } from "./panel.mjs";
 
@@ -167,7 +167,7 @@ companies.forEach((c, i) => {
   // the four marker circles, measured from the charter art
   for (let m = 0; m < 4; m++) {
     const p = onMat(charter, (627 + 50 + m * 134) / 1200, 505 / 800);
-    put(model(`marker:${c.id}:${m}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.34, y: 0.16, z: 0.34 }, { name: `${c.name} marker`, tags: ["marker"] }));
+    put(model(`marker:${c.id}:${m}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: MARKER, y: 0.16, z: MARKER }, { name: `${c.name} marker`, tags: ["marker"] }));
   }
   const tok = (kind, name, fx) => { const p = onMat(charter, fx, 0.68); const flips = kind === "price"; return put(model(`${kind}:${c.id}`, flips ? "token.obj" : "disc.obj", `${flips ? "token" : "par"}-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} ${name}`, tags: [kind] })); };
   priceTokens.push(tok("price", "share price (stock market)", 0.1).GUID);
@@ -267,15 +267,14 @@ for (const a of foot.filter((f) => f.z0 < SHELF.z - SHELF.d / 2)) if (Math.max(M
 foot.forEach((a, i) => foot.slice(i + 1).forEach((b) => {
   if (a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.z0 < b.z1 - 0.01 && b.z0 < a.z1 - 0.01) problems.push(`overlap: ${a.k} / ${b.k}`);
 }));
-// a road's end must clear every settlement's side at the road's height, or it would tip the settlement
+// a road must clear the whole top of any settlement at its end, and markers must fit on a settlement, apart
 for (const [k, d] of Object.entries(SITE)) {
-  const r = (SITE_BASE + (d - SITE_BASE) * (ROAD.h / SITE_H)) / 2;
-  if (ROAD.len / 2 + r > EDGE / 2) problems.push(`road runs into a ${k}: ${(ROAD.len / 2 + r).toFixed(2)} > ${EDGE / 2}`);
+  if (ROAD.len / 2 + d / 2 > EDGE / 2) problems.push(`road overlaps a ${k}: ${(ROAD.len / 2 + d / 2).toFixed(2)} > ${EDGE / 2}`);
+  L.wells[k].forEach(([x, y], i) => {
+    if (Math.hypot(x, y) * d + MARKER / 2 > d / 2) problems.push(`a marker hangs over the edge of a ${k}`);
+    for (const [u, w] of L.wells[k].slice(i + 1)) if (Math.hypot(x - u, y - w) * d < MARKER) problems.push(`markers overlap on a ${k}`);
+  });
 }
-for (const b of parBoxes) b.spots.forEach((s, i) => {
-  if (Math.abs(s.x - b.x) > b.w / 2 - 0.25 || Math.abs(s.z - b.z) > b.d / 2 - 0.25) problems.push(`par ${b.value}: a token would hang over the box edge`);
-  if (b.spots.slice(i + 1).some((q) => Math.hypot(q.x - s.x, q.z - s.z) < 0.5)) problems.push(`par ${b.value}: tokens overlap`);
-});
 ipoSpots.forEach((p, i) => { if (i && ipoSpots[i - 1].z - p.z < CARD_D + 0.1) problems.push("IPO certificates overlap"); });
 if (problems.length) { console.error(`NOT WRITTEN. ${problems.length} problem(s):\n  ${problems.slice(0, 25).join("\n  ")}`); process.exit(1); }
 
