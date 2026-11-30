@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync, copyFileSync, unlinkSync } fro
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
-import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT } from "./lib.mjs";
+import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD } from "./lib.mjs";
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1]; };
 const BASE = (arg("base-url") ?? `file://${ART}`).replace(/\/+$/, "");
@@ -17,7 +17,7 @@ const L = JSON.parse(readFileSync(resolve(ART, "layout.json"), "utf8"));
 
 // ---------------------------------------------------------------- scale facts (measured by 18Dragon)
 const TILE_D = 2.0;   // a Custom_Tile at scale 1 is 2.0 deep; its width follows the image aspect
-const BLOCK = 1.3;    // a BlockSquare at scale 1 is 1.3 across
+const BLOCK = 1.03;   // a BlockSquare at scale 1, measured in game from a road against its hex edge
 const EDGE = 1.6;     // hex edge in table units
 const HEX_Y = 1.06, TOP = 1.13, MAT_Y = 1.1;
 
@@ -87,16 +87,15 @@ const poolMat = mat("Bank pool", "pool.png", -16.6, 0.4, 8, L.pool);
 const seatMats = SEATS.map(([n], i) => mat(`seat:${n}`, `seat-${n}.png`, (i - 2) * 10.4, -15, SEAT.d, { w: SEAT.w, h: SEAT.d }));
 
 // ---------------------------------------------------------------- settlements, roads, goods: endless bags
-const SITE = { village: 0.62, town: 0.88, city: 1.0 };
 const tray = { x: 15.4, z: 2.2 };
 Object.entries(SITE).forEach(([kind, dia], i) => {
   const wells = L.wells[kind].map(([x, y]) => ({ Position: { x: x, y: 0.6, z: -y }, Tags: ["marker"] }));
-  const item = model(`piece:${kind}`, "disc.obj", `site-${kind}.png`, { x: 0, y: 0, z: 0 }, { x: dia, y: 0.12, z: dia },
+  const item = model(`piece:${kind}`, `site-${kind}.obj`, `site-${kind}.png`, { x: 0, y: 0, z: 0 }, { x: dia, y: SITE_H, z: dia },
     { name: kind[0].toUpperCase() + kind.slice(1), tags: ["site"], extra: { AttachedSnapPoints: wells } });
   bag(`bag:${kind}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z }, `${kind} (endless)`, "#8d8472", item);
 });
 bag("bag:road", { x: tray.x + 1.8, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4632",
-  block("piece:road", { x: 0, y: 0, z: 0 }, { x: 0.85, y: 0.14, z: 0.2 }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
+  block("piece:road", { x: 0, y: 0, z: 0 }, { x: ROAD.len, y: ROAD.h, z: ROAD.wid }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
 const goodsOut = goods.map((g, i) => {
   const col = L.goods.cols[i];
   const b = bag(`bag:good:${g.id}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z - 2.4 }, `${g.name} (endless)`, g.color,
@@ -217,6 +216,11 @@ for (const a of foot.filter((f) => f.z0 < SHELF.z - SHELF.d / 2)) if (Math.max(M
 foot.forEach((a, i) => foot.slice(i + 1).forEach((b) => {
   if (a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.z0 < b.z1 - 0.01 && b.z0 < a.z1 - 0.01) problems.push(`overlap: ${a.k} / ${b.k}`);
 }));
+// a road's end must clear every settlement's side at the road's height, or it would tip the settlement
+for (const [k, d] of Object.entries(SITE)) {
+  const r = (SITE_BASE + (d - SITE_BASE) * (ROAD.h / SITE_H)) / 2;
+  if (ROAD.len / 2 + r > EDGE / 2) problems.push(`road runs into a ${k}: ${(ROAD.len / 2 + r).toFixed(2)} > ${EDGE / 2}`);
+}
 ipoSpots.forEach((p, i) => { if (i && ipoSpots[i - 1].z - p.z < CARD_D + 0.1) problems.push("IPO certificates overlap"); });
 if (problems.length) { console.error(`NOT WRITTEN. ${problems.length} problem(s):\n  ${problems.slice(0, 25).join("\n  ")}`); process.exit(1); }
 
