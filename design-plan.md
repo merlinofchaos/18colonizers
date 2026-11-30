@@ -124,7 +124,7 @@ Late game, producers outgrow consumers, and once the land is full the only remai
 | 3.1 | Stock market | **DECIDED:** 1889's, plus a $60 par and a bankruptcy zone on the left. Yellow zone kept. Bank $12,000 (designer gave $10,000 or $12,000). Certificate limit as 1830's. |
 | 3.2 | Share price movement | **DECIDED:** total paid out $0: left. Less than the share price: stay. At least the share price: right. At least twice the share price: right twice. (Boundaries read as "at least".) |
 | 3.3 | Company count | **DECIDED:** 8 at every player count. Every piece pairs color with a symbol. |
-| 3.4 | Harvester roster | **DECIDED:** whole machine: X+Y goods, plus 1 bonus per town or 2 per city visited. 2+2 with two cities makes 8. PROPOSED roster, replacing the earlier proposal: yellow 1; 2 / 1+1. Green 2+1; 3+1 / 2+2. Brown 3+2 / 2+3; 4+2 / 3+3; 4+4. First green rusts 1, second green rusts 2 / 1+1, first brown rusts 2+1, second brown rusts 3+1 / 2+2. No prices set. |
+| 3.4 | Harvester roster | **DECIDED:** as built. X+Y goods for the whole machine, plus 1 per town or 2 per city visited. 1; 2 / 1+1; 2+1; 3+1 / 2+2; 3+2 / 2+3; 4+2 / 3+3; 4+4. |
 | 3.9 | Harvester limit | **DECIDED:** 4, dropping to 3 partway through green and 2 in brown. A "1" can be used twice on a port site (two hexes). PROPOSED: the drop to 3 comes with the second green harvester. |
 | 3.10 | Bonus when two harvesters use one site | **DECIDED:** per harvester. Each harvester collects the bonus of every site it visits. Two 4+2s on four cities make 28. |
 | 3.8 | Harvester prices | **DECIDED as the test set:** 1 $80; 2 / 1+1 $150; 2+1 $250; 3+1 / 2+2 $330; 3+2 / 2+3 $550; 4+2 / 3+3 $650; 4+4 $800. |
@@ -425,13 +425,13 @@ Where the discards go decides it: if they leave the game, a company can buy ever
 
 Changed by the designer, so not drift: one build action instead of a road and a settlement; slots instead of owned towns; three levels; whole-machine harvest; exports and prices at the end of the OR; no ports; full cap; no auction of a failed company's assets; the president pays; 1889's pars; goods and recipes; green starting at the 2 / 1+1.
 
-Drift, introduced without the designer deciding. Answered on 2026-11-30 except a to c:
+Drift, introduced without the designer deciding. All answered on 2026-11-30:
 
 | | ideas.md | now | introduced when |
 |---|---|---|---|
-| a | phase 3 is 2+1 / **3** | 2+1 only | the roster was rewritten for lower extras |
-| b | phase 5 is **4+1** / 3+2 | 3+2 / **2+3** | the same |
-| c | ends at 4+2 | ends at **4+4** (phase 8) | the same; the phase numbers were then built on it |
+| a | phase 3 is 2+1 / **3** | **DECIDED:** 2+1 only | |
+| b | phase 5 is **4+1** / 3+2 | **DECIDED:** 3+2 / 2+3 | |
+| c | ends at 4+2 | **DECIDED:** ends at 4+4 (phase 8), which rusts the 4s | |
 | d | perhaps bankrupt a company that neither produces nor builds | **DECIDED:** in | |
 | e | perhaps bribe the robber in stock rounds | **DECIDED:** kept for later | |
 | f | a hex already produced can't produce again "when multiple harvesters run" | **DECIDED:** once per settlement per company per OR | |
@@ -516,3 +516,4 @@ Drift, introduced without the designer deciding. Answered on 2026-11-30 except a
 - **Stock:** a turn is sell, then buy. Not 1830's sell-buy-sell.
 - **Home:** required as a new company's first build, before it may harvest or pay. **Dividend sales** to other companies at any price: built. OPEN: whether a company without a home may be dealt with, and whether the price of a good sold for the dividend is capped. Stripping a new company before its first turn returns its president all of their money at once (`model/strip.py`, 60% of both companies: 480 in, 480 back, and two spaces on the other company), and it survives if the goods it was sold make a village.
 - **Home:** a company without a marker on the board can't be dealt with and makes no deals, and may not spend what its home needs. The price of a good sold for the dividend isn't capped.
+- **3.4** Roster confirmed as built, including 2+1 alone, 3+2 / 2+3 and the 4+4.
