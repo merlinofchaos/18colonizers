@@ -184,23 +184,87 @@ function setOrder(o, first)
   tidy(key)
 end
 
--- end of an operating round: every stack turned over, face up, earliest arrival on top
-function endOfOR()
+-- every stack turned over, face up, earliest arrival on top
+function turnAllStacks()
   local keys = {}
   for key in pairs(STACKS) do keys[#keys + 1] = key end
   for _, key in ipairs(keys) do turnStack(key, false) end
 end
 
-function buildMarketControls()
+-- ---------------------------------------------------------------- rounds
+-- The markers on the board are the truth, so moving one by hand is how to undo or correct a round.
+-- SET_ORS is fixed when a set of operating rounds starts; a phase change during it doesn't count.
+SET_ORS = nil
+BROKE = false
+
+function nearest(guid, spots)
+  local o = getObjectFromGUID(guid)
+  if o == nil then return nil end
+  local p, best, bestD = o.getPosition(), nil, nil
+  for i, s in ipairs(spots) do
+    local d = (p.x - s.x) ^ 2 + (p.z - s.z) ^ 2
+    if bestD == nil or d < bestD then best, bestD = i, d end
+  end
+  return best
+end
+
+function roundIndex() return nearest(DATA.roundMarker, DATA.roundSpots) end -- 1 = SR, 2 to 4 = OR 1 to 3
+
+function phaseORs()
+  local i = nearest(DATA.phaseMarker, DATA.phaseSpots)
+  return i ~= nil and DATA.phaseORs[i] or 1
+end
+
+-- what the button will do: the round it goes to, and its label
+function nextRound()
+  local r = roundIndex()
+  if r == nil then return 1, "" end
+  if r == 1 then return 2, "End of SR: start OR 1 of " .. phaseORs() end
+  local n = r - 1
+  local last = n >= (SET_ORS or phaseORs())
+  if last then return 1, "End of OR " .. n .. ": stock round" end
+  return r + 1, "End of OR " .. n .. ": start OR " .. (n + 1) .. " of " .. (SET_ORS or phaseORs())
+end
+
+function endRound()
+  local from = roundIndex()
+  if from == nil then return end
+  if from > 1 then SET_ORS = SET_ORS or phaseORs() end -- marker was moved into an OR by hand
+  local to = nextRound()
+  if from == 1 then SET_ORS = phaseORs() end
+  if from > 1 then turnAllStacks() end
+  if to == 1 then SET_ORS = nil end
+  place(DATA.roundMarker, DATA.roundSpots[to])
+  if from > 1 and to == 1 and BROKE then
+    broadcastToAll("The bank has broken and the set is finished: the game is over.", { 1, 0.6, 0.5 })
+  elseif to == 1 then
+    broadcastToAll("Stock round.", { 1, 1, 1 })
+  else
+    broadcastToAll("OR " .. (to - 1) .. " of " .. SET_ORS .. ": pay privates, export, then adjust prices.", { 1, 1, 1 })
+  end
+  Wait.time(showRoundButton, 0.2)
+end
+
+roundLabel = nil
+function showRoundButton()
   local plate = getObjectFromGUID(DATA.flipPlate)
-  if plate == nil then Wait.time(buildMarketControls, 0.5) return end
+  if plate == nil then return end
+  local _, label = nextRound()
+  if label == roundLabel then return end
+  roundLabel = label
   local sc = plate.getScale()
   plate.clearButtons()
   plate.createButton({
-    click_function = "endOfOR", function_owner = Global, label = "End of OR: turn all stacks over",
+    click_function = "endRound", function_owner = Global, label = label,
     position = { 0, 0.6, 0 }, rotation = { 0, 180, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
     width = 2400, height = 300, font_size = 150, color = { 0.95, 0.9, 0.75 },
   })
+end
+
+function buildMarketControls()
+  if getObjectFromGUID(DATA.flipPlate) == nil then Wait.time(buildMarketControls, 0.5) return end
+  showRoundButton()
+  Wait.time(showRoundButton, 1, -1) -- the label follows the markers when they are moved by hand
   for _, guid in ipairs(DATA.priceTokens) do
     local t = getObjectFromGUID(guid)
     if t ~= nil then
@@ -212,13 +276,14 @@ function buildMarketControls()
 end
 
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK })
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE })
 end
 
 function onLoad(saved)
   if saved ~= nil and saved ~= "" then
     local st = JSON.decode(saved)
     if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
+    if st ~= nil then SET_ORS, BROKE = st.setORs, st.broke == true end
   end
   Wait.time(buildMarketControls, 1.5)
   Wait.time(buildButtons, 1.5)
@@ -259,6 +324,10 @@ function showBank()
   local v = bankValue()
   if v == bankShown then return end
   bankShown = v
+  if v <= 0 and not BROKE then
+    BROKE = true
+    broadcastToAll("The bank has broken. The game ends when this set of operating rounds is finished.", { 1, 0.6, 0.5 })
+  end
   local sc = plate.getScale()
   plate.clearButtons()
   plate.createButton({
@@ -333,8 +402,9 @@ function newGame(n, color)
   dealIsland()
   resetMarket()
   resetMoney(n)
-  place(DATA.roundMarker, DATA.roundStart)
-  place(DATA.phaseMarker, DATA.phaseStart)
+  place(DATA.roundMarker, DATA.roundSpots[1])
+  place(DATA.phaseMarker, DATA.phaseSpots[1])
+  SET_ORS, BROKE = nil, false
   broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
     .. DATA.certLimit[tostring(n)] .. ". Reload the save to put other pieces back.", { 1, 1, 1 })
 end

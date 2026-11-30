@@ -5,7 +5,7 @@ local function decode(json)
   p:write(json); p:close(); return dofile("/tmp/18c_data.lua")
 end
 JSON = { decode = decode, encode = function() return "" end }
-Wait = { time = function(f) f() end, frames = function(f) f() end }
+Wait = { time = function(f, t, n) if n == nil then f() end end, frames = function(f) f() end }
 local objs = {}
 function getObjectFromGUID(g) return objs[g] end
 assert(load(src))()
@@ -40,7 +40,7 @@ drop(3, 20, 0.1); eq(order(20), "1,2,3", "face up and put back: keeps its place"
 -- an OR: 1 operates and moves right, then 2, then 3. Each is flipped and lands on top.
 flip(1, true); drop(1, 21); flip(2, true); drop(2, 21); flip(3, true); drop(3, 21)
 eq(order(20), "", "old space emptied"); eq(order(21), "3,2,1", "operated tokens land on top")
-endOfOR()
+turnAllStacks()
 eq(order(21), "1,2,3", "turning the stack over restores operating order")
 for i = 1, 3 do assert(not isFlipped(objs[T[i]]), "end of OR missed one") end
 -- operating without moving: flipped in place or dropped back, it keeps its rank ahead of a newcomer
@@ -49,11 +49,11 @@ assert(isFlipped(objs[T[1]]) and not isFlipped(objs[T[2]]), "flipping one token 
 eq(order(21), "1,2,3", "flipping in place does not reorder")
 flip(4, true); drop(4, 21); eq(order(21), "4,1,2,3", "operated newcomer on top of waiting tokens")
 flip(2, true); drop(2, 21); eq(order(21), "2,4,1,3", "operated without moving, dropped on top")
-flip(3, true); drop(3, 21); endOfOR()
+flip(3, true); drop(3, 21); turnAllStacks()
 eq(order(21), "1,2,3,4", "stayers keep their order, the newcomer is last")
 -- a company parred but not floated stays face up through an OR and is not reordered
 drop(5, 30); drop(6, 30); flip(7, true); drop(7, 30); eq(order(30), "7,5,6", "operated token above unfloated ones")
-endOfOR(); eq(order(30), "5,6,7", "unfloated companies keep their order")
+turnAllStacks(); eq(order(30), "5,6,7", "unfloated companies keep their order")
 -- right-click corrections and single stack
 setOrder(objs[T[6]], true); eq(order(30), "6,5,7", "operates first"); setOrder(objs[T[6]], false); eq(order(30), "5,7,6", "operates last")
 flipStack(nil, nil, objs[T[5]]); eq(order(30), "6,7,5", "stack turned over"); assert(isFlipped(objs[T[5]]), "turned over")
@@ -75,4 +75,19 @@ for i = 1, 8 do
 end
 -- every cell claims its own centre, and no point is claimed by a cell it is not over
 for i, c in ipairs(DATA.cells) do eq(cellAt({ x = c.x, z = c.z }), i, "cell centre") end
-print("market tokens ok: " .. #DATA.cells .. " cells, stacking, order, flipping, end of OR, par chart")
+-- rounds
+broadcastToAll = function() end
+local function marker(g, p) local o = { pos = { x = p.x, y = 1, z = p.z } }; o.getPosition = function() return o.pos end
+  o.setPosition = function(q) o.pos = { x = q[1], y = q[2], z = q[3] } end; objs[g] = o; return o end
+local rm, pm = marker(DATA.roundMarker, DATA.roundSpots[1]), marker(DATA.phaseMarker, DATA.phaseSpots[1])
+local function phase(i) pm.pos = { x = DATA.phaseSpots[i].x, y = 1, z = DATA.phaseSpots[i].z } end
+local function go() endRound(); return roundIndex() end
+eq(go(), 2, "SR to OR 1"); eq(go(), 1, "phase 1: one OR, then SR")
+phase(2); go(); eq(go(), 3, "phase 2: OR 1 to OR 2"); eq(go(), 1, "phase 2: then SR")
+phase(5); go(); eq(go(), 3, "phase 5: OR 2"); eq(go(), 4, "phase 5: OR 3"); eq(go(), 1, "phase 5: then SR")
+phase(1); go(); phase(2); eq(go(), 1, "a phase change during a one-OR set doesn't lengthen it")
+phase(4); go(); phase(5); eq(go(), 3, "still two ORs"); eq(go(), 1, "and no third")
+phase(7); rm.pos = { x = DATA.roundSpots[3].x, y = 1, z = DATA.roundSpots[3].z }
+eq(go(), 4, "marker moved by hand: carries on from there"); eq(go(), 1, "and finishes")
+flip(1, true); go(); eq(isFlipped(objs[T[1]]), true, "ending a stock round doesn't turn stacks"); go(); eq(isFlipped(objs[T[1]]), false, "ending an OR does")
+print("market tokens ok: " .. #DATA.cells .. " cells, stacking, order, flipping, par chart, rounds")
