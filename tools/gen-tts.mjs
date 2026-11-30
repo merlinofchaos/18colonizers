@@ -122,7 +122,9 @@ const goodsOut = goods.map((g, i) => {
   for (const s of col.steps) snap(onMat(goodsMat, s.fx, s.fy), "price-marker");
   const m = put(block(`price:${g.id}`, { x: at.x, y: MAT_Y + 0.15, z: at.z }, { x: 0.5, y: 0.25, z: 0.5 }, { name: `${g.name} price`, color: rgb(g.color), tags: ["price-marker"] }));
   const st = onMat(goodsMat, col.stock.fx, col.stock.fy);
-  return { id: g.id, bag: b.GUID, marker: m.GUID, start: { x: at.x, z: at.z }, stock: { x: st.x, z: st.z } };
+  const bx = onMat(goodsMat, col.stock.box.fx, col.stock.box.fy);
+  const steps = col.steps.map((s) => { const q = onMat(goodsMat, s.fx, s.fy); return { price: s.price, x: q.x, z: q.z }; });
+  return { id: g.id, name: g.name, steps, box: { x: bx.x, z: bx.z, w: col.stock.box.fw * goodsMat.w, d: col.stock.box.fh * goodsMat.d }, bag: b.GUID, marker: m.GUID, start: { x: at.x, z: at.z }, stock: { x: st.x, z: st.z } };
 });
 
 // ---------------------------------------------------------------- cards
@@ -194,7 +196,7 @@ const data = {
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
   companies: companies.map((c, i) => ({ name: c.name, token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
-  roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors),
+  roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove,
 };
 const lua = readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8").replace("{{DATA}}", () => JSON.stringify(data));
 const tags = ["site", "road", "marker", "good", "price", "price-marker", "round", "phase", "par", "cert"];

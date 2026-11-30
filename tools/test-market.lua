@@ -75,10 +75,11 @@ for i = 1, 8 do
 end
 -- every cell claims its own centre, and no point is claimed by a cell it is not over
 for i, c in ipairs(DATA.cells) do eq(cellAt({ x = c.x, z = c.z }), i, "cell centre") end
+printToAll = function() end
 -- rounds (no certificates on the table yet, so every company here counts as sold out)
 function getObjects() return {} end
 broadcastToAll = function() end
-local function marker(g, p) local o = { pos = { x = p.x, y = 1, z = p.z } }; o.getPosition = function() return o.pos end
+local function marker(g, p) local o = { pos = { x = p.x, y = 1, z = p.z } }; o.hasTag = function() return false end; o.getGUID = function() return g end; o.getPosition = function() return o.pos end
   o.setPosition = function(q) o.pos = { x = q[1], y = q[2], z = q[3] } end; objs[g] = o; return o end
 local rm, pm = marker(DATA.roundMarker, DATA.roundSpots[1]), marker(DATA.phaseMarker, DATA.phaseSpots[1])
 local function phase(i) pm.pos = { x = DATA.phaseSpots[i].x, y = 1, z = DATA.phaseSpots[i].z } end
@@ -132,4 +133,62 @@ eq(order(cellRC(2, 3)), "1,3", "companies with unsold shares stay"); eq(order(ce
 eq(order(cellRC(0, 5)), "4", "nothing above the top row")
 assert(messages[1]:find("Cinder Cape Company %$80 to %$90"), "move announced: " .. messages[1])
 eq(roundIndex(), 2, "and the OR starts")
-print("market tokens ok: " .. #DATA.cells .. " cells, stacking, order, flipping, par chart, rounds, certificates, sold-out moves")
+-- presidents on top, whatever way the deck was made
+local function cards(s) local r = {}; for k in s:gmatch("%S") do r[#r + 1] = { Nickname = k == "P" and "X 20% president" or "X 10%", CardID = k == "P" and 7 or 8, tag = k .. #r } end; return r end
+local function show(l) if l == nil then return nil end; local s = {}; for _, c in ipairs(l) do s[#s + 1] = isPresident(c.Nickname) and "P" or "s" end; return table.concat(s, " ") end
+eq(show(presidentsOnTop(cards("P s s"), false)), "s s P", "president from the bottom")
+eq(show(presidentsOnTop(cards("s P s"), false)), "s s P", "from the middle")
+eq(presidentsOnTop(cards("s s P"), false), nil, "already on top: deck left alone")
+eq(presidentsOnTop(cards("s s s"), false), nil, "no president: left alone")
+eq(presidentsOnTop(cards("P P"), false), nil, "only presidents: left alone")
+eq(show(presidentsOnTop(cards("s s P"), true)), "P s s", "face down, the first card is the top")
+do
+  local spawned, destroyedDeck = nil, false
+  local d = { type = "Deck", resting = true, is_face_down = false, data = { ContainedObjects = cards("s P s"), DeckIDs = { 8, 7, 8 }, GUID = "dk" } }
+  d.getGUID = function() return "dk" end; d.hasTag = function() return true end; d.getData = function() return d.data end
+  objs.dk = d
+  local oldDestroy = destroyObject
+  destroyObject = function(o) if o == d then destroyedDeck = true end; objs[o.getGUID()] = nil end
+  spawnObjectData = function(p) spawned = p.data end
+  d.held_by_color = "Red"; floatPresident("dk", 0); assert(not destroyedDeck, "a held deck must not be touched"); d.held_by_color = nil
+  onObjectEnterContainer(d, { hasTag = function(t) return t == "cert" end })
+  assert(destroyedDeck and spawned, "deck not rebuilt")
+  eq(show(spawned.ContainedObjects), "s s P", "rebuilt order"); eq(table.concat(spawned.DeckIDs, ","), "8,8,7", "ids follow the cards"); eq(#spawned.ContainedObjects, 3, "no card lost")
+  destroyObject = oldDestroy
+end
+-- resource market: exports, then prices
+do
+  destroyObject = function(o) objs[o.getGUID()] = nil end
+  local lines = {}; printToAll = function(m) lines[#lines + 1] = m end
+  local function setup(g, n, price)
+    for k, o in pairs(objs) do if o.good == g.name then objs[k] = nil end end
+    for k = 1, n do
+      local o = { good = g.name, pos = { x = g.box.x + ((k % 5) - 2) * 0.4, y = 1 + k * 0.01, z = g.box.z + (math.floor(k / 5) % 4 - 1.5) * 0.45 } }
+      local id = g.name .. k; o.getGUID = function() return id end; o.hasTag = function(t) return t == "good" end
+      o.getName = function() return g.name end; o.getPosition = function() return o.pos end; objs[id] = o
+    end
+    for i, s in ipairs(g.steps) do if s.price == price then marker(g.marker, s) end end
+  end
+  local function result(g) return #stockCubes(g), g.steps[nearest(g.marker, g.steps)].price end
+  local function case(ph, g, n, price, wantN, wantP, what)
+    phase(ph); setup(g, n, price); eq(#stockCubes(g), n, what .. " (setup)"); closeMarket()
+    local a, b = result(g); eq(a, wantN, what .. ": stock"); eq(b, wantP, what .. ": price")
+  end
+  local G = DATA.goods[1]
+  for _, g in ipairs(DATA.goods) do setup(g, 5, 20) end
+  case(1, G, 5, 20, 5, 20, "yellow, $20 is over the ceiling")
+  case(1, G, 5, 10, 3, 10, "yellow exports 2 at $10")
+  case(1, G, 3, 15, 2, 20, "yellow exports 1 at $15, then short: up")
+  case(2, G, 10, 20, 7, 20, "green exports 3 at $20; 7 left is not a glut")
+  case(2, G, 11, 20, 8, 15, "green, 8 left: down")
+  case(4, G, 9, 25, 9, 20, "green ceiling is $20; a glut still falls")
+  case(5, G, 4, 25, 0, 30, "brown exports what there is")
+  case(7, G, 18, 10, 3, 10, "brown exports 15 at $10")
+  case(1, G, 0, 40, 0, 40, "cannot rise past the top"); case(1, G, 20, 10, 18, 10, "cannot fall past the bottom")
+  local other = DATA.goods[2]; setup(other, 5, 20); case(1, G, 5, 10, 3, 10, "one good's exports"); eq(#stockCubes(other), 5, "leave the others alone")
+  setup(G, 5, 10); objs[G.name .. 1].pos = { x = -15, y = 1, z = -15 }; eq(#stockCubes(G), 4, "a company's cubes are not stock")
+  lines = {}; rm.pos = { x = DATA.roundSpots[1].x, y = 1, z = DATA.roundSpots[1].z }; go(); eq(#lines, 0, "starting the first OR doesn't move the market")
+  phase(2); lines = {}; SET_ORS = 2; go(); eq(#lines, 5, "ending OR 1 moves it, before OR 2")
+  lines = {}; go(); eq(#lines, 5, "and so does ending the last OR, before the stock round")
+end
+print("market tokens ok: " .. #DATA.cells .. " cells, stacking, order, flipping, par chart, rounds, certificates, sold-out moves, presidents, exports and prices")

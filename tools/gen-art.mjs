@@ -170,12 +170,12 @@ shoot("goods", MW, MH, `<div style="width:${MW}px;height:${MH}px;background:#efe
  ${prices.map((q, j) => `<div style="position:absolute;left:20px;top:${GY + (j + 1) * GH}px;width:${GX - 30}px;font-size:30px;line-height:1.25;padding-top:16px"><b>receive $${q.r}</b><br>pay $${q.p}</div>` +
    goods.map((g, i) => `<div style="position:absolute;left:${GX + i * GW}px;top:${GY + (j + 1) * GH}px;width:${GW}px;height:${GH}px;border:2px solid #4a443b;background:${q.r === M.start ? "#fff7d6" : "#fff"};font-size:30px;padding:6px 10px">${q.r}</div>`).join("")).join("")}
  ${goods.map((g, i) => `<div style="position:absolute;left:${GX + i * GW + 6}px;top:${GY + (M.receive.length + 1) * GH + 14}px;width:${GW - 12}px;height:240px;border:5px solid ${g.color};background:#fff;font-size:30px;padding:6px 10px">Stock</div>`).join("")}
- <div style="position:absolute;left:24px;bottom:16px;right:24px;font-size:28px;line-height:1.35">Start of OR: export, then fewer than ${M.riseBelow} in stock: price up; more than ${M.fallAbove}: price down.<br>
+ <div style="position:absolute;left:24px;bottom:16px;right:24px;font-size:28px;line-height:1.35">End of OR: export, then fewer than ${M.riseBelow} in stock: price up; more than ${M.fallAbove}: price down.<br>
  Exports per good (${Object.entries(M.exports).map(([k, e]) => `${k}: ${M.receive.filter((p) => p <= e.ceiling).map((p) => `${Math.floor(e.budget / p)} at $${p}`).join(", ")}`).join("; ")}).</div></div>`);
 const goodsLayout = goods.map((g, i) => ({
   id: g.id,
   steps: M.receive.map((r, k) => ({ price: r, fx: (GX + (i + 0.62) * GW) / MW, fy: (GY + (M.receive.length - k + 0.5) * GH) / MH })),
-  stock: { fx: (GX + (i + 0.5) * GW) / MW, fy: (GY + (M.receive.length + 1) * GH + 14 + 130) / MH },
+  stock: { fx: (GX + (i + 0.5) * GW) / MW, fy: (GY + (M.receive.length + 1) * GH + 14 + 130) / MH, box: { fx: (GX + (i + 0.5) * GW) / MW, fy: (GY + (M.receive.length + 1) * GH + 14 + 120) / MH, fw: (GW - 12) / MW, fh: 240 / MH } },
 }));
 // player areas
 const SPX = 60;

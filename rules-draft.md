@@ -63,6 +63,11 @@ B   10  20  30  40y
 Number per set: **1 in yellow, 2 in green, 3 in brown**, fixed when the set starts. At the start of each operating round:
 
 1. **Private income** is paid.
+2. Companies operate in descending share price order.
+
+At the end of each operating round:
+
+1. Turn the share price stacks over.
 2. **Exports.** For each good, the market exports floor(budget / price) goods, if the price is at or below the ceiling:
 
    | Phase | Budget per good | Ceiling |
@@ -70,9 +75,7 @@ Number per set: **1 in yellow, 2 in green, 3 in brown**, fixed when the set star
    | Yellow | $20 | $15 |
    | Green | $60 | $20 |
    | Brown | $150 **[OPEN]** | $25 |
-
 3. **Price changes.** For each good with fewer than 3 in stock, up one step. With more than 7, down one step **[OPEN]**.
-4. Companies operate in descending share price order.
 
 ### A company's turn
 

@@ -196,6 +196,94 @@ function moveUpSoldOut()
   if #said > 0 then broadcastToAll("Sold out, moving up: " .. table.concat(said, "; ") .. ".", { 0.8, 1, 0.8 }) end
 end
 
+-- ---------------------------------------------------------------- a president's certificate stays on top
+-- Decks form in several ways (dropped together, the script, TTS itself), so watch for a certificate entering
+-- any deck. The deck is rebuilt from its data in the right order. In a face-up deck the LAST card is the top.
+function isPresident(name)
+  return name ~= nil and name:find("president", 1, true) ~= nil
+end
+
+-- returns the card list with presidents moved to the top, or nil if they are there already
+function presidentsOnTop(cards, faceDown)
+  local pres, rest = {}, {}
+  for _, c in ipairs(cards) do
+    if isPresident(c.Nickname) then pres[#pres + 1] = c else rest[#rest + 1] = c end
+  end
+  if #pres == 0 or #rest == 0 then return nil end
+  local out = {}
+  for _, part in ipairs(faceDown and { pres, rest } or { rest, pres }) do
+    for _, c in ipairs(part) do out[#out + 1] = c end
+  end
+  for i, c in ipairs(out) do
+    if c ~= cards[i] then return out end
+  end
+  return nil
+end
+
+function floatPresident(guid, tries)
+  local deck = getObjectFromGUID(guid)
+  if deck == nil or deck.type ~= "Deck" then return end
+  if deck.held_by_color ~= nil or not deck.resting then -- being carried or still falling: try again shortly
+    if tries > 0 then Wait.time(function() floatPresident(guid, tries - 1) end, 0.4) end
+    return
+  end
+  local data = deck.getData()
+  local cards = presidentsOnTop(data.ContainedObjects, deck.is_face_down)
+  if cards == nil then return end
+  data.ContainedObjects = cards
+  data.DeckIDs = {}
+  for i, c in ipairs(cards) do data.DeckIDs[i] = c.CardID end
+  data.Tags = { "cert" }
+  destroyObject(deck)
+  spawnObjectData({ data = data })
+end
+
+function onObjectEnterContainer(container, o)
+  if container.type ~= "Deck" or not o.hasTag("cert") then return end
+  local guid = container.getGUID()
+  Wait.time(function() floatPresident(guid, 50) end, 0.4)
+end
+
+function onObjectRandomize(o)
+  if o.type ~= "Deck" or not o.hasTag("cert") then return end
+  local guid = o.getGUID()
+  Wait.time(function() floatPresident(guid, 50) end, 1)
+end
+
+-- ---------------------------------------------------------------- the resource market at the end of an OR
+function stockCubes(g)
+  local list = {}
+  for _, o in ipairs(getObjectsWithTag("good")) do
+    local p = o.getPosition()
+    if o.getName() == g.name and math.abs(p.x - g.box.x) <= g.box.w / 2 and math.abs(p.z - g.box.z) <= g.box.d / 2 then
+      list[#list + 1] = o
+    end
+  end
+  table.sort(list, function(a, b) return a.getPosition().y > b.getPosition().y end)
+  return list
+end
+
+-- exports first, then prices. Cubes are counted where they lie, in each good's stock box.
+function closeMarket()
+  local e = DATA.phaseExports[nearest(DATA.phaseMarker, DATA.phaseSpots) or 1]
+  for _, g in ipairs(DATA.goods) do
+    local i = nearest(g.marker, g.steps)
+    if i ~= nil then
+      local cubes, price = stockCubes(g), g.steps[i].price
+      local out = price <= e.ceiling and math.min(#cubes, math.floor(e.budget / price)) or 0
+      for k = 1, out do destroyObject(cubes[k]) end
+      local left, to = #cubes - out, i
+      if left < DATA.riseBelow then to = i + 1 elseif left > DATA.fallAbove then to = i - 1 end
+      to = math.max(1, math.min(#g.steps, to))
+      place(g.marker, g.steps[to])
+      local now = g.steps[to].price
+      printToAll(g.name .. ": " .. (out > 0 and ("exported " .. out .. ", ") or "") .. left .. " in stock, "
+        .. (now == price and ("price stays $" .. now) or ("price $" .. price .. " to $" .. now)) .. ".",
+        now > price and { 0.7, 1, 0.7 } or now < price and { 1, 0.75, 0.7 } or { 0.9, 0.9, 0.9 })
+    end
+  end
+end
+
 function onObjectDrop(color, o)
   if isCertCard(o) then
     local guid = o.getGUID()
@@ -319,7 +407,11 @@ function endRound()
     SET_ORS = phaseORs()
     moveUpSoldOut()
   end
-  if from > 1 then turnAllStacks() end
+  if from > 1 then
+    turnAllStacks()
+    broadcastToAll("End of OR " .. (from - 1) .. ": exports and prices.", { 1, 1, 1 })
+    closeMarket()
+  end
   if to == 1 then SET_ORS = nil end
   place(DATA.roundMarker, DATA.roundSpots[to])
   if from > 1 and to == 1 and BROKE then
@@ -327,7 +419,7 @@ function endRound()
   elseif to == 1 then
     broadcastToAll("Stock round.", { 1, 1, 1 })
   else
-    broadcastToAll("OR " .. (to - 1) .. " of " .. SET_ORS .. ": pay privates, export, then adjust prices.", { 1, 1, 1 })
+    broadcastToAll("OR " .. (to - 1) .. " of " .. SET_ORS .. ": pay privates.", { 1, 1, 1 })
   end
   Wait.time(showRoundButton, 0.2)
 end
