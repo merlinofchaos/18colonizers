@@ -4,6 +4,7 @@ DATA = JSON.decode([==[{{DATA}}]==])
 
 function onLoad()
   Wait.time(buildButtons, 1.5)
+  Wait.time(showBank, 1, -1)
 end
 
 function buildButtons()
@@ -17,6 +18,37 @@ function buildButtons()
       width = 900, height = 150, font_size = 70, color = { 0.95, 0.9, 0.75 },
     })
   end
+end
+
+-- The bank is what nobody else holds, so it is computed and never edited.
+function bankValue()
+  local held = 0
+  for _, list in ipairs({ DATA.playerCounters, DATA.companyCounters }) do
+    for _, guid in ipairs(list) do
+      local o = getObjectFromGUID(guid)
+      if o ~= nil then held = held + (o.Counter.getValue() or 0) end
+    end
+  end
+  return DATA.bank - held
+end
+
+function nothing() end
+
+bankShown = nil
+function showBank()
+  local plate = getObjectFromGUID(DATA.bankPlate)
+  if plate == nil then return end
+  local v = bankValue()
+  if v == bankShown then return end
+  bankShown = v
+  local sc = plate.getScale()
+  plate.clearButtons()
+  plate.createButton({
+    click_function = "nothing", function_owner = Global, label = "Bank\n$" .. v,
+    position = { 0, 0.6, 0 }, rotation = { 0, 180, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
+    width = 1100, height = 620, font_size = 270, color = { 0.1, 0.1, 0.1 },
+    font_color = v > 0 and { 0.85, 0.95, 0.85 } or { 1, 0.4, 0.35 },
+  })
 end
 
 function newGame3(_, color) newGame(3, color) end
@@ -76,7 +108,6 @@ function resetMoney(n)
   local cash = DATA.cash[tostring(n)]
   for i, guid in ipairs(DATA.playerCounters) do setCounter(guid, i <= n and cash or 0) end
   for _, guid in ipairs(DATA.companyCounters) do setCounter(guid, 0) end
-  setCounter(DATA.bankCounter, DATA.bank - n * cash)
 end
 
 function newGame(n, color)

@@ -15,7 +15,7 @@ function getObjectFromGUID(g)
     o.setLock = function(v) o.locked = v end
     o.setPosition = function(p) o.pos = p end
     o.setRotation = function() end
-    o.Counter = { setValue = function(v) o.value = v end }
+    o.Counter = { setValue = function(v) o.value = v end, getValue = function() return o.value end }
     o.takeObject = function(t) taken[#taken + 1] = { bag = g, pos = t.position } end
     o.clearButtons = function() end
     o.createButton = function() end
@@ -39,7 +39,8 @@ for _, n in ipairs({ 3, 4, 5 }) do
   assert(count == 19)
   for _, sp in ipairs(DATA.spots) do assert(seen[string.format("%.3f,%.3f", sp.x, sp.z)], "a spot was left empty") end
   assert(#taken == 25, "stock cubes: " .. #taken)
-  local total = objs[DATA.bankCounter].value
+  local total = bankValue()
+  assert(total == 12000 - n * DATA.cash[tostring(n)], "bank is wrong: " .. total)
   for _, g in ipairs(DATA.playerCounters) do total = total + objs[g].value end
   assert(total == 12000, "money does not add up: " .. total)
   print(n .. " players ok: 19 hexes dealt, 25 goods, money totals $" .. total)

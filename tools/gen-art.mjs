@@ -105,9 +105,9 @@ for (const c of companies)
 const CW = 110, CH = 110, PAD = 20, HEAD = 90;
 const cols = Math.max(...stockCells.map((c) => c.col)) + 2, rowsN = market.stock.rows.length;
 const GRIDW = PAD * 2 + cols * CW, GRIDH = PAD * 2 + HEAD + rowsN * CH;
-// a column of IPO certificate spaces down the right, a par chart along the bottom
-const IPO = { w: 290, h: 198, gap: 6 }, SW = GRIDW + IPO.w + PAD, SH = PAD * 2 + companies.length * (IPO.h + IPO.gap);
-const ipoXY = (i) => ({ x: GRIDW, y: PAD + i * (IPO.h + IPO.gap) });
+// IPO and bank pool columns down the right (one row per company), a par chart along the bottom
+const IPO = { w: 290, h: 198, gap: 6 }, SW = GRIDW + 2 * IPO.w + 2 * PAD, SH = PAD * 2 + companies.length * (IPO.h + IPO.gap);
+const ipoXY = (i, col = 0) => ({ x: GRIDW + col * (IPO.w + PAD), y: PAD + i * (IPO.h + IPO.gap) });
 const PARS = [...new Set(stockCells.filter((c) => c.par).map((c) => c.value))].sort((a, b) => a - b);
 const PARX = PAD + 100, PARY = GRIDH + 10, PARW = (GRIDW - PARX - PAD) / PARS.length, PARH = SH - PARY - PAD;
 const cellXY = (c) => ({ x: PAD + (c.col + 1) * CW, y: PAD + HEAD + c.row * CH });
@@ -123,7 +123,7 @@ const phasesHtml = phaseRow(["Phase", "Harvester", "Limit", "ORs", ""], PY, "#ef
   harvesters.map((h, i) => phaseRow([h.phase, h.faces.join(" / "), h.limit, h.ors, `<span style="font-size:19px">${phaseText(h)}</span>`], PY + (i + 1) * PH, PHASE[h.color])).join("");
 shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:#efe7d3"><div style="position:absolute;left:${PAD}px;top:12px;font-size:56px;font-weight:800">Stock market</div>
  ${roundsHtml}${phasesHtml}
- ${companies.map((c, i) => { const p = ipoXY(i); return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${IPO.w}px;height:${IPO.h}px;border:5px solid ${c.color === "#f4f1e8" ? "#8a8270" : c.color};background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:700;color:#8a8270">IPO<br>${c.name}</div>`; }).join("")}
+ ${["IPO", "Bank pool"].flatMap((label, col) => companies.map((c, i) => { const p = ipoXY(i, col); return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${IPO.w}px;height:${IPO.h}px;border:5px solid ${c.color === "#f4f1e8" ? "#8a8270" : c.color};background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:700;color:#8a8270;${col ? "background:#f3ecdb;border-style:dashed" : ""}">${label}<br>${c.name}</div>`; })).join("")}
  <div style="position:absolute;left:${PAD}px;top:${PARY}px;font-size:56px;font-weight:800">Par</div>
  ${PARS.map((v, i) => `<div style="position:absolute;left:${PARX + i * PARW}px;top:${PARY}px;width:${PARW}px;height:${PARH}px;border:4px solid #b3261e;background:#fff;font-size:40px;font-weight:800;padding:4px 12px">${v}</div>`).join("")}
  <div style="position:absolute;left:${RX}px;top:${PY + (harvesters.length + 1) * PH + 8}px;width:${RW}px;font-size:27px;line-height:1.3">Paid $0: left. Below price: stay.<br>At least price: right. At least double: right twice.<br>Shares sold: down. Par spaces are outlined red.<br>Yellow: certificates don't count to the limit.</div>
@@ -154,15 +154,15 @@ for (const [n, c] of SEATS) {
   const w = Math.round(SEAT.w * SPX), h = Math.round(SEAT.d * SPX);
   shoot(`seat-${n}`, w, h, `<div style="width:${w}px;height:${h}px;background:#4b7386;border:10px solid ${c};color:#fff;font-size:30px;font-weight:700"><div style="position:absolute;left:28px;top:${h * 0.09}px">Companies</div><div style="position:absolute;right:26px;top:${h * 0.09}px">Certificates</div><div style="position:absolute;left:${w * 0.6}px;top:${h * 0.09}px;bottom:20px;border-left:3px dashed #ffffff88"></div></div>`);
 }
-shoot("pool", 1360, 660, `<div style="width:1360px;height:660px;background:#efe7d3;border:8px solid #4a443b;font-size:56px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#b9ae94">Bank pool</div>`);
 shoot("felt", 1024, 1024, `<div style="width:1024px;height:1024px;background:radial-gradient(#4b7386,#2f4c5b)"></div>`);
 
 writeFileSync(resolve(ART, "layout.json"), JSON.stringify({
   sheets, wells: WELLS, stock: { w: SW, h: SH, cells: stockLayout,
     ipo: companies.map((c, i) => { const p = ipoXY(i); return { id: c.id, fx: (p.x + IPO.w / 2) / SW, fy: (p.y + IPO.h / 2) / SH }; }),
+    pool: companies.map((c, i) => { const p = ipoXY(i, 1); return { id: c.id, fx: (p.x + IPO.w / 2) / SW, fy: (p.y + IPO.h / 2) / SH }; }),
     pars: PARS.map((v, i) => ({ value: v, spots: Array.from({ length: 8 }, (_, k) => ({ fx: (PARX + (i + (k % 4) * 0.23 + 0.155) * PARW) / SW, fy: (PARY + PARH * (k < 4 ? 0.47 : 0.8)) / SH })) })),
     rounds: ROUNDS.map((_, i) => ({ fx: (RX + ((i + 0.5) * RW) / 4) / SW, fy: (RY + RH * 0.68) / SH })),
     phases: harvesters.map((h, i) => ({ phase: h.phase, fx: (RX + 105) / SW, fy: (PY + (i + 1.5) * PH) / SH })) }, goods: { w: MW, h: MH, cols: goodsLayout },
-  charter: { w: 1200, h: 800 }, pool: { w: 1360, h: 660 }, card: { w: W, h: H },
+  charter: { w: 1200, h: 800 }, card: { w: W, h: H },
 }, null, 1));
 console.log(`art written to print/tts/art: ${goods.length} hexes, ${companies.length} companies, ${stockCells.length} stock cells`);

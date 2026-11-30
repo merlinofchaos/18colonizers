@@ -5,14 +5,28 @@
 //   --install   copy the save into TTS's Saves folder as 18Colonizers.json.
 import { readFileSync, writeFileSync, existsSync, copyFileSync, unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
 import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD } from "./lib.mjs";
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1]; };
-const BASE = (arg("base-url") ?? `file://${ART}`).replace(/\/+$/, "");
+// TTS caches every image and mesh by URL forever, so a changed file needs a new name. The save points at
+// copies named by content hash in print/tts/live; the same folder is what would be published.
+const LIVE = resolve(ROOT, "print/tts/live");
+const BASE = (arg("base-url") ?? `file://${LIVE}`).replace(/\/+$/, "");
+const hashed = new Map();
 const used = new Set();
-const url = (f) => { used.add(f); return `${BASE}/${f}`; };
+const url = (f) => {
+  used.add(f);
+  if (!hashed.has(f)) {
+    const src = resolve(ART, f);
+    const h = existsSync(src) ? createHash("sha256").update(readFileSync(src)).digest("hex").slice(0, 10) : "missing";
+    hashed.set(f, f.replace(/(\.\w+)$/, `.${h}$1`));
+  }
+  return `${BASE}/${hashed.get(f)}`;
+};
 const L = JSON.parse(readFileSync(resolve(ART, "layout.json"), "utf8"));
 
 // ---------------------------------------------------------------- scale facts (measured by 18Dragon)
@@ -83,7 +97,7 @@ phaseSpots.forEach((p) => snap(p, "phase"));
 for (const par of L.stock.pars) for (const s of par.spots) snap(onMat(stockMat, s.fx, s.fy), "par");
 const ipoSpots = L.stock.ipo.map((s) => onMat(stockMat, s.fx, s.fy));
 ipoSpots.forEach((p) => snap(p, "cert", 180));
-const poolMat = mat("Bank pool", "pool.png", -16.6, 0.4, 8, L.pool);
+L.stock.pool.forEach((s) => snap(onMat(stockMat, s.fx, s.fy), "cert", 180));
 const seatMats = SEATS.map(([n], i) => mat(`seat:${n}`, `seat-${n}.png`, (i - 2) * 10.4, -15, SEAT.d, { w: SEAT.w, h: SEAT.d }));
 
 // ---------------------------------------------------------------- settlements, roads, goods: endless bags
@@ -162,7 +176,8 @@ companies.forEach((c, i) => {
 // ---------------------------------------------------------------- money, round marker, plate
 const playerCounters = SEATS.map(([n, c], i) => counter(`cash:${n}`, 0, { x: seatMats[i].x, y: 1.15, z: seatMats[i].z + SEAT.d / 2 - 1 }, `${n} player's cash`, rgb(c), 0.7));
 SEATS.forEach(([n, c], i) => put(make("HandTrigger", `hand:${n}`, { x: seatMats[i].x, y: 2.5, z: -30 }, { rotY: 0, locked: true, color: { ...rgb(c), a: 0 }, scale: { x: 4, y: 3, z: 4 }, extra: { FogColor: n } })));
-const bankCounter = counter("bank", market.bank, { x: 18.2, y: 1.1, z: 5 }, "Bank", { r: 0.1, g: 0.1, b: 0.1 });
+// a TTS counter shows four digits, and the bank needs five; the script works it out from everyone else's money
+const bankPlate = put(block("bank plate", { x: 18.2, y: 1.05, z: 4.9 }, { x: 2.4, y: 0.1, z: 1.4 }, { name: "Bank", color: { r: 0.1, g: 0.1, b: 0.1 }, locked: true }));
 const roundMarker = put(block("round marker", { x: roundSpots[0].x, y: 1.25, z: roundSpots[0].z }, { x: 0.5, y: 0.3, z: 0.5 }, { name: "Round", color: { r: 0.8, g: 0.2, b: 0.15 }, tags: ["round"] }));
 const phaseMarker = put(block("phase marker", { x: phaseSpots[0].x, y: 1.25, z: phaseSpots[0].z }, { x: 0.36, y: 0.3, z: 0.36 }, { name: "Phase", color: { r: 0.1, g: 0.1, b: 0.1 }, tags: ["phase"] }));
 const plate = put(block("new game plate", { x: 22.2, y: 1.05, z: 4.9 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
@@ -172,7 +187,7 @@ const data = {
   plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut, startStock: market.goods.startStock,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, playerCounters, companyCounters, bankCounter,
+  bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID,
   roundMarker: roundMarker.GUID, roundStart: roundSpots[0], phaseMarker: phaseMarker.GUID, phaseStart: phaseSpots[0],
 };
 const lua = readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8").replace("{{DATA}}", () => JSON.stringify(data));
@@ -203,12 +218,13 @@ const CARD_W = 2.45, CARD_D = 1.63; // measured in game at CARD_SCALE, against t
 const foot = objects.flatMap((o) => {
   const t = o.Transform, s = (w, d) => [{ k: o.GMNotes, x0: t.posX - w / 2, x1: t.posX + w / 2, z0: t.posZ - d / 2, z1: t.posZ + d / 2 }];
   if (o.GMNotes.startsWith("charter:")) return s(CH_W, CH_D);
-  if (o.Name === "Custom_Tile") { const m = [stockMat, goodsMat, poolMat, ...seatMats].find((q) => q.k === o.GMNotes); return s(m.w, m.d); }
+  if (o.Name === "Custom_Tile") { const m = [stockMat, goodsMat, ...seatMats].find((q) => q.k === o.GMNotes); return s(m.w, m.d); }
   if (o.GMNotes.startsWith("deck:certs:")) return []; // they lie on the stock market; checked below
   if (o.Name === "Deck" || o.Name === "Card") return s(CARD_W, CARD_D);
   if (o.Name === "Infinite_Bag") return s(1.8, 1.8);
   if (o.Name === "Counter") return /^(treasury|cash):/.test(o.GMNotes) ? [] : s(2.2, 1.2); // those two sit on charters and seat mats
   if (o.GMNotes === "new game plate") return s(2.6, 2.6);
+  if (o.GMNotes === "bank plate") return s(2.4, 1.4);
   return [];
 });
 foot.push({ k: "island", x0: IS.x - 2.5 * Math.sqrt(3) * EDGE, x1: IS.x + 2.5 * Math.sqrt(3) * EDGE, z0: IS.z - 4 * EDGE, z1: IS.z + 4 * EDGE });
@@ -224,6 +240,9 @@ for (const [k, d] of Object.entries(SITE)) {
 ipoSpots.forEach((p, i) => { if (i && ipoSpots[i - 1].z - p.z < CARD_D + 0.1) problems.push("IPO certificates overlap"); });
 if (problems.length) { console.error(`NOT WRITTEN. ${problems.length} problem(s):\n  ${problems.slice(0, 25).join("\n  ")}`); process.exit(1); }
 
+rmSync(LIVE, { recursive: true, force: true });
+mkdirSync(LIVE, { recursive: true });
+for (const [f, h] of hashed) copyFileSync(resolve(ART, f), resolve(LIVE, h));
 const out = resolve(ROOT, "print/tts/18colonizers.json");
 writeFileSync(out, JSON.stringify(save, null, 1));
 console.log(`wrote ${out}: ${objects.length} objects, ${snaps.length} snap points, ${used.size} art files, art from ${BASE}`);
