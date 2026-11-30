@@ -214,7 +214,7 @@ const data = {
   fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
   seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, priority: prioritySpots[i], plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
-  phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit),
+  phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit), phaseStorage: harvesters.map((h) => h.storage),
   companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parToken: parTokens[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove,
 };

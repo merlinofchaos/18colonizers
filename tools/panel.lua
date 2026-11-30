@@ -207,6 +207,7 @@ local function act(what, moves, cash, got, sold)
   moveGoods(moves)
   addMoney(c.counter, cash)
   if got ~= nil then OP.got[got.g] = OP.got[got.g] + got.n end
+  if got ~= nil and got.n > 0 then OP.harvested = (OP.harvested or 0) + 1 end
   OP.sold = OP.sold + (sold or 0)
   table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0 })
   say(c.name .. ": " .. what)
@@ -228,6 +229,7 @@ local function undo()
   moveGoods(back)
   addMoney(company(OP.c).counter, -u.cash)
   if u.got ~= nil then OP.got[u.got.g] = OP.got[u.got.g] - u.got.n end
+  if u.got ~= nil and u.got.n > 0 then OP.harvested = OP.harvested - 1 end
   OP.sold = OP.sold - u.sold
   say(company(OP.c).name .. ": took back: " .. u.what)
   refreshPanels()
@@ -306,8 +308,27 @@ local function payDividend()
 end
 
 -- ---------------------------------------------------------------- the operating panel
+OPS = {} -- what each company has done this turn, so closing the panel and opening it again loses nothing
+
+-- A company's turn goes in order: trade and deals, build, harvest, sell for the dividend, harvesters. Once it has
+-- harvested the first steps are over, or it could sell its harvest to the treasury and call it trading.
+function tradingOver()
+  return OP.paid or (OP.harvested or 0) > 0
+end
+
+function storageNow() return DATA.phaseStorage[phaseNow()] end
+
+function goodsTotal(i)
+  local n = 0
+  for gi in ipairs(DATA.goods) do n = n + goodsOf(i, gi) end
+  return n
+end
+
 function openOperate(i)
-  OP = { c = i, sold = 0, got = { 0, 0, 0, 0, 0 }, undo = {}, paid = false }
+  OP = OPS[i] or { c = i, sold = 0, got = { 0, 0, 0, 0, 0 }, undo = {}, paid = false, harvested = 0 }
+  OPS[i] = OP
+  local token = getObjectFromGUID(company(i).token)
+  if roundIndex() ~= 1 and stackOf(company(i).token) ~= nil and token ~= nil and isFlipped(token) then OP.paid = true end
   TR = nil
   UI.setAttribute("op", "active", "true")
   UI.setAttribute("tr", "active", "false")
@@ -339,8 +360,9 @@ function refreshOperate()
   txt("op_order", #names > 0 and ("Order: " .. table.concat(names, ",  ")) or "Order: no floated companies on the market")
   att("op_order", "color", (nextI == nil or nextI == OP.c or OP.paid) and "#c8d4e4" or "#ffb37a")
   txt("op_turn", (nextI ~= nil and nextI ~= OP.c and not OP.paid) and ("It is " .. company(nextI).name .. "'s turn.")
-    or ((presidentOf(c) ~= nil and playerName(presidentOf(c)) or "No one") .. " is president.   Harvesters: " .. (#hs > 0 and table.concat(hs, ", ") or "none") .. ", limit " .. DATA.phaseLimits[phaseNow()] .. "."))
+    or ((presidentOf(c) ~= nil and playerName(presidentOf(c)) or "No one") .. " is president.   Harvesters: " .. (#hs > 0 and table.concat(hs, ", ") or "none") .. ", limit " .. DATA.phaseLimits[phaseNow()] .. ".   Goods: " .. goodsTotal(OP.c) .. ", may keep " .. storageNow() .. "."))
   btn("op_next", nextI ~= nil and ("Next: " .. company(nextI).id) or "Next: none", nextI ~= nil and nextI ~= OP.c and not BUSY)
+  local over, excess = tradingOver(), goodsTotal(OP.c) - storageNow()
   for gi, g in ipairs(DATA.goods) do
     local i = stepOf(g)
     local stock, have = STOCK[gi], goodsOf(OP.c, gi)
@@ -348,20 +370,21 @@ function refreshOperate()
     txt("op_g" .. gi, g.name)
     txt("op_s" .. gi, stock)
     txt("op_h" .. gi, have .. (OP.got[gi] > 0 and ("  (+" .. OP.got[gi] .. ")") or ""))
-    btn("op_buy_" .. gi, (stock > 0 and "Buy $" or "Import $") .. price, cash >= price and not BUSY)
-    btn("op_sell_" .. gi, "Sell $" .. g.steps[i].price, have > 0 and not BUSY)
-    btn("op_harv_" .. gi, (OP.free or 0) > 0 and "Take 1" or "Harvest +1", not BUSY)
-    btn("op_div_" .. gi, "Dividend $" .. g.steps[i].price, have > 0 and OP.got[gi] > 0 and not BUSY)
+    btn("op_buy_" .. gi, (stock > 0 and "Buy $" or "Import $") .. price, cash >= price and not over and not BUSY)
+    if OP.paid and excess > 0 then btn("op_sell_" .. gi, "Give up 1", have > 0 and not BUSY)
+    else btn("op_sell_" .. gi, "Sell $" .. g.steps[i].price, have > 0 and not over and not BUSY) end
+    btn("op_harv_" .. gi, (OP.free or 0) > 0 and "Take 1" or "Harvest +1", not OP.paid and not BUSY)
+    btn("op_div_" .. gi, "Dividend $" .. g.steps[i].price, have > 0 and OP.got[gi] > 0 and not OP.paid and not BUSY)
   end
   local ph = DATA.phaseNumbers[phaseNow()]
   for _, k in ipairs({ "road", "village", "town", "city" }) do
     local short = missing(DATA.recipes[k])
     local early = (k == "town" and ph < 2) or (k == "city" and ph < 5)
-    btn("op_build_" .. k, k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not BUSY)
+    btn("op_build_" .. k, k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not BUSY)
     txt("op_need_" .. k, early and ("from phase " .. (k == "town" and 2 or 5)) or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
   end
   for _, k in ipairs({ "village", "town", "city" }) do
-    btn("op_slot_" .. k, "Slot in " .. k .. " $" .. DATA.slotFee[k], cash >= DATA.slotFee[k] and not BUSY)
+    btn("op_slot_" .. k, "Slot in " .. k .. " $" .. DATA.slotFee[k], cash >= DATA.slotFee[k] and not over and not BUSY)
   end
   local d = dividendSplit(c, OP.sold)
   local lines = {}
@@ -373,7 +396,8 @@ function refreshOperate()
     local b = DATA.cells[marketMove(from, marketSteps(OP.sold, cell.value))]
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
   end
-  txt("op_div", OP.paid and "This company's dividend is done. Buy harvesters, then go to the next company."
+  btn("op_transfer", "Deal with company", not over and not BUSY)
+  txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
     or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move))
   btn("op_pay", OP.sold > 0 and ("Pay $" .. OP.sold) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
   refreshEffects()
@@ -391,7 +415,20 @@ function opClick(player, value, id)
   if kind == "next" then local i = nextToOperate(); if i ~= nil then openOperate(i) end return end
   if kind == "undo" then undo() return end
   if kind == "pay" then if not OP.paid then payDividend() end return end
-  if kind == "transfer" then openTransfer() return end
+  if kind == "transfer" then
+    if not tradingOver() then openTransfer() end
+    return
+  end
+  local over = tradingOver()
+  if over and (kind == "buy" or kind == "build" or kind == "slot" or kind == "transfer") then return end
+  if OP.paid and (kind == "harv" or kind == "div") then return end
+  if kind == "sell" and over then -- after the dividend, only what it may not keep, and for nothing
+    if OP.paid and goodsTotal(OP.c) > storageNow() and goodsOf(OP.c, gi) > 0 then
+      act("gives up 1 " .. g.name:lower() .. " to the market", { { g = gi, from = OP.c, to = "stock" } }, 0)
+    end
+    refreshPanels()
+    return
+  end
   if kind == "buy" then
     local fromStock = STOCK[gi] > 0
     local price = fromStock and DATA.pay[stepOf(g)] or DATA.import

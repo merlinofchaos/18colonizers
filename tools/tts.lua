@@ -497,6 +497,7 @@ function onLoad(saved)
     end
     if st ~= nil and st.op ~= nil then -- a save or a rewind with the panel open
       OP = st.op
+      OPS[OP.c] = OP
       Wait.time(function() UI.setAttribute("op", "active", "true") end, 1.5)
     end
   end

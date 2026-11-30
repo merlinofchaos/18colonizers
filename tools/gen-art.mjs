@@ -180,11 +180,11 @@ const bankruptLabel = "B";
 const RX = PAD + 9 * CW, RW = GRIDW - RX - PAD, RY = PAD + HEAD + 4 * CH + 24, RH = 120;
 const ROUNDS = ["SR", "OR 1", "OR 2", "OR 3"];
 const roundsHtml = ROUNDS.map((x, i) => `<div style="position:absolute;left:${RX + (i * RW) / 4}px;top:${RY}px;width:${RW / 4}px;height:${RH}px;border:3px solid #4a443b;background:#fff;font-size:38px;font-weight:700;padding:6px 12px">${x}</div>`).join("");
-const PY = RY + RH + 18, PH = 52, PCOL = [0, 150, 340, 440, 540];
+const PY = RY + RH + 18, PH = 52, PCOL = [0, 100, 260, 345, 420, 530];
 const phaseText = (h) => [h.phase === 2 ? "Towns, private sales" : "", h.phase === 5 ? "Cities, privates close" : "", h.rusts ? `${h.rusts}s rust` : ""].filter(Boolean).join(". ");
 const phaseRow = (cells, y, bg, bold) => `<div style="position:absolute;left:${RX}px;top:${y}px;width:${RW}px;height:${PH}px;background:${bg};border:1px solid #4a443b;font-size:${bold ? 25 : 24}px;font-weight:${bold ? 800 : 500}">${cells.map((c, i) => `<span style="position:absolute;left:${PCOL[i] + (i ? 0 : 12)}px;top:11px;white-space:nowrap">${c}</span>`).join("")}</div>`;
-const phasesHtml = phaseRow(["Phase", "Harvester", "Limit", "ORs", ""], PY, "#efe7d3", true) +
-  harvesters.map((h, i) => phaseRow([h.phase, h.faces.join(" / "), h.limit, h.ors, `<span style="font-size:19px">${phaseText(h)}</span>`], PY + (i + 1) * PH, PHASE[h.color])).join("");
+const phasesHtml = phaseRow(["Phase", "Harvester", "Limit", "ORs", "Store", ""], PY, "#efe7d3", true) +
+  harvesters.map((h, i) => phaseRow([h.phase, h.faces.join(" / "), h.limit, h.ors, h.storage, `<span style="font-size:19px">${phaseText(h)}</span>`], PY + (i + 1) * PH, PHASE[h.color])).join("");
 shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:#efe7d3"><div style="position:absolute;left:${PAD}px;top:12px;font-size:56px;font-weight:800">Stock market</div>
  ${roundsHtml}${phasesHtml}
  ${["IPO", "Bank pool"].flatMap((label, col) => companies.map((c, i) => { const p = ipoXY(i, col); return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${IPO.w}px;height:${IPO.h}px;border:5px solid ${c.color === "#f4f1e8" ? "#8a8270" : c.color};background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:700;color:#8a8270;${col ? "background:#f3ecdb;border-style:dashed" : ""}">${label}<br>${c.name}</div>`; })).join("")}

@@ -149,6 +149,17 @@ eq(marketMove(cell(0, 0), -1), cell(1, 0), "left edge goes down"); assert(DATA.c
 -- withholding
 openOperate(2); click("op_pay", blue); eq(stackOf(B.token), tostring(cell(1, 2)), "paying nothing moves left"); eq(nextToOperate(), nil, "everyone has operated")
 
+-- the order of a turn: after harvesting, no trading, building or dealing; after paying, no harvesting
+eq(ui["op_buy_1.interactable"], "false", "paid: no buying"); local n, k = counterValue(B.counter), have(B, 1); click("op_buy_1"); eq(counterValue(B.counter), n, "refused"); click("op_harv_1"); eq(have(B, 1), k, "no harvesting either"); click("op_transfer"); eq(TR, nil, "nor deals")
+setFace(objs[B.token], false); OPS = {}; openOperate(2); addGoods(2, 1, 2); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "trading comes first"); click("op_harv_2"); eq(ui["op_sell_1.interactable"], "false", "harvested: trading is over"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "refused"); click("op_buy_3"); eq(have(B, 3), 0, "no buying"); click("op_transfer"); eq(TR, nil, "no deals"); click("op_slot_village"); eq(counterValue(B.counter), n + 20, "no slots"); addGoods(2, 1, 1); addGoods(2, 2, 1); click("op_build_road"); eq(have(B, 1), 2, "no building"); addGoods(2, 1, -1); addGoods(2, 2, -1)
+click("op_close"); openOperate(2); eq(OP.got[2], 1, "closing and opening the panel forgets nothing"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "nor lets trading start again"); click("op_undo"); eq(OP.harvested, 0, "the harvest undone"); click("op_sell_1"); eq(counterValue(B.counter), n + 40, "so trading is open again"); click("op_undo"); click("op_undo"); eq(counterValue(B.counter), n, "all undone"); addGoods(2, 1, -have(B, 1))
+-- storage: what can't be kept goes back to the market for nothing, and only that
+local function phase(i) objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[i].x, y = 1, z = DATA.phaseSpots[i].z } end
+for i, want in ipairs({ 3, 5, 5, 5, 7, 7, 7 }) do phase(i); eq(storageNow(), want, "storage in phase " .. DATA.phaseNumbers[i]) end; phase(1)
+OPS = {}; setFace(objs[B.token], true); openOperate(2); addGoods(2, 1, 3); addGoods(2, 5, 2); refreshPanels(); eq(ui["op_sell_1.text"], "Give up 1", "over: give up"); eq(ui["op_sell_3.interactable"], "false", "only what it has"); assert(ui["op_div"]:find("give up 2"), ui["op_div"]); assert(ui["op_turn"]:find("Goods: 5, may keep 3"), ui["op_turn"])
+local was, s5 = counterValue(B.counter), stock(5); click("op_sell_5"); eq(have(B, 5), 1, "gave one up"); eq(stock(5), s5 + 1, "to the market"); eq(counterValue(B.counter), was, "for nothing"); click("op_undo"); eq(have(B, 5), 2, "can be taken back"); click("op_sell_5"); click("op_sell_1"); eq(goodsTotal(2), 3, "down to three"); click("op_sell_1"); eq(goodsTotal(2), 3, "and no further"); eq(ui["op_sell_1.interactable"], "false", "nothing more to give up")
+assert(ui["op_sell_1.text"]:find("Sell"), "back to an ordinary, closed button"); phase(2); addGoods(2, 1, 2); refreshPanels(); eq(ui["op_sell_1.text"]:find("Give") == nil, true, "five may be kept in green"); phase(1); addGoods(2, 1, -have(B, 1)); addGoods(2, 5, -have(B, 5))
+for _, c in ipairs({ A, B }) do setFace(objs[c.token], false) end; OPS = {}; OP = nil
 -- transfers
 local function tclick(id, who) trClick(who or red, "-1", id) end
 openOperate(1); click("op_transfer"); eq(dealProblem(), "Choose a company.", "no partner yet")

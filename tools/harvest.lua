@@ -421,6 +421,8 @@ function turnProblem(ci)
     local h = DATA.harvesters[onSale()]
     return c.name .. " must buy a harvester: drag the " .. table.concat(h.faces, " / ") .. " ($" .. h.price .. ") to its charter."
   end
+  local excess = goodsTotal(ci) - storageNow()
+  if excess > 0 then return c.name .. " may keep " .. storageNow() .. " goods and has " .. goodsTotal(ci) .. ": give up " .. excess .. " with the buttons in its panel. They go back to the market, unpaid." end
   for _, x in ipairs(overLimit()) do
     if x.c == ci then return c.name .. " is over its harvester limit: drag one off its charter." end
   end

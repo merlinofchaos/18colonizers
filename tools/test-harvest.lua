@@ -34,6 +34,9 @@ buyH(1, 2); eq(hs(2), "1", "has it"); eq(co(2), 920, "paid"); eq(supply(), "5,4,
 tryBuy(1, 1); assert(open(), "asked anyway"); assert(heard("It is Cinder Cape Company's turn"), "pointed out"); cancel()
 pay(); endTurnNow(); eq(NOW, 1, "next"); pay(); said = {}; endTurnNow(); eq(NOW, 1, "not without a harvester"); sentBack("must buy a harvester: drag the 1 ($80)")
 buyH(1, 1); buyH(1, 1); buyH(1, 1); buyH(1, 1); eq(hs(1), "1,1,1,1", "four"); tryBuy(1, 1); sentBack("at its limit of 4"); eq(supply(), "1,4,3,2,3,2,12", "back")
+-- too many goods also holds the turn up, by the limit in force when it ends
+addGoods(1, 2, 4); said = {}; endTurnNow(); eq(NOW, 1, "over its storage"); sentBack("may keep 3 goods and has 4: give up 1"); openOperate(1); opClick({}, "-1", "op_sell_2"); settleTable(); eq(goodsOf(1, 2), 3, "gave one up"); eq(turnProblem(1), nil, "now it may end"); addGoods(1, 2, 2); assert(turnProblem(1), "five is too many in yellow"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[2].z; eq(turnProblem(1), nil, "but not if its purchase began green"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[1].z
+addGoods(1, 2, -5); addGoods(2, 3, 9); eq(turnProblem(1), nil, "another company's goods don't matter on this turn"); addGoods(2, 3, -9)
 -- they lie apart on the charter, small, and travel with it
 local function cardsOn(ci) local r = {}; for _, o in ipairs(getObjects()) do if o.type == "Card" and o.hasTag("harv") and onCharter(DATA.companies[ci], o.pos) then r[#r + 1] = o end end return r end
 local on = cardsOn(1); eq(#on, 4, "four cards"); for a = 1, 4 do eq(on[a].getScale().x, DATA.smallCard, "small"); for b = a + 1, 4 do assert(math.abs(on[a].pos.x - on[b].pos.x) > 1.2 or math.abs(on[a].pos.z - on[b].pos.z) > 0.79, "harvesters overlap") end end

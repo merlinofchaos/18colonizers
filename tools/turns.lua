@@ -173,7 +173,7 @@ end
 
 -- called when a round begins: who goes first
 function beginTurns()
-  PASSES, NOW = 0, nil
+  PASSES, NOW, OPS = 0, nil, {}
   if roundIndex() == 1 then
     setTurn(priorityHolder() or ACTIVE[1])
   else

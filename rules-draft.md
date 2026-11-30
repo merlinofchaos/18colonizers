@@ -95,7 +95,8 @@ At the end of each operating round:
 
    As in 1830: unsold shares in the IPO are paid nothing, and shares in the bank pool pay the company's treasury.
 5. **Buy harvesters**, up to the limit (section 8). Forced purchase if you own none.
-6. **Bankruptcy check** (section 9).
+6. **Storage.** A company holding more than **3 goods in yellow, 5 in green, 7 in brown** gives up the excess, of its choice, to the market for nothing. The limit in force when the turn ends applies, and it matters only at the end of the company's own turn: a deal on another company's turn may take it over.
+7. **Bankruptcy check** (section 9).
 
 ## 6. Building
 
