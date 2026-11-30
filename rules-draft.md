@@ -1,0 +1,178 @@
+# 18Colonizers: rules draft 0.1 (first paper test)
+
+ Plain text on purpose. No art, no flavor.
+
+**[OPEN]** marks something not decided; the value shown is a placeholder so you can play. **[CHECK]** marks a choice I made to fill a gap that nobody has approved.
+
+## 1. Object
+
+The player with the most cash plus share value at game end wins. Companies build settlements on an island, harvest goods with harvesters, and sell them into a shared market.
+
+Players: 3 to 5. Test with 4 players. All 8 companies are used at every player count.
+
+## 2. Parts
+
+- **Island**: a hexagon of 19 hexes (rows of 3-4-5-4-3), one good each, dealt randomly, sea around it, no ports. Other shapes are planned as variants.
+- **Goods**: brick, lumber, meat, bread, iron. Tiles on a 19-hex test island **[OPEN]**: meat 5, lumber 4, bread 4, brick 3, iron 3.
+- **Settlements** (generic, no owner) on corners, **roads** (generic, no owner) on edges.
+- **Company markers**, 4 per company. Each company holds nothing on the map but markers.
+- Harvester cards, share certificates, charters, resource market, stock market, private cards, goods tokens.
+
+## 3. Companies
+
+- 10 shares: one 20% president's certificate and eight 10% shares. Most shares makes you president.
+- **Full capitalization**: a company floats when 60% is sold, and takes 10 times par into its treasury.
+- Par values: $60 / $65 / $70 / $75 / $80 / $90 / $100.
+- Markers: 4 per company. One marker per company per settlement.
+- **Harvester limit**: 4 in yellow and early green. 3 from the first 3+1 / 2+2. 2 in brown. A company at its limit cannot buy a harvester. Over the limit after a phase change: discard down **[CHECK]** (owner chooses; discards leave the game).
+
+## 4. Stock round
+
+In turn, a player may sell shares, then buy one share or start (par) one company. Round ends when all pass in succession.
+
+Stock market: 1889's, with a $60 par added and a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Priority deal and pool limits: **[OPEN]**, use 1830's.
+
+Starting cash **$2,400 in total** ($600 each with 4 players).
+
+Par spaces are marked *p*. Yellow (*y*) is kept from 1889: those certificates don't count against the certificate limit. **B** is bankrupt.
+
+```
+    75  80  90 100p 110 125 140 155 175 200 225 255 285 315 350
+    70  75  80  90p 100 110 125 140 155 175 200 225 255 285 315
+    65  70  75  80p  90 100 110 125 140 155 175 200
+    60  65  70  75p  80  90 100 110 125 140
+    55  60  65  70p  75  80  90 100
+B   50y 55  60  65p  70  75  80
+B   45y 50y 55  60p  65  70
+B   40y 45y 50y 55   60
+B   30  40y 45y 50y
+B   20  30  40y 45y
+B   10  20  30  40y
+```
+
+- **[CHECK]** B sits left of the rows that start at $50 or less. In the rows above, a left move from the left edge goes down a row instead, as in 1889.
+- **[CHECK]** 1889's orange zone is dropped.
+- A company whose token enters B goes bankrupt as in section 9, except that no harvester purchase is involved.
+
+## 5. Operating rounds
+
+Number per set: **1 in yellow, 2 in green, 3 in brown**, fixed when the set starts. At the start of each operating round:
+
+1. **Private income** is paid.
+2. **Exports.** For each good, the market exports floor(budget / price) goods, if the price is at or below the ceiling:
+
+   | Phase | Budget per good | Ceiling |
+   |---|---|---|
+   | Yellow | $20 | $15 |
+   | Green | $60 | $20 |
+   | Brown | $150 **[OPEN]** | $25 |
+
+3. **Price changes.** For each good with fewer than 3 in stock, up one step. With more than 7, down one step **[OPEN]**.
+4. Companies operate in descending share price order.
+
+### A company's turn
+
+1. **Trade.** Buy from and sell to the market, as much as you like. Proceeds and costs use the company treasury. Prices do not move.
+   - **Deals with other companies.** The operating company may buy, sell or swap goods with any other company if both presidents agree, including when one player is president of both. Any price, and goods for goods is allowed. Money moves between the two treasuries.
+   - **[CHECK]** Only the operating company may make deals, only in this step, and never with players. Money prices are at least $1 per deal unless goods change hands both ways. Only goods and money the companies hold now may change hands: no promises that bind later turns.
+2. **Build**, one action (section 6).
+3. **Harvest** (section 7).
+4. **Sell and pay dividends.** Of the goods just harvested, sell any, all or none to the market. The proceeds are divided by 10 shares, rounded down, and paid on every share players hold, and to the company for shares in the bank pool. Remainder to the treasury **[CHECK]**. Unsold goods stay with the company. Share price moves by total proceeds paid out:
+
+   | Total paid out | Move |
+   |---|---|
+   | $0 | left once |
+   | more than $0, less than share price | no move |
+   | at least share price | right once |
+   | at least twice share price | right twice |
+
+   As in 1830: unsold shares in the IPO are paid nothing, and shares in the bank pool pay the company's treasury.
+5. **Buy harvesters**, up to the limit (section 8). Forced purchase if you own none.
+6. **Bankruptcy check** (section 9).
+
+## 6. Building
+
+One action per company per OR. Pay the goods, buying missing ones at the market price, or **importing at $60** when the market has none.
+
+| Action | Cost | Notes |
+|---|---|---|
+| Road | brick + lumber | on an edge that connects to your network |
+| Village | iron + bread + meat | on a corner, with no settlement adjacent. Your marker goes in its slot. |
+| Upgrade village to town | lumber + brick + bread + meat | from green. Adds a slot. |
+| Upgrade town to city | 2 iron + 2 meat + bread | from brown. Adds a slot. |
+| Buy an open slot | $40 village, $60 town, $100 city | place your marker. No goods. |
+
+- **Upgrade** (by anyone connected to it): you may put a free marker in the new slot if you have none there. If you already have one, the slot stays open.
+- **Connection**: along roads from a settlement with your marker. A settlement with no open slot, where you have no marker, blocks: you may end there but not pass through. An empty slot does not block.
+- **Home**: a new company has no network. In its first operating round its build action is its home: a village on any legal edge-of-island corner (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price.
+- A marker may be used as soon as it is placed.
+
+## 7. Harvest
+
+Each harvester X+Y visits up to X of your settlements, all connected to each other (as above), each settlement only once per harvester. It harvests one good from a different unharvested hex at each settlement visited, then up to Y extra goods spread over those settlements as you choose, each from a different hex at that settlement.
+
+- A hex is harvested at most once per company per OR. Different companies may harvest the same hex.
+- **Bonus**: each town visited gives 1 extra good matching one produced there; each city gives 2. Several harvesters visiting the same settlement each collect the bonus, if they each take a hex there.
+- Example: a 2+2 visiting two cities makes 2 + 2 + 4 = 8 goods.
+
+## 8. Harvesters
+
+| Rank | Harvester | Price | Copies (4 players) | Phase |
+|---|---|---|---|---|
+| 1 | 1 | $80 | 6 | Yellow |
+| 2 | 2 / 1+1 | $150 | 4 | Green starts |
+| 3 | 2+1 | $250 | 3 | Green |
+| 4 | 3+1 / 2+2 | $330 | 2 | Green |
+| 5 | 3+2 / 2+3 | $550 | 3 | Brown starts |
+| 6 | 4+2 / 3+3 | $650 | 2 | Brown |
+| 7 | 4+4 | $800 | unlimited | Brown |
+
+- Two-sided cards: choose the side when you buy.
+- **Rusting** (removed from the game): first 2+1 rusts the 1s. First 3+1 / 2+2 rusts the 2 / 1+1s. First 3+2 / 2+3 rusts the 2+1s. First 4+4 rusts the 3+1 / 2+2s. Ranks 5 to 7 never rust.
+- Ranks are bought in order. A company may buy a harvester from another company at any agreed price, as in 1830.
+- From green, a company may buy a private company from a player for half to twice face.
+
+## 9. Forced purchase and bankruptcy
+
+A company with no harvester in step 5 must buy one.
+
+1. Spend the treasury. Sell all goods the company holds, to the market only.
+2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). **The company's own shares may not be sold for this.**
+3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and discarded, and it may be parred again later by anyone.
+
+Also bankrupt: the company's share price token enters **B** on the stock market.
+
+## 10. Privates
+
+Auctioned in the first stock round, 1830 order **[OPEN]**. Pay each operating round. All close when the first rank-5 harvester is bought. Names **[OPEN]**.
+
+| # | Face | Pays | Effect |
+|---|---|---|---|
+| 1 | $20 | $5 | Income only. |
+| 2 | $40 | $10 | Importer. Close it to take any 2 goods from the supply. |
+| 3 | $70 | $15 | Roads. Close it to build 2 roads for free. |
+| 4 | $110 | $20 | Builder. Close it to upgrade a village to a town for free (green on). |
+| 5 | $160 | $25 | Comes with a 10% share of a company. |
+| 6 | $220 | $30 | Comes with the president's certificate of a company, whose par its buyer sets at once. Closes when that company buys its first harvester. A company may not buy it. |
+
+- Effects 2 to 4 are used by the company that owns the private, in its own turn, so a player must sell it to a company (from green) first.
+- Effects 3 and 4 use the build action of that OR, and only the goods are free. Free roads are placed one after the other, so the second may extend the first. The free upgrade places a marker as usual.
+- Privates 5 and 6 are fixed to particular companies, for easier accounting. Which ones **[OPEN]**, and it doesn't matter, since companies start alike.
+
+## 11. Market prices
+
+Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Every good starts at $20 with 5 in stock.
+
+## 12. End of game
+
+When the $12,000 bank breaks, finish the current set of operating rounds. A stock market ceiling is not used. Review after playtesting.
+
+## Things to watch in the first test
+
+- Does someone want to be first to buy each rank?
+- Do companies fail, and did failing feel fair?
+- Does holding goods beat paying dividends?
+- Are there good corners left for late companies?
+- Did anyone get boxed in during yellow?
+- Did exports and prices stay in a sensible range?
+- How long did it take, in operating rounds and in hours?

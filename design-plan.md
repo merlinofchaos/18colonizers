@@ -1,0 +1,443 @@
+# Design plan
+
+Companion to `ideas.md`, which is unchanged. Status values: **OPEN**, **PROPOSED** (a recommendation awaiting the designer), **DECIDED**.
+Decided items are in the log at the end. Everything else is open. No components until Stage 5.
+
+## What the game is
+
+An 18xx in which companies colonize an island and earn money by harvesting goods and selling them into a market they all share.
+The resource market does the job that route values do in other 18xx, and harvesters do the job of trains.
+A rule belongs if it supports one of these:
+
+1. No randomness after setup.
+2. Equipment goes obsolete, and a president can be hurt by that.
+3. Goods prices come from what the players produce and consume.
+4. Companies must keep expanding to stay alive.
+
+## What the numbers say
+
+Computed from board geometry, assuming Catan's spacing rule (no two towns on adjacent corners), which `ideas.md` doesn't state.
+
+| Board | Corners | Corners touching 3 / 2 / 1 hexes | Most towns possible | Typical when filled haphazardly | Edges |
+|---|---|---|---|---|---|
+| 19 hexes | 54 | 24 / 12 / 18 | 27 | about 22 | 72 |
+| 30 hexes | 80 | 42 / 16 / 22 | 40 | about 32 | 109 |
+| 37 hexes | 96 | 54 / 18 / 24 | 48 | about 38 | 132 |
+
+"Haphazardly" is the mean of 2,000 random fills. Real players will land somewhere between it and the maximum.
+
+**A. Land is no longer the bottleneck (superseded twice).** The slot model replaces owned towns. One build action per OR and two edges between sites give: village OR 1, road, road, village OR 4, road, road, village OR 7. The 22 to 27 sites become 44 to 54 slots when all are towns and 66 to 81 when all are cities. What is scarce now is *good* slots and *reachable* slots.
+
+A company has 3 markers at OR 7 and 4 (the proposed limit) at OR 10 if it only builds villages. Buying a slot also uses the build action, but skips the roads.
+
+With a limit of 4, eight companies place at most 32 markers. The 19-hex island has at most 12 non-adjacent three-hex corners, worth 12 / 24 / 36 slots as villages / towns / cities. Demand for the best corners roughly matches supply in brown and exceeds it before. That is good scarcity.
+
+**B. Goods: short early, flooded late.** Earlier output tables were wrong: they treated Y as goods per site. Y is *additional* (designer). Two readings remain:
+
+- *Total:* the machine makes X + Y goods, the Y extras spread over its X sites.
+- *Per site:* each of X sites makes 1 + Y goods.
+
+Goods at all villages / towns / cities (bonus 0 / 1 / 2 per site):
+
+| Machine | Total | Per site |
+|---|---|---|
+| 1 | 1 / 2 / 3 | 1 / 2 / 3 |
+| 1+1 | 2 / 3 / 4 | 2 / 3 / 4 |
+| 2 | 2 / 4 / 6 | 2 / 4 / 6 |
+| 2+1 | 3 / 5 / 7 | 4 / 6 / 8 |
+| 3 | 3 / 6 / 9 | 3 / 6 / 9 |
+| 2+2 | 4 / 6 / 8 | 6 / 8 / 10 |
+| 3+1 | 4 / 7 / 10 | 6 / 9 / 12 |
+| 4+1 | 5 / 9 / 13 | 8 / 12 / 16 |
+| 3+2 | 5 / 8 / 11 | 9 / 12 / 15 |
+| 4+2 | 6 / 10 / 14 | 12 / 16 / 20 |
+
+Under *total* every double-sided pair in ideas.md is equal at villages (2 and 1+1, 2+1 and 3, 2+2 and 3+1, 4+1 and 3+2).
+
+Crude flow, 8 companies starting 3 at OR 1 then one every 2 ORs, one machine each, guessed phase dates, everyone's sites fully upgraded on schedule, total reading, goods made minus goods built with: OR 1-4: -12, -3, -7, -7. OR 5-8: +2, +11, +3, +14. OR 9-12: +16, +31, +41, +51. OR 14: +65. Per-site is worse late (+103). It overstates late output, but the shape is clear: yellow needs imports, and the old export proposal of 5 / 10 / 15 goods per OR is too small late.
+
+Late game, producers outgrow consumers, and once the land is full the only remaining consumption is upgrades and then export. Every price would sink. Export has to grow steeply by phase, or something permanent has to eat goods.
+
+**C. (Withdrawn.)** Y is additional, so a 1+2 already uses all three hexes of a corner.
+
+**E. Early companies take the best sites (designer).** Late companies start at a port with the good corners gone. Two existing choices already soften this: shared roads give a late company a free network, and hex use per company (1.6) lets it harvest a good hex others use. Neither gives it a *corner*. Resolved by 1.8, 1.9 and 3.5.
+
+**D. Extra stops get more bonus.** At equal X+Y, the higher-X side of a pair gains more from towns and cities but needs more markers and more connections.
+
+**F. The upgrader's gift.** A higher site pays its bonus to every company there, so upgrading also helps the rivals already present. What the upgrader gets in exchange is the free marker.
+
+## Contradictions and gaps in ideas.md
+
+1. **Bankruptcy undercuts president liability.** A company that can't buy a harvester sells its goods, then goes bankrupt. The president pays nothing, though the introduction says obsolescence exists so liability matters.
+2. **(Resolved.)** A bare number has Y = 0.
+3. **Two machines are called "2":** one yellow (rusted by 2+1/3) and one green (rusted by 2+2/3+1), yet the green 2 rusts only 1. Brown rusting needs restating by machine.
+4. **The example 1+3** makes more than a corner can give under "additional". It probably meant 1+2.
+5. **The price-down test is reversed.** It should read *over* the high supply threshold.
+6. **"Purchased or bought"** should presumably read "produced or bought".
+7. **The green city limit** could mean one upgrade per OR or one city in total. The base rule already says one town *or* one upgrade, so green and "brown not limited" may be per-company totals.
+8. **Harvesting conflicts:** "cannot produce from a hex that has already produced" doesn't say whether that applies per company or across all companies. Across all makes operating order decisive.
+9. **Selling before the dividend dodges the withholding penalty.** Keep goods this OR, sell them into treasury next OR. That may be fine, but the stock rule must say what a zero payout does.
+10. **Missing:** game end, player count, bank, float, certificate limit, starting cash, operating order, what moves share price, storage limits, what a port does besides start a company, and privates (listed as components, not defined).
+
+## Decisions, in dependency order
+
+### Stage 0: Identity
+
+| # | Question | Recommendation |
+|---|---|---|
+| 0.1 | Name | **DECIDED:** 18Colonizers. |
+| 0.2 | How far from Catan | **DECIDED in part:** own name, goods, recipes close in flavor but not identical (the road is the same), hexagon island of 19 with variants, no ports, dice, number tokens or desert. Own art, names and company identities to come. No Catan or 18CTN art, company names or layouts. |
+| 0.3 | Player count | **DECIDED:** 3 to 5, all 8 companies at every count, as 1830 does. 3 players may be a weak count. |
+
+### Stage 1: The spine (everything else depends on these)
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1.1 | President liability | **DECIDED:** the president pays the shortfall, selling all sellable shares if needed. If that still isn't enough, the company goes bankrupt and the president keeps the cash. The game continues. **DECIDED:** the failing company's own shares can't be sold in this sale, so they can't be dumped before they become worthless. |
+| 1.2 | Capitalization | **DECIDED:** full cap, float at 60%. Lowest par stays $60 for now. |
+| 1.3 | Ownership | **DECIDED:** roads and settlements are both generic. Companies hold only markers in slots. |
+| 1.4 | Blocking | **DECIDED:** any full site blocks, villages included. Upgrading opens a slot. Watch: upgrades wait for green, so a yellow block is permanent until then, and the upgrader normally fills the new slot, so it clears the way for the upgrader rather than for everyone. |
+| 1.5 | Which sites can a company harvest? | Only ones holding its marker. |
+| 1.8 | Build action | **DECIDED:** one per OR: a road, a village, an upgrade, or buying an open slot. Towns from green, cities from brown. Upgrading gives a free marker. One marker per company per site, so upgrading a site you're in leaves the slot open. PROPOSED: needs a connection unless it's the company's home. |
+| 1.9 | Buying an open slot | **DECIDED (starting values):** it is the build action, paid in money: $40 village, $60 town, $100 city. |
+| 1.10 | Marker limit | **DECIDED (tentative):** 4. Open: whether the fourth is enough, since a 4+x machine needs all four connected with no blocks. |
+| 1.6 | Hex use | Once per company per OR, not globally. Competition then happens through the market and through sites. |
+| 1.7 | Game end | **DECIDED:** bank of $12,000 breaks, finish the set. No ceiling. Review in playtesting. |
+
+### Stage 2: The goods economy
+
+| # | Question | Recommendation |
+|---|---|---|
+| 2.1 | Goods | **DECIDED:** brick, lumber, meat, bread, iron. Road brick + lumber; village iron + bread + meat; town lumber + brick + bread + meat; city 2 iron + 2 meat + bread. Brick and iron scarce. PROPOSED tiles on 19 hexes: meat 5, lumber 4, bread 4, brick 3, iron 3. |
+| 2.2 | Exports | **DECIDED:** dollar budget per good, per phase, spent only at or below a price ceiling, so exports stop when a good is dear and resume when it is cheap. Trial numbers: yellow $20 up to $15; green $60 up to $20; brown $150 up to $25. The ceiling must sit mid-ladder: an earlier trial ceiling of $35 of $40 kept prices pinned high. |
+| 2.3 | Price movement | One step per OR by thresholds, as you have it. Selling doesn't move price within an OR, which keeps the math short at the table. |
+| 2.4 | Prices | **DECIDED:** companies receive round numbers, 10 / 15 / 20 / 25 / 30 / 35 / 40, and pay 13 / 20 / 26 / 33 / 40 / 46 / 52. Import is $60, slightly above the top price so players don't leave goods on the market. |
+| 2.5 | Storage | Reopened: holding goods to profit from a price spike is wanted play, so a tight limit would kill it. PROPOSED: no limit in the first test, watch for treasury laundering (gap 9). |
+| 2.6 | Revenue rounding | Pay per share, rounding down, remainder to treasury. |
+| 2.7 | Village / town / city | **DECIDED:** three levels, with 1 / 2 / 3 slots. Bonus 0 / 1 / 2 as in ideas.md (PROPOSED). |
+
+### Stage 3: Companies, stock and harvesters
+
+| # | Question | Recommendation |
+|---|---|---|
+| 3.1 | Stock market | **DECIDED:** 1889's, plus a $60 par and a bankruptcy zone on the left. Yellow zone kept. Bank $12,000 (designer gave $10,000 or $12,000). Certificate limit as 1830's. |
+| 3.2 | Share price movement | **DECIDED:** total paid out $0: left. Less than the share price: stay. At least the share price: right. At least twice the share price: right twice. (Boundaries read as "at least".) |
+| 3.3 | Company count | **DECIDED:** 8 at every player count. Every piece pairs color with a symbol. |
+| 3.4 | Harvester roster | **DECIDED:** whole machine: X+Y goods, plus 1 bonus per town or 2 per city visited. 2+2 with two cities makes 8. PROPOSED roster, replacing the earlier proposal: yellow 1; 2 / 1+1. Green 2+1; 3+1 / 2+2. Brown 3+2 / 2+3; 4+2 / 3+3; 4+4. First green rusts 1, second green rusts 2 / 1+1, first brown rusts 2+1, second brown rusts 3+1 / 2+2. No prices set. |
+| 3.9 | Harvester limit | **DECIDED:** 4, dropping to 3 partway through green and 2 in brown. A "1" can be used twice on a port site (two hexes). PROPOSED: the drop to 3 comes with the second green harvester. |
+| 3.10 | Bonus when two harvesters use one site | **DECIDED:** per harvester. Each harvester collects the bonus of every site it visits. Two 4+2s on four cities make 28. |
+| 3.8 | Harvester prices | **DECIDED as the test set:** 1 $80; 2 / 1+1 $150; 2+1 $250; 3+1 / 2+2 $330; 3+2 / 2+3 $550; 4+2 / 3+3 $650; 4+4 $800. |
+| 3.11 | Last rusting machine (3+1 / 2+2) | **DECIDED:** rusts when the first 4+4 is bought. No harvester export: players must supply the pressure. |
+| 3.12 | Copies and ranks | **DECIDED for testing:** 6 / 4 / 3 / 2 / 3 / 2 / unlimited. Ranks: 1 in yellow; 2 / 1+1, 2+1, 3+1 / 2+2 in green; 3+2 / 2+3, 4+2 / 3+3, 4+4 in brown. Green starts at the first 2 / 1+1, with towns, slot homes and private sales. Rusting: 2+1 rusts 1, 3+1 rusts 2 / 1+1, first 3+2 rusts 2+1, 4+4 rusts 3+1 / 2+2. |
+| 3.13 | ORs per set | **DECIDED:** 1 / 2 / 3 in yellow / green / brown. |
+| 3.5 | Start | **DECIDED:** no ports. A new company's home is a village on any legal edge-of-island corner. From green, also an open slot or an upgrade. Normal price, uses the build action. Operating order decides who picks first. |
+| 3.6 | Liquidation | **DECIDED:** no auction. Markers come off the board, which reopens slots. A closed company may be parred again later. PROPOSED: goods and cash to the bank, shares worthless, settlements and roads stay. |
+
+### Stage 4: Optional systems (leave out of the first test)
+
+| # | Question | Recommendation |
+|---|---|---|
+| 4.1 | Robber | Leave out at first. If interaction proves thin, try the SR bribe as a blocker, under its own theme. |
+| 4.2 | Privates | **DECIDED:** six, 1830 style: income only; importer (close for 2 goods of choice); roads (close for 2 free roads); builder (close for a free village-to-town upgrade); one with a 10% share; one with a president's certificate that sets par and closes at that company's first harvester. Faces and payments PROPOSED as 1830's ($20 to $220). Details in `rules-draft.md`. |
+| 4.3 | Port trade benefits | Leave out, unless ports need differentiating. |
+| 4.4 | "Produce or build" survival rule | Leave out. 1.1 and the land race already push expansion. |
+
+### Stage 5: Build
+
+1. Short rules draft from the decided items.
+2. Spreadsheet or script model of one company's cash and the whole market across phases. Tune prices and export here first, before anything is printed.
+3. Paper prototype: plain tokens, no art.
+4. Components, using the 18Dragon pattern: JSON masters in `data/`, generators in `tools/`, output in `print/`. Reusable there: `cardkit.mjs`, certificate, charter and train-card generators, `stickers.py`, the board-mat generator and the PDF scripts. The island needs its own generator, since towns and roads on corners and edges aren't 18xx tiles.
+
+## Model
+
+`model/economy.py` (first run) is **superseded**. Its harvester prices, copy counts and goods ladder were invented, so its "too expensive" result means only that those numbers don't fit each other.
+
+`model/market.py` tests goods only. Harvesters are handed out on a timetable and have no price. 6 companies (4 players), 14 ORs, yellow OR 1-4, green 5-9, brown 10-14, 300 random islands, placeholder recipes, import $60. Bots build own villages mainly, with upgrades, so they leave brown sites half upgraded.
+
+Rerun with the bonus per harvester and the proposed roster (the earlier table in this section is replaced). Average price of the five goods, price thresholds 3 / 12, import $60:
+
+| Export rule | OR 1 | OR 4 | OR 7 | OR 10 | OR 14 | goods at $10 floor, OR 14 | stock left |
+|---|---|---|---|---|---|---|---|
+| none | 20 | 28 | 30 | 25 | 17 | 2.8 | 289 |
+| fixed 0 / 2 / 5 per good | 20 | 28 | 33 | 31 | 28 | 1.4 | 149 |
+| budget, small | 20 | 28 | 31 | 26 | 18 | 2.5 | 186 |
+| budget, mid | 20 | 28 | 33 | 30 | 21 | 1.1 | 134 |
+| budget, big (green $100 up to $25, brown $300 up to $35) | 20 | 28 | 34 | 33 | 32 | 0.0 | 104 |
+
+Income per company, mid: $96 in OR 4, $196 in OR 9, $248 in OR 14 (all a company's harvesters, as scheduled).
+
+Income from owning one harvester, per OR (average over companies that have started):
+
+| | OR 3 | OR 5 | OR 7 | OR 9 | OR 12 | OR 14 |
+|---|---|---|---|---|---|---|
+| 1 | 24 | 41 | 50 | 49 | 60 | 56 |
+| 1+1 | 49 | 71 | 82 | 79 | 84 | 77 |
+| 2 | 24 | 62 | 81 | 78 | 94 | 100 |
+| 2+1 | 49 | 93 | 114 | 109 | 120 | 121 |
+| 2+2 | 49 | 117 | 140 | 132 | 141 | 139 |
+| 3+1 | 49 | 93 | 120 | 127 | 139 | 139 |
+| 2+3 | 49 | 136 | 163 | 150 | 157 | 152 |
+| 3+2 | 49 | 117 | 146 | 149 | 161 | 157 |
+| 3+3 | 49 | 136 | 169 | 170 | 179 | 173 |
+| 4+2 | 49 | 117 | 146 | 149 | 169 | 168 |
+| 4+4 | 49 | 136 | 175 | 185 | 202 | 195 |
+
+- The mid export setting was judged against weaker production. It now leaves prices at about $21 and 134 goods at the end, so brown needs a budget between mid and big.
+- In these pairs the side with more *extras* earns more until late: 3+3 beats 4+2 throughout, 2+3 beats 3+2 until about OR 9. Bots leave sites half upgraded and rarely fill four markers, which understates the side with more *sites*. Check the pairs again with human play.
+- Bot choices, not player choices, throughout. No blocking, no rival roads, slots rarely bought.
+
+### Cash model with new companies (`model/game.py`)
+
+Companies float out of players' money (one shared pool, $2,400 for 4 players), pay for building, buy harvesters when the income gain over the ORs they expect to use it beats the price. Companies can't pay for a forced buy: the pool pays, else the company closes. 150 runs, 16 ORs, par $90 for the counts below, first 2+1 / first 3+1 / first 3+2 bought on average at OR:
+
+| Copies | Full cap | Partial cap |
+|---|---|---|
+| 6/5/4/3/3/2 | 8.4 / 14.6 (44% of games) / rare | 10.1 / 15.6 (14%) / never |
+| 5/4/3/2/2/2 | 6.7 / 13.5 (99%) / 14.9 (35%) | 8.4 / 13.8 (90%) / 14.9 (31%) |
+| 5/4/2/2/2/2 | 6.7 / 11.6 / 15.0 (85%) | 8.4 / 12.1 / 14.6 (63%) |
+
+- New companies are what move the game. With only the first three companies, the game never left yellow in any run, at either cap.
+- Full cap is earlier than partial everywhere the two differ, by about 1.5 to 2 ORs for the first 2+1.
+- Par $60 barely reaches green, so the bottom par stalls the game in this model.
+- Fewer copies speed the game, but also close companies: about 2.5 of 8 at 5/4/3/2/2/2 under full cap, against 0.4 at 6/5/4/3/3/2.
+- Lower bound on speed: the bots never buy a harvester just to rust a rival, share prices don't move, and one pool holds everyone's cash.
+
+### Privates and 1s in the cash model (rough)
+
+4 companies starting, par $90, full cap, 16 ORs, first 2+1 bought on average at OR:
+
+| 1s in the deck | no privates | with privates |
+|---|---|---|
+| 5 | 5.5 | 5.8 |
+| 6 | 6.0 | 6.7 |
+| 7 | 6.2 | 7.2 |
+| 8 | 6.4 | 7.9 |
+
+- The bots can't show the pressure privates create. A $100 push bonus for the first 2+1 changed nothing, because bots don't buy out the earlier tiers to reach it. What slows green here is the supply of 1s and 2s, and player cash.
+- Privates here cost players $400 out of $2,400, so at par $90 only three companies could float at first, which is part of the delay. At par $80, all four float and the first 2+1 comes at OR 6.9 with 7 ones.
+- Companies closing rose to about 4 per game with privates, partly because bots pay twice face for them and drain their treasuries. Treat as a bot artifact, but watch treasuries in playtests.
+
+### Green from the second rank
+
+`model/game.py`, 20 ORs, 4 companies able to start, par $80, full cap, privates on, bots that value rusting rivals at 25 percent. First purchase on average at running OR (share of games):
+
+| Copies of rank 1-6 | 2 / 1+1 (green) | 2+1 | 3+1 | 3+2 (brown) | green lasts | companies closed |
+|---|---|---|---|---|---|---|
+| 6/4/3/3/3/2 | 2.4 | 5.8 | 9.1 | 11.6 (83%) | 10.8 ORs | 2.8 |
+| 6/5/3/2/3/2 | 2.4 | 6.4 | 9.4 (99%) | 10.6 (86%) | 9.7 | 4.2 |
+| **6/4/3/2/3/2** | 2.4 | 5.8 | 9.1 | 10.3 (92%) | 8.7 | 3.9 |
+| 5/4/3/3/3/2 | 2.0 | 5.6 | 8.9 (99%) | 10.9 (52%) | 13.6 | 2.8 |
+
+- Green starts at OR 2 to 2.4 with privates and OR 4 without, in every version. The private-sale incentive (a made-up $100) is what moves it.
+- "Green lasts" counts a game that never reaches brown as lasting to OR 21, so it overstates where the share is low.
+- The 3+1 / 2+2 supply is the main control on green's length, as the designer suspected: 2 copies instead of 3 takes about 2 ORs off.
+- 4+2 / 3+3 appears in 1 to 2 percent of games in 20 ORs, and 4+4 in none. The top two ranks are not being reached. Cause untested: price, the two-harvester limit, or bots' short horizon.
+- Correction to the bonus discussion: "1"s now survive into green, until the first 2+1, so a 1 on a town makes 2 goods for $80 and the repeated-bonus case is live for a while.
+
+### Why the top ranks were missing (designer's hypothesis: failures)
+
+Same setup as above, 20 ORs, 6/4/3/2/3/2, first purchase at average running OR (share of games):
+
+| Variant | 3+2 | 4+2 | 4+4 | closed per game |
+|---|---|---|---|---|
+| baseline | 10.3 (92%) | never | never | 3.9 |
+| companies never close | 10.0 | 10.3 (100%) | 12.8 (100%) | 0 |
+| closed companies may restart | 10.6 | 17.4 (95%) | 19.4 (62%) | 4.5 |
+| bots don't know the game ends | same as baseline | never | never | 3.9 |
+
+- Failures do explain it. With none, every game reaches the 4+4. The "never close" row is not a fair rule: shortfalls are free, about $4,900 per game paid by nobody.
+- The survivors are broke. In the baseline, 4.1 companies are alive at OR 20 holding one harvester each (almost all 3+1 / 2+2 or 3+2 / 2+3) and averaging $21 in treasury. Bots pay nearly all revenue as dividends and pay twice face for privates, so this overstates how broke they'd be.
+- Nobody in these runs buys above the harvester limit. `push.py` assumed a company at its limit may discard to buy, which standard 18xx does not allow. Its "two machines" rows don't apply: a company at the limit simply can't buy until rust frees a slot.
+
+### Holding goods
+
+`model/game.py`, same setup, 20 ORs, 6/4/3/2/3/2, closed companies restart. Earlier runs sold every good, so treasuries had to buy all building materials at 30 percent over, or import at $60.
+
+| Company behavior | goods made | kept at harvest | dividends per game | sold into treasury | treasury at OR 20 | 3+2 first bought |
+|---|---|---|---|---|---|---|
+| sell everything | 234 | 0% | $7,960 | $0 | $19 | 10.6 (100%) |
+| keep what the next two builds need | 243 | 17% | $6,891 | $445 | $21 | 11.3 (100%) |
+| that, and wait out low prices | 244 | 19% | $6,824 | $558 | $23 | 11.4 (100%) |
+| sell one, keep the rest (designer) | 292 | 72% | $2,966 | $4,280 | $202 | 14.1 (90%) |
+
+- Keeping only what is needed for building changes little. The needed goods are often not the ones a company's sites produce.
+- The designer's company makes about 25 percent more goods, builds about 50 percent more and has ten times the cash, but pays little to players. Fewer companies float (7.9 against 11.5 including restarts) and ranks come later.
+- Failures hardly change, about 4 a game in every row (3.6 to 4.5), so dumping goods isn't what closes companies. The cause of failures is still open.
+- Selling one good and later selling the rest into treasury is withholding under another name. With an "any payout avoids moving left" rule it costs nothing, so the share price rule decides whether it is a choice or the only strategy. See 3.2.
+- Not modeled: manipulating prices against rivals, two companies under one president, cornering a good, or share price.
+
+### Recipes and goods
+
+Recipes (designer): road brick + lumber. Village lumber + bread + meat. Town lumber + brick + bread + meat. City 2 iron + 2 meat + bread.
+
+One settlement taken all the way to a city, with two roads to reach it, needs: lumber 4, meat 4, brick 3, bread 3, iron 2. Scaled to 19 tiles that is 4.8 / 4.8 / 3.6 / 3.6 / 2.4, so the proposed 5 / 5 / 4 bread / 3 brick / 2 iron matches demand with brick and iron a little short, which is what the designer wanted.
+
+`model/game.py` with the new recipes (bots keep what building needs, 4 companies can start, 20 ORs):
+
+- **Iron is never used.** Bots built almost no cities (under one iron per game). Not evidence cities are bad, since bots have little cash, but iron has no domestic use until brown. Until then it is a good to hold or sell.
+- **Lumber is the bottleneck good**, about 42 used per game against 26 brick and 19 or 20 of meat and bread. Tile counts changed prices little, because prices hit the top in every version.
+- **Prices sit at $30 to $40 from about OR 4 on**, far above the arc `market.py` showed. That model handed out harvesters; here companies own one each and make about 12 goods an OR in total. Export budgets sized from `market.py` are too big for this pace. Thresholds of 2 / 6 rather than 3 / 12 help slightly.
+- **More starting stock is worse.** With 6/8/6/6/4 in stock (thresholds 1/5) the first price falls, income falls, and green slips from OR 2.2 to OR 6.2.
+
+### Iron in the village
+
+Village is now iron + bread + meat (was lumber + bread + meat). One settlement to a city with two roads needs brick 3, lumber 3, meat 4, bread 3, iron 3, or 3.6 / 3.6 / 4.8 / 3.6 / 3.6 of 19 tiles. Putting iron in the town instead gives the same totals; only the timing differs.
+
+Model (exports 15 / 20 / 25, thresholds 2 / 6, 120 games):
+
+| | iron used | lumber used | lumber imported | iron at $35+ |
+|---|---|---|---|---|
+| no iron before brown | 0 | 43 | 10 | 26% |
+| iron in the town, tiles 3/4/5/4/3 | 5 | 37 | 10 | 16% |
+| **iron in the village, tiles 3/4/5/4/3** | 15 | 29 | 6 | 34% |
+| iron in the village, tiles 3/5/5/4/2 | 15 | 28 | 4 | 52% |
+
+(Tiles brick / lumber / meat / bread / iron.)
+
+- Iron in the village also relieves lumber, the old bottleneck, and gives iron work from the first OR. Two iron tiles is too scarce: over half the ORs at $35 or more.
+- "Leave 2 behind" on exports pushes late prices down to about $15 to $29 and isn't needed for iron now. Dropped from the proposal.
+
+### Export ceilings (designer's balancing mechanism)
+
+The earlier conclusion that prices pin at the top was caused by the trial brown ceiling of $35, which let exports run almost all the time. Same model, 20 ORs, average price of brick / lumber / meat / bread / iron:
+
+| Exports (ceiling by phase) | OR 4 | OR 10 | OR 16 | OR 20 | ORs at $35 or more |
+|---|---|---|---|---|---|
+| old 15 / 25 / 35, thresholds 3 / 12 | 30 35 34 35 28 | 39 39 30 35 34 | 38 34 35 36 37 | 37 35 33 35 38 | 59 to 75% |
+| none, thresholds 2 / 6 | 30 35 31 32 19 | 36 35 20 26 11 | 23 18 11 13 10 | 16 12 10 11 10 | 0 to 45% |
+| 15 / 20 / 20, thresholds 2 / 6 | 30 35 31 32 22 | 36 35 20 26 25 | 27 19 18 19 26 | 22 17 17 19 24 | 16 to 46% |
+| **15 / 20 / 25, thresholds 2 / 6** | 30 35 31 32 26 | 36 35 21 27 25 | 31 26 26 26 31 | 29 24 23 26 30 | 17 to 49% |
+
+- Exports with a mid ceiling do hold prices in the middle, and turning them off collapses everything to $10. The mechanism works.
+- Brick and lumber still spike to $35 around OR 4 to 10, when roads and villages outrun supply. That is the intended scarcity. The $45 to $60 ladder extension is withdrawn.
+- Iron behaves as described: cheap iron is exported (about 25 per game), stock falls, price recovers. But in some games it overshoots: exports strip the last iron, nobody makes more, and the price climbs to $40 and stays there. A rule that exports leave 1 or 2 of each good behind would damp that. OPEN.
+- Thresholds 2 / 6 leave a dead zone of 2 to 6 in which prices don't move. In the sample games iron sat at $20 for about 7 to 11 ORs.
+
+### Harvest ceiling
+
+Exact search, one company, two harvesters (the brown limit), four markers each touching three separate hexes. Goods made with all towns / all cities:
+
+| Machines | X+Y total | Once per site | Every visit |
+|---|---|---|---|
+| two 4+2 | 12 | 16 / 20 | 20 / 28 |
+| 3+2 and 4+2 | 11 | 15 / 19 | 18 / 25 |
+| 4+2 and 4+4 | 14 | 16 / 20 | 20 / 28 |
+| 3+3 and 4+5 | 15 | 16 / 20 | 19 / 26 |
+| 4+3 and 4+5 (earlier proposal) | 16 | 16 / 20 | 20 / 28 |
+
+A company with four markers reaches at most 12 hexes, so total capacity past 12 is wasted. The designer's two 4+2s fill it exactly. The earlier proposal for much higher extras overshot. Real sites share hexes, so expect less than the ceiling.
+
+### Who gains by pushing
+
+`model/push.py`: stylized networks, fixed goods price, exact best harvest, no cash limits. Change in income per OR from being the first to buy, against what a company has now:
+
+| Purchase | Who gains | Who doesn't |
+|---|---|---|
+| first 2+1 ($250) | everyone, +28 to +84 | two 1+1s gain only +28 |
+| first 3+1 / 2+2 ($330) | 2+1 holders, +90 to +180 | 2 / 1+1 holders gain nothing, but a rival's purchase costs them all their income and forces a buy |
+| first 3+2 / 2+3 ($550) | one 3+1 (+210), one 2+1 (+90) | two 3+1s gain nothing, two 2+1s lose 60 (or 300 if a rival does it) |
+| first 4+2 / 3+3 ($650) | one machine (+270) | two machines gain +54 to +81, 8 to 12 ORs to pay back |
+| first 4+4 ($800) | one machine or none (+120 to +336), 3+2 and 3+1 (+72) | two permanents gain +24 |
+
+With six companies and a limit of 2 there are 12 slots. The first 5 permanent machines leave some companies one machine short, which is what makes the 4+4 attractive to someone.
+
+### Opening stock and the rise threshold
+
+Starting every good at 5 with "rise below 2, fall above 6" is fragile: with 4 companies starting, stock is 1 after the homes and prices rise in OR 2; with 3, stock is 2 and they don't. Then green slips from about OR 2.4 to OR 6.2 (par $90). With "rise below 3" it doesn't: green comes at OR 2.3 (par $80) or 4.0 (par $90). Proposed thresholds: below 3 up, above 7 down.
+
+### Starting corners
+
+The 19-hex island has 12 corners touching 2 hexes, none adjacent to another, so all 12 can be homes at once. With 8 companies the last still has 5 to choose from. Each home also rules out one of the 24 three-hex corners next to it. The other 18 edge corners touch only one hex. Random deals: about 10 of the 12 touch two different goods, and 3 or 4 touch iron, so order of choice matters for iron.
+
+## Components (PROPOSED)
+
+Hex material is open: cardstock first and printed plastic later, or plastic now. See the options below.
+
+Geometry: hex edge 38 mm, 65.8 mm flat to flat, 19-hex island about 329 x 304 mm before the sea frame. Adjacent legal settlements are 65.8 mm apart. Markers are 10 mm discs (18Dragon's `station-token.stl`). Three of them in a triangle need a base of about 24 mm, which leaves about 25 mm of edge for a road piece.
+
+Pieces:
+- Hexes: 19, plus spares for other counts and shapes.
+- Sea frame, in six sections.
+- Settlements, generic: village with 1 well, town with 2, city with 3. About 20 / 14 / 8. Upgrading swaps the piece and moves the markers.
+- Roads, generic, about 60 (72 edges on the island).
+- Markers: 4 per company, 32. Stock market markers: 8.
+- Goods cubes, 8 mm, 5 colors, about 20 of each.
+- Cards: harvesters, certificates, privates. Charters, market board, round tracker.
+
+Companies (PROPOSED, made up, colony themed, name doesn't rely on color):
+
+| Company | Color | Symbol |
+|---|---|---|
+| Tidewater Company | blue | wave |
+| Cinder Cape Company | red | flame |
+| Harvest Home Society | yellow | sheaf |
+| Fernhollow Colony | green | fern |
+| Amber Shoals Company | orange | fish |
+| Stargazer Venture | purple | star |
+| Ravensport Charter | black | raven |
+| Lantern Point Company | white | lantern |
+
+## Decision log
+
+- **1.1** President pays when a company can't afford a required harvester.
+- **1.2** Partial capitalization, as the starting point for testing.
+- **1.3 / 1.4** Roads are shared. Towns act like station tokens but don't block. Cities block rivals' routes.
+- **Input:** not all 8 companies start at once, and a company needs roads between towns. Finding A corrected, finding E added.
+- **0.3** 3 to 5 players.
+- **1.3** Settlements are generic too. Companies own markers only.
+- **1.8 / 1.9** One build action per OR. Upgrading gives a free marker, placing in an existing open slot costs money.
+- **2.7** Village (1 slot), town (2, green), city (3, brown).
+- **3.5** From green, a new company may start in an open slot or by upgrading a site.
+- **1.1 / 3.6** If the president can't cover the purchase, the company goes bankrupt and its markers are removed. No auction.
+- **Reopened:** blocking (1.4), because the old rule assumed owned towns. Earlier log entries on 1.4 are superseded.
+- **Island size:** 19 hexes is now plausible. Keep testing it, with its own shape.
+- **Correction:** Y on a harvester is additional. Findings B, C and D and the output table rewritten.
+- **1.1** President must sell all sellable shares, keeps the cash if still short.
+- **1.4** Full villages, towns and cities all block.
+- **1.8 / 1.9** Buying a slot is a build action, paid with money. One marker per company per site.
+- **1.10** Marker limit 4, tentative.
+- **2.2** Yellow export is small.
+- **3.5** Home costs the normal price.
+- **3.4** Whole-machine reading, with higher + on later machines.
+- **1.1** Failing company's own shares excluded from the forced sale.
+- **1.9** Slot price by site level: $40 / $60 / $100 to start.
+- **1.4** Yellow blocking stays.
+- **2.2** Exports are demand with a price ceiling, per phase, not fixed.
+- **2.4** Spread about 30 percent, not $5.
+- **2.5** Speculative holding is intended play. Storage limit reopened.
+- **3.9** Harvester limit 4 / 3 / 2, drops partway through green and in brown.
+- **2.2 / 2.4** Dollar-budget exports; round sell prices; import $60.
+- **3.4** A harvester's goods are X+Y plus 1 per town and 2 per city it visits.
+- **3.10** Bonus is per harvester, not per site.
+- **3.8** Draft prices rejected for stalling at 3+1 / 2+2 (designer). Revised proposal pending.
+- **3.8** Prices $80 / 150 / 250 / 330 / 550 / 650 / 800 as the test set.
+- **3.11** 3+1 / 2+2 rusts at the first 4+4. No harvester export.
+- **1.2** Capitalization reopened, leaning full.
+- **1.2** Full cap, 60% float, lowest par $60.
+- **3.12** More 1s, so four starting companies each get two with one short.
+- **4.2** Privates are in, 1830 style, to press toward green.
+- **3.12** Fewer 1s preferred over 7. **3.13** added: ORs per set was an undeclared model assumption.
+- **3.12** Green starts at the 2 / 1+1. One yellow rank, three green, three brown. 6 ones.
+- **3.12** Copies 6 / 4 / 3 / 2 / 3 / 2 / unlimited.
+- **Finding:** company failures are why the top ranks don't appear in the model.
+- **3.6** Closed companies may restart. **Harvester limit:** no buying at the limit, as standard.
+- **3.2** Share price rule rewritten (proposed). Earlier "half the share price" withdrawn.
+- **3.2** Share price rule decided, with a double move at twice the share price.
+- **Rules draft:** `rules-draft.md` 0.1 written. [OPEN] marks undecided items, [CHECK] marks gaps filled without approval.
+- **2.1** Goods named. Recipes set by designer. Tile counts 5 lumber, 5 meat, 4 bread, 3 brick, 2 iron proposed.
+- **2.2** Export ceilings moved to mid-ladder after the designer pointed out that they should stop at a threshold. Ladder extension withdrawn.
+- **2.1** Village takes iron, bread, meat.
+- **2.1** Village confirmed as iron + bread + meat. Opening stock 5 of each good.
+- **2.6** Dividends as in 1830: IPO shares pay nothing, pool shares pay the company.
+- **Thresholds** proposed as below 3 up, above 7 down, because 5 opening stock is fragile at below 2.
+- **3.1** 1889's stock market. Starting cash $2,400 total.
+- **3.5** No ports. Homes on any legal edge corner.
+- **Island:** standard hexagon of 19, with other shapes as variants.
+- **4.2** Private effects set by designer. My earlier effects list withdrawn.
+- **4.2** Effects need company ownership, so start in green, and use the build action. Privates 5 and 6 are fixed to companies.
+- **3.1** $60 par added, bankruptcy zone on the left, yellow zone kept, bank $12,000, certificate limit as 1830.
+- **0.1** Name: 18Colonizers. **0.3 / 3.3** All 8 companies at every count.
+- **1.7** Bank breaks, set finishes. **3.13** 1 / 2 / 3 ORs.
+- **New:** companies may trade or sell goods and harvesters with each other if both presidents agree. Harvesters at any price, as 1830. Details in `rules-draft.md`.
+- **9** During a forced purchase, goods may be sold only to the market.
