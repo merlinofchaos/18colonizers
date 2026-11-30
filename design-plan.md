@@ -406,6 +406,20 @@ Companies (PROPOSED, made up, colony themed, name doesn't rely on color):
 
 PROPOSED: goods are bought from the market (or imported) only as part of building, for that build. Selling, holding what was harvested, and deals between companies are unchanged. The earlier recommendation (limit 2, 6 in stock) is withdrawn: it fixes OR 1 but not OR 2. OPEN.
 
+### Storage limit (designer: 3 / 5 / 7 in yellow / green / brown, checked at the end of the company's turn)
+
+`model/corner3.py`, an attacker that tries every plan. Worst extra cost per rival in OR 1 / OR 2 for one company, then two companies of one player, and what the plan costs the attacker after resale (negative is profit):
+
+| Rule | one company | two companies |
+|---|---|---|
+| today | 102 (-168) / 68 (-72) | 102 (-126) / 68 (-54) |
+| storage 3, discards go to the market | 23 (-42) / 23 (-27) | 68 (-84) / 68 (-54) |
+| storage 3, discards leave the game | 102 (192) / 68 (103) | 102 (-6) / 68 (-54) |
+| storage 3 and at most 2 of a good bought | 0 (-42) / 0 (-18) | 51 (-84) / 34 (-36) |
+| buy only for this build, with or without storage | 0 / 0 | 0 / 0 |
+
+Where the discards go decides it: if they leave the game, a company can buy everything and throw it away. Storage is the only candidate that also limits a corner made by harvesting (a company keeping 3 of a good each OR has 6 / 12 / 18 after 2 / 4 / 6 ORs without it, 3 / 5 / 7 with it) and the sell-one-keep-the-rest way of withholding. PROPOSED: both, "buy only for this build" and storage 3 / 5 / 7 with discards to the market. OPEN.
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.
