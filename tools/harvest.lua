@@ -350,6 +350,10 @@ function cardAnswer(p, op, o)
       cardBack(o, p.from)
       failCompany(p.ci)
     end
+  elseif p.kind == "idle" then
+    closeAsk()
+    failCompany(p.ci)
+    afterCompany()
   elseif p.kind == "discard" then
     closeAsk()
     destroyObject(o)
@@ -369,6 +373,7 @@ function cardAnswer(p, op, o)
 end
 
 function cardCancelled(p, o)
+  if p.kind == "idle" then return true end
   if p.kind == "harvester" or p.kind == "forced" or p.kind == "discard" or p.kind == "private" then
     if o ~= nil then cardBack(o, p.from) end
     return true
@@ -416,6 +421,19 @@ function failCompany(ci)
   showTurn()
 end
 
+-- A company that neither builds nor harvests in its turn goes bankrupt: companies are there to colonize.
+IDLE_FAILS = true
+function idle(ci)
+  local w = OPS[ci]
+  return IDLE_FAILS and w ~= nil and not w.built and (w.harvested or 0) == 0 -- never on missing information
+end
+
+function askIdle(ci)
+  local c = company(ci)
+  askCard({ kind = "idle", o = c.token, ci = ci }, c.name .. " has neither built nor harvested",
+    "A company that does neither in its turn goes bankrupt. Cancel to go back, if it isn't too late to do one.", { { label = "It fails" } })
+end
+
 -- may this company end its operating turn? Returns why not, or nil.
 function turnProblem(ci)
   local c = company(ci)
@@ -451,7 +469,7 @@ function refreshEffects()
   for k = 1, 3 do
     local i = list[k]
     att("op_eff_" .. k, "active", i ~= nil and "true" or "false")
-    if i ~= nil then btn("op_eff_" .. k, DATA.privates[i].effect, not BUSY) end
+    if i ~= nil then btn("op_eff_" .. k, DATA.privates[i].effect, not BUSY and (DATA.privates[i].name == "Importer" or not (OP.built or tradingOver()))) end
   end
   txt("op_free", (OP.free or 0) > 0 and ("Importer: take " .. OP.free .. " more with the Harvest buttons.") or "")
 end
@@ -460,6 +478,11 @@ function useEffect(k)
   local i = ownedPrivates(OP.c)[k]
   if i == nil then return end
   local p, c = DATA.privates[i], company(OP.c)
+  if p.name ~= "Importer" then -- the others are the turn's build
+    if OP.built or tradingOver() then return end
+    OP.built = true
+    OP.undo = {}
+  end
   closePrivate(i)
   if p.name == "Importer" then
     OP.free = 2

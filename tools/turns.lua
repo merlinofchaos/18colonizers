@@ -255,6 +255,15 @@ function endTurn()
       return
     end
   end
+  if NOW ~= nil and stackOf(company(NOW).token) ~= nil and idle(NOW) then
+    askIdle(NOW)
+    syncTurns()
+    return
+  end
+  afterCompany()
+end
+
+function afterCompany()
   if not nextCompany() then endRound() end
 end
 

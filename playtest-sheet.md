@@ -23,8 +23,7 @@ Gaps that were filled without a decision. The game does the left column now.
 ## The table must watch these; the game doesn't
 
 - **Where pieces go**: spacing, connection, blocking, one marker a company on a settlement, four in all, one build an OR.
-- **The harvest**: which hexes, each once per company per OR, and the count.
-- Roads and the Builder private use up that OR's build.
+- **The harvest**: which hexes, each once per settlement per company per OR, and the count.
 
 ## Numbers most likely to be wrong
 
@@ -51,8 +50,9 @@ Gaps that were filled without a decision. The game does the left column now.
 6. **Pushing phases.** Who bought the first 2, 3, 4, 5 and 6, and why? Did anyone gain by it?
 7. **Failing.** Did companies fail? Did it feel deserved? Was one dumped on someone?
 8. **Deals.** Did companies trade, and across players, or only with their siblings?
-9. **The share price.** Did anything move twice? Did anything reach B?
-10. **Time.** Where did it drag?
+9. **Stripping.** Did anyone sell a fresh good to their other company for most of its treasury and pay it out? Could the others have seen it coming, stayed out, or answered it? (With 60% of both at par $80 it returns $384 of the $480 put in, at once.)
+10. **The share price.** Did anything move twice? Did anything reach B?
+11. **Time.** Where did it drag?
 
 ## Record
 

@@ -85,6 +85,7 @@ local function have(c, gi) for i, x in ipairs(DATA.companies) do if x == c then 
 buildCharterButtons()
 local function stock(gi) return STOCK[gi] end
 
+IDLE_FAILS = false -- its own test is in test-harvest.lua
 -- reading the table
 eq(presidentOf(A), "Red", "president of A"); eq(presidentOf(B), "Blue", "president of B, card inside no deck")
 assert(floated(A) and floated(B) and not floated(C), "floated")
@@ -151,8 +152,25 @@ openOperate(2); click("op_pay", blue); eq(stackOf(B.token), tostring(cell(1, 2))
 
 -- the order of a turn: after harvesting, no trading, building or dealing; after paying, no harvesting
 eq(ui["op_buy_1.interactable"], "false", "paid: no buying"); local n, k = counterValue(B.counter), have(B, 1); click("op_buy_1"); eq(counterValue(B.counter), n, "refused"); click("op_harv_1"); eq(have(B, 1), k, "no harvesting either"); click("op_transfer"); assert(TR ~= nil, "but it may buy a harvester from another company"); TR = nil
-setFace(objs[B.token], false); OPS = {}; openOperate(2); addGoods(2, 1, 2); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "trading comes first"); click("op_harv_2"); eq(ui["op_sell_1.interactable"], "false", "harvested: trading is over"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "refused"); click("op_buy_3"); eq(have(B, 3), 0, "no buying"); click("op_transfer"); eq(TR, nil, "no deals"); click("op_slot_village"); eq(counterValue(B.counter), n + 20, "no slots"); addGoods(2, 1, 1); addGoods(2, 2, 1); click("op_build_road"); eq(have(B, 1), 2, "no building"); addGoods(2, 1, -1); addGoods(2, 2, -1)
+setFace(objs[B.token], false); OPS = {}; openOperate(2); addGoods(2, 1, 2); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "trading comes first"); click("op_harv_2"); eq(ui["op_sell_1.interactable"], "false", "harvested: trading is over"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "refused"); click("op_buy_3"); eq(have(B, 3), 0, "no buying"); click("op_slot_village"); eq(counterValue(B.counter), n + 20, "no slots"); addGoods(2, 1, 1); addGoods(2, 2, 1); click("op_build_road"); eq(have(B, 1), 2, "no building"); addGoods(2, 1, -1); addGoods(2, 2, -1)
 click("op_close"); openOperate(2); eq(OP.got[2], 1, "closing and opening the panel forgets nothing"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "nor lets trading start again"); click("op_undo"); eq(OP.harvested, 0, "the harvest undone"); click("op_sell_1"); eq(counterValue(B.counter), n + 40, "so trading is open again"); click("op_undo"); click("op_undo"); eq(counterValue(B.counter), n, "all undone"); addGoods(2, 1, -have(B, 1))
+local before = { counterValue(A.counter), counterValue(B.counter), GOODS[1] and { table.unpack(GOODS[1]) }, GOODS[2] and { table.unpack(GOODS[2]) }, { table.unpack(STOCK) } }
+-- selling the new harvest to another company, for the dividend: only what was harvested this turn, one way, at any price
+do
+  for _, c in ipairs({ A, B }) do setFace(objs[c.token], false) end; OPS = {}; OP = nil; setCounter(A.counter, 100); setCounter(B.counter, 500); addGoods(1, 2, 1 - have(A, 2)); local oldg = have(B, 5)
+  local function tc(id) trClick(red, "-1", id) end
+  openOperate(1); for _ = 1, 3 do click("op_harv_5") end; click("op_harv_2"); eq(have(A, 2), 2, "one lumber from before, one new"); click("op_div_5"); eq(OP.sold, 20, "one iron to the market"); eq(ui["op_transfer.text"], "Sell to company", "now it sells"); click("op_transfer"); trPick(red, "-1", "tr_pick_1"); assert(ui["tr_title"]:find("sells its harvest to"), ui["tr_title"])
+  for _ = 1, 5 do tc("tr_step_g5_p1"); tc("tr_step_g2_p1") end; eq(TR.n[5], 2, "the two iron left of this harvest"); eq(TR.n[2], 1, "the new lumber, not the old"); tc("tr_step_g1_m1"); eq(TR.n[1], 0, "it can't take goods"); tc("tr_step_c_p50"); eq(TR.cash, 0, "nor pay"); assert(dealProblem():find("must pay at least $1"), "nor give them away: " .. tostring(dealProblem())); tc("tr_step_h1_m1"); eq(TR.h[1], 0, "no harvesters")
+  for _ = 1, 9 do tc("tr_step_c_m50") end; eq(dealProblem(), nil, "an absurd price is fine"); local bank = bankValue(); tc("tr_confirm"); eq(counterValue(B.counter), 50, "Cinder Cape pays 450"); eq(counterValue(A.counter), 100, "not into the treasury"); eq(OP.sold, 470, "into the dividend"); eq(have(B, 5), oldg + 2, "with the goods"); eq(have(A, 2), 1, "the old lumber stays"); eq(OP.got[5] + OP.got[2], 0, "nothing new left"); eq(bankValue(), bank + 450, "the bank holds it until it is paid"); eq(#OP.undo, 0, "a deal can't be undone")
+  click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tc("tr_step_g2_p1"); eq(TR.n[2], 0, "old goods can't be sold for the dividend"); tc("tr_cancel"); click("op_undo"); eq(OP.harvested, 4, "the harvest stands"); eq(ui["op_buy_1.interactable"], "false", "so trading stays closed")
+  local r = counterValue(DATA.seats[1].counter); click("op_pay"); eq(counterValue(DATA.seats[1].counter), r + 5 * 47, "paid out to the shares"); eq(counterValue(A.counter), 100 + 47, "and one for the pool share"); eq(ui["op_transfer.text"], "Buy from company", "and then harvesters only")
+  setCounter(DATA.seats[1].counter, r); for _, s in ipairs(DATA.seats) do setCounter(s.counter, 0) end; addGoods(2, 5, -2); addGoods(2, 2, -have(B, 2)); addGoods(1, 2, -have(A, 2))
+end
+-- one build a turn
+do
+  for _, c in ipairs({ A, B }) do setFace(objs[c.token], false) end; OPS = {}; OP = nil; setCounter(A.counter, 300); openOperate(1); addGoods(1, 1, 4); addGoods(1, 2, 4); local n = have(A, 1); click("op_build_road"); eq(have(A, 1), n - 1, "built"); click("op_build_road"); eq(have(A, 1), n - 1, "not twice"); eq(ui["op_need_road"], "built this turn", "says so"); click("op_slot_village"); eq(counterValue(A.counter), 300, "nor a slot"); click("op_undo"); click("op_slot_village"); eq(counterValue(A.counter), 260, "undone, so another may be chosen"); click("op_build_road"); eq(have(A, 1), n, "but only one"); click("op_undo"); addGoods(1, 1, -have(A, 1)); addGoods(1, 2, -have(A, 2))
+end
+setCounter(A.counter, before[1]); setCounter(B.counter, before[2]); GOODS[1], GOODS[2], STOCK = before[3], before[4], before[5]; showGoods(1); showGoods(2); showStock(); TR = nil
 -- storage: what can't be kept goes back to the market for nothing, and only that
 local function phase(i) objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[i].x, y = 1, z = DATA.phaseSpots[i].z } end
 for i, want in ipairs({ 3, 5, 5, 5, 7, 7, 7 }) do phase(i); eq(storageNow(), want, "storage in phase " .. DATA.phaseNumbers[i]) end; phase(1)

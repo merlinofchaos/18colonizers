@@ -470,8 +470,15 @@ function buildMarketControls()
   end
 end
 
+-- every company's turn so far, as a list: it knows its company, and JSON would turn the keys into text
+function turnsTaken()
+  local list = {}
+  for _, w in pairs(OPS) do list[#list + 1] = w end
+  return list
+end
+
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK,
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, ops = turnsTaken(), goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
     active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, firstSR = FIRST_SR, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
 end
@@ -496,6 +503,10 @@ function onLoad(saved)
     if st ~= nil and st.goods ~= nil then
       GOODS = {}
       for k, v in pairs(st.goods) do GOODS[tonumber(k)] = v end -- JSON turns the keys into text
+    end
+    if st ~= nil and st.ops ~= nil then
+      OPS = {}
+      for _, w in ipairs(st.ops) do OPS[w.c] = w end
     end
     if st ~= nil and st.op ~= nil then -- a save or a rewind with the panel open
       OP = st.op

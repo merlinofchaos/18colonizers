@@ -202,14 +202,15 @@ end
 local function say(s, color) printToAll(s, color or { 0.85, 0.92, 1 }) end
 
 -- carry out an action and remember how to take it back
-local function act(what, moves, cash, got, sold)
+local function act(what, moves, cash, got, sold, built)
   local c = company(OP.c)
   moveGoods(moves)
   addMoney(c.counter, cash)
   if got ~= nil then OP.got[got.g] = OP.got[got.g] + got.n end
   if got ~= nil and got.n > 0 then OP.harvested = (OP.harvested or 0) + 1 end
+  if built then OP.built = true end
   OP.sold = OP.sold + (sold or 0)
-  table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0 })
+  table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0, built = built })
   say(c.name .. ": " .. what)
 end
 
@@ -230,6 +231,7 @@ local function undo()
   addMoney(company(OP.c).counter, -u.cash)
   if u.got ~= nil then OP.got[u.got.g] = OP.got[u.got.g] - u.got.n end
   if u.got ~= nil and u.got.n > 0 then OP.harvested = OP.harvested - 1 end
+  if u.built then OP.built = false end
   OP.sold = OP.sold - u.sold
   say(company(OP.c).name .. ": took back: " .. u.what)
   refreshPanels()
@@ -316,6 +318,13 @@ function tradingOver()
   return OP.paid or (OP.harvested or 0) > 0
 end
 
+-- What a deal may contain now: goods and cash before harvesting; then the new harvest, sold for the dividend; then,
+-- after the dividend, a harvester for the company operating.
+function dealMode()
+  if OP.paid then return "harvester" end
+  return tradingOver() and "dividend" or "trade"
+end
+
 function storageNow() return DATA.phaseStorage[phaseNow()] end
 
 function goodsTotal(i)
@@ -380,11 +389,11 @@ function refreshOperate()
   for _, k in ipairs({ "road", "village", "town", "city" }) do
     local short = missing(DATA.recipes[k])
     local early = (k == "town" and ph < 2) or (k == "city" and ph < 5)
-    btn("op_build_" .. k, k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not BUSY)
-    txt("op_need_" .. k, early and ("from phase " .. (k == "town" and 2 or 5)) or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
+    btn("op_build_" .. k, k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not OP.built and not BUSY)
+    txt("op_need_" .. k, OP.built and "built this turn" or early and ("from phase " .. (k == "town" and 2 or 5)) or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
   end
   for _, k in ipairs({ "village", "town", "city" }) do
-    btn("op_slot_" .. k, "Slot in " .. k .. " $" .. DATA.slotFee[k], cash >= DATA.slotFee[k] and not over and not BUSY)
+    btn("op_slot_" .. k, "Slot in " .. k .. " $" .. DATA.slotFee[k], cash >= DATA.slotFee[k] and not over and not OP.built and not BUSY)
   end
   local d = dividendSplit(c, OP.sold)
   local lines = {}
@@ -396,9 +405,9 @@ function refreshOperate()
     local b = DATA.cells[marketMove(from, marketSteps(OP.sold, cell.value))]
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
   end
-  btn("op_transfer", OP.paid and "Buy from company" or "Deal with company", (OP.paid or not over) and not BUSY)
+  btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
-    or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move))
+    or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: as it is, it will go BANKRUPT." or "")))
   btn("op_pay", OP.sold > 0 and ("Pay $" .. OP.sold) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
   refreshEffects()
   btn("op_undo", #OP.undo > 0 and ("Undo: " .. OP.undo[#OP.undo].what) or "Undo", #OP.undo > 0 and not BUSY)
@@ -414,13 +423,23 @@ function opClick(player, value, id)
   local g = gi ~= nil and DATA.goods[gi] or nil
   if kind == "next" then local i = nextToOperate(); if i ~= nil then openOperate(i) end return end
   if kind == "undo" then undo() return end
-  if kind == "pay" then if not OP.paid then payDividend() end return end
+  if kind == "pay" then
+    if OP.paid then return end
+    if IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0 and not OP.warned then
+      OP.warned = true
+      say(c.name .. " has neither built nor harvested, and will go bankrupt at the end of its turn. Press Pay nothing again if you mean it.", { 1, 0.7, 0.6 })
+      return
+    end
+    payDividend()
+    return
+  end
   if kind == "transfer" then
-    if OP.paid or not tradingOver() then openTransfer() end
+    openTransfer()
     return
   end
   local over = tradingOver()
   if over and (kind == "buy" or kind == "build" or kind == "slot") then return end
+  if OP.built and (kind == "build" or kind == "slot") then return end
   if OP.paid and (kind == "harv" or kind == "div") then return end
   if kind == "sell" and over then -- after the dividend, only what it may not keep, and for nothing
     if OP.paid and goodsTotal(OP.c) > storageNow() and goodsOf(OP.c, gi) > 0 then
@@ -457,10 +476,10 @@ function opClick(player, value, id)
     for i, good in ipairs(DATA.goods) do
       for _ = 1, recipe[good.id] or 0 do moves[#moves + 1] = { g = i, from = OP.c, to = "supply" } end
     end
-    act("pays for a " .. arg .. " (place the piece)", moves, 0)
+    act("pays for a " .. arg .. " (place the piece)", moves, 0, nil, nil, true)
   elseif kind == "slot" then
     local fee = DATA.slotFee[arg]
-    if cash >= fee then act("buys a slot in a " .. arg .. " for $" .. fee .. " (place the marker)", {}, -fee) end
+    if cash >= fee then act("buys a slot in a " .. arg .. " for $" .. fee .. " (place the marker)", {}, -fee, nil, nil, true) end
   end
   refreshPanels()
 end
@@ -499,8 +518,11 @@ end
 local function bounds(kind, i)
   local a, b = company(TR.a), company(TR.b)
   -- goods change hands before harvesting; harvesters after the dividend, and only to the company operating
-  if kind == "g" and tradingOver() then return 0, 0 end
-  if kind == "h" and not OP.paid then return 0, 0 end
+  local mode = dealMode()
+  if kind == "g" and mode == "harvester" then return 0, 0 end
+  if kind == "h" and mode ~= "harvester" then return 0, 0 end
+  if kind == "g" and mode == "dividend" then return math.min(OP.got[i], goodsOf(TR.a, i)), 0 end
+  if kind ~= "g" and kind ~= "h" and mode == "dividend" then return 0, counterValue(b.counter) end
   if kind == "g" then return goodsOf(TR.a, i), goodsOf(TR.b, i) end
   if kind == "h" then return 0, countPhase(harvestersOf(b), DATA.phaseNumbers[i]) end
   return counterValue(a.counter), counterValue(b.counter)
@@ -555,7 +577,7 @@ end
 function refreshTransfer()
   local a = company(TR.a)
   local b = TR.b ~= nil and company(TR.b) or nil
-  txt("tr_title", a.name .. " deals with" .. (b ~= nil and (" " .. b.name) or "..."))
+  txt("tr_title", a.name .. (dealMode() == "dividend" and " sells its harvest to" or " deals with") .. (b ~= nil and (" " .. b.name) or "..."))
   local partners = dealPartners()
   for k = 1, 7 do
     local i = partners[k]
@@ -576,7 +598,7 @@ function refreshTransfer()
     local m = (kind == "c" and "$" or "") .. math.abs(n)
     txt("tr_n_" .. id, n == 0 and (kind == "c" and "Cash: -" or "-") or kind == "c" and (n > 0 and "Cash: gives " or "Cash: takes ") .. m or n > 0 and ("gives " .. m) or ("takes " .. m))
   end
-  for i in ipairs(DATA.goods) do row("g" .. i, "g", i, TR.n[i], b ~= nil and not tradingOver()) end
+  for i in ipairs(DATA.goods) do row("g" .. i, "g", i, TR.n[i], b ~= nil and dealMode() ~= "harvester") end
   for i in ipairs(DATA.phaseNumbers) do
     local show = false
     if b ~= nil then local x, y = bounds("h", i); show = x + y > 0 end
@@ -624,7 +646,12 @@ local function carryOut()
     end
   end
   moveGoods(moves)
-  addMoney(a.counter, -TR.cash)
+  if dealMode() == "dividend" then -- the new harvest: what is paid for it goes into the dividend, not the treasury
+    for i, n in ipairs(TR.n) do OP.got[i] = OP.got[i] - n end
+    OP.sold = OP.sold - TR.cash
+  else
+    addMoney(a.counter, -TR.cash)
+  end
   addMoney(b.counter, TR.cash)
   say("Deal: " .. s .. ".", { 0.8, 1, 0.8 })
   if OP ~= nil then OP.undo = {} end -- earlier steps can't be taken back across a deal

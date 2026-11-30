@@ -84,7 +84,7 @@ At the end of each operating round:
    - **[CHECK]** Only the operating company may make deals, only in this step, and never with players. Money prices are at least $1 per deal unless goods change hands both ways. Only goods and money the companies hold now may change hands: no promises that bind later turns.
 2. **Build**, one action (section 6).
 3. **Harvest** (section 7).
-4. **Sell and pay dividends.** Of the goods just harvested, sell any, all or none to the market. The proceeds are divided by 10 shares, rounded down, and paid on every share players hold, and to the company for shares in the bank pool. Remainder to the treasury **[CHECK]**. Unsold goods stay with the company. Share price moves by total proceeds paid out:
+4. **Sell and pay dividends.** Of the goods just harvested (not goods held from before), sell any, all or none, to the market or to other companies. Another company pays whatever its president agrees to, at least $1, from its treasury, and that is part of the proceeds. The proceeds are divided by 10 shares, rounded down, and paid on every share players hold, and to the company for shares in the bank pool. Remainder to the treasury **[CHECK]**. Unsold goods stay with the company. Share price moves by total proceeds paid out:
 
    | Total paid out | Move |
    |---|---|
@@ -117,10 +117,10 @@ One action per company per OR. Pay the goods, buying missing ones at the market 
 
 ## 7. Harvest
 
-Each harvester X+Y visits up to X of your settlements, all connected to each other (as above), each settlement only once per harvester. It must harvest one good from an unharvested hex at each settlement it visits **[CHECK]**, then up to Y extra goods spread over those settlements as you choose, each from a different hex at that settlement.
+Each harvester X+Y visits up to X of your settlements, all connected to each other (as above), each settlement only once per harvester. It must harvest one good, from a hex that settlement hasn't worked this OR, at each settlement it visits **[CHECK]**, then up to Y extra goods spread over those settlements as you choose, each from a different hex at that settlement.
 
-- A hex is harvested at most once per company per OR. Different companies may harvest the same hex.
-- **Bonus**: each town visited gives 1 extra good matching one produced there; each city gives 2. Several harvesters visiting the same settlement each collect the bonus, if they each take a hex there.
+- Each settlement works each of its hexes at most once per company per OR. Two settlements of a company may both work a hex they share, and what other companies harvest doesn't matter.
+- **Bonus**: each town visited gives 1 extra good matching one produced there; each city gives 2, the same or different, both produced there. Several harvesters visiting the same settlement each collect the bonus, if they each take a hex there.
 - Example: a 2+2 visiting two cities makes 2 + 2 + 4 = 8 goods.
 
 ## 8. Harvesters and phases
@@ -150,7 +150,7 @@ A company with no harvester in step 5 must buy one, whether or not it has anywhe
 2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**
 3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and go back to the IPO, its harvesters and privates leave the game **[CHECK]**, and it may be parred again later by anyone. Roads and settlements stay.
 
-Also bankrupt: the company's share price token enters **B** on the stock market.
+**A company that neither builds nor harvests in its turn goes bankrupt**, in step 7. Also bankrupt: the company's share price token enters **B** on the stock market.
 
 ## 10. Privates
 

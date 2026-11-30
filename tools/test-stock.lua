@@ -95,6 +95,7 @@ end
 spawnObjectData = function(p) Wait.time(function() spawn(p.data) end, 0.35) end -- a spawned object takes time to exist
 assert(load(src))()
 REAL_TURN_PROBLEM = turnProblem; turnProblem = function() return nil end -- these companies needn't buy harvesters; test-harvest.lua checks that
+IDLE_FAILS = false
 SELL_FIRST = false
 NO_FIRST_SALES = false -- these tests sell whenever they like; the rule has its own test
 ONE_PURCHASE = false -- and buy as fast as they like; that rule has its own test
