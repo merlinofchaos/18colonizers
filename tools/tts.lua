@@ -422,6 +422,7 @@ function endRound()
     broadcastToAll("OR " .. (to - 1) .. " of " .. SET_ORS .. ": pay privates.", { 1, 1, 1 })
   end
   Wait.time(showRoundButton, 0.2)
+  if TURN ~= nil then beginTurns() end
 end
 
 ROUND_TIMER = false
@@ -461,7 +462,8 @@ end
 
 function onSave()
   return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK,
-    money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT })
+    money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
+    active = ACTIVE, turn = TURN, acted = ACTED, passes = PASSES, now = NOW })
 end
 
 function onLoad(saved)
@@ -473,6 +475,8 @@ function onLoad(saved)
     if st ~= nil and st.stock ~= nil then STOCK = st.stock end
     if st ~= nil and st.money ~= nil then
       MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
+      ACTIVE, TURN, ACTED, PASSES, NOW = st.active or firstSeats(PLAYERS), st.turn, st.acted == true, st.passes or 0, st.now
+      Wait.time(function() syncTurns(); showTurn() end, 1.6)
       for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end
       for k, v in pairs(st.floated or {}) do FLOATED[tonumber(k)] = v end
     end
@@ -505,42 +509,29 @@ function buildButtons()
   local plate = getObjectFromGUID(DATA.plate)
   if plate == nil then Wait.time(buildButtons, 0.5) return end
   plate.clearButtons()
-  for i, n in ipairs({ 3, 4, 5 }) do
+  local function add(k, fn, label, color)
     plate.createButton({
-      click_function = "newGame" .. n, function_owner = Global, label = "New game: " .. n .. " players",
-      position = { 0, 0.6, (i - 2) * 0.36 }, rotation = { 0, 180, 0 },
-      width = 900, height = 150, font_size = 70, color = { 0.95, 0.9, 0.75 },
+      click_function = fn, function_owner = Global, label = label, position = { 0, 0.6, 0.5 - k * 0.27 }, rotation = { 0, 180, 0 },
+      width = 900, height = 125, font_size = 70, color = color,
     })
   end
+  add(0, "newGameSeated", "New game: everyone seated", { 0.75, 0.95, 0.75 })
+  for i, n in ipairs({ 3, 4, 5 }) do add(i, "newGame" .. n, "Test: first " .. n .. " seats", { 0.95, 0.9, 0.75 }) end
 end
 
--- The bank is what nobody else holds, so it is computed and never edited.
-function nothing() end
-
-bankShown = nil
-function showBank()
-  local plate = getObjectFromGUID(DATA.bankPlate)
-  if plate == nil then return end
-  local v = bankValue()
-  if v == bankShown then return end
-  bankShown = v
-  if v <= 0 and not BROKE then
-    BROKE = true
-    broadcastToAll("The bank has broken. The game ends when this set of operating rounds is finished.", { 1, 0.6, 0.5 })
+-- a real game: the players at the table, in seat order
+function newGameSeated()
+  local seats = seatedSeats()
+  if #seats < 3 then
+    broadcastToAll("A game needs 3 to 5 players in the coloured seats; " .. #seats .. " seated. To try things out, use a Test button.", { 1, 0.8, 0.5 })
+    return
   end
-  local sc = plate.getScale()
-  plate.clearButtons()
-  plate.createButton({
-    click_function = "payFromBank", function_owner = Global, tooltip = "Click to transfer money from the bank", label = "Bank\n$" .. v,
-    position = { 0, 0.6, 0 }, rotation = { 0, 180, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
-    width = 1100, height = 620, font_size = 270, color = { 0.1, 0.1, 0.1 },
-    font_color = v > 0 and { 0.85, 0.95, 0.85 } or { 1, 0.4, 0.35 },
-  })
+  newGame(seats)
 end
 
-function newGame3(_, color) newGame(3, color) end
-function newGame4(_, color) newGame(4, color) end
-function newGame5(_, color) newGame(5, color) end
+function newGame3() newGame(firstSeats(3)) end
+function newGame4() newGame(firstSeats(4)) end
+function newGame5() newGame(firstSeats(5)) end
 
 function shuffled(list)
   local t = {}
@@ -577,30 +568,39 @@ function place(guid, p)
   if o ~= nil then o.setPosition({ p.x, DATA.matY, p.z }) end
 end
 
-function resetMoney(n)
-  local cash = DATA.cash[tostring(n)]
-  for i, s in ipairs(DATA.seats) do setCounter(s.counter, i <= n and cash or 0) end
+function firstSeats(n)
+  local seats = {}
+  for s = 1, n do seats[s] = s end
+  return seats
+end
+
+function resetMoney(seats)
+  local cash = DATA.cash[tostring(#seats)]
+  for _, s in ipairs(DATA.seats) do setCounter(s.counter, 0) end
+  for _, s in ipairs(seats) do setCounter(DATA.seats[s].counter, cash) end
   for _, c in ipairs(DATA.companies) do setCounter(c.counter, 0) end
 end
 
-function newGame(n, color)
+function newGame(seats)
+  local n = #seats
   broadcastToAll("Setting up a new game...", { 1, 1, 1 })
   local began = Time.time
   resetTable(function()
     GOODS_SHOWN, MONEY_SHOWN = {}, {} -- a replaced charter has no buttons until they are built again
-    PLAYERS = n
+    PLAYERS, ACTIVE, TURN, PASSES, NOW = n, seats, nil, 0, nil
     resetGoods()
     dealIsland()
     resetMarket()
-    resetMoney(n)
+    resetMoney(seats)
     SET_ORS, BROKE, roundLabel = nil, false, nil
     buildMarketControls()
     buildCharterButtons()
     buildStockButtons()
     buildMoneyButtons()
-    local first = math.random(n)
+    local first = seats[math.random(n)]
     givePriority(first)
     broadcastToAll(DATA.seats[first].color .. " has priority.", { 1, 0.95, 0.7 })
+    setTurn(first)
     broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
       .. DATA.certLimit[tostring(n)] .. ". Ready in " .. string.format("%.1f", Time.time - began) .. " seconds.", { 1, 1, 1 })
   end)

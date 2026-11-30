@@ -1,0 +1,165 @@
+-- Whose turn it is. Included into the save after stock.lua.
+-- The script keeps the turn. When every player is at the table TTS's own turn banner follows it, and its End Turn
+-- button does the same as ours.
+ACTIVE = { 1, 2, 3, 4 } -- the seats playing, in order round the table
+TURN = nil              -- the seat whose turn it is
+ACTED = false           -- has that player bought or sold this turn
+PASSES = 0              -- consecutive passes in this stock round
+NOW = nil               -- the company operating
+
+local function active(s)
+  for k, a in ipairs(ACTIVE) do if a == s then return k end end
+  return nil
+end
+
+function afterSeat(s)
+  local k = active(s)
+  if k ~= nil then return ACTIVE[k % #ACTIVE + 1] end
+  for _, a in ipairs(ACTIVE) do if a > s then return a end end
+  return ACTIVE[1]
+end
+
+-- the seats with somebody in them
+function seatedSeats()
+  local list = {}
+  for s, seat in ipairs(DATA.seats) do
+    for _, color in ipairs(getSeatedPlayers()) do
+      if color == seat.color then list[#list + 1] = s end
+    end
+  end
+  return list
+end
+
+function seatOfPlayer(color)
+  for s, seat in ipairs(DATA.seats) do if seat.color == color then return s end end
+  return nil
+end
+
+-- TTS's turns are used only when every active player is there; alone, it has nobody to pass to
+function syncTurns()
+  local all = TURN ~= nil and #seatedSeats() >= #ACTIVE
+  for _, s in ipairs(ACTIVE) do
+    local here = false
+    for _, t in ipairs(seatedSeats()) do here = here or t == s end
+    all = all and here
+  end
+  if not all then
+    if Turns.enable then Turns.enable = false end
+    return
+  end
+  local order = {}
+  for _, s in ipairs(ACTIVE) do order[#order + 1] = DATA.seats[s].color end
+  local want = DATA.seats[TURN].color
+  Turns.type, Turns.order = 2, order
+  if not Turns.enable then Turns.enable = true end
+  if Turns.turn_color ~= want then Turns.turn_color = want end
+end
+
+function setTurn(s)
+  TURN, ACTED = s, false
+  syncTurns()
+  showTurn()
+end
+
+function showTurn()
+  if TURN == nil then
+    att("tb", "active", "false")
+    return
+  end
+  att("tb", "active", "true")
+  local color, r = DATA.seats[TURN].color, roundIndex()
+  local s
+  if r == 1 then
+    s = "Stock round: " .. color .. (ACTED and " has acted" or "'s turn") .. (PASSES > 0 and ("  (" .. PASSES .. " of " .. #ACTIVE .. " passed)") or "")
+    btn("tb_end", ACTED and "End turn" or "Pass", true)
+  else
+    s = "OR " .. ((r or 2) - 1) .. ": " .. (NOW ~= nil and (color .. " operates " .. company(NOW).name) or "no company to operate")
+    btn("tb_end", NOW ~= nil and "End turn" or "End OR", true)
+  end
+  txt("tb_text", s)
+end
+
+-- called when a round begins: who goes first
+function beginTurns()
+  PASSES, NOW = 0, nil
+  if roundIndex() == 1 then
+    setTurn(priorityHolder() or ACTIVE[1])
+  else
+    nextCompany()
+  end
+end
+
+-- the next company to operate, its president's turn, and its panel; false if there is none
+function nextCompany()
+  local i = nextToOperate()
+  NOW = i
+  if i == nil then
+    if TURN == nil then TURN = ACTIVE[1] end
+    showTurn()
+    return false
+  end
+  local p = presidentSeat(i)
+  setTurn(p or TURN or ACTIVE[1])
+  if p == nil then broadcastToAll(company(i).name .. " has no president in a player's area.", { 1, 0.6, 0.5 }) end
+  openOperate(i)
+  return true
+end
+
+function acted(s)
+  if s ~= TURN and TURN ~= nil then
+    broadcastToAll("Out of turn: it is " .. DATA.seats[TURN].color .. "'s turn.", { 1, 0.8, 0.5 })
+  end
+  PASSES = 0
+  if s == TURN then ACTED = true end
+  showTurn()
+end
+
+function endTurn()
+  if TURN == nil then return end
+  if PEND ~= nil then
+    broadcastToAll("Answer the question on screen first.", { 1, 0.8, 0.5 })
+    syncTurns()
+    return
+  end
+  local color = DATA.seats[TURN].color
+  if roundIndex() == 1 then
+    if not ACTED then
+      PASSES = PASSES + 1
+      say(color .. " passes.")
+    end
+    if PASSES >= #ACTIVE then
+      broadcastToAll("Everyone has passed.", { 1, 1, 1 })
+      endRound()
+      return
+    end
+    setTurn(afterSeat(TURN))
+    return
+  end
+  if NOW ~= nil then
+    local t = getObjectFromGUID(company(NOW).token)
+    local key = stackOf(company(NOW).token)
+    local gone = key == nil or DATA.cells[tonumber(key)].bankrupt
+    if not gone and t ~= nil and not isFlipped(t) then
+      broadcastToAll(company(NOW).name .. " hasn't paid a dividend yet, or paid nothing. Use Pay in its panel.", { 1, 0.8, 0.5 })
+      syncTurns() -- TTS has already moved on, so bring it back
+      return
+    end
+  end
+  if not nextCompany() then endRound() end
+end
+
+function tbClick() endTurn() end
+
+-- TTS moved the turn. If it moved away from the player whose turn it is, they pressed End Turn. Our own changes
+-- never look like that, because TURN is always set before TTS is told.
+function onPlayerTurn(player, previous)
+  if TURN == nil or player == nil then return end
+  if previous ~= nil and previous.color == DATA.seats[TURN].color then
+    endTurn()
+  else
+    syncTurns()
+  end
+end
+
+function onPlayerChangeColor() if TURN ~= nil then Wait.time(syncTurns, 0.5) end end
+function onPlayerDisconnect() if TURN ~= nil then Wait.time(syncTurns, 0.5) end end

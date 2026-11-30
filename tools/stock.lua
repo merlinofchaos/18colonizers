@@ -497,6 +497,7 @@ function sdClick(player, value, id)
   local op = p.options[tonumber(id:match("^sd_opt_(%d)$"))]
   if op == nil or op.ok == false then return end
   LAST_SEAT = p.s
+  acted(p.s)
   local c, ci, seat = company(p.ci), p.ci, DATA.seats[p.s]
   local cash = counterValue(seat.counter)
   if p.kind == "par" then
@@ -567,6 +568,15 @@ function givePriority(s)
   o.setPositionSmooth({ at.x, DATA.cardY + 0.15, at.z }, false, true)
 end
 
+function priorityHolder()
+  local o = getObjectFromGUID(DATA.priority)
+  if o == nil then return nil end
+  for s, seat in ipairs(DATA.seats) do
+    if inSeat(seat)(o.getPosition()) then return s end
+  end
+  return nil
+end
+
 -- dropped in a player's area: beside their money
 function seatPriority(o)
   for s, seat in ipairs(DATA.seats) do
@@ -577,7 +587,7 @@ end
 -- at the end of a stock round it goes to the player after the last one to buy or sell; if nobody did, it stays
 function passPriority()
   if LAST_SEAT == nil then return end
-  local s = LAST_SEAT % PLAYERS + 1
+  local s = afterSeat(LAST_SEAT)
   LAST_SEAT = nil
   givePriority(s)
   broadcastToAll(DATA.seats[s].color .. " has priority.", { 1, 0.95, 0.7 })

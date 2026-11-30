@@ -4,6 +4,9 @@ local function decode(json)
   local p = io.popen([[node -e 'const v=JSON.parse(require("fs").readFileSync(0,"utf8"));const q=x=>x===null?"nil":Array.isArray(x)?"{"+x.map(q).join(",")+"}":typeof x==="object"?"{"+Object.entries(x).map(([k,v])=>"["+JSON.stringify(k)+"]="+q(v)).join(",")+"}":JSON.stringify(x);require("fs").writeFileSync("/tmp/18c_data.lua","return "+q(v))']], "w")
   p:write(json); p:close(); return dofile("/tmp/18c_data.lua")
 end
+Turns = { enable = false }
+getSeatedPlayers = function() return {} end
+UI = { setAttribute = function() end, setValue = function() end }
 JSON = { decode = decode, encode = function() return "" end }
 Wait = { time = function(f, t, n) if n == nil then f() end end, frames = function(f) f() end }
 local objs = {}

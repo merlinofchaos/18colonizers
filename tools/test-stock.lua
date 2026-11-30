@@ -19,7 +19,9 @@ local ui, said = {}, {}
 UI = { setAttribute = function(id, k, v) ui[id .. "." .. k] = v end, setValue = function(id, v) ui[id] = v end }
 printToAll = function(m) said[#said + 1] = m end
 broadcastToAll = printToAll
-getSeatedPlayers = function() return {} end
+local seated = {}
+getSeatedPlayers = function() return seated end
+Turns = { enable = false }
 local function heard(s) for _, m in ipairs(said) do if m:find(s, 1, true) then return true end end return false end
 
 local objs, uid = {}, 0
@@ -122,7 +124,7 @@ local function noneLocked() for _, o in ipairs(getObjects()) do if o.type == "Ca
 
 -- New Game: everything comes back, once
 local count = #getObjects()
-newGame(4, "Red"); settleTable()
+newGame(firstSeats(4)); settleTable()
 eq(spawned, 15, "only decks are respawned: 8 of certificates, 7 of harvesters"); local took = tonumber(said[#said]:match("Ready in ([%d.]+)")); assert(took and took < 0.6, "setup should follow the last piece, took " .. tostring(took))
 eq(#getObjects(), count, "same number of pieces"); everything()
 for s = 1, 4 do eq(cash(s), 600, "starting cash") end; eq(cash(5), 0, "nobody in seat 5"); eq(bankValue(), 9600, "bank")
@@ -184,7 +186,7 @@ eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].row, DATA.cells[fall
 -- limits: the pool holds at most half
 sell(1, 4); choose(1); sell(1, 4); choose(1); eq(where(1, "pool"), 5, "pool 50%"); local s = sh(2, 1); sell(1, 2); assert(not open(), "refused"); assert(heard("at most 50%"), "explained"); eq(sh(2, 1), s, "sent back"); everything(); noneLocked()
 -- nobody to take over
-newGame(3, "Red"); settleTable(); eq(PAR[1], nil, "New Game forgets pars"); eq(next(STACKS), nil, "and the market"); eq(where(1, "ipo"), 10, "and puts the certificates back"); everything(); for k = 1, 3 do eq(cash(k), 800, "three players") end
+newGame(firstSeats(3)); settleTable(); eq(PAR[1], nil, "New Game forgets pars"); eq(next(STACKS), nil, "and the market"); eq(where(1, "ipo"), 10, "and puts the certificates back"); everything(); for k = 1, 3 do eq(cash(k), 800, "three players") end
 drag(DATA.companies[3].ipo, seatPoint(1)); choose(1); dump(3, 1); assert(not open(), "refused"); assert(heard("Nobody else has 20%"), "explained"); eq(sh(1, 3), 2, "kept"); everything(); noneLocked()
 -- things that aren't allowed
 drag(homeP(1, 3), seatPoint(2)); assert(heard("can't trade certificates"), "no trading between players"); eq(sh(1, 3), 2, "sent back")
@@ -199,7 +201,7 @@ drag(DATA.companies[3].ipo, seatPoint(2)); assert(open(), "asked"); local waitin
 setCounter("pl:Green", 30); drag(DATA.companies[3].ipo, seatPoint(3)); eq(ui["sd_opt_1.interactable"], "false", "can't afford"); choose(1); eq(sh(3, 3), 1, "it is only lying there, held"); cancel(); eq(sh(3, 3), 0, "sent back"); eq(cash(3), 30, "not charged")
 drag(DATA.companies[4].ipo, seatPoint(3)); for k = 1, 7 do eq(ui["sd_opt_" .. k .. ".interactable"], "false", "no par is affordable") end; choose(1); eq(PAR[4], nil, "refused"); cancel(); everything(); noneLocked()
 -- several companies in one area keep clear of each other; certificates too
-newGame(4, "Red"); settleTable(); for _, k in ipairs({ 1, 2, 3, 4 }) do setCounter("pl:Red", 600); drag(DATA.companies[k].ipo, seatPoint(1)); choose(1) end
+newGame(firstSeats(4)); settleTable(); for _, k in ipairs({ 1, 2, 3, 4 }) do setCounter("pl:Red", 600); drag(DATA.companies[k].ipo, seatPoint(1)); choose(1) end
 for a = 1, 4 do for b = a + 1, 4 do
   local p, q = objs[DATA.companies[a].charter].pos, objs[DATA.companies[b].charter].pos; assert(math.abs(p.x - q.x) >= DATA.charterW or math.abs(p.z - q.z) >= DATA.charterD, "charters overlap")
   local r, t = homeP(1, a), homeP(1, b); assert(math.abs(r.z - t.z) > 1.63, "certificate piles overlap") end
@@ -219,7 +221,7 @@ do
   spawn({ GUID = "town01", Name = "Custom_Model", Nickname = "Town", Tags = { "site" }, Transform = { posX = 0, posY = 2, posZ = 3, rotX = 0, rotY = 0, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 } })
   local mark = getObjectsWithTag("marker")[1]; mark.pos = { x = 1, y = 2, z = 3 }; mark.rot = { x = 0, y = 40, z = 180 }; local lost = getObjectsWithTag("marker")[2]; objs[lost.guid] = nil
   local pr = {}; for _, q in ipairs(getObjects()) do if q.name:find("pays $", 1, true) then pr[#pr + 1] = q end end; pr[1].putObject(pr[2])
-  spawned = 0; newGame(5, "Red"); settleTable()
+  spawned = 0; newGame(firstSeats(5)); settleTable()
   eq(spawned, 18, "15 decks, the lost marker and two privates"); eq(#getObjects(), count, "piece for piece"); eq(objs.town01, nil, "settlement removed")
   for g, s in pairs(want) do local q = assert(objs[g], "missing " .. g); assert(g == DATA.priority or math.abs(q.pos.x - s.x) + math.abs(q.pos.z - s.z) < 0.01 and q.rot.z == 0, "not home: " .. q.name); eq(q.locked, s.lock, "lock of " .. q.name) end
   for _, g in ipairs(DATA.priceTokens) do eq(objs[g].menu, 3, "menu items don't pile up") end
@@ -228,7 +230,7 @@ end
 -- priority: a random player at first, then whoever follows the last to buy or sell, among those playing
 local function holder() local p = objs[DATA.priority].pos; for s, q in ipairs(DATA.seats) do if math.abs(p.x - q.priority.x) + math.abs(p.z - q.priority.z) < 0.01 then return s end end end
 do
-  local seen = {}; for _ = 1, 40 do newGame(3, "Red"); settleTable(); seen[holder()] = true end
+  local seen = {}; for _ = 1, 40 do newGame(firstSeats(3)); settleTable(); seen[holder()] = true end
   assert(seen[1] and seen[2] and seen[3] and not seen[4] and not seen[5], "first priority goes to one of the three players")
   local before = holder(); endRound(); settleTable(); eq(roundIndex(), 2, "OR 1"); eq(holder(), before, "nobody acted: it stays")
   local function toSR() while roundIndex() ~= 1 do endRound(); settleTable() end end
@@ -238,6 +240,65 @@ do
   toSR(); sell(1, 3); choose(1); endRound(); settleTable(); eq(holder(), 1, "selling is acting")
   local o = objs[DATA.priority]; o.pos = { x = DATA.seats[2].x, y = 3, z = -14 }; onObjectDrop("Red", o); settleTable(); eq(holder(), 2, "moved by hand: beside Blue's money")
 end
+-- turns: the seated players, whichever seats they are in
+local function bar() return ui["tb_text"] or "" end
+local function endTurnNow() tbClick(); settleTable() end
+local function go(s, c, what) if what == "par" then drag(DATA.companies[c].ipo, seatPoint(s)); choose(1) else buy(c, s) end end
+do
+  seated = { "Red", "White" }; newGameSeated(); settleTable(); assert(heard("needs 3 to 5 players"), "one seated player isn't a game")
+  seated = { "Purple", "Red", "Green", "White" }; newGameSeated(); settleTable()
+  eq(table.concat(ACTIVE, ","), "1,3,5", "seat order, not the order they joined"); eq(cash(1) .. cash(2) .. cash(3) .. cash(4) .. cash(5), "80008000800", "only they get cash"); everything()
+  eq(TURN, holder(), "the priority holder starts"); assert(active == nil, "no leaked global")
+  eq(Turns.enable, true, "TTS turns follow when everyone is there"); eq(table.concat(Turns.order, ","), "Red,Green,Purple", "in the same order"); eq(Turns.turn_color, DATA.seats[TURN].color, "and the same player")
+  eq(afterSeat(1), 3, "after Red comes Green"); eq(afterSeat(5), 1, "after Purple comes Red"); eq(afterSeat(2), 3, "a seat nobody is in")
+end
+-- a stock round, ended with TTS's End Turn: it moves its own turn on, then tells us
+local function ttsEnd()
+  local prev = Turns.turn_color; local k; for i, c in ipairs(Turns.order) do if c == prev then k = i end end
+  local nxt = Turns.order[k % #Turns.order + 1]; rawset(Turns, "turn_color", nxt); onPlayerTurn({ color = nxt }, { color = prev }); settleTable()
+end
+do
+  -- setting turn_color from the script fires the event too, as it does in TTS
+  local real = { enable = Turns.enable, type = 2, order = Turns.order, turn_color = Turns.turn_color }
+  local quiet = false
+  Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x) local old = real[k]; real[k] = x; if k == "turn_color" and x ~= old then onPlayerTurn({ color = x }, { color = old }) end end })
+  ttsEnd = function() local prev = real.turn_color; local k; for i, c in ipairs(real.order) do if c == prev then k = i end end; local nxt = real.order[k % #real.order + 1]; real.turn_color = nxt; onPlayerTurn({ color = nxt }, { color = prev }); settleTable() end
+  givePriority(1); settleTable(); beginTurns(); eq(TURN, 1, "Red starts"); eq(real.turn_color, "Red", "TTS agrees")
+  assert(bar():find("Red's turn"), bar()); eq(ui["tb_end.text"], "Pass", "nothing done: Pass")
+  go(1, 1, "par"); assert(bar():find("Red has acted"), bar()); eq(ui["tb_end.text"], "End turn", "acted: End turn")
+  ttsEnd(); eq(TURN, 3, "Green next"); eq(real.turn_color, "Green", "in step"); eq(PASSES, 0, "acting isn't passing")
+  ttsEnd(); eq(PASSES, 1, "Green passed"); eq(TURN, 5, "Purple"); ttsEnd(); eq(PASSES, 2, "Purple passed"); eq(TURN, 1, "Red")
+  for _ = 1, 3 do buy(1, 1) end; eq(PASSES, 0, "acting clears the passes"); buy(1, 1); ttsEnd(); buy(1, 3); ttsEnd(); eq(roundIndex(), 1, "still the stock round"); eq(FLOATED[1], true, "floated")
+  said = {}; ttsEnd(); assert(heard("Purple passes"), "said"); eq(PASSES, 1, "one pass"); ttsEnd(); eq(PASSES, 2, "two"); eq(TURN, 3, "Green")
+  -- out of turn is pointed out, and clears the passes
+  said = {}; buy(1, 5); assert(heard("Out of turn"), "pointed out"); eq(PASSES, 0, "cleared"); eq(ACTED, false, "but it isn't Green who acted")
+  -- a question on screen stops the turn from ending
+  drag(DATA.companies[2].ipo, seatPoint(3)); ttsEnd(); eq(TURN, 3, "not while a question is open"); eq(real.turn_color, "Green", "and TTS is put back"); cancel()
+  for _ = 1, 3 do ttsEnd() end
+  eq(roundIndex(), 2, "all three passed in a row: OR 1"); eq(holder(), 1, "priority to the player after Purple, the last to act")
+  eq(NOW, 1, "Tidewater operates"); eq(TURN, 1, "its president's turn"); eq(OP.c, 1, "its panel is open"); eq(real.turn_color, "Red", "TTS agrees"); assert(bar():find("Red operates Tidewater"), bar())
+  -- an operating turn can't end before the dividend
+  said = {}; ttsEnd(); eq(TURN, 1, "not yet"); eq(roundIndex(), 2, "still OR 1"); eq(real.turn_color, "Red", "TTS put back"); assert(heard("hasn't paid a dividend yet"), "explained")
+  opClick({ color = "Red" }, "-1", "op_pay"); settleTable(); ttsEnd(); eq(roundIndex(), 1, "the only company is done, phase 1 has one OR: stock round"); eq(TURN, 1, "the priority holder starts it"); eq(PASSES, 0, "fresh passes")
+end
+-- several companies: the turn goes to presidents in operating order, even to the same player twice running
+do
+  newGame({ 1, 3, 5 }); settleTable(); givePriority(1); settleTable(); beginTurns(); for s = 1, 5, 2 do setCounter("pl:" .. DATA.seats[s].color, 2000) end
+  local function start(c, s, par) drag(DATA.companies[c].ipo, seatPoint(s)); choose(par); for _ = 1, 4 do buy(c, s) end end
+  start(1, 1, 5); start(2, 3, 7); start(3, 1, 4)
+  for _ = 1, 4 do endTurnNow() end; eq(roundIndex(), 2, "OR 1")
+  eq(NOW, 2, "$100 first"); eq(TURN, 3, "Green presides"); opClick({}, "-1", "op_pay"); settleTable(); endTurnNow()
+  eq(NOW, 1, "$80 next"); eq(TURN, 1, "Red"); opClick({}, "-1", "op_pay"); settleTable(); endTurnNow()
+  eq(NOW, 3, "$75 last"); eq(TURN, 1, "Red again"); eq(OP.c, 3, "the right panel"); opClick({}, "-1", "op_pay"); settleTable(); endTurnNow()
+  eq(roundIndex(), 1, "stock round")
+end
+-- testing alone: TTS's turns are off, and the bar's button does it all
+do
+  seated = { "Red" }; newGame(firstSeats(4)); settleTable(); eq(Turns.enable, false, "off"); local first = TURN
+  for _ = 1, 3 do endTurnNow() end; eq(PASSES, 3, "three passes"); eq(roundIndex(), 1, "not over"); endTurnNow(); eq(roundIndex(), 2, "everyone passed"); eq(NOW, nil, "nothing has floated"); eq(ui["tb_end.text"], "End OR", "so the OR can just be ended")
+  endTurnNow(); eq(roundIndex(), 1, "and the stock round follows"); eq(TURN, first, "nobody acted, so priority stayed")
+end
+seated = {}
 -- a reload with a question open lets go of the certificate
 drag(DATA.companies[2].ipo, seatPoint(2)); local o = objs[PEND.o]; assert(o.locked, "held"); onLoad("x"); settleTable(); assert(not o.locked, "released on load")
 print("stock round ok: New Game, money, par, floating, buying, selling, presidency, dumping, refusals, charters, save")
