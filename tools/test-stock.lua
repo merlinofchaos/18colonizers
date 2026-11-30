@@ -454,7 +454,7 @@ do
   seated = { "Red", "Blue", "Green", "White" }; onPlayerDisconnect(); settleTable(); eq(playerName("Yellow"), "Bartholomew the Great", "kept after leaving")
   names.Yellow = "Kim"; seated = { "Red", "Blue", "Green", "Yellow" }; onPlayerChangeColor(); settleTable(); eq(playerName("Yellow"), "Kim", "someone took over the seat"); assert(plate(4):find("^Kim"), plate(4)); assert(bar():find("Kim"), bar())
   names.Blue = "Alex"; onPlayerChangeColor(); settleTable(); eq(playerName("Green"), "Sam", "now the only Sam"); assert(plate(3):find("^Sam"), "and the plate follows")
-  names.Red = "Zoé Müller-Ångström"; onPlayerChangeColor(); settleTable(); local short = shortName("Red"); assert(utf8.len(short), "a name isn't cut in the middle of a letter: " .. short)
+  names.Red = "ABCDEFGHIJéKLM"; onPlayerChangeColor(); settleTable(); local short = shortName("Red"); assert(utf8.len(short), "a name isn't cut in the middle of a letter: " .. short)
   local kept; local oE = JSON.encode; JSON.encode = function(x) kept = x; return "x" end; onSave(); JSON.encode = oE; eq(kept.names.Yellow, "Kim", "saved")
   names = {}; newGame(firstSeats(3)); settleTable(); eq(playerName("Yellow"), "Yellow", "a new game forgets the old names")
 end
