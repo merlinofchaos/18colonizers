@@ -95,6 +95,7 @@ end
 spawnObjectData = function(p) Wait.time(function() spawn(p.data) end, 0.35) end -- a spawned object takes time to exist
 assert(load(src))()
 REAL_TURN_PROBLEM = turnProblem; turnProblem = function() return nil end -- these companies needn't buy harvesters; test-harvest.lua checks that
+SELL_FIRST = false
 NO_FIRST_SALES = false -- these tests sell whenever they like; the rule has its own test
 ONE_PURCHASE = false -- and buy as fast as they like; that rule has its own test
 SKIP_AUCTION = true -- most of these tests start at the stock round; the auction has its own below
@@ -279,11 +280,16 @@ do
   endRound(); settleTable(); while roundIndex() ~= 1 do endRound(); settleTable() end; sell(1, 1); assert(open(), "the second stock round allows it"); choose(1); eq(where(1, "pool"), 1, "sold")
   newGame(firstSeats(3)); settleTable(); eq(FIRST_SR, true, "a new game starts over"); NO_FIRST_SALES = false
 end
--- one purchase a turn; selling is free before and after it; a new turn, or somebody else, may buy
+-- one purchase a turn, after any selling; a new turn, or somebody else, may buy
 do
   ONE_PURCHASE = true; newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end; setTurn(1)
   drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "a cancelled purchase isn't one"); choose(5); said = {}; drag(DATA.companies[1].ipo, seatPoint(1)); assert(not open(), "no second"); assert(heard("already bought this turn"), "explained"); eq(where(1, "ipo"), 8, "sent back"); drag(DATA.companies[2].ipo, seatPoint(1)); assert(not open(), "parring counts too"); noneLocked()
-  setTurn(2); buy(1, 2); setTurn(1); buy(1, 1); sell(1, 1); assert(open(), "selling after buying"); choose(1); drag(DATA.companies[1].ipo, seatPoint(1)); assert(not open(), "selling doesn't give another purchase"); ONE_PURCHASE = false
+  SELL_FIRST = true
+  setTurn(1); buy(1, 1); said = {}; sell(1, 1); assert(not open(), "no selling after buying"); assert(heard("selling comes first"), "explained"); eq(sh(1, 1), 3, "sent back"); noneLocked()
+  said = {}; dump(1, 1); assert(not open() and heard("selling comes first"), "nor the president's certificate"); drag(DATA.companies[1].ipo, seatPoint(1)); cancel()
+  setTurn(2); buy(1, 2); setTurn(1); sell(1, 1); assert(open(), "a new turn: sell"); choose(1); buy(1, 1); eq(sh(1, 1), 3, "then buy"); sell(1, 2); assert(open(), "Red having bought is no concern of Blue's"); cancel(); said = {}; sell(1, 1); assert(not open(), "and that is the end of the selling")
+  setTurn(1); drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); sell(1, 1); assert(open(), "a cancelled purchase doesn't end it"); cancel(); everything(); noneLocked()
+  ONE_PURCHASE, SELL_FIRST = false, false
 end
 -- turns: the seated players, whichever seats they are in
 local function bar() return ui["tb_text"] or "" end

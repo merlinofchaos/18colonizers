@@ -26,7 +26,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 
 ## 4. Stock round
 
-In turn, a player may sell any number of shares, and buy **one** share or start (par) one company. Round ends when all pass in succession. Selling may come before or after buying **[CHECK]**. Nothing may be sold in the first stock round.
+In turn, a player may sell any number of shares, and **then** buy one share or start (par) one company. Buying ends the selling. Round ends when all pass in succession. Nothing may be sold in the first stock round.
 
 Stock market: 1889's, with a $60 par added and a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
 

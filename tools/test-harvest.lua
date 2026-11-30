@@ -70,6 +70,7 @@ for _, o in ipairs(cardsOn(1)) do if o.name:find("^3:") then letgo(lift(o), { x 
 drain(5); local f; for _, o in ipairs(cardsOn(1)) do if o.name:find("^4:") then f = o end end; objs[f.guid] = nil; buyH(6, 1, 1); eq(phase(), 6, "phase 6"); eq(hs(1), "5,6", "Tidewater"); eq(hs(2), "4", "3s rusted at 6")
 drain(6); setCounter("co:CC", 2000); buyH(7, 2); eq(phase(), 8, "phase 8"); eq(hs(2), "8", "4s rusted"); eq(hs(1), "5,6", "permanent"); buyH(7, 2); eq(hs(2), "8,8", "8s are unlimited"); everything(); noneLocked()
 
+-- buying earlier doesn't stop a president being forced to sell in an operating round
 -- forced purchases. Goods first, then the president's cash
 fresh(); found(1, 1); found(2, 2, 7); toOR(); NOW = 1; openOperate(1); setCounter("co:TW", 30); setCounter("pl:Red", 500); addGoods(1, 1, 1); addGoods(1, 5, 1); settleTable()
 tryBuy(1, 1); assert(ui["sd_title"]:find("must buy a harvester"), ui["sd_title"]); assert(ui["sd_body"]:find("worth $40, are sold first", 1, true), ui["sd_body"]); eq(ui["sd_opt_1.text"], "Sell goods", "goods first"); eq(ui["sd_opt_2.active"], "false", "nothing else offered"); local st = STOCK[1]; choose(1)
@@ -82,7 +83,7 @@ setCounter("co:TW", 30); tryBuy(1, 1); sentBack("has only $30")
 for _, o in ipairs(cardsOn(1)) do objs[o.guid] = nil end; said = {}
 toOR(); if roundIndex() ~= 1 then toOR() end; setCounter("pl:Red", 3000); buy(2, 1); buy(2, 1); toOR(); NOW = 1; openOperate(1); TURN = 1; setCounter("co:TW", 10); setCounter("pl:Red", 5); tryBuy(1, 1)
 assert(ui["sd_body"]:find("$65 short", 1, true) and ui["sd_body"]:find("must be sold"), ui["sd_body"]); eq(ui["sd_opt_1.active"], "false", "no way round it"); cancel(); eq(hs(1), "", "not bought"); local pri = LAST_SEAT
-said = {}; sell(1, 1); sentBack("own shares can't be sold"); eq(sh(1, 1), 6, "kept"); local a = DATA.cells[tonumber((stackOf(DATA.companies[2].token)))].value; sell(2, 1); assert(open(), "may sell the other"); choose(1); eq(cash(1), 5 + a, "sold"); eq(LAST_SEAT, pri, "which doesn't touch priority")
+said = {}; sell(1, 1); sentBack("own shares can't be sold"); eq(sh(1, 1), 6, "kept"); local a = DATA.cells[tonumber((stackOf(DATA.companies[2].token)))].value; SELL_FIRST, BOUGHT = true, true; sell(2, 1); assert(open(), "may sell the other, whatever was bought before"); choose(1); SELL_FIRST = false; eq(cash(1), 5 + a, "sold"); eq(LAST_SEAT, pri, "which doesn't touch priority")
 tryBuy(1, 1); assert(ui["sd_body"]:find("Red pays the other $70"), ui["sd_body"]); choose(1); eq(hs(1), "1", "bought"); eq(cash(1), 5 + a - 70, "paid"); everything(); noneLocked()
 -- nobody else may deal in shares during an operating round
 said = {}; sell(2, 2); sentBack("sold in stock rounds"); drag(DATA.companies[1].ipo, seatPoint(2)); sentBack("bought in stock rounds")

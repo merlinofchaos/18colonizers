@@ -8,6 +8,7 @@ BOUGHT = false          -- and have they bought
 ONE_PURCHASE = true     -- a player buys one certificate a turn
 FIRST_SR = false        -- the first stock round, when nothing may be sold
 NO_FIRST_SALES = true
+SELL_FIRST = true       -- a turn is sell, then buy; buying ends the selling
 PASSES = 0              -- consecutive passes in this stock round
 NOW = nil               -- the company operating
 

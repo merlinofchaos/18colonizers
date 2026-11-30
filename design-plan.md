@@ -494,3 +494,4 @@ Where the discards go decides it: if they leave the game, a company can buy ever
 - **2.5** Storage limit 3 / 5 / 7, excess back to the stock. Buying stays unrestricted; "buy only for this build" is rejected by the designer: it would remove market manipulation, which the game wants.
 - **Stock:** one space down per share sold, after the whole block is paid at the old price. **Harvesters** are bought only on a company's own turn, from the bank or another company, after its dividend. A company must own one even with no marker on the board: there is no way to force a company out of owning none.
 - **Stock:** nothing is sold in the first stock round.
+- **Stock:** a turn is sell, then buy. Not 1830's sell-buy-sell.
