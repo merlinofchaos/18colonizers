@@ -446,6 +446,7 @@ function buildMarketControls()
   for _, guid in ipairs(DATA.priceTokens) do
     local t = getObjectFromGUID(guid)
     if t ~= nil then
+      t.clearContextMenu() -- New Game runs this again on the same tokens
       t.addContextMenuItem("Flip whole stack", function(c, p) flipStack(c, p, t) end)
       t.addContextMenuItem("Operates first here", function() setOrder(t, true) end)
       t.addContextMenuItem("Operates last here", function() setOrder(t, false) end)
@@ -579,7 +580,9 @@ end
 function newGame(n, color)
   math.randomseed(os.time())
   broadcastToAll("Setting up a new game...", { 1, 1, 1 })
+  local began = Time.time
   resetTable(function()
+    GOODS_SHOWN, MONEY_SHOWN = {}, {} -- a replaced charter has no buttons until they are built again
     PLAYERS = n
     resetGoods()
     dealIsland()
@@ -591,6 +594,6 @@ function newGame(n, color)
     buildStockButtons()
     buildMoneyButtons()
     broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
-      .. DATA.certLimit[tostring(n)] .. ".", { 1, 1, 1 })
+      .. DATA.certLimit[tostring(n)] .. ". Ready in " .. string.format("%.1f", Time.time - began) .. " seconds.", { 1, 1, 1 })
   end)
 end

@@ -42,7 +42,7 @@ spawn = function(d)
   f.getScale = function() return { x = t.scaleX, y = t.scaleY, z = t.scaleZ } end
   f.clearButtons = function() f.buttons = {} end; f.createButton = function(b) f.buttons[#f.buttons + 1] = b end
   f.editButton = function(b) assert(f.buttons[b.index + 1], "no button " .. b.index); for k, x in pairs(b) do f.buttons[b.index + 1][k] = x end end
-  f.addContextMenuItem = function() end
+  f.addContextMenuItem = function() f.menu = (f.menu or 0) + 1 end; f.clearContextMenu = function() f.menu = 0 end
   f.getData = function() if f.cards then f.data.ContainedObjects = { table.unpack(f.cards) } end return f.data end
   if f.type == "Deck" then
     f.cards = {}
@@ -77,6 +77,16 @@ spawn = function(d)
   f.remainder = nil
   objs[f.guid] = f
   return f
+end
+Time = setmetatable({}, { __index = function() return now end })
+local spawned, cache = 0, {}
+spawnObjectJSON = function(p)
+  spawned = spawned + 1
+  Wait.time(function()
+    cache[p.json] = cache[p.json] or decode(p.json)
+    local function copy(x) if type(x) ~= "table" then return x end local r = {}; for k, y in pairs(x) do r[k] = copy(y) end return r end
+    p.callback_function(spawn(copy(cache[p.json])))
+  end, 0.35)
 end
 spawnObjectData = function(p) Wait.time(function() spawn(p.data) end, 0.35) end -- a spawned object takes time to exist
 assert(load(src))()
@@ -113,6 +123,7 @@ local function noneLocked() for _, o in ipairs(getObjects()) do if o.type == "Ca
 -- New Game: everything comes back, once
 local count = #getObjects()
 newGame(4, "Red"); settleTable()
+eq(spawned, 15, "only decks are respawned: 8 of certificates, 7 of harvesters"); local took = tonumber(said[#said]:match("Ready in ([%d.]+)")); assert(took and took < 0.6, "setup should follow the last piece, took " .. tostring(took))
 eq(#getObjects(), count, "same number of pieces"); everything()
 for s = 1, 4 do eq(cash(s), 600, "starting cash") end; eq(cash(5), 0, "nobody in seat 5"); eq(bankValue(), 9600, "bank")
 for gi = 1, 5 do eq(STOCK[gi], 5, "stock") end
@@ -202,6 +213,18 @@ for _, q in ipairs(getObjects()) do if q.type == "Card" and q.name:find("^Import
 local kept; JSON.encode = function(x) kept = x; return "x" end; onSave(); local par = {}; for k, x in pairs(kept.par) do par[tostring(k)] = x end
 local was = cash(1); JSON.decode = function() return { money = kept.money, par = par, floated = {}, players = 4, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank } end
 MONEY, PAR = {}, {}; onLoad("x"); settleTable(); eq(cash(1), was, "money loaded"); eq(PAR[2], 60, "pars loaded, though JSON made the keys text")
+-- New Game on a messy table: settlements gone, strays home, a deleted piece and a merged private replaced
+do
+  local want = {}; for _, s in ipairs(START) do if not s.deck then want[s.guid] = s end end
+  spawn({ GUID = "town01", Name = "Custom_Model", Nickname = "Town", Tags = { "site" }, Transform = { posX = 0, posY = 2, posZ = 3, rotX = 0, rotY = 0, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 } })
+  local mark = getObjectsWithTag("marker")[1]; mark.pos = { x = 1, y = 2, z = 3 }; mark.rot = { x = 0, y = 40, z = 180 }; local lost = getObjectsWithTag("marker")[2]; objs[lost.guid] = nil
+  local pr = {}; for _, q in ipairs(getObjects()) do if q.name:find("pays $", 1, true) then pr[#pr + 1] = q end end; pr[1].putObject(pr[2])
+  spawned = 0; newGame(5, "Red"); settleTable()
+  eq(spawned, 18, "15 decks, the lost marker and two privates"); eq(#getObjects(), count, "piece for piece"); eq(objs.town01, nil, "settlement removed")
+  for g, s in pairs(want) do local q = assert(objs[g], "missing " .. g); assert(math.abs(q.pos.x - s.x) + math.abs(q.pos.z - s.z) < 0.01 and q.rot.z == 0, "not home: " .. q.name); eq(q.locked, s.lock, "lock of " .. q.name) end
+  for _, g in ipairs(DATA.priceTokens) do eq(objs[g].menu, 3, "menu items don't pile up") end
+  everything(); for k = 1, 5 do eq(cash(k), 480, "five players") end
+end
 -- a reload with a question open lets go of the certificate
 drag(DATA.companies[2].ipo, seatPoint(2)); local o = objs[PEND.o]; assert(o.locked, "held"); onLoad("x"); settleTable(); assert(not o.locked, "released on load")
 print("stock round ok: New Game, money, par, floating, buying, selling, presidency, dumping, refusals, charters, save")

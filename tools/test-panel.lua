@@ -13,6 +13,7 @@ printToAll = function(m) said[#said + 1] = m end
 broadcastToAll = printToAll
 local seated = {}
 getSeatedPlayers = function() return seated end
+Time = { time = 0 }
 math.randomseed(1)
 
 local objs, uid = {}, 0
@@ -27,7 +28,7 @@ local function obj(f)
   f.getGUID = function() return f.guid end; f.getName = function() return f.name end; f.hasTag = function(t) return f.tag == t end
   f.getPosition = function() return f.pos end; f.setPosition = function(p) f.pos = v(p) end; f.setPositionSmooth = function(p) f.pos = v(p) end
   f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function() end; f.getLock = function() return false end
-  f.clearButtons = function() f.buttons = {} end; f.buttons = {}; f.createButton = function(b) f.buttons[#f.buttons + 1] = b end; f.editButton = function(b) for k, v in pairs(b) do f.buttons[b.index + 1][k] = v end end; f.addContextMenuItem = function() end; f.getScale = function() return { x = 1.8, y = 1, z = 1.8 } end
+  f.clearButtons = function() f.buttons = {} end; f.buttons = {}; f.createButton = function(b) f.buttons[#f.buttons + 1] = b end; f.editButton = function(b) for k, v in pairs(b) do f.buttons[b.index + 1][k] = v end end; f.addContextMenuItem = function() f.menu = (f.menu or 0) + 1 end; f.clearContextMenu = function() f.menu = 0 end; f.getScale = function() return { x = 1.8, y = 1, z = 1.8 } end
   objs[f.guid] = f; return f
 end
 assert(load(src))()

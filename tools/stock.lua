@@ -568,22 +568,48 @@ function onObjectPickUp(color, o)
 end
 
 -- ---------------------------------------------------------------- New Game: every piece back where it began
--- The starting pieces are embedded in the script. What isn't fixed to the table is removed and laid out again.
+-- Loose pieces are moved home. Decks are replaced, since their cards are scattered, and so is anything missing.
+-- What the game added (settlements, roads) is removed.
 PLAYERS = 4
 
 function resetTable(done)
-  local fixed = {}
-  for _, g in ipairs(DATA.fixed) do fixed[g] = true end
+  local keep, spawnList = {}, {}
+  for _, g in ipairs(DATA.fixed) do keep[g] = true end
+  for _, s in ipairs(START) do
+    local o = not s.deck and getObjectFromGUID(s.guid) or nil
+    if o ~= nil then keep[s.guid] = o end
+  end
   for _, o in ipairs(getObjects()) do
-    if not fixed[o.getGUID()] and o.type ~= "Hand" then destroyObject(o) end
+    if not keep[o.getGUID()] and o.type ~= "Hand" then destroyObject(o) end
   end
   STACKS, RANK, NEXT_RANK = {}, {}, 1
   ORIGIN, PAR, FLOATED, HELD, PEND, XFER, OP, TR = {}, {}, {}, {}, nil, nil, nil, nil
-  GOODS_SHOWN, MONEY_SHOWN = {}, {} -- the new charters have no buttons until they are built
   for _, id in ipairs({ "op", "tr", "sd", "mp" }) do UI.setAttribute(id, "active", "false") end
-  -- the old pieces must be gone before new ones can have the same GUIDs
-  Wait.time(function()
-    for _, d in ipairs(JSON.decode(START)) do spawnObjectData({ data = d }) end
-    Wait.time(done, 1.5)
-  end, 0.8)
+  for _, s in ipairs(START) do
+    local o = keep[s.guid]
+    if o ~= nil then
+      o.setLock(s.lock)
+      o.setRotation({ 0, s.ry, 0 })
+      o.setPosition({ s.x, s.y, s.z })
+    else
+      spawnList[#spawnList + 1] = s
+    end
+  end
+  -- carry on as soon as the last piece exists, and in any case before long
+  local left, finished = #spawnList, false
+  local function ready()
+    if finished then return end
+    finished = true
+    done()
+  end
+  Wait.frames(function() -- deleted pieces go at the end of the frame, and free their GUIDs
+    for _, s in ipairs(spawnList) do
+      spawnObjectJSON({ json = s.json, callback_function = function()
+        left = left - 1
+        if left == 0 then ready() end
+      end })
+    end
+    if left == 0 then ready() end
+  end, 2)
+  Wait.time(ready, 6)
 end

@@ -209,7 +209,10 @@ const data = {
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove,
 };
 const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8")
-  + "\nSTART = [==[" + JSON.stringify(objects.filter((o) => !isFixed(o))) + "]==]\n").replace("{{DATA}}", () => JSON.stringify(data));
+  + "\nSTART = {\n" + objects.filter((o) => !isFixed(o)).map((o) => {
+    const t = o.Transform; // the JSON stays text: TTS parses it natively when it is spawned, and only if it is needed
+    return `{ guid = "${o.GUID}", deck = ${o.Name === "Deck"}, lock = ${o.Locked}, x = ${t.posX}, y = ${t.posY}, z = ${t.posZ}, ry = ${t.rotY}, json = [==[${JSON.stringify(o)}]==] },`;
+  }).join("\n") + "\n}\n").replace("{{DATA}}", () => JSON.stringify(data));
 const xml = panelXml(goods, companies, harvesters);
 const tags = ["site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert"];
 const save = {
