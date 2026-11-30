@@ -399,6 +399,10 @@ end
 
 function endRound()
   local from = roundIndex()
+  if AUC ~= nil then
+    broadcastToAll("The auction isn't over.", { 1, 0.8, 0.5 })
+    return
+  end
   if from == nil then return end
   if from > 1 then SET_ORS = SET_ORS or phaseORs() end -- marker was moved into an OR by hand
   local to = nextRound()
@@ -419,7 +423,8 @@ function endRound()
   elseif to == 1 then
     broadcastToAll("Stock round.", { 1, 1, 1 })
   else
-    broadcastToAll("OR " .. (to - 1) .. " of " .. SET_ORS .. ": pay privates.", { 1, 1, 1 })
+    broadcastToAll("OR " .. (to - 1) .. " of " .. SET_ORS .. ".", { 1, 1, 1 })
+    if phaseNow() < 5 then payPrivates() end -- they close when phase 5 starts
   end
   Wait.time(showRoundButton, 0.2)
   if TURN ~= nil then beginTurns() end
@@ -463,7 +468,7 @@ end
 function onSave()
   return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
-    active = ACTIVE, turn = TURN, acted = ACTED, passes = PASSES, now = NOW })
+    active = ACTIVE, turn = TURN, acted = ACTED, passes = PASSES, now = NOW, auction = AUC })
 end
 
 function onLoad(saved)
@@ -475,6 +480,8 @@ function onLoad(saved)
     if st ~= nil and st.stock ~= nil then STOCK = st.stock end
     if st ~= nil and st.money ~= nil then
       MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
+      AUC = st.auction
+      if AUC ~= nil then Wait.time(function() UI.setAttribute("au", "active", "true"); refreshAuction() end, 1.7) end
       ACTIVE, TURN, ACTED, PASSES, NOW = st.active or firstSeats(PLAYERS), st.turn, st.acted == true, st.passes or 0, st.now
       Wait.time(function() decideTurns(); syncTurns(); showTurn() end, 1.6)
       for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end
@@ -602,7 +609,7 @@ function newGame(seats)
     broadcastToAll(DATA.seats[first].color .. " has priority.", { 1, 0.95, 0.7 })
     decideTurns()
     if isHotseat() then broadcastToAll("Hotseat: use the turn bar at the top. Either seat may click anything.", { 1, 1, 1 }) end
-    setTurn(first)
+    if SKIP_AUCTION then setTurn(first) else beginAuction(first) end
     broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
       .. DATA.certLimit[tostring(n)] .. ". Ready in " .. string.format("%.1f", Time.time - began) .. " seconds.", { 1, 1, 1 })
   end)

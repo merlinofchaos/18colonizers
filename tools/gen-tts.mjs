@@ -202,7 +202,8 @@ const data = {
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
-  goodsMat: guidFor("Resource market"), charterW: CH_W, charterD: CH_D, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
+  goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, share: p.share, president: p.president })),
+  charterW: CH_W, charterD: CH_D, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
   fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
   seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, priority: prioritySpots[i], plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
@@ -210,12 +211,12 @@ const data = {
   companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parToken: parTokens[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove,
 };
-const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8")
+const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/auction.lua"), "utf8")
   + "\nSTART = {\n" + objects.filter((o) => !isFixed(o)).map((o) => {
     const t = o.Transform; // the JSON stays text: TTS parses it natively when it is spawned, and only if it is needed
     return `{ guid = "${o.GUID}", deck = ${o.Name === "Deck"}, lock = ${o.Locked}, x = ${t.posX}, y = ${t.posY}, z = ${t.posZ}, ry = ${t.rotY}, json = [==[${JSON.stringify(o)}]==] },`;
   }).join("\n") + "\n}\n").replace("{{DATA}}", () => JSON.stringify(data));
-const xml = panelXml(goods, companies, harvesters);
+const xml = panelXml(goods, companies, harvesters, privates);
 const tags = ["site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert", "priority"];
 const save = {
   SaveName: arg("out")?.endsWith("-online") ? "18Colonizers online" : "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
@@ -242,7 +243,7 @@ unlinkSync(tmp);
   unlinkSync(resolve(ART, "_check.xml"));
   const ids = new Set([...xml.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
   if (ids.size !== [...xml.matchAll(/ id="([^"]+)"/g)].length) problems.push("duplicate UI id");
-  const src = ["panel", "stock", "turns"].map((f) => readFileSync(resolve(ROOT, `tools/${f}.lua`), "utf8")).join("\n");
+  const src = ["panel", "stock", "turns", "auction"].map((f) => readFileSync(resolve(ROOT, `tools/${f}.lua`), "utf8")).join("\n");
   for (const [, id, rest] of src.matchAll(/\b(?:txt|btn|att|UI\.setAttribute|UI\.setValue)\("([a-z]+_?[a-z_]*)"(\s*\.\.)?/g))
     if (rest ? ![...ids].some((x) => x.startsWith(id)) : !ids.has(id)) problems.push(`no UI element ${id}`);
   for (const [, fn] of xml.matchAll(/(?:onClick|onValueChanged)="(\w+)"/g)) if (!src.includes(`function ${fn}(`)) problems.push(`no UI handler ${fn}`);

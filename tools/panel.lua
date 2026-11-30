@@ -112,7 +112,7 @@ function sharesWhere(c, test)
   return n, pres
 end
 
-local function inSeat(s) return function(p) return math.abs(p.x - s.x) <= s.w / 2 and math.abs(p.z - s.z) <= s.d / 2 end end
+function inSeat(s) return function(p) return math.abs(p.x - s.x) <= s.w / 2 and math.abs(p.z - s.z) <= s.d / 2 end end
 
 function presidentOf(c)
   for _, s in ipairs(DATA.seats) do
@@ -180,7 +180,7 @@ local function countPhase(list, phase)
   return n
 end
 
-local function phaseNow() return nearest(DATA.phaseMarker, DATA.phaseSpots) or 1 end
+function phaseNow() return nearest(DATA.phaseMarker, DATA.phaseSpots) or 1 end
 
 -- ---------------------------------------------------------------- moving goods
 -- a list of { g = good index, from =, to = }, places being "stock", "supply" or a company index

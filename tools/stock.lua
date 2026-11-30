@@ -367,6 +367,16 @@ local function ask(p, title, body, options)
   end
 end
 
+-- a private brought the president's certificate: its par is chosen now, and costs nothing
+function askFreePar(o, ci, s)
+  local options = {}
+  for _, b in ipairs(DATA.parBoxes) do options[#options + 1] = { label = "$" .. b.value, par = b } end
+  local p = o.getPosition()
+  o.setPosition({ DATA.seats[s].x, p.y + 1, DATA.seats[s].z })
+  ask({ kind = "freepar", o = o.getGUID(), from = { kind = "ipo", c = ci }, ci = ci, s = s }, DATA.seats[s].color .. " is president of " .. company(ci).name,
+    "Choose its par price. The certificate came with a private, so it costs nothing.", options)
+end
+
 local function closeAsk()
   PEND = nil
   UI.setAttribute("sd", "active", "false")
@@ -385,6 +395,7 @@ function handleCert(o, from)
     return
   end
   if PEND ~= nil then refuse(o, from, "Answer the question on screen first.") return end
+  if AUC ~= nil then refuse(o, from, "The stock round starts when the auction is over.") return end
   if to == nil then refuse(o, from, "Drop a certificate in a player's area, the IPO or the bank pool.") return end
   if to.kind == from.kind and (to.kind ~= "seat" or to.s == from.s) then putBack(o, from) return end
   if to.kind ~= "seat" and to.c ~= ci then refuse(o, from, "That is not " .. c.name .. "'s space.") return end
@@ -489,6 +500,7 @@ function sdClick(player, value, id)
   local p = PEND
   if p == nil then return end
   local o = getObjectFromGUID(p.o)
+  if p.kind == "freepar" and id == "sd_cancel" then return end -- it must be answered
   if id == "sd_cancel" or o == nil then
     if o ~= nil then putBack(o, p.from) end
     closeAsk()
@@ -496,14 +508,17 @@ function sdClick(player, value, id)
   end
   local op = p.options[tonumber(id:match("^sd_opt_(%d)$"))]
   if op == nil or op.ok == false then return end
-  LAST_SEAT = p.s
-  acted(p.s)
+  if p.kind ~= "freepar" then
+    LAST_SEAT = p.s
+    acted(p.s)
+  end
   local c, ci, seat = company(p.ci), p.ci, DATA.seats[p.s]
   local cash = counterValue(seat.counter)
-  if p.kind == "par" then
-    if cash < 2 * op.par.value then return end
+  if p.kind == "par" or p.kind == "freepar" then
+    local cost = p.kind == "par" and 2 * op.par.value or 0
+    if cash < cost then return end
     PAR[ci] = op.par.value
-    transfer(seat.counter, "bank", 2 * PAR[ci])
+    transfer(seat.counter, "bank", cost)
     putCert(o, certHome(p.s, ci, true))
     teleportCharter(ci, charterSlot(p.s)) -- first, so the tokens leave from wherever it lands
     local par, price = getObjectFromGUID(c.parToken), getObjectFromGUID(c.token)
@@ -524,7 +539,7 @@ function sdClick(player, value, id)
         end
       end
     end
-    say(seat.color .. " starts " .. c.name .. " at $" .. PAR[ci] .. " and pays $" .. 2 * PAR[ci] .. ".")
+    say(seat.color .. " starts " .. c.name .. " at $" .. PAR[ci] .. (cost > 0 and (" and pays $" .. cost) or "") .. ".")
   elseif p.kind == "buy" then
     if cash < p.cost then return end
     transfer(seat.counter, "bank", p.cost)
@@ -555,6 +570,7 @@ function sdClick(player, value, id)
   end
   closeAsk()
   settle(ci)
+  if p.kind == "freepar" then auctionContinue() end
 end
 
 -- ---------------------------------------------------------------- priority deal
@@ -621,8 +637,8 @@ function resetTable(done)
     if not keep[o.getGUID()] and o.type ~= "Hand" then destroyObject(o) end
   end
   STACKS, RANK, NEXT_RANK = {}, {}, 1
-  ORIGIN, PAR, FLOATED, HELD, PEND, XFER, OP, TR, LAST_SEAT = {}, {}, {}, {}, nil, nil, nil, nil, nil
-  for _, id in ipairs({ "op", "tr", "sd", "mp" }) do UI.setAttribute(id, "active", "false") end
+  ORIGIN, PAR, FLOATED, HELD, PEND, XFER, OP, TR, LAST_SEAT, AUC = {}, {}, {}, {}, nil, nil, nil, nil, nil, nil
+  for _, id in ipairs({ "op", "tr", "sd", "mp", "au" }) do UI.setAttribute(id, "active", "false") end
   for _, s in ipairs(START) do
     local o = keep[s.guid]
     if o ~= nil then

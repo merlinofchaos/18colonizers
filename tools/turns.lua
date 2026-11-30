@@ -125,7 +125,10 @@ function showTurn()
   att("tb", "active", "true")
   local color, r = DATA.seats[TURN].color, roundIndex()
   local s
-  if r == 1 then
+  if AUC ~= nil then
+    s = "Auction: " .. color .. "'s turn"
+    btn("tb_end", "Pass", true)
+  elseif r == 1 then
     s = "Stock round: " .. color .. (ACTED and " has acted" or "'s turn") .. (PASSES > 0 and ("  (" .. PASSES .. " of " .. #ACTIVE .. " passed)") or "")
     btn("tb_end", ACTED and "End turn" or "Pass", true)
   else
@@ -178,6 +181,11 @@ function endTurn()
     return
   end
   local color = DATA.seats[TURN].color
+  if AUC ~= nil then
+    auctionPass()
+    syncTurns()
+    return
+  end
   if roundIndex() == 1 then
     if not ACTED then
       PASSES = PASSES + 1

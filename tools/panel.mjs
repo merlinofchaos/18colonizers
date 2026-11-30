@@ -10,7 +10,7 @@ const button = (id, fn, x, y, w, h, s = "-", size = 15) =>
 const panel = (id, w, h, align, off, inner) =>
   `<Panel id="${id}" active="false" width="${w}" height="${h}" rectAlignment="${align}" offsetXY="${off}" color="#12171dF5" outline="#4a5a6a" outlineSize="2 2" allowDragging="true" returnToOriginalPositionWhenReleased="false">\n${inner.join("\n")}\n</Panel>`;
 
-export function panelXml(goods, companies, harvesters) {
+export function panelXml(goods, companies, harvesters, privates) {
   const op = [];
   op.push(text("op_title", 16, 8, 440, 34, 22, 'fontStyle="Bold"'), button("op_next", "opClick", 460, 10, 120, 30), button("op_close", "opClick", 588, 10, 72, 30, "Close"));
   op.push(text("op_order", 16, 44, 644, 24, 15), text("op_turn", 16, 68, 644, 24, 15));
@@ -58,5 +58,13 @@ export function panelXml(goods, companies, harvesters) {
   for (let k = 1; k <= 6 + companies.length; k++) mp.push(button(`mp_to_${k}`, "mpClick", 16 + ((k - 1) % 7) * 67, 136 + Math.floor((k - 1) / 7) * 38, 62, 32, "-", 14));
   mp.push(button("mp_cancel", "mpClick", 16, 216, 468, 32, "Cancel"));
   const tb = [text("tb_text", 14, 4, 400, 36, 17, 'fontStyle="Bold"'), button("tb_end", "tbClick", 420, 6, 110, 32)];
-  return panel("tb", 540, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 258, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 516, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
+  const au = [text("au_title", 16, 8, 600, 32, 18, 'fontStyle="Bold"')];
+  privates.forEach((p, i) => {
+    const n = i + 1, y = 46 + i * 38;
+    au.push(text(`au_name_${n}`, 16, y, 210, 34, 15), text(`au_bids_${n}`, 228, y, 180, 34, 13, 'color="#ffe08a"'),
+      button(`au_dn_${n}`, "auClick", 412, y, 40, 32, "-5", 13), button(`au_go_${n}`, "auClick", 456, y, 114, 32), button(`au_up_${n}`, "auClick", 574, y, 40, 32, "+5", 13));
+  });
+  const ay = 46 + privates.length * 38;
+  au.push(text("au_cash", 16, ay + 2, 598, 28, 14), button("au_pass", "auClick", 16, ay + 34, 460, 34, "Pass"), button("au_skip", "auClick", 484, ay + 34, 130, 34, "Skip auction", 13));
+  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 540, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 258, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 516, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
 }
