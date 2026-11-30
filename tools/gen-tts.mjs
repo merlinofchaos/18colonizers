@@ -11,6 +11,8 @@ import { resolve } from "node:path";
 import { homedir } from "node:os";
 import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD } from "./lib.mjs";
 
+import { panelXml } from "./panel.mjs";
+
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1]; };
 // TTS caches every image and mesh by URL forever, so a changed file needs a new name. The save points at
 // copies named by content hash in print/tts/live; the same folder is what would be published.
@@ -45,6 +47,7 @@ function guid(k) {
   guids.set(g, k);
   return g;
 }
+const guidFor = (k) => { for (const [g, key] of guids) if (key === k) return g; throw new Error(`no object ${k}`); };
 const rgb = (hex) => ({ r: parseInt(hex.slice(1, 3), 16) / 255, g: parseInt(hex.slice(3, 5), 16) / 255, b: parseInt(hex.slice(5, 7), 16) / 255 });
 const objects = [];
 function make(Name, k, p, o = {}) {
@@ -77,6 +80,7 @@ const snap = (p, tag, rot) => snaps.push({ Position: { x: p.x, y: p.y, z: p.z },
 
 // ---------------------------------------------------------------- the island
 const IS = { x: 0, z: 3 };
+const CH_D = 3.6, CH_W = (CH_D * L.charter.w) / L.charter.h; // charter size
 const spot = (p) => ({ x: IS.x + p.x * EDGE, z: IS.z + p.y * EDGE });
 const spots = hexes.map(spot);
 const goodsList = goods.flatMap((g) => Array(g.tiles).fill(g));
@@ -116,7 +120,7 @@ bag("bag:road", { x: tray.x + 1.8, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4
 const goodsOut = goods.map((g, i) => {
   const col = L.goods.cols[i];
   const b = bag(`bag:good:${g.id}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z - 2.4 }, `${g.name} (endless)`, g.color,
-    block(`piece:good:${g.id}`, { x: 0, y: 0, z: 0 }, { x: 0.45, y: 0.45, z: 0.45 }, { name: g.name, color: rgb(g.color), tags: ["good"], snap: false }));
+    block(`piece:good:${g.id}`, { x: 0, y: 0, z: 0 }, { x: 0.34, y: 0.34, z: 0.34 }, { name: g.name, color: rgb(g.color), tags: ["good"], snap: false }));
   const step = col.steps.find((s) => s.price === market.goods.start);
   const at = onMat(goodsMat, step.fx, step.fy);
   for (const s of col.steps) snap(onMat(goodsMat, s.fx, s.fy), "price-marker");
@@ -124,7 +128,7 @@ const goodsOut = goods.map((g, i) => {
   const st = onMat(goodsMat, col.stock.fx, col.stock.fy);
   const bx = onMat(goodsMat, col.stock.box.fx, col.stock.box.fy);
   const steps = col.steps.map((s) => { const q = onMat(goodsMat, s.fx, s.fy); return { price: s.price, x: q.x, z: q.z }; });
-  return { id: g.id, name: g.name, steps, box: { x: bx.x, z: bx.z, w: col.stock.box.fw * goodsMat.w, d: col.stock.box.fh * goodsMat.d }, bag: b.GUID, marker: m.GUID, start: { x: at.x, z: at.z }, stock: { x: st.x, z: st.z } };
+  return { id: g.id, name: g.name, steps, slotX: ((676 + 110 * i) / 1200 - 0.5) * CH_W, slotZ: (0.5 - 290 / 800) * CH_D, box: { x: bx.x, z: bx.z, w: col.stock.box.fw * goodsMat.w, d: col.stock.box.fh * goodsMat.d }, bag: b.GUID, marker: m.GUID, start: { x: at.x, z: at.z }, stock: { x: st.x, z: st.z } };
 });
 
 // ---------------------------------------------------------------- cards
@@ -154,7 +158,6 @@ privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pay
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
 const companyCounters = [], priceTokens = [];
-const CH_D = 3.6, CH_W = (CH_D * L.charter.w) / L.charter.h;
 // Unstarted companies wait on a shelf behind the table. The charter is sticky: dragging it carries its
 // markers and treasury along to a player's area.
 const SHELF = { x: 0, z: 34, w: 25, d: 9.4 };
@@ -195,14 +198,19 @@ const data = {
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
-  companies: companies.map((c, i) => ({ name: c.name, token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
+  charterW: CH_W, charterD: CH_D, harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
+  seats: SEATS.map(([color], i) => ({ color, counter: playerCounters[i], x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
+  pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
+  phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit),
+  companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: companyCounters[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove,
 };
-const lua = readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8").replace("{{DATA}}", () => JSON.stringify(data));
+const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8")).replace("{{DATA}}", () => JSON.stringify(data));
+const xml = panelXml(goods, companies, harvesters);
 const tags = ["site", "road", "marker", "good", "price", "price-marker", "round", "phase", "par", "cert"];
 const save = {
   SaveName: "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
-  Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: "",
+  Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: xml,
   Grid: { Type: 0, Lines: false, Color: { r: 0, g: 0, b: 0 }, Opacity: 0.75, ThickLines: false, Snapping: false, Offset: false, BothSnapping: false, xSize: 2, ySize: 2, PosOffset: { x: 0, y: 1, z: 0 } },
   Lighting: { LightIntensity: 0.54, LightColor: { r: 1, g: 1, b: 1 }, AmbientIntensity: 1.3, AmbientColor: { r: 0.5, g: 0.5, b: 0.5 }, AmbientType: 0, ReflectionIntensity: 1, LutContribution: 1 },
   Hands: { Enable: true, DisableUnused: true, Hiding: 2 },
@@ -218,6 +226,19 @@ const tmp = resolve(ART, "_check.lua");
 writeFileSync(tmp, lua);
 try { execFileSync("luac", ["-p", tmp], { stdio: ["ignore", "ignore", "pipe"] }); } catch (e) { problems.push(`Lua does not parse: ${e.stderr ?? e.message}`); }
 unlinkSync(tmp);
+// every UI id the script touches must exist, and every handler must be defined
+{
+  writeFileSync(resolve(ART, "_check.xml"), `<Root>${xml}</Root>`);
+  try { execFileSync("xmllint", ["--noout", resolve(ART, "_check.xml")], { stdio: ["ignore", "ignore", "pipe"] }); } catch (e) { problems.push(`UI is not well-formed: ${e.stderr ?? e.message}`); }
+  unlinkSync(resolve(ART, "_check.xml"));
+  const ids = new Set([...xml.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+  if (ids.size !== [...xml.matchAll(/ id="([^"]+)"/g)].length) problems.push("duplicate UI id");
+  const src = readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8");
+  for (const [, id, rest] of src.matchAll(/\b(?:txt|btn|att|UI\.setAttribute|UI\.setValue)\("([a-z]+_?[a-z_]*)"(\s*\.\.)?/g))
+    if (rest ? ![...ids].some((x) => x.startsWith(id)) : !ids.has(id)) problems.push(`no UI element ${id}`);
+  for (const [, fn] of xml.matchAll(/(?:onClick|onValueChanged)="(\w+)"/g)) if (!src.includes(`function ${fn}(`)) problems.push(`no UI handler ${fn}`);
+  for (const m of lua.matchAll(/^function\s+(\w+)\s*\(/gm)) if (lua.split(new RegExp(`^function ${m[1]}\\(`, "m")).length > 2) problems.push(`Lua function defined twice: ${m[1]}`);
+}
 // a face-up deck's LAST card is its top one, and the president's certificate is always bought first
 for (const o of objects.filter((o) => o.GMNotes.startsWith("deck:certs:")))
   if (!o.ContainedObjects.at(-1).Nickname.includes("president")) problems.push(`president is not on top: ${o.GMNotes}`);

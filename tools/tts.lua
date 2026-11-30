@@ -455,7 +455,7 @@ function buildMarketControls()
 end
 
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE })
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP })
 end
 
 function onLoad(saved)
@@ -463,10 +463,16 @@ function onLoad(saved)
     local st = JSON.decode(saved)
     if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
     if st ~= nil then SET_ORS, BROKE = st.setORs, st.broke == true end
+    if st ~= nil and st.op ~= nil then -- a save or a rewind with the panel open
+      OP = st.op
+      Wait.time(function() UI.setAttribute("op", "active", "true") end, 1.5)
+    end
   end
   Wait.time(buildMarketControls, 1.5)
   Wait.time(buildButtons, 1.5)
   Wait.time(showBank, 1, -1)
+  Wait.time(buildCharterButtons, 1.5)
+  Wait.time(function() if not BUSY then refreshPanels() end end, 1, -1) -- follow changes made by hand
 end
 
 function buildButtons()
@@ -551,11 +557,7 @@ function resetMarket()
     if m ~= nil then m.setPosition({ g.start.x, DATA.matY, g.start.z }) end
     local bag = getObjectFromGUID(g.bag)
     if bag ~= nil then
-      for k = 1, DATA.startStock do
-        local dx = ((k - 1) % 3 - 1) * 0.55
-        local dz = (math.floor((k - 1) / 3) - 0.5) * 0.55
-        bag.takeObject({ position = { g.stock.x + dx, DATA.matY + 0.3, g.stock.z + dz }, smooth = false })
-      end
+      for k = 1, DATA.startStock do addStockCube(g, k - 1) end
     end
   end
 end
@@ -578,6 +580,9 @@ end
 
 function newGame(n, color)
   math.randomseed(os.time())
+  OP, TR = nil, nil
+  UI.setAttribute("op", "active", "false")
+  UI.setAttribute("tr", "active", "false")
   dealIsland()
   resetMarket()
   resetMoney(n)

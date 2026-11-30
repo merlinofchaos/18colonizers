@@ -24,6 +24,7 @@ function getObjectFromGUID(g)
   return objs[g]
 end
 function getObjectsWithTag() return {} end
+UI = { setAttribute = function() end, setValue = function() end }
 function destroyObject() destroyed = destroyed + 1 end
 function broadcastToAll() end
 assert(load(src))()

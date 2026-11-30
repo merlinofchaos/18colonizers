@@ -1,0 +1,627 @@
+-- The operating panel and the transfer panel. Included into tools/tts.lua by gen-tts.mjs.
+-- The table is the truth: cubes, cards and counters are read where they lie, every time.
+OP = nil       -- { c = company index, sold = total sold for dividend, got = harvested this turn per good, undo = {} }
+TR = nil       -- { a =, b =, n = goods per good, h = harvesters per phase, cash =, ok = {} }; positive: a gives b
+BUSY = false   -- objects take a moment to appear or go; ignore clicks until they have
+DEAD = {}      -- guids of cubes destroyed but perhaps not gone yet
+UI_LAST = {}
+
+local function txt(id, s)
+  s = tostring(s)
+  if UI_LAST[id] == s then return end
+  UI_LAST[id] = s
+  UI.setValue(id, (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")))
+end
+local function att(id, k, v)
+  v = tostring(v)
+  if UI_LAST[id .. "." .. k] == v then return end
+  UI_LAST[id .. "." .. k] = v
+  UI.setAttribute(id, k, v)
+end
+local function btn(id, label, on)
+  att(id, "text", label)
+  att(id, "interactable", on and "true" or "false")
+  att(id, "color", on and "#33506e" or "#2a2f36")
+  att(id, "textColor", on and "#ffffff" or "#77808a")
+end
+
+-- ---------------------------------------------------------------- reading the table
+local function company(i) return DATA.companies[i] end
+
+-- a point on a charter: lx across, lz up, from its centre, whichever way the charter is turned
+function charterFrame(c)
+  local o = getObjectFromGUID(c.charter)
+  if o == nil then return nil end
+  local p, a = o.getPosition(), math.rad(o.getRotation().y - 180)
+  return { x = p.x, y = p.y, z = p.z, cos = math.cos(a), sin = math.sin(a) }
+end
+
+function onCharter(c, p)
+  local f = charterFrame(c)
+  if f == nil then return false end
+  local dx, dz = p.x - f.x, p.z - f.z
+  local lx, lz = dx * f.cos - dz * f.sin, dx * f.sin + dz * f.cos
+  return math.abs(lx) <= DATA.charterW / 2 and math.abs(lz) <= DATA.charterD / 2
+end
+
+function charterPoint(c, lx, lz, up)
+  local f = charterFrame(c)
+  return { f.x + lx * f.cos + lz * f.sin, f.y + up, f.z - lx * f.sin + lz * f.cos }
+end
+
+function cubesOf(c, g)
+  local list = {}
+  for _, o in ipairs(getObjectsWithTag("good")) do
+    if o.getName() == g.name and not DEAD[o.getGUID()] and onCharter(c, o.getPosition()) then list[#list + 1] = o end
+  end
+  table.sort(list, function(a, b) return a.getPosition().y > b.getPosition().y end)
+  return list
+end
+
+function liveStock(g)
+  local list = {}
+  for _, o in ipairs(stockCubes(g)) do
+    if not DEAD[o.getGUID()] then list[#list + 1] = o end
+  end
+  return list
+end
+
+function counterValue(guid)
+  local o = getObjectFromGUID(guid)
+  return o ~= nil and (o.Counter.getValue() or 0) or 0
+end
+
+function addMoney(guid, n)
+  if n ~= 0 then setCounter(guid, counterValue(guid) + n) end
+end
+
+local function stepOf(g) return nearest(g.marker, g.steps) or 1 end
+
+-- every card in an object: itself, or a deck's contents
+local function cardsIn(o)
+  if o.type == "Card" then return { { name = o.getName() } } end
+  local list = {}
+  for _, e in ipairs(o.getObjects()) do list[#list + 1] = { name = (e.nickname ~= nil and e.nickname ~= "") and e.nickname or e.name or "", guid = e.guid } end
+  return list
+end
+
+-- shares of company c (10% each) lying where test(position) is true, and whether the president is among them
+function sharesWhere(c, test)
+  local n, pres = 0, false
+  for _, o in ipairs(getObjects()) do
+    if (o.type == "Card" or o.type == "Deck") and test(o.getPosition()) then
+      for _, k in ipairs(cardsIn(o)) do
+        if k.name:sub(1, #c.name + 1) == c.name .. " " and k.name:find("%", 1, true) then
+          if isPresident(k.name) then n, pres = n + 2, true else n = n + 1 end
+        end
+      end
+    end
+  end
+  return n, pres
+end
+
+local function inSeat(s) return function(p) return math.abs(p.x - s.x) <= s.w / 2 and math.abs(p.z - s.z) <= s.d / 2 end end
+
+function presidentOf(c)
+  for _, s in ipairs(DATA.seats) do
+    local _, pres = sharesWhere(c, inSeat(s))
+    if pres then return s.color end
+  end
+  return nil
+end
+
+function floated(c)
+  return sharesWhere(c, function(p) return inSlot(p, c.ipo) end) <= 4
+end
+
+local function cellOf(c)
+  local key = stackOf(c.token)
+  return key ~= nil and DATA.cells[tonumber(key)] or nil
+end
+
+-- floated companies on the market, in the order they operate
+function operatingOrder()
+  local list = {}
+  for i, c in ipairs(DATA.companies) do
+    local cell = cellOf(c)
+    if cell ~= nil and not cell.bankrupt and floated(c) then
+      local t = getObjectFromGUID(c.token)
+      list[#list + 1] = { i = i, c = c, cell = cell, done = t ~= nil and isFlipped(t) }
+    end
+  end
+  table.sort(list, function(a, b)
+    if a.cell.value ~= b.cell.value then return a.cell.value > b.cell.value end
+    if a.cell.col ~= b.cell.col then return a.cell.col > b.cell.col end
+    if a.cell.row ~= b.cell.row then return a.cell.row < b.cell.row end
+    return (RANK[a.c.token] or 0) < (RANK[b.c.token] or 0)
+  end)
+  return list
+end
+
+function nextToOperate()
+  for _, e in ipairs(operatingOrder()) do
+    if not e.done then return e.i end
+  end
+  return nil
+end
+
+function harvestersOf(c)
+  local list = {}
+  for _, o in ipairs(getObjects()) do
+    if (o.type == "Card" or o.type == "Deck") and onCharter(c, o.getPosition()) then
+      for _, k in ipairs(cardsIn(o)) do
+        local ph = k.name:match("^(%d): ")
+        if ph ~= nil then list[#list + 1] = { phase = tonumber(ph), obj = o, guid = k.guid } end
+      end
+    end
+  end
+  return list
+end
+
+local function countPhase(list, phase)
+  local n = 0
+  for _, h in ipairs(list) do if h.phase == phase then n = n + 1 end end
+  return n
+end
+
+local function phaseNow() return nearest(DATA.phaseMarker, DATA.phaseSpots) or 1 end
+
+-- ---------------------------------------------------------------- moving cubes
+-- n is how many are already there, so several added at once don't land inside each other
+function addStockCube(g, n)
+  getObjectFromGUID(g.bag).takeObject({ smooth = false, position = {
+    g.box.x + (n % 5 - 2) * 0.42, DATA.matY + 0.1 + math.floor(n / 25) * 0.36, g.box.z + (2 - math.floor(n / 5) % 5) * 0.42 } })
+end
+
+local function addCharterCube(c, gi, n)
+  local g = DATA.goods[gi]
+  getObjectFromGUID(g.bag).takeObject({ smooth = false, rotation = { 0, 0, 0 },
+    position = charterPoint(c, g.slotX, g.slotZ + (n % 2 == 0 and 0.21 or -0.21), 0.3 + math.floor(n / 2) * 0.36) })
+end
+
+local function removeCube(list)
+  local o = list[1]
+  DEAD[o.getGUID()] = true
+  destroyObject(o)
+end
+
+-- a list of { g = good index, from =, to = }, places being "stock", "supply" or a company index
+function moveCubes(moves)
+  local added = {}
+  for _, m in ipairs(moves) do
+    local g = DATA.goods[m.g]
+    if m.from == "stock" then removeCube(liveStock(g))
+    elseif m.from ~= "supply" then removeCube(cubesOf(company(m.from), g)) end
+    if m.to ~= "supply" then
+      local key = m.g .. ":" .. m.to
+      added[key] = (added[key] or -1) + 1
+      if m.to == "stock" then addStockCube(g, #liveStock(g) + added[key])
+      else addCharterCube(company(m.to), m.g, #cubesOf(company(m.to), g) + added[key]) end
+    end
+  end
+end
+
+local function busy()
+  BUSY = true
+  Wait.time(function() BUSY = false; refreshPanels() end, 0.45)
+end
+
+local function say(s, color) printToAll(s, color or { 0.85, 0.92, 1 }) end
+
+-- carry out an action and remember how to take it back
+local function act(what, moves, cash, got, sold)
+  local c = company(OP.c)
+  moveCubes(moves)
+  addMoney(c.counter, cash)
+  if got ~= nil then OP.got[got.g] = OP.got[got.g] + got.n end
+  OP.sold = OP.sold + (sold or 0)
+  table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0 })
+  say(c.name .. ": " .. what)
+  busy()
+end
+
+local function undo()
+  local u = table.remove(OP.undo)
+  if u == nil then return end
+  local back = {}
+  for _, m in ipairs(u.moves) do
+    if m.to ~= "supply" and m.to ~= "stock" and #cubesOf(company(m.to), DATA.goods[m.g]) == 0 then
+      say("Can't undo: the " .. DATA.goods[m.g].name .. " is no longer on the charter.", { 1, 0.7, 0.6 })
+      table.insert(OP.undo, u)
+      return
+    end
+    back[#back + 1] = { g = m.g, from = m.to, to = m.from }
+  end
+  moveCubes(back)
+  addMoney(company(OP.c).counter, -u.cash)
+  if u.got ~= nil then OP.got[u.got.g] = OP.got[u.got.g] - u.got.n end
+  OP.sold = OP.sold - u.sold
+  say(company(OP.c).name .. ": took back: " .. u.what)
+  busy()
+end
+
+-- ---------------------------------------------------------------- dividends
+local function cellAtRC(row, col)
+  for i, c in ipairs(DATA.cells) do
+    if c.row == row and c.col == col then return i end
+  end
+  return nil
+end
+
+function marketSteps(total, price)
+  if total <= 0 then return -1 end
+  if total >= 2 * price then return 2 end
+  if total >= price then return 1 end
+  return 0
+end
+
+-- where a token ends up: right, or up at the right edge; left, or down at the left edge
+function marketMove(cellIndex, steps)
+  local at = cellIndex
+  for _ = 1, math.abs(steps) do
+    local c = DATA.cells[at]
+    if steps > 0 then at = cellAtRC(c.row, c.col + 1) or cellAtRC(c.row - 1, c.col) or at
+    else at = cellAtRC(c.row, c.col - 1) or cellAtRC(c.row + 1, c.col) or at end
+  end
+  return at
+end
+
+-- who gets what: { per =, seats = { {color, counter, shares, pay} }, pool = shares, company = amount }
+function dividendSplit(c, total)
+  local d = { per = math.floor(total / 10), seats = {}, pool = 0, company = 0 }
+  for _, s in ipairs(DATA.seats) do
+    local n = sharesWhere(c, inSeat(s))
+    if n > 0 then d.seats[#d.seats + 1] = { color = s.color, counter = s.counter, shares = n, pay = n * d.per } end
+  end
+  d.pool = sharesWhere(c, function(p) return inSlot(p, c.pool) end)
+  d.company = d.pool * d.per + (total - 10 * d.per)
+  return d
+end
+
+local function payDividend()
+  local c, total = company(OP.c), OP.sold
+  local key = stackOf(c.token)
+  if key == nil then say(c.name .. " has no share price token on the market.", { 1, 0.7, 0.6 }) return end
+  local from = tonumber(key)
+  local to = marketMove(from, marketSteps(total, DATA.cells[from].value))
+  local d, parts = dividendSplit(c, total), {}
+  for _, s in ipairs(d.seats) do
+    addMoney(s.counter, s.pay)
+    parts[#parts + 1] = s.color .. " $" .. s.pay .. " (" .. s.shares .. ")"
+  end
+  addMoney(c.counter, d.company)
+  if d.company > 0 then parts[#parts + 1] = "company $" .. d.company end
+  local t = getObjectFromGUID(c.token)
+  setFace(t, true)
+  removeFromStack(c.token)
+  local k = tostring(to)
+  STACKS[k] = STACKS[k] or {}
+  table.insert(STACKS[k], 1, c.token)
+  if to ~= from then RANK[c.token] = newRank() end
+  tidy(k)
+  if to ~= from then tidy(key) end
+  local a, b = DATA.cells[from], DATA.cells[to]
+  say(c.name .. (total > 0 and (" pays $" .. total .. ", $" .. d.per .. " a share: " .. table.concat(parts, ", ")) or " pays nothing")
+    .. ". Share price " .. (b.bankrupt and "is BANKRUPT" or to == from and ("stays $" .. a.value) or ("$" .. a.value .. " to $" .. b.value)) .. ".",
+    { 1, 0.95, 0.7 })
+  OP.sold, OP.got, OP.undo, OP.paid = 0, { 0, 0, 0, 0, 0 }, {}, true
+  busy()
+end
+
+-- ---------------------------------------------------------------- the operating panel
+function openOperate(i)
+  OP = { c = i, sold = 0, got = { 0, 0, 0, 0, 0 }, undo = {}, paid = false }
+  TR = nil
+  UI.setAttribute("op", "active", "true")
+  UI.setAttribute("tr", "active", "false")
+  refreshPanels()
+end
+
+local function missing(recipe)
+  local out = {}
+  for gi, g in ipairs(DATA.goods) do
+    local short = (recipe[g.id] or 0) - #cubesOf(company(OP.c), g)
+    if short > 0 then out[#out + 1] = short .. " " .. g.name:lower() end
+  end
+  return out
+end
+
+function refreshOperate()
+  local c = company(OP.c)
+  local cash, names = counterValue(c.counter), {}
+  local order = operatingOrder()
+  for _, e in ipairs(order) do
+    names[#names + 1] = (e.i == OP.c and "[" or "") .. e.c.id .. " $" .. e.cell.value .. (e.done and " done" or "") .. (e.i == OP.c and "]" or "")
+  end
+  local nextI = nextToOperate()
+  local cell = cellOf(c)
+  local hs = {}
+  for _, h in ipairs(harvestersOf(c)) do hs[#hs + 1] = h.phase end
+  table.sort(hs)
+  txt("op_title", c.name .. "   $" .. cash)
+  txt("op_order", #names > 0 and ("Order: " .. table.concat(names, ",  ")) or "Order: no floated companies on the market")
+  att("op_order", "color", (nextI == nil or nextI == OP.c or OP.paid) and "#c8d4e4" or "#ffb37a")
+  txt("op_turn", (nextI ~= nil and nextI ~= OP.c and not OP.paid) and ("It is " .. company(nextI).name .. "'s turn.")
+    or ((presidentOf(c) or "No one") .. " is president.   Harvesters: " .. (#hs > 0 and table.concat(hs, ", ") or "none") .. ", limit " .. DATA.phaseLimits[phaseNow()] .. "."))
+  btn("op_next", nextI ~= nil and ("Next: " .. company(nextI).id) or "Next: none", nextI ~= nil and nextI ~= OP.c and not BUSY)
+  for gi, g in ipairs(DATA.goods) do
+    local i = stepOf(g)
+    local stock, have = #liveStock(g), #cubesOf(c, g)
+    local price = stock > 0 and DATA.pay[i] or DATA.import
+    txt("op_g" .. gi, g.name)
+    txt("op_s" .. gi, stock)
+    txt("op_h" .. gi, have .. (OP.got[gi] > 0 and ("  (+" .. OP.got[gi] .. ")") or ""))
+    btn("op_buy_" .. gi, (stock > 0 and "Buy $" or "Import $") .. price, cash >= price and not BUSY)
+    btn("op_sell_" .. gi, "Sell $" .. g.steps[i].price, have > 0 and not BUSY)
+    btn("op_harv_" .. gi, "Harvest +1", not BUSY)
+    btn("op_div_" .. gi, "Dividend $" .. g.steps[i].price, have > 0 and OP.got[gi] > 0 and not BUSY)
+  end
+  local ph = DATA.phaseNumbers[phaseNow()]
+  for _, k in ipairs({ "road", "village", "town", "city" }) do
+    local short = missing(DATA.recipes[k])
+    local early = (k == "town" and ph < 2) or (k == "city" and ph < 5)
+    btn("op_build_" .. k, k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not BUSY)
+    txt("op_need_" .. k, early and ("from phase " .. (k == "town" and 2 or 5)) or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
+  end
+  for _, k in ipairs({ "village", "town", "city" }) do
+    btn("op_slot_" .. k, "Slot in " .. k .. " $" .. DATA.slotFee[k], cash >= DATA.slotFee[k] and not BUSY)
+  end
+  local d = dividendSplit(c, OP.sold)
+  local lines = {}
+  for _, s in ipairs(d.seats) do lines[#lines + 1] = s.color .. " " .. s.shares .. " sh $" .. s.pay end
+  if d.company > 0 then lines[#lines + 1] = "company $" .. d.company end
+  local move = "no share price token on the market"
+  if cell ~= nil then
+    local from = tonumber((stackOf(c.token)))
+    local b = DATA.cells[marketMove(from, marketSteps(OP.sold, cell.value))]
+    move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
+  end
+  txt("op_div", OP.paid and "This company's dividend is done. Buy harvesters, then go to the next company."
+    or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move))
+  btn("op_pay", OP.sold > 0 and ("Pay $" .. OP.sold) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
+  btn("op_undo", #OP.undo > 0 and ("Undo: " .. OP.undo[#OP.undo].what) or "Undo", #OP.undo > 0 and not BUSY)
+end
+
+function opClick(player, value, id)
+  if OP == nil then return end
+  if id == "op_close" then UI.setAttribute("op", "active", "false"); OP = nil; return end
+  if BUSY then return end
+  local c, cash = company(OP.c), counterValue(company(OP.c).counter)
+  local kind, arg = id:match("^op_(%a+)_?(%w*)$")
+  local gi = tonumber(arg)
+  local g = gi ~= nil and DATA.goods[gi] or nil
+  if kind == "next" then local i = nextToOperate(); if i ~= nil then openOperate(i) end return end
+  if kind == "undo" then undo() return end
+  if kind == "pay" then if not OP.paid then payDividend() end return end
+  if kind == "transfer" then openTransfer() return end
+  if kind == "buy" then
+    local fromStock = #liveStock(g) > 0
+    local price = fromStock and DATA.pay[stepOf(g)] or DATA.import
+    if cash >= price then
+      act((fromStock and "buys 1 " or "imports 1 ") .. g.name:lower() .. " for $" .. price, { { g = gi, from = fromStock and "stock" or "supply", to = OP.c } }, -price)
+    end
+  elseif kind == "sell" then
+    local price = g.steps[stepOf(g)].price
+    if #cubesOf(c, g) > 0 then act("sells 1 " .. g.name:lower() .. " for $" .. price, { { g = gi, from = OP.c, to = "stock" } }, price) end
+  elseif kind == "harv" then
+    act("harvests 1 " .. g.name:lower(), { { g = gi, from = "supply", to = OP.c } }, 0, { g = gi, n = 1 })
+  elseif kind == "div" then
+    local price = g.steps[stepOf(g)].price
+    if OP.got[gi] > 0 and #cubesOf(c, g) > 0 then
+      act("sells 1 " .. g.name:lower() .. " for the dividend, $" .. price, { { g = gi, from = OP.c, to = "stock" } }, 0, { g = gi, n = -1 }, price)
+    end
+  elseif kind == "build" then
+    local recipe, moves = DATA.recipes[arg], {}
+    if #missing(recipe) > 0 then return end
+    for i, good in ipairs(DATA.goods) do
+      for _ = 1, recipe[good.id] or 0 do moves[#moves + 1] = { g = i, from = OP.c, to = "supply" } end
+    end
+    act("pays for a " .. arg .. " (place the piece)", moves, 0)
+  elseif kind == "slot" then
+    local fee = DATA.slotFee[arg]
+    if cash >= fee then act("buys a slot in a " .. arg .. " for $" .. fee .. " (place the marker)", {}, -fee) end
+  end
+  refreshPanels()
+end
+
+-- ---------------------------------------------------------------- the transfer panel
+function openTransfer()
+  TR = { a = OP.c, b = nil, n = { 0, 0, 0, 0, 0 }, h = {}, cash = 0, ok = {} }
+  for i = 1, #DATA.phaseNumbers do TR.h[i] = 0 end
+  UI.setAttribute("tr_pick", "value", "0")
+  UI.setAttribute("tr", "active", "true")
+  refreshPanels()
+end
+
+local function closeTransfer()
+  TR = nil
+  UI.setAttribute("tr", "active", "false")
+end
+
+-- A Dropdown reports an index or the option's text, depending on the build. Option 0 is "choose".
+function trPick(player, value, id)
+  if TR == nil then return end
+  local n = tonumber(value)
+  if n == nil then
+    for i, c in ipairs(DATA.companies) do if c.name == value then n = i end end
+  end
+  TR.b = (n ~= nil and DATA.companies[n] ~= nil and n ~= TR.a) and n or nil
+  TR.n, TR.cash, TR.ok = { 0, 0, 0, 0, 0 }, 0, {}
+  for i = 1, #DATA.phaseNumbers do TR.h[i] = 0 end
+  refreshPanels()
+end
+
+-- what each side can give of row kind/index
+local function bounds(kind, i)
+  local a, b = company(TR.a), company(TR.b)
+  if kind == "g" then return #cubesOf(a, DATA.goods[i]), #cubesOf(b, DATA.goods[i]) end
+  if kind == "h" then return countPhase(harvestersOf(a), DATA.phaseNumbers[i]), countPhase(harvestersOf(b), DATA.phaseNumbers[i]) end
+  return counterValue(a.counter), counterValue(b.counter)
+end
+
+-- nil if the deal may be made, otherwise why not
+function dealProblem()
+  if TR.b == nil then return "Choose a company." end
+  local gives, takes = false, false
+  for i, n in ipairs(TR.n) do
+    local x, y = bounds("g", i)
+    if n > x or -n > y then return "A company no longer has the goods." end
+    gives, takes = gives or n > 0, takes or n < 0
+  end
+  local netH = 0
+  for i, n in ipairs(TR.h) do
+    local x, y = bounds("h", i)
+    if n > x or -n > y then return "A company no longer has the harvester." end
+    gives, takes, netH = gives or n > 0, takes or n < 0, netH + n
+  end
+  local x, y = bounds("cash")
+  if TR.cash > x or -TR.cash > y then return "A company no longer has the cash." end
+  if not gives and not takes then return TR.cash ~= 0 and "Cash can't be given for nothing." or "Nothing to transfer yet." end
+  if gives and not takes and TR.cash > -1 then return company(TR.b).name .. " must pay at least $1." end
+  if takes and not gives and TR.cash < 1 then return company(TR.a).name .. " must pay at least $1." end
+  local limit = DATA.phaseLimits[phaseNow()]
+  if netH > 0 and #harvestersOf(company(TR.b)) + netH > limit then return company(TR.b).name .. " would be over its harvester limit of " .. limit .. "." end
+  if netH < 0 and #harvestersOf(company(TR.a)) - netH > limit then return company(TR.a).name .. " would be over its harvester limit of " .. limit .. "." end
+  return nil
+end
+
+function dealSummary()
+  local a, b = company(TR.a), company(TR.b)
+  local give, take = {}, {}
+  local function add(n, what) if n > 0 then give[#give + 1] = n .. " " .. what elseif n < 0 then take[#take + 1] = -n .. " " .. what end end
+  for i, n in ipairs(TR.n) do add(n, DATA.goods[i].name:lower()) end
+  for i, n in ipairs(TR.h) do add(n, DATA.phaseNumbers[i] .. "-harvester") end
+  if TR.cash > 0 then give[#give + 1] = "$" .. TR.cash elseif TR.cash < 0 then take[#take + 1] = "$" .. -TR.cash end
+  local lines = {}
+  if #give > 0 then lines[#lines + 1] = a.name .. " gives " .. table.concat(give, ", ") end
+  if #take > 0 then lines[#lines + 1] = b.name .. " gives " .. table.concat(take, ", ") end
+  return table.concat(lines, "\n")
+end
+
+-- Must this president confirm? Only if they are a different player, and at the table.
+local function needs(side)
+  local color = presidentOf(company(side == "a" and TR.a or TR.b))
+  if color == nil then return nil end
+  for _, p in ipairs(getSeatedPlayers()) do if p == color then return color end end
+  return nil
+end
+
+function refreshTransfer()
+  local a = company(TR.a)
+  local b = TR.b ~= nil and company(TR.b) or nil
+  txt("tr_title", a.name .. " deals with" .. (b ~= nil and (" " .. b.name) or "..."))
+  txt("tr_heada", a.id .. " has")
+  txt("tr_headb", b ~= nil and (b.id .. " has") or "")
+  local function row(id, kind, i, n, show)
+    att("tr_row_" .. id, "active", show and "true" or "false")
+    if not show then return end
+    local x, y = bounds(kind, i)
+    txt("tr_a_" .. id, (kind == "c" and "$" or "") .. x)
+    txt("tr_b_" .. id, (kind == "c" and "$" or "") .. y)
+    local m = (kind == "c" and "$" or "") .. math.abs(n)
+    txt("tr_n_" .. id, n == 0 and (kind == "c" and "Cash: -" or "-") or kind == "c" and (n > 0 and "Cash: gives " or "Cash: takes ") .. m or n > 0 and ("gives " .. m) or ("takes " .. m))
+  end
+  for i in ipairs(DATA.goods) do row("g" .. i, "g", i, TR.n[i], b ~= nil) end
+  for i in ipairs(DATA.phaseNumbers) do
+    local show = false
+    if b ~= nil then local x, y = bounds("h", i); show = x + y > 0 end
+    row("h" .. i, "h", i, TR.h[i], show)
+  end
+  row("c", "c", 0, TR.cash, b ~= nil)
+  local problem = dealProblem()
+  local ca, cb = b ~= nil and needs("a") or nil, b ~= nil and needs("b") or nil
+  local wait = {}
+  if problem == nil then
+    if ca ~= nil and not TR.ok.a then wait[#wait + 1] = ca end
+    if cb ~= nil and cb ~= ca and not TR.ok.b then wait[#wait + 1] = cb end
+  end
+  local s = b ~= nil and dealSummary() or ""
+  txt("tr_sum", s .. (s ~= "" and "\n" or "") .. (problem or (#wait > 0 and ("Waiting for " .. table.concat(wait, " and ") .. " to confirm.") or "Ready.")))
+  btn("tr_confirm", "Confirm", problem == nil and not BUSY)
+end
+
+local function carryOut()
+  local a, b = company(TR.a), company(TR.b)
+  local moves = {}
+  for i, n in ipairs(TR.n) do
+    for _ = 1, math.abs(n) do moves[#moves + 1] = { g = i, from = n > 0 and TR.a or TR.b, to = n > 0 and TR.b or TR.a } end
+  end
+  local s = dealSummary():gsub("\n", "; ")
+  local hs = { [TR.a] = harvestersOf(a), [TR.b] = harvestersOf(b) }
+  local placed = 0
+  for i, n in ipairs(TR.h) do
+    local from, to = n > 0 and TR.a or TR.b, n > 0 and TR.b or TR.a
+    for _ = 1, math.abs(n) do
+      for k, h in ipairs(hs[from]) do
+        if h.phase == DATA.phaseNumbers[i] then
+          table.remove(hs[from], k)
+          local at = charterPoint(company(to), DATA.harvX, DATA.harvZ, 0.5 + placed * 0.25)
+          placed = placed + 1
+          -- taking a deck's second-last card destroys the deck; the last card is then its remainder
+          if h.guid ~= nil and h.obj.remainder ~= nil then h.obj.remainder.setPositionSmooth(at, false, true)
+          elseif h.guid ~= nil then h.obj.takeObject({ guid = h.guid, position = at, smooth = false })
+          else h.obj.setPositionSmooth(at, false, true) end
+          break
+        end
+      end
+    end
+  end
+  moveCubes(moves)
+  addMoney(a.counter, -TR.cash)
+  addMoney(b.counter, TR.cash)
+  say("Deal: " .. s .. ".", { 0.8, 1, 0.8 })
+  if OP ~= nil then OP.undo = {} end -- earlier steps can't be taken back across a deal
+  closeTransfer()
+  busy()
+end
+
+function trClick(player, value, id)
+  if TR == nil then return end
+  if id == "tr_cancel" then closeTransfer() return end
+  if BUSY then return end
+  if id == "tr_confirm" then
+    if dealProblem() ~= nil then refreshPanels() return end
+    local ca, cb = needs("a"), needs("b")
+    if ca == nil or player.color == ca then TR.ok.a = true end
+    if cb == nil or player.color == cb then TR.ok.b = true end
+    if cb ~= nil and cb == ca and TR.ok.a then TR.ok.b = true end
+    if TR.ok.a and TR.ok.b then carryOut()
+    else broadcastToAll("Deal proposed, waiting for the other president:\n" .. dealSummary(), { 1, 0.95, 0.7 }) end
+    refreshPanels()
+    return
+  end
+  if TR.b == nil then return end
+  local kind, i, sign, amount = id:match("^tr_step_(%a)(%d*)_(%a)(%d+)$")
+  if kind == nil then return end
+  local d = tonumber(amount) * (sign == "p" and 1 or -1)
+  i = tonumber(i)
+  local x, y = bounds(kind, i)
+  local function clamp(v) return math.max(-y, math.min(x, v)) end
+  if kind == "g" then TR.n[i] = clamp(TR.n[i] + d) elseif kind == "h" then TR.h[i] = clamp(TR.h[i] + d) else TR.cash = clamp(TR.cash + d) end
+  TR.ok = {} -- a changed deal needs everyone's agreement again
+  refreshPanels()
+end
+
+function refreshPanels()
+  if OP ~= nil then refreshOperate() end
+  if TR ~= nil then refreshTransfer() end
+end
+
+-- one click function per charter, since a button can't carry a value
+for i = 1, 8 do
+  _G["operate" .. i] = function() openOperate(i) end
+end
+
+function buildCharterButtons()
+  for i, c in ipairs(DATA.companies) do
+    local o = getObjectFromGUID(c.charter)
+    if o == nil then Wait.time(buildCharterButtons, 0.5) return end
+    o.clearButtons()
+    local sc = o.getScale()
+    o.createButton({
+      click_function = "operate" .. i, function_owner = Global, label = "Operate",
+      position = { 0, 0.15, 1.1 }, rotation = { 0, 0, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
+      width = 620, height = 160, font_size = 110, color = { 0.95, 0.9, 0.75 },
+    })
+  end
+end

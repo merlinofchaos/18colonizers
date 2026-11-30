@@ -444,3 +444,4 @@ Companies (PROPOSED, made up, colony themed, name doesn't rely on color):
 - **Phases** are numbered by the harvester's X+Y total: 1, 2, 3, 4, 5, 6, 8 (no 7). Colors: 1 yellow, 2 to 4 green, 5 to 8 brown.
 - **Rusting:** 3s rust at phase 6 (was 5), as in 1830. Limits and rusting belong to the phase, so they're on the phase chart rather than the cards.
 - **2.2 / 2.3** Exports and price changes happen at the end of each OR, not the start, so the opening stock isn't exported. **Float-ups:** sold-out companies move up at the end of a stock round.
+- **TTS panels:** operating panel (trade, build, harvest, dividend, operating order) and transfer panel (goods, cash, harvesters between companies, both presidents confirm). Dividends count the certificates in each player's area. Deals follow the draft's rules: at least $1 unless things change hands both ways, and harvester limits apply.

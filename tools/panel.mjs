@@ -1,0 +1,51 @@
+// The XML for the operating and transfer panels. Everything is placed explicitly: TTS's layout groups stretch
+// their children in ways 18Dragon spent a long time fighting. Labels are filled in by tools/panel.lua.
+const esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+const at = (x, y, w, h) => `rectAlignment="UpperLeft" offsetXY="${x} ${-y}" width="${w}" height="${h}"`;
+const text = (id, x, y, w, h, size = 16, extra = "") => // extra may replace a default; an attribute given twice is an XML error
+  `<Text id="${id}" ${at(x, y, w, h)} fontSize="${size}"${/ ?color=/.test(extra) ? "" : ' color="#dce8f6"'}${/alignment=/.test(extra) ? "" : ' alignment="MiddleLeft"'} ${extra}></Text>`;
+const label = (s, x, y, w, h, size = 14) => `<Text ${at(x, y, w, h)} fontSize="${size}" color="#8fa3b8" alignment="MiddleLeft">${esc(s)}</Text>`;
+const button = (id, fn, x, y, w, h, s = "-", size = 15) =>
+  `<Button id="${id}" onClick="${fn}" ${at(x, y, w, h)} fontSize="${size}" color="#33506e" textColor="#ffffff">${esc(s)}</Button>`;
+const panel = (id, w, h, align, off, inner) =>
+  `<Panel id="${id}" active="false" width="${w}" height="${h}" rectAlignment="${align}" offsetXY="${off}" color="#12171dF5" outline="#4a5a6a" outlineSize="2 2" allowDragging="true" returnToOriginalPositionWhenReleased="false">\n${inner.join("\n")}\n</Panel>`;
+
+export function panelXml(goods, companies, harvesters) {
+  const op = [];
+  op.push(text("op_title", 16, 8, 440, 34, 22, 'fontStyle="Bold"'), button("op_next", "opClick", 460, 10, 120, 30), button("op_close", "opClick", 588, 10, 72, 30, "Close"));
+  op.push(text("op_order", 16, 44, 644, 24, 15), text("op_turn", 16, 68, 644, 24, 15));
+  op.push(label("Stock", 96, 96, 60, 20), label("Company", 150, 96, 90, 20), label("1. Trade", 236, 96, 120, 20), label("3. Harvest", 448, 96, 90, 20), label("4. Sell for dividend", 548, 96, 120, 20));
+  goods.forEach((g, i) => {
+    const n = i + 1, y = 118 + i * 34;
+    op.push(text(`op_g${n}`, 16, y, 80, 30), text(`op_s${n}`, 100, y, 44, 30), text(`op_h${n}`, 154, y, 80, 30),
+      button(`op_buy_${n}`, "opClick", 236, y, 102, 30), button(`op_sell_${n}`, "opClick", 342, y, 98, 30),
+      button(`op_harv_${n}`, "opClick", 448, y, 94, 30, "-", 14), button(`op_div_${n}`, "opClick", 548, y, 112, 30, "-", 14));
+  });
+  op.push(label("2. Build one (pays the goods; place the piece yourself)", 16, 292, 500, 20));
+  ["road", "village", "town", "city"].forEach((k, i) => op.push(button(`op_build_${k}`, "opClick", 16 + i * 162, 314, 156, 30), text(`op_need_${k}`, 18 + i * 162, 344, 154, 32, 12, 'color="#8fa3b8"')));
+  ["village", "town", "city"].forEach((k, i) => op.push(button(`op_slot_${k}`, "opClick", 16 + i * 162, 380, 156, 30, "-", 14)));
+  op.push(button("op_transfer", "opClick", 502, 380, 158, 30, "Deal with company"));
+  op.push(text("op_div", 16, 416, 644, 48, 15, 'alignment="UpperLeft"'));
+  op.push(button("op_pay", "opClick", 16, 470, 200, 34), button("op_undo", "opClick", 224, 470, 436, 34, "-", 14));
+
+  const tr = [];
+  tr.push(text("tr_title", 16, 8, 520, 30, 18, 'fontStyle="Bold"'));
+  tr.push(`<Dropdown id="tr_pick" onValueChanged="trPick" ${at(16, 42, 300, 32)} fontSize="16" textColor="#12171d" colors="#e8ecf2|#f4f7fa|#ccd3dc|#e8ecf2"><Option selected="true">Choose a company</Option>${companies.map((c) => `<Option>${esc(c.name)}</Option>`).join("")}</Dropdown>`);
+  tr.push(text("tr_heada", 130, 78, 70, 22, 14), text("tr_headb", 206, 78, 70, 22, 14));
+  const rows = [...goods.map((g, i) => [`g${i + 1}`, g.name]), ["c", "Cash"], ...harvesters.map((h, i) => [`h${i + 1}`, `${h.phase}-harvester`])];
+  rows.forEach(([id, name], i) => {
+    const steps = id === "c" ? [["m", 50], ["m", 10], ["m", 1], ["p", 1], ["p", 10], ["p", 50]] : [["m", 1], ["p", 1]];
+    const bw = id === "c" ? 40 : 62;
+    tr.push(`<Panel id="tr_row_${id}" active="false" ${at(0, 102 + i * 31, 550, 30)}>` + [
+      label(name, 16, 0, 110, 28, 15), text(`tr_a_${id}`, 130, 0, 70, 28), text(`tr_b_${id}`, 206, 0, 70, 28),
+      ...steps.map(([s, a], k) => button(`tr_step_${id}_${s}${a}`, "trClick", 276 + (id === "c" ? (k < 3 ? k * 43 - 0 : 20 + k * 43) - 0 : k * 66), 1, bw - 2, 27, `${s === "p" ? "+" : "-"}${a === 1 ? "" : a}${a === 1 && id === "c" ? "1" : ""}`, 14)),
+      id === "c" ? "" : text(`tr_n_${id}`, 420, 0, 120, 28),
+    ].join("") + `</Panel>`);
+  });
+  const y = 102 + rows.length * 31 + 4;
+  tr.push(text("tr_n_c", 420, 78, 124, 22, 14));
+  tr.push(text("tr_sum", 16, y, 520, 70, 15, 'alignment="UpperLeft"'));
+  tr.push(button("tr_confirm", "trClick", 16, y + 76, 250, 36, "Confirm"), button("tr_cancel", "trClick", 284, y + 76, 250, 36, "Cancel"));
+
+  return panel("op", 676, 516, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
+}
