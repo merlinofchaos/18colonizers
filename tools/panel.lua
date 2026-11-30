@@ -76,16 +76,37 @@ local function cardsIn(o)
   return list
 end
 
+-- Reading every card on the table is slow, and one refresh asks dozens of questions about them. Inside
+-- readingOnce they are read a single time. Only for code that asks and doesn't move anything.
+local READ = nil
+local function tableCards()
+  if READ ~= nil then return READ end
+  local list = {}
+  for _, o in ipairs(getObjects()) do
+    if o.type == "Card" or o.type == "Deck" then
+      local p = o.getPosition()
+      for _, k in ipairs(cardsIn(o)) do list[#list + 1] = { name = k.name, p = p } end
+    end
+  end
+  return list
+end
+
+function readingOnce(fn)
+  if READ ~= nil then return fn() end
+  READ = tableCards()
+  local ok, result = pcall(fn)
+  READ = nil
+  if not ok then error(result, 0) end
+  return result
+end
+
 -- shares of company c (10% each) lying where test(position) is true, and whether the president is among them
 function sharesWhere(c, test)
   local n, pres = 0, false
-  for _, o in ipairs(getObjects()) do
-    if (o.type == "Card" or o.type == "Deck") and test(o.getPosition()) then
-      for _, k in ipairs(cardsIn(o)) do
-        if k.name:sub(1, #c.name + 1) == c.name .. " " and k.name:find("%", 1, true) then
-          if isPresident(k.name) then n, pres = n + 2, true else n = n + 1 end
-        end
-      end
+  local prefix = c.name .. " "
+  for _, k in ipairs(tableCards()) do
+    if k.name:sub(1, #prefix) == prefix and k.name:find("%", 1, true) and test(k.p) then
+      if isPresident(k.name) then n, pres = n + 2, true else n = n + 1 end
     end
   end
   return n, pres
@@ -112,6 +133,10 @@ end
 
 -- floated companies on the market, in the order they operate
 function operatingOrder()
+  return readingOnce(readOrder)
+end
+
+function readOrder()
   local list = {}
   for i, c in ipairs(DATA.companies) do
     local cell = cellOf(c)
@@ -583,8 +608,11 @@ function trClick(player, value, id)
 end
 
 function refreshPanels()
-  if OP ~= nil then refreshOperate() end
-  if TR ~= nil then refreshTransfer() end
+  if OP == nil and TR == nil then return end
+  readingOnce(function()
+    if OP ~= nil then refreshOperate() end
+    if TR ~= nil then refreshTransfer() end
+  end)
 end
 
 -- one click function per charter, since a button can't carry a value

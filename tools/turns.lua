@@ -44,6 +44,7 @@ function syncTurns()
     all = all and here
   end
   if not all then
+    TTS_AT = nil
     if Turns.enable then Turns.enable = false end
     return
   end
@@ -58,9 +59,10 @@ function syncTurns()
     Turns.type, Turns.order = 2, order
     if not Turns.enable then Turns.enable = true end
   end
-  if touched or Turns.turn_color ~= want then
+  -- TTS's own value can lag behind what it has just announced, so go by what we last heard or said
+  if touched or TTS_AT ~= want then
     Turns.turn_color = want
-    touched = true
+    TTS_AT, touched = want, true
   end
   if touched then
     QUIET = Time.time + 1
@@ -73,6 +75,7 @@ end
 ORDER_SET = nil -- the order TTS was last given
 QUIET = 0       -- announcements before this time are echoes of our own changes
 CHECKS = 0
+TTS_AT = nil  -- the player TTS is on, as far as we have heard
 
 -- once TTS has settled, make sure it ended up on the right player; if it won't, do without it
 function checkTurns(tries)
@@ -83,6 +86,7 @@ function checkTurns(tries)
     return
   end
   QUIET = Time.time + 1
+  TTS_AT = DATA.seats[TURN].color
   Turns.turn_color = DATA.seats[TURN].color
   local mine = CHECKS
   Wait.time(function() if mine == CHECKS then checkTurns(tries + 1) end end, 1.1)
@@ -181,14 +185,23 @@ function endTurn()
   if not nextCompany() then endRound() end
 end
 
-function tbClick() endTurn() end
+-- ends the turn, and says so if our own part of it was slow
+function timedEndTurn()
+  local t0 = os.clock()
+  endTurn()
+  local took = os.clock() - t0
+  if took > 0.25 then say(string.format("(Ending the turn took the script %.1f seconds.)", took), { 0.6, 0.6, 0.6 }) end
+end
+
+function tbClick() timedEndTurn() end
 
 -- TTS announced a turn. It is someone pressing End Turn only if it goes from the player whose turn it is to the
 -- next one, and isn't an echo of something we did.
 function onPlayerTurn(player, previous)
+  if player ~= nil and Time.time >= QUIET then TTS_AT = player.color end
   if TURN == nil or player == nil or previous == nil or Time.time < QUIET then return end
   if previous.color == DATA.seats[TURN].color and player.color == DATA.seats[afterSeat(TURN)].color then
-    endTurn()
+    timedEndTurn()
   end
   syncTurns()
 end

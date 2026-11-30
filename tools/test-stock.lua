@@ -313,6 +313,16 @@ do
   now = now + 5; ttsEnd(); eq(PASSES, 2, "the next is the second pass")
   now = now + 5; onPlayerChangeColor(); settleTable(); eq(PASSES, 2, "someone changing seats isn't a pass")
 end
+-- each change of turn is announced once. TTS's turn_color lags a moment behind what it announces.
+do
+  local real, shown, announced = { enable = false, order = {} }, "", 0
+  local function announce(to) local from = shown; shown = to; announced = announced + 1; Wait.time(function() onPlayerTurn({ color = to }, { color = from }) end, 0.02); Wait.time(function() real.turn_color = to end, 0.2) end
+  Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x) if k == "turn_color" then announce(x) else real[k] = x end end })
+  now = now + 5; seated = { "Red", "Blue", "Green", "Yellow" }; newGameSeated(); settleTable(); now = now + 5
+  local function ttsButton() local k; for i, c in ipairs(real.order) do if c == shown then k = i end end; announce(real.order[k % #real.order + 1]); settleTable(); now = now + 5 end
+  for _ = 1, 2 do announced = 0; local t = TURN; ttsButton(); eq(announced, 1, "TTS's button: announced once"); eq(TURN, afterSeat(t), "and the turn moved") end
+  announced = 0; local t = TURN; endTurnNow(); now = now + 5; eq(announced, 1, "our button: announced once"); eq(TURN, afterSeat(t), "and the turn moved"); eq(shown, DATA.seats[TURN].color, "in step")
+end
 -- a TTS that won't follow at all: give up on its display rather than fight it
 do
   local real = { enable = true, turn_color = "Red" }
@@ -325,6 +335,12 @@ do
   seated = { "Red" }; newGame(firstSeats(4)); settleTable(); eq(Turns.enable, false, "off"); local first = TURN
   for _ = 1, 3 do endTurnNow() end; eq(PASSES, 3, "three passes"); eq(roundIndex(), 1, "not over"); endTurnNow(); eq(roundIndex(), 2, "everyone passed"); eq(NOW, nil, "nothing has floated"); eq(ui["tb_end.text"], "End OR", "so the OR can just be ended")
   endTurnNow(); eq(roundIndex(), 1, "and the stock round follows"); eq(TURN, first, "nobody acted, so priority stayed")
+end
+do
+  local reads, old = 0, getObjects; getObjects = function() reads = reads + 1; return old() end
+  openOperate(1); reads = 0; refreshPanels(); assert(reads < 15, "one refresh read the table " .. reads .. " times"); getObjects = old
+  local ok = pcall(function() readingOnce(function() error("x") end) end); assert(not ok, "errors get through")
+  local before = where(1, "ipo"); drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); eq(where(1, "ipo"), before, "nothing stale is left behind after an error")
 end
 seated = {}
 -- a reload with a question open lets go of the certificate
