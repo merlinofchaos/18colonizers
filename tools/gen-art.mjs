@@ -67,10 +67,10 @@ const card = (inner, bg = "#fff") => `<div style="width:${W}px;height:${H}px;bac
 const PHASE = { yellow: "#f2d14a", green: "#6bb36b", brown: "#b07a4f" };
 const cert = (c, pres) => card(`<div style="background:${c.color};color:${c.ink};padding:16px 22px;display:flex;align-items:center;gap:20px;font-size:40px;font-weight:800;border-bottom:4px solid #1c1a17"><span style="font-size:76px">${icon(c.symbol, c.ink)}</span>${c.name}</div>
   <div style="text-align:center;font-size:140px;font-weight:800;margin-top:40px">${pres ? 20 : 10}%</div><div style="text-align:center;font-size:36px">${pres ? "President's Certificate" : "Share"}</div>`);
-const harv = (h, f) => card(`<div style="background:${PHASE[h.phase]};height:100%;padding:18px 26px">
-  <div style="display:flex;justify-content:space-between;font-size:40px;font-weight:700"><span>Harvester</span><span>$${h.price}</span></div>
+const harv = (h, f) => card(`<div style="background:${PHASE[h.color]};height:100%;padding:18px 26px">
+  <div style="display:flex;justify-content:space-between;font-size:40px;font-weight:700"><span>Phase ${h.phase}</span><span>$${h.price}</span></div>
   <div style="text-align:center;font-size:190px;font-weight:800;line-height:1.1">${f}</div>
-  <div style="font-size:28px;line-height:1.3">${h.rusts ? `First purchase rusts the ${harvesters[h.rusts - 1].faces.join(" / ")}.<br>` : ""}${h.closesPrivates ? "First purchase closes privates.<br>" : ""}Limit ${h.limit}.${h.faces.length > 1 ? ` Other side: ${h.faces.find((x) => x !== f)}.` : ""}</div></div>`);
+  <div style="font-size:28px;line-height:1.3">${h.rusts ? `First purchase rusts all ${h.rusts}s (${harvesters.find((x) => x.phase === h.rusts).faces.join(", ")}).<br>` : ""}${h.closesPrivates ? "First purchase closes privates.<br>" : ""}Limit ${h.limit}.${h.faces.length > 1 ? ` Other side: ${h.faces.find((x) => x !== f)}.` : ""}</div></div>`);
 const priv = (p) => card(`<div style="padding:22px 28px"><div style="display:flex;justify-content:space-between;font-size:44px;font-weight:800"><span>${p.name}</span><span>$${p.face}</span></div>
   <div style="font-size:34px;margin:8px 0 18px">Pays $${p.pays} each operating round</div><div style="font-size:32px;line-height:1.3">${p.text}</div></div>`, "#f6f1e3");
 const back = card(`<div style="height:100%;display:flex;align-items:center;justify-content:center;background:#2b4a5e;color:#fff;font-size:70px;font-weight:800">18Colonizers</div>`);

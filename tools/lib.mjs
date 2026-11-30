@@ -8,6 +8,10 @@ export const ART = resolve(ROOT, "print/tts/art");
 const load = (n) => JSON.parse(readFileSync(resolve(ROOT, `data/${n}.json`), "utf8"));
 export const companies = load("companies").companies;
 export const harvesters = load("harvesters").harvesters;
+for (const h of harvesters)
+  for (const f of h.faces)
+    if (f.split("+").reduce((a, n) => a + Number(n), 0) !== h.phase)
+      throw new Error(`harvester ${f} does not add up to its phase, ${h.phase}`);
 export const privates = load("privates").privates;
 export const goodsData = load("goods");
 export const goods = goodsData.goods;

@@ -24,7 +24,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 - **Full capitalization**: a company floats when 60% is sold, and takes 10 times par into its treasury.
 - Par values: $60 / $65 / $70 / $75 / $80 / $90 / $100.
 - Markers: 4 per company. One marker per company per settlement.
-- **Harvester limit**: 4 in yellow and early green. 3 from the first 3+1 / 2+2. 2 in brown. A company at its limit cannot buy a harvester. Over the limit after a phase change: discard down **[CHECK]** (owner chooses; discards leave the game).
+- **Harvester limit**: 4 in phases 1 to 3. 3 in phase 4. 2 from phase 5. A company at its limit cannot buy a harvester. Over the limit after a phase change: discard down **[CHECK]** (owner chooses; discards leave the game).
 
 ## 4. Stock round
 
@@ -115,22 +115,24 @@ Each harvester X+Y visits up to X of your settlements, all connected to each oth
 - **Bonus**: each town visited gives 1 extra good matching one produced there; each city gives 2. Several harvesters visiting the same settlement each collect the bonus, if they each take a hex there.
 - Example: a 2+2 visiting two cities makes 2 + 2 + 4 = 8 goods.
 
-## 8. Harvesters
+## 8. Harvesters and phases
 
-| Rank | Harvester | Price | Copies (4 players) | Phase |
-|---|---|---|---|---|
-| 1 | 1 | $80 | 6 | Yellow |
-| 2 | 2 / 1+1 | $150 | 4 | Green starts |
-| 3 | 2+1 | $250 | 3 | Green |
-| 4 | 3+1 / 2+2 | $330 | 2 | Green |
-| 5 | 3+2 / 2+3 | $550 | 3 | Brown starts |
-| 6 | 4+2 / 3+3 | $650 | 2 | Brown |
-| 7 | 4+4 | $800 | unlimited | Brown |
+A harvester's number is X+Y, the same on both faces, and buying the first one of a number starts the phase of that number.
 
+| Phase | Harvester | Price | Copies | Color | Limit | ORs per set | When the phase starts |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | $80 | 6 | Yellow | 4 | 1 | |
+| 2 | 2 / 1+1 | $150 | 4 | Green | 4 | 2 | towns; companies may buy privates; homes in open slots or by upgrade |
+| 3 | 2+1 | $250 | 3 | Green | 4 | 2 | 1s rust |
+| 4 | 3+1 / 2+2 | $330 | 2 | Green | 3 | 2 | 2s rust |
+| 5 | 3+2 / 2+3 | $550 | 3 | Brown | 2 | 3 | 3s rust; cities; privates close |
+| 6 | 4+2 / 3+3 | $650 | 2 | Brown | 2 | 3 | |
+| 8 | 4+4 | $800 | unlimited | Brown | 2 | 3 | 4s rust |
+
+- There is no phase 7. 5s, 6s and 8s never rust.
 - Two-sided cards: choose the side when you buy.
-- **Rusting** (removed from the game): first 2+1 rusts the 1s. First 3+1 / 2+2 rusts the 2 / 1+1s. First 3+2 / 2+3 rusts the 2+1s. First 4+4 rusts the 3+1 / 2+2s. Ranks 5 to 7 never rust.
-- Ranks are bought in order. A company may buy a harvester from another company at any agreed price, as in 1830.
-- From green, a company may buy a private company from a player for half to twice face.
+- Harvesters are bought in order. A company may buy a harvester from another company at any agreed price, as in 1830.
+- From phase 2 until phase 5, a company may buy a private company from a player for half to twice face.
 
 ## 9. Forced purchase and bankruptcy
 
@@ -144,7 +146,7 @@ Also bankrupt: the company's share price token enters **B** on the stock market.
 
 ## 10. Privates
 
-Auctioned in the first stock round, 1830 order **[OPEN]**. Pay each operating round. All close when the first rank-5 harvester is bought. Names **[OPEN]**.
+Auctioned in the first stock round, 1830 order **[OPEN]**. Pay each operating round. All close when phase 5 starts. Names **[OPEN]**.
 
 | # | Face | Pays | Effect |
 |---|---|---|---|
@@ -169,7 +171,7 @@ When the $12,000 bank breaks, finish the current set of operating rounds. A stoc
 
 ## Things to watch in the first test
 
-- Does someone want to be first to buy each rank?
+- Does someone want to be first to start each phase?
 - Do companies fail, and did failing feel fair?
 - Does holding goods beat paying dividends?
 - Are there good corners left for late companies?

@@ -441,3 +441,4 @@ Companies (PROPOSED, made up, colony themed, name doesn't rely on color):
 - **1.7** Bank breaks, set finishes. **3.13** 1 / 2 / 3 ORs.
 - **New:** companies may trade or sell goods and harvesters with each other if both presidents agree. Harvesters at any price, as 1830. Details in `rules-draft.md`.
 - **9** During a forced purchase, goods may be sold only to the market.
+- **Phases** are numbered by the harvester's X+Y total: 1, 2, 3, 4, 5, 6, 8 (no 7). Colors: 1 yellow, 2 to 4 green, 5 to 8 brown.

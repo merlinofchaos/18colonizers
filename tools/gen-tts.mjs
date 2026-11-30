@@ -122,7 +122,7 @@ function pile(k, deck, cards, p) {
   return put(make("Deck", k, p, { scale: { x: CARD_SCALE, y: 1, z: CARD_SCALE }, snap: false,
     extra: { SidewaysCard: false, DeckIDs: inside.map((c) => c.CardID), CustomDeck: inside[0].CustomDeck, ContainedObjects: inside } }));
 }
-harvesters.forEach((h, i) => pile(`deck:harvester:${h.id}`, "harvesters", Array.from({ length: h.count }, () => ({ i, n: `Harvester ${h.faces.join(" / ")}, $${h.price}` })),
+harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Array.from({ length: h.count }, () => ({ i, n: `${h.phase}: ${h.faces.join(" / ")}, $${h.price}` })),
   { x: -24 + (i % 2) * 3.7, y: 1.2, z: 10.2 - Math.floor(i / 2) * 2.6 }));
 privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: 10.2 + (i % 2) * 3.7, y: 1.2, z: 4.6 - Math.floor(i / 2) * 2.6 })));
 
