@@ -275,9 +275,16 @@ end
 function onObjectDrop(color, o)
   if isCertCard(o) then
     local guid = o.getGUID()
+    local from = ORIGIN[guid]
+    ORIGIN[guid] = nil
+    if from ~= nil then -- hold it in the air: left alone, TTS merges it into whatever pile it falls on
+      local p = o.getPosition()
+      hold(o)
+      o.setPosition({ p.x, p.y + 1.2, p.z })
+    end
     Wait.frames(function()
       local c = getObjectFromGUID(guid)
-      if c ~= nil then seatCert(c) end
+      if c ~= nil then handleCert(c, from) end
     end, 2)
     return
   end
@@ -412,6 +419,7 @@ function endRound()
   Wait.time(showRoundButton, 0.2)
 end
 
+ROUND_TIMER = false
 roundLabel = nil
 function showRoundButton()
   local plate = getObjectFromGUID(DATA.flipPlate)
@@ -431,7 +439,10 @@ end
 function buildMarketControls()
   if getObjectFromGUID(DATA.flipPlate) == nil then Wait.time(buildMarketControls, 0.5) return end
   showRoundButton()
-  Wait.time(showRoundButton, 1, -1) -- the label follows the markers when they are moved by hand
+  if not ROUND_TIMER then -- New Game calls this again, and one timer is enough
+    ROUND_TIMER = true
+    Wait.time(showRoundButton, 1, -1) -- the label follows the markers when they are moved by hand
+  end
   for _, guid in ipairs(DATA.priceTokens) do
     local t = getObjectFromGUID(guid)
     if t ~= nil then
@@ -443,7 +454,8 @@ function buildMarketControls()
 end
 
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK })
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK,
+    money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS })
 end
 
 function onLoad(saved)
@@ -452,6 +464,11 @@ function onLoad(saved)
     if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
     if st ~= nil then SET_ORS, BROKE = st.setORs, st.broke == true end
     if st ~= nil and st.stock ~= nil then STOCK = st.stock end
+    if st ~= nil and st.money ~= nil then
+      MONEY, PLAYERS = st.money, st.players or 4
+      for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end
+      for k, v in pairs(st.floated or {}) do FLOATED[tonumber(k)] = v end
+    end
     if st ~= nil and st.goods ~= nil then
       GOODS = {}
       for k, v in pairs(st.goods) do GOODS[tonumber(k)] = v end -- JSON turns the keys into text
@@ -466,6 +483,14 @@ function onLoad(saved)
   Wait.time(showBank, 1, -1)
   Wait.time(buildCharterButtons, 1.5)
   Wait.time(buildStockButtons, 1.5)
+  Wait.time(buildMoneyButtons, 1.5)
+  Wait.time(function() -- a question that was open is forgotten, so let go of its certificate
+    UI.setAttribute("sd", "active", "false")
+    UI.setAttribute("mp", "active", "false")
+    for _, o in ipairs(getObjects()) do
+      if isCertCard(o) and o.getLock() then o.setLock(false) end
+    end
+  end, 1.5)
   Wait.time(function() refreshPanels() end, 1, -1) -- follow changes made by hand
 end
 
@@ -483,17 +508,6 @@ function buildButtons()
 end
 
 -- The bank is what nobody else holds, so it is computed and never edited.
-function bankValue()
-  local held = 0
-  for _, list in ipairs({ DATA.playerCounters, DATA.companyCounters }) do
-    for _, guid in ipairs(list) do
-      local o = getObjectFromGUID(guid)
-      if o ~= nil then held = held + (o.Counter.getValue() or 0) end
-    end
-  end
-  return DATA.bank - held
-end
-
 function nothing() end
 
 bankShown = nil
@@ -510,7 +524,7 @@ function showBank()
   local sc = plate.getScale()
   plate.clearButtons()
   plate.createButton({
-    click_function = "nothing", function_owner = Global, label = "Bank\n$" .. v,
+    click_function = "payFromBank", function_owner = Global, tooltip = "Click to transfer money from the bank", label = "Bank\n$" .. v,
     position = { 0, 0.6, 0 }, rotation = { 0, 180, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
     width = 1100, height = 620, font_size = 270, color = { 0.1, 0.1, 0.1 },
     font_color = v > 0 and { 0.85, 0.95, 0.85 } or { 1, 0.4, 0.35 },
@@ -556,29 +570,27 @@ function place(guid, p)
   if o ~= nil then o.setPosition({ p.x, DATA.matY, p.z }) end
 end
 
-function setCounter(guid, value)
-  local o = getObjectFromGUID(guid)
-  if o ~= nil then o.Counter.setValue(value) end
-end
-
 function resetMoney(n)
   local cash = DATA.cash[tostring(n)]
-  for i, guid in ipairs(DATA.playerCounters) do setCounter(guid, i <= n and cash or 0) end
-  for _, guid in ipairs(DATA.companyCounters) do setCounter(guid, 0) end
+  for i, s in ipairs(DATA.seats) do setCounter(s.counter, i <= n and cash or 0) end
+  for _, c in ipairs(DATA.companies) do setCounter(c.counter, 0) end
 end
 
 function newGame(n, color)
   math.randomseed(os.time())
-  OP, TR = nil, nil
-  resetGoods()
-  UI.setAttribute("op", "active", "false")
-  UI.setAttribute("tr", "active", "false")
-  dealIsland()
-  resetMarket()
-  resetMoney(n)
-  place(DATA.roundMarker, DATA.roundSpots[1])
-  place(DATA.phaseMarker, DATA.phaseSpots[1])
-  SET_ORS, BROKE = nil, false
-  broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
-    .. DATA.certLimit[tostring(n)] .. ". Reload the save to put other pieces back.", { 1, 1, 1 })
+  broadcastToAll("Setting up a new game...", { 1, 1, 1 })
+  resetTable(function()
+    PLAYERS = n
+    resetGoods()
+    dealIsland()
+    resetMarket()
+    resetMoney(n)
+    SET_ORS, BROKE, roundLabel = nil, false, nil
+    buildMarketControls()
+    buildCharterButtons()
+    buildStockButtons()
+    buildMoneyButtons()
+    broadcastToAll("New game for " .. n .. " players: $" .. DATA.cash[tostring(n)] .. " each, certificate limit "
+      .. DATA.certLimit[tostring(n)] .. ".", { 1, 1, 1 })
+  end)
 end

@@ -48,5 +48,14 @@ export function panelXml(goods, companies, harvesters) {
   tr.push(text("tr_sum", 16, y, 520, 70, 15, 'alignment="UpperLeft"'));
   tr.push(button("tr_confirm", "trClick", 16, y + 76, 250, 36, "Confirm"), button("tr_cancel", "trClick", 284, y + 76, 250, 36, "Cancel"));
 
-  return panel("op", 676, 516, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
+  // the certificate question, and the money transfer
+  const sd = [text("sd_title", 16, 8, 468, 32, 20, 'fontStyle="Bold"'), text("sd_body", 16, 44, 468, 66, 16, 'alignment="UpperLeft"')];
+  for (let k = 1; k <= 7; k++) sd.push(button(`sd_opt_${k}`, "sdClick", 16 + ((k - 1) % 4) * 118, 114 + Math.floor((k - 1) / 4) * 42, 112, 36));
+  sd.push(button("sd_cancel", "sdClick", 370, 156, 112, 36, "Cancel"));
+  const mp = [text("mp_title", 16, 8, 468, 32, 18, 'fontStyle="Bold"'), text("mp_amount", 16, 42, 120, 36, 26)];
+  [100, 50, 10, 5, 1].forEach((n, i) => mp.push(button(`mp_step_p${n}`, "mpClick", 140 + i * 68, 42, 62, 30, `+${n}`), button(`mp_step_m${n}`, "mpClick", 140 + i * 68, 76, 62, 30, `-${n}`)));
+  mp.push(button("mp_clear", "mpClick", 16, 78, 110, 28, "Clear"), label("Give it to", 16, 112, 200, 22));
+  for (let k = 1; k <= 6 + companies.length; k++) mp.push(button(`mp_to_${k}`, "mpClick", 16 + ((k - 1) % 7) * 67, 136 + Math.floor((k - 1) / 7) * 38, 62, 32, "-", 14));
+  mp.push(button("mp_cancel", "mpClick", 16, 216, 468, 32, "Cancel"));
+  return panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 258, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 516, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
 }

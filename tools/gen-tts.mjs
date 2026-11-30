@@ -72,7 +72,6 @@ const model = (k, mesh, img, p, scale, o = {}) => make("Custom_Model", k, p, {
   extra: { ...(o.extra ?? {}), CustomMesh: { MeshURL: url(mesh), DiffuseURL: url(img), NormalURL: "", ColliderURL: url(mesh), Convex: true, MaterialIndex: 1, TypeIndex: 0, CastShadows: true } },
 });
 const bag = (k, p, name, color, content) => put(make("Infinite_Bag", k, p, { name, color: rgb(color), locked: true, scale: 0.6, extra: { MaterialIndex: -1, MeshIndex: -1, Bag: { Order: 0 }, ContainedObjects: [content] } }));
-const counter = (k, v, p, name, color, scale = 0.8) => put(make("Counter", k, p, { name, rotY: 0, scale, color, snap: false, extra: { Counter: { value: v } } })).GUID;
 // a point on a mat, from fractions of its image (origin top left)
 const onMat = (m, fx, fy) => ({ x: m.x + (fx - 0.5) * m.w, y: m.y, z: m.z + (0.5 - fy) * m.d });
 const snaps = [];
@@ -94,7 +93,7 @@ const mat = (k, img, x, z, d, size) => { put(tile(k, img, { x, y: 1, z }, d, { l
 const stockMat = mat("Stock market", "stock.png", -8.4, 18.0, 15.4, L.stock);
 const goodsMat = mat("Resource market", "goods.png", 15.5, 16.6, 14.5, L.goods);
 // no snap points on the price cells: the script seats and stacks market tokens itself
-const cellSpots = L.stock.cells.map((c) => { const p = onMat(stockMat, c.fx, c.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4), value: c.value, bankrupt: !!c.bankrupt, row: c.row, col: c.col }; });
+const cellSpots = L.stock.cells.map((c) => { const p = onMat(stockMat, c.fx, c.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4), value: c.value, bankrupt: !!c.bankrupt, row: c.row, col: c.col, par: !!c.par, yellow: !!c.yellow }; });
 const TOKEN_H = 0.1;
 const roundSpots = L.stock.rounds.map((r) => onMat(stockMat, r.fx, r.fy));
 const phaseSpots = L.stock.phases.map((p) => onMat(stockMat, p.fx, p.fy));
@@ -154,7 +153,7 @@ harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Arr
 privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: 10.4 + (i % 4) * 3.6, y: 1.2, z: 7.8 - Math.floor(i / 4) * 2.6 })));
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
-const companyCounters = [], priceTokens = [];
+const priceTokens = [], parTokens = [];
 // Unstarted companies wait on a shelf behind the table. The charter is sticky: dragging it carries its
 // markers and treasury along to a player's area.
 const SHELF = { x: 0, z: 34, w: 25, d: 9.4 };
@@ -162,24 +161,22 @@ put(block("shelf", { x: SHELF.x, y: 0.75, z: SHELF.z }, { x: SHELF.w, y: 0.4, z:
 companies.forEach((c, i) => {
   const x = SHELF.x + ((i % 4) - 1.5) * 6, z = SHELF.z + (i < 4 ? 2.2 : -2.2);
   const charter = { x, z, w: CH_W, d: CH_D, y: MAT_Y };
-  put(tile(`charter:${c.id}`, `charter-${c.id}.png`, { x, y: 1, z }, CH_D, { name: c.name, sticky: true }));
+  put(tile(`charter:${c.id}`, `charter-${c.id}.png`, { x, y: 1, z }, CH_D, { name: c.name, locked: true, sticky: true }));
   // the four marker circles, measured from the charter art
   for (let m = 0; m < 4; m++) {
     const p = onMat(charter, (627 + 50 + m * 134) / 1200, 505 / 800);
     put(model(`marker:${c.id}:${m}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.34, y: 0.16, z: 0.34 }, { name: `${c.name} marker`, tags: ["marker"] }));
   }
-  const cash = onMat(charter, 0.25, 0.4);
-  companyCounters.push(counter(`treasury:${c.id}`, 0, { x: cash.x, y: 1.15, z: cash.z }, `${c.name} treasury`, rgb(c.color), 0.5));
   const tok = (kind, name, fx) => { const p = onMat(charter, fx, 0.68); const flips = kind === "price"; return put(model(`${kind}:${c.id}`, flips ? "token.obj" : "disc.obj", `${flips ? "token" : "par"}-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} ${name}`, tags: [kind] })); };
   priceTokens.push(tok("price", "share price (stock market)", 0.1).GUID);
-  tok("par", "par (par chart)", 0.23);
+  parTokens.push(tok("par", "par (par chart)", 0.23).GUID);
   // certificates: the IPO column on the stock market
   pile(`deck:certs:${c.id}`, "certs", [...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` })), { i: 2 * i, n: `${c.name} 20% president` }],
     { x: ipoSpots[i].x, y: 1.25, z: ipoSpots[i].z });
 });
 
 // ---------------------------------------------------------------- money, round marker, plate
-const playerCounters = SEATS.map(([n, c], i) => counter(`cash:${n}`, 0, { x: seatMats[i].x, y: 1.15, z: seatMats[i].z + SEAT.d / 2 - 1 }, `${n} player's cash`, rgb(c), 0.7));
+const seatPlates = SEATS.map(([n, c], i) => put(block(`cash plate:${n}`, { x: seatMats[i].x, y: 1.12, z: seatMats[i].z + SEAT.d / 2 - 0.95 }, { x: 2.6, y: 0.08, z: 1 }, { name: `${n} player's cash`, color: rgb(c), locked: true })));
 SEATS.forEach(([n, c], i) => put(make("HandTrigger", `hand:${n}`, { x: seatMats[i].x, y: 2.5, z: -30 }, { rotY: 0, locked: true, color: { ...rgb(c), a: 0 }, scale: { x: 4, y: 3, z: 4 }, extra: { FogColor: n } })));
 // a TTS counter shows four digits, and the bank needs five; the script works it out from everyone else's money
 const flipAt = onMat(stockMat, 0.43, 0.034);
@@ -190,19 +187,23 @@ const phaseMarker = put(block("phase marker", { x: phaseSpots[0].x, y: 1.25, z: 
 const plate = put(block("new game plate", { x: 22.2, y: 1.05, z: 4.9 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
 
 // ---------------------------------------------------------------- script and save
+// what New Game leaves alone. Everything else (charters too, though they are locked) is laid out afresh.
+const isFixed = (o) => (o.Locked || o.Name === "HandTrigger") && !o.GMNotes.startsWith("charter:");
 const data = {
   plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut, startStock: market.goods.startStock,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, playerCounters, companyCounters, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
-  goodsMat: guidFor("Resource market"), charterW: CH_W, charterD: CH_D, harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
-  seats: SEATS.map(([color], i) => ({ color, counter: playerCounters[i], x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
+  bank: market.bank, bankPlate: bankPlate.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
+  goodsMat: guidFor("Resource market"), charterW: CH_W, charterD: CH_D, charterY: 1.12,
+  fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
+  seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
   phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit),
-  companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: companyCounters[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
+  companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parToken: parTokens[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove,
 };
-const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8")).replace("{{DATA}}", () => JSON.stringify(data));
+const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8")
+  + "\nSTART = [==[" + JSON.stringify(objects.filter((o) => !isFixed(o))) + "]==]\n").replace("{{DATA}}", () => JSON.stringify(data));
 const xml = panelXml(goods, companies, harvesters);
 const tags = ["site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert"];
 const save = {
@@ -230,7 +231,7 @@ unlinkSync(tmp);
   unlinkSync(resolve(ART, "_check.xml"));
   const ids = new Set([...xml.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
   if (ids.size !== [...xml.matchAll(/ id="([^"]+)"/g)].length) problems.push("duplicate UI id");
-  const src = readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8");
+  const src = ["panel", "stock"].map((f) => readFileSync(resolve(ROOT, `tools/${f}.lua`), "utf8")).join("\n");
   for (const [, id, rest] of src.matchAll(/\b(?:txt|btn|att|UI\.setAttribute|UI\.setValue)\("([a-z]+_?[a-z_]*)"(\s*\.\.)?/g))
     if (rest ? ![...ids].some((x) => x.startsWith(id)) : !ids.has(id)) problems.push(`no UI element ${id}`);
   for (const [, fn] of xml.matchAll(/(?:onClick|onValueChanged)="(\w+)"/g)) if (!src.includes(`function ${fn}(`)) problems.push(`no UI handler ${fn}`);
@@ -248,7 +249,6 @@ const foot = objects.flatMap((o) => {
   if (o.GMNotes.startsWith("deck:certs:")) return []; // they lie on the stock market; checked below
   if (o.Name === "Deck" || o.Name === "Card") return s(CARD_W, CARD_D);
   if (o.Name === "Infinite_Bag") return s(1.8, 1.8);
-  if (o.Name === "Counter") return /^(treasury|cash):/.test(o.GMNotes) ? [] : s(2.2, 1.2); // those two sit on charters and seat mats
   if (o.GMNotes === "new game plate") return s(2.6, 2.6);
   if (o.GMNotes === "bank plate") return s(2.4, 1.4);
   return [];

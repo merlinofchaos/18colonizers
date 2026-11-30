@@ -66,15 +66,6 @@ function addStock(gi, n)
   showStock()
 end
 
-function counterValue(guid)
-  local o = getObjectFromGUID(guid)
-  return o ~= nil and (o.Counter.getValue() or 0) or 0
-end
-
-function addMoney(guid, n)
-  if n ~= 0 then setCounter(guid, counterValue(guid) + n) end
-end
-
 local function stepOf(g) return nearest(g.marker, g.steps) or 1 end
 
 -- every card in an object: itself, or a deck's contents
@@ -218,7 +209,7 @@ local function undo()
 end
 
 -- ---------------------------------------------------------------- dividends
-local function cellAtRC(row, col)
+function cellAtRC(row, col)
   for i, c in ipairs(DATA.cells) do
     if c.row == row and c.col == col then return i end
   end
@@ -699,6 +690,7 @@ function buildCharterButtons()
         width = 200, height = 250, font_size = 190, color = g.color, font_color = { 1, 1, 1 },
       })
     end
+    addTreasuryButton(i, o, sc)
     showGoods(i)
   end
 end

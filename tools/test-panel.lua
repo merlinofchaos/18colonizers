@@ -26,16 +26,15 @@ local function obj(f)
   local function v(p) return { x = p.x or p[1], y = p.y or p[2], z = p.z or p[3] } end
   f.getGUID = function() return f.guid end; f.getName = function() return f.name end; f.hasTag = function(t) return f.tag == t end
   f.getPosition = function() return f.pos end; f.setPosition = function(p) f.pos = v(p) end; f.setPositionSmooth = function(p) f.pos = v(p) end
-  f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function() end
+  f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function() end; f.getLock = function() return false end
   f.clearButtons = function() f.buttons = {} end; f.buttons = {}; f.createButton = function(b) f.buttons[#f.buttons + 1] = b end; f.editButton = function(b) for k, v in pairs(b) do f.buttons[b.index + 1][k] = v end end; f.addContextMenuItem = function() end; f.getScale = function() return { x = 1.8, y = 1, z = 1.8 } end
   objs[f.guid] = f; return f
 end
 assert(load(src))()
 
 local function eq(a, b, what) if a ~= b then error(what .. ": got " .. tostring(a) .. ", wanted " .. tostring(b), 2) end end
-for _, s in ipairs(DATA.seats) do local v = { n = 0 }; local o = obj({ guid = s.counter }); o.Counter = { getValue = function() return v.n end, setValue = function(n) v.n = n end } end
+for _, s in ipairs(DATA.seats) do obj({ guid = s.plate }) end
 for i, c in ipairs(DATA.companies) do
-  local v = { n = 0 }; local o = obj({ guid = c.counter }); o.Counter = { getValue = function() return v.n end, setValue = function(n) v.n = n end }
   -- the first four charters in seat areas, one of them turned sideways and one upside down
   local s = DATA.seats[(i - 1) % 5 + 1]
   obj({ guid = c.charter, type = "Tile", pos = { x = s.x - 1.5, y = 1.2, z = s.z + 4 - 5 * ((i - 1) // 5) }, rot = { x = 0, y = ({ 180, 90, 0, 135 })[i] or 180, z = 0 } })

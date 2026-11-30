@@ -1,0 +1,206 @@
+-- Offline test of money, the stock round and New Game, on a simulated table built from the real starting pieces:
+--   lua tools/test-stock.lua
+local src = assert(io.popen([[node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("print/tts/18colonizers.json","utf8")).LuaScript)']])):read("a")
+local function decode(json)
+  local p = io.popen([[node -e 'const v=JSON.parse(require("fs").readFileSync(0,"utf8"));const q=x=>x===null?"nil":Array.isArray(x)?"{"+x.map(q).join(",")+"}":typeof x==="object"?"{"+Object.entries(x).map(([k,v])=>"["+JSON.stringify(k)+"]="+q(v)).join(",")+"}":JSON.stringify(x);require("fs").writeFileSync("/tmp/18c_data.lua","return "+q(v))']], "w")
+  p:write(json); p:close(); return dofile("/tmp/18c_data.lua")
+end
+JSON = { decode = decode, encode = function() return "" end }
+local now, timers = 0, {}
+Wait = { time = function(f, t, n) if n == nil then timers[#timers + 1] = { at = now + (t or 0), f = f, n = #timers } end end, frames = function(f, k) timers[#timers + 1] = { at = now + (k or 1) / 60, f = f, n = #timers } end }
+local function settleTable()
+  local guard = 0
+  while #timers > 0 do
+    table.sort(timers, function(a, b) if a.at ~= b.at then return a.at < b.at end return a.n < b.n end)
+    local t = table.remove(timers, 1); now = t.at; t.f(); guard = guard + 1; assert(guard < 5000, "timers never finish")
+  end
+end
+local ui, said = {}, {}
+UI = { setAttribute = function(id, k, v) ui[id .. "." .. k] = v end, setValue = function(id, v) ui[id] = v end }
+printToAll = function(m) said[#said + 1] = m end
+broadcastToAll = printToAll
+getSeatedPlayers = function() return {} end
+local function heard(s) for _, m in ipairs(said) do if m:find(s, 1, true) then return true end end return false end
+
+local objs, uid = {}, 0
+function getObjectFromGUID(g) return objs[g] end
+function getObjects() local r = {}; for _, o in pairs(objs) do r[#r + 1] = o end; table.sort(r, function(a, b) return a.guid < b.guid end); return r end
+function getObjectsWithTag(t) local r = {}; for _, o in ipairs(getObjects()) do if o.hasTag(t) then r[#r + 1] = o end end; return r end
+function destroyObject(o) objs[o.guid] = nil end
+local spawn
+local function v(p) return { x = p.x or p[1], y = p.y or p[2], z = p.z or p[3] } end
+spawn = function(d)
+  uid = uid + 1
+  local f = { guid = d.GUID, data = d, name = d.Nickname, type = ({ Card = "Card", Deck = "Deck", HandTrigger = "Hand" })[d.Name] or d.Name, locked = d.Locked, buttons = {}, is_face_down = false, resting = true }
+  if f.guid == nil or objs[f.guid] then f.guid = "n" .. uid end
+  local t = d.Transform
+  f.pos = { x = t.posX, y = t.posY, z = t.posZ }; f.rot = { x = t.rotX, y = t.rotY, z = t.rotZ }
+  f.getGUID = function() return f.guid end; f.getName = function() return f.name end
+  f.hasTag = function(x) for _, k in ipairs(d.Tags or {}) do if k == x then return true end end return false end
+  f.getPosition = function() return v(f.pos) end; f.setPosition = function(p) f.pos = v(p) end; f.setPositionSmooth = function(p) f.pos = v(p) end
+  f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function(x) f.locked = x end; f.getLock = function() return f.locked end
+  f.getScale = function() return { x = t.scaleX, y = t.scaleY, z = t.scaleZ } end
+  f.clearButtons = function() f.buttons = {} end; f.createButton = function(b) f.buttons[#f.buttons + 1] = b end
+  f.editButton = function(b) assert(f.buttons[b.index + 1], "no button " .. b.index); for k, x in pairs(b) do f.buttons[b.index + 1][k] = x end end
+  f.addContextMenuItem = function() end
+  f.getData = function() if f.cards then f.data.ContainedObjects = { table.unpack(f.cards) } end return f.data end
+  if f.type == "Deck" then
+    f.cards = {}
+    for i, c in ipairs(d.ContainedObjects) do f.cards[i] = c end
+    f.getObjects = function() local r = {}; for i, c in ipairs(f.cards) do r[i] = { nickname = c.Nickname, guid = c.GUID } end return r end
+    f.takeObject = function(p)
+      assert(objs[f.guid] == f, "took from a deck that is gone")
+      local k = #f.cards
+      for i, c in ipairs(f.cards) do if c.GUID == p.guid then k = i end end
+      local c = table.remove(f.cards, k)
+      c.Transform.posX, c.Transform.posY, c.Transform.posZ = f.pos.x, f.pos.y + 1, f.pos.z
+      local o = spawn(c)
+      onObjectLeaveContainer(f, o)
+      if p.position then o.pos = v(p.position) end
+      if #f.cards == 1 then local r = f.cards[1]; r.Transform.posX, r.Transform.posY, r.Transform.posZ = f.pos.x, f.pos.y, f.pos.z; f.remainder = spawn(r); objs[f.guid] = nil end
+      return o
+    end
+  end
+  f.putObject = function(q)
+    assert(not q.locked, "put a locked card into a pile")
+    local into = f
+    if f.type == "Card" then
+      local nd = { Name = "Deck", Nickname = "", Tags = { "cert" }, Transform = { posX = f.pos.x, posY = f.pos.y, posZ = f.pos.z, rotX = 0, rotY = 180, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 }, ContainedObjects = { f.data } }
+      f.data.GUID = f.guid; objs[f.guid] = nil; into = spawn(nd)
+    end
+    for _, c in ipairs(q.type == "Deck" and q.cards or { q.data }) do if q.type == "Card" then c.GUID = q.guid end; into.cards[#into.cards + 1] = c end
+    objs[q.guid] = nil
+    into.data.ContainedObjects = into.cards
+    onObjectEnterContainer(into, q)
+    return into
+  end
+  f.remainder = nil
+  objs[f.guid] = f
+  return f
+end
+spawnObjectData = function(p) Wait.time(function() spawn(p.data) end, 0.35) end -- a spawned object takes time to exist
+assert(load(src))()
+local save = decode(assert(io.popen([[node -e 'const s=JSON.parse(require("fs").readFileSync("print/tts/18colonizers.json","utf8"));process.stdout.write(JSON.stringify(s.ObjectStates))']])):read("a"))
+for _, d in ipairs(save) do spawn(d) end
+onLoad("")
+settleTable()
+
+local function eq(a, b, what) if a ~= b then error(what .. ": got " .. tostring(a) .. ", wanted " .. tostring(b), 2) end end
+local function total() local n = bankValue(); for _, k in ipairs(moneyParties()) do if k ~= "bank" then n = n + counterValue(k) end end return n end
+local function cash(s) return counterValue(DATA.seats[s].counter) end
+local function co(i) return counterValue(DATA.companies[i].counter) end
+local function sh(s, c) return (sharesWhere(DATA.companies[c], function(p) local q = DATA.seats[s]; return math.abs(p.x - q.x) <= q.w / 2 and math.abs(p.z - q.z) <= q.d / 2 end)) end
+local function where(i, kind) local c = DATA.companies[i]; return (sharesWhere(c, function(p) return inSlot(p, c[kind]) end)) end
+local function pileAt(p, c) for _, o in ipairs(getObjects()) do if (o.type == "Card" or o.type == "Deck") and o.hasTag("cert") and math.abs(o.pos.x - p.x) < 1 and math.abs(o.pos.z - p.z) < 0.8 then return o end end end
+local function seatPoint(s) return { x = DATA.seats[s].x + 1, z = DATA.seats[s].z - 4 } end
+-- drag the top card of a pile (or the card itself) and let go at a point
+local function drag(from, to)
+  local o = pileAt(from); assert(o, "nothing to drag")
+  if o.type == "Deck" then local top = o.getObjects()[#o.cards]; o = o.takeObject({ guid = top.guid }) end
+  onObjectPickUp("Red", o); o.pos = { x = to.x, y = 3, z = to.z }; onObjectDrop("Red", o); settleTable(); return o
+end
+local function choose(k) sdClick({ color = "Red" }, "-1", "sd_opt_" .. k); settleTable() end
+local function cancel() sdClick({ color = "Red" }, "-1", "sd_cancel"); settleTable() end
+local function open() return ui["sd.active"] == "true" end
+local function home(s, c) return certHome(s, c) end
+local function buy(c, s, kind) drag(DATA.companies[c][kind or "ipo"], seatPoint(s)); assert(open(), "no question asked: " .. tostring(said[#said])); choose(1) end
+local function sell(c, s) drag(home(s, c), DATA.companies[c].pool) end
+local function everything() for i, c in ipairs(DATA.companies) do local n = where(i, "ipo") + where(i, "pool"); for s = 1, 5 do n = n + sh(s, i) end; eq(n, 10, c.name .. "'s shares") end; eq(total(), 12000, "money") end
+local function noneLocked() for _, o in ipairs(getObjects()) do if o.type == "Card" or o.type == "Deck" then assert(not o.locked, "a certificate was left locked") end end end
+
+-- New Game: everything comes back, once
+local count = #getObjects()
+newGame(4, "Red"); settleTable()
+eq(#getObjects(), count, "same number of pieces"); everything()
+for s = 1, 4 do eq(cash(s), 600, "starting cash") end; eq(cash(5), 0, "nobody in seat 5"); eq(bankValue(), 9600, "bank")
+for gi = 1, 5 do eq(STOCK[gi], 5, "stock") end
+local TWc = getObjectFromGUID(DATA.companies[1].charter); assert(TWc and #TWc.buttons == 7, "charter buttons: " .. (TWc and #TWc.buttons or "no charter"))
+
+-- money: only ever transfers
+local function mp(id) mpClick({ color = "Red" }, "-1", id) end
+openMoney("pl:Red"); mp("mp_step_p100"); mp("mp_step_p10"); eq(XFER.amount, 110, "amount"); mp("mp_to_3"); eq(cash(1), 490, "Red pays"); eq(cash(2), 710, "Blue gets it"); eq(total(), 12000, "total"); eq(XFER, nil, "closed")
+openMoney("pl:Blue"); for _ = 1, 12 do mp("mp_step_p100") end; eq(XFER.amount, 710, "can't give more than it has"); mp("mp_to_3"); eq(cash(2), 710, "can't pay itself"); mp("mp_clear"); mp("mp_to_2"); eq(cash(2), 710, "nothing is not a transfer"); mp("mp_cancel")
+openMoney("pl:Blue"); mp("mp_step_p100"); mp("mp_step_p10"); mp("mp_to_2"); eq(cash(1), 600, "paid back"); openMoney("bank"); mp("mp_step_p50"); mp("mp_to_7"); eq(co(1), 50, "bank pays a company"); eq(TWc.buttons[7].label, "$50", "shown on its charter")
+openMoney("co:TW"); mp("mp_step_p50"); mp("mp_to_1"); eq(co(1), 0, "and back to the bank"); eq(bankValue(), 9600, "bank")
+eq(getObjectFromGUID(DATA.seats[1].plate).buttons[1].label, "$600", "shown on Red's plate")
+
+-- par: the charter and everything on it goes to the area, tokens to their places
+local riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "four markers on the charter")
+drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(ui["sd_opt_7.text"], "$100", "pars offered"); eq(ui["sd_opt_7.interactable"], "true", "can afford 100")
+local held = PEND.o; assert(objs[held].locked, "held in the air while the question is open")
+cancel(); eq(where(1, "ipo"), 10, "cancelled: back in the IPO"); eq(cash(1), 600, "nothing paid"); eq(PAR[1], nil, "not parred"); assert(not open(), "closed"); noneLocked()
+drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); eq(PAR[1], 80, "par 80"); eq(cash(1), 440, "paid twice par"); eq(sh(1, 1), 2, "has 20%"); everything(); noneLocked()
+eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value, 80, "token on the market"); assert(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].par, "on the par space")
+local pt, in80 = objs[DATA.companies[1].parToken], false; for _, b in ipairs(DATA.parBoxes) do if b.value == 80 and math.abs(pt.pos.x - b.x) < b.w / 2 and math.abs(pt.pos.z - b.z) < b.d / 2 then in80 = true end end; assert(in80, "par token in the $80 box")
+TWc = objs[DATA.companies[1].charter]; local s1 = DATA.seats[1]; assert(math.abs(TWc.pos.x - s1.x) < s1.w / 2 and math.abs(TWc.pos.z - s1.z) < s1.d / 2 and TWc.locked, "charter in Red's area, locked")
+riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "its markers came too")
+eq(co(1), 0, "not floated yet"); eq(FLOATED[1], nil, "not floated")
+-- a company not started can't be bought
+local C2 = DATA.companies[2]
+do local d = pileAt(C2.ipo); local o = d.takeObject({ guid = d.getObjects()[1].guid }); onObjectPickUp("Red", o); o.pos = { x = seatPoint(2).x, y = 3, z = seatPoint(2).z }; onObjectDrop("Red", o); settleTable()
+  assert(not open(), "no question"); assert(heard("hasn't been started"), "explained"); eq(where(2, "ipo"), 10, "sent back") end
+noneLocked()
+-- buying from the IPO at par, and floating at 60%
+buy(1, 1); eq(cash(1), 360, "IPO share at par"); buy(1, 2); buy(1, 2); eq(cash(2), 440, "Blue bought two"); eq(co(1), 0, "50% isn't enough"); buy(1, 3); eq(co(1), 800, "floated: ten times par"); assert(FLOATED[1], "marked"); everything(); noneLocked()
+buy(1, 3); eq(co(1), 800, "floats only once")
+eq(sh(1, 1) .. sh(2, 1) .. sh(3, 1), "322", "holdings"); eq(where(1, "ipo"), 3, "left in the IPO")
+-- the certificates of one company pile up in one place, the president on top
+local p = pileAt(home(1, 1)); eq(p.type, "Deck", "piled"); assert(isPresident(p.getObjects()[#p.cards].nickname), "president on top")
+-- cancelling a purchase
+drag(DATA.companies[1].ipo, seatPoint(4)); cancel(); eq(where(1, "ipo"), 3, "back in the IPO"); eq(cash(4), 600, "not charged"); noneLocked()
+-- selling: price falls a space a share, the pool pays
+local before = cash(3); sell(1, 3); assert(open(), "asked"); assert(ui["sd_body"]:find("from $80 to $75", 1, true), ui["sd_body"]); choose(1); eq(cash(3), before + 80, "paid the price before the fall"); eq(where(1, "pool"), 1, "in the pool"); eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value, 75, "price fell"); everything(); noneLocked()
+-- buying from the pool at the market price, not par
+before = cash(4); buy(1, 4, "pool"); eq(cash(4), before - 75, "market price"); eq(where(1, "pool"), 0, "pool emptied"); everything()
+-- IPO shares still cost par
+before = cash(4); buy(1, 4); eq(cash(4), before - 80, "par, though the market says 75")
+-- presidency passes when someone has more: Blue goes to 40% against Red's 30%
+buy(1, 2); eq(sh(2, 1), 3, "Blue 30%: a tie doesn't change it"); eq(presidentOf(DATA.companies[1]), "Red", "still Red"); buy(1, 2)
+eq(sh(2, 1), 4, "Blue 40%"); eq(presidentOf(DATA.companies[1]), "Blue", "Blue takes over"); eq(sh(1, 1), 3, "Red keeps 30%"); everything(); noneLocked(); assert(heard("Blue becomes president"), "announced")
+TWc = objs[DATA.companies[1].charter]; assert(math.abs(TWc.pos.x - DATA.seats[2].x) < DATA.seats[2].w / 2, "the charter followed"); riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "with its markers")
+p = pileAt(home(1, 1)); for _, k in ipairs(p.type == "Deck" and p.getObjects() or {}) do assert(not isPresident(k.nickname), "Red still has the president") end
+-- the president's certificate can be given up: Blue sells its other shares down, then dumps
+sell(1, 2); if ui["sd_title"]:find("gives up") then cancel() end
+local function regular(s, c) local d = pileAt(home(s, c)); for _, k in ipairs(d.getObjects()) do if not isPresident(k.nickname) then return d.takeObject({ guid = k.guid }) end end end
+local o = regular(2, 1); onObjectPickUp("Blue", o); o.pos = { x = DATA.companies[1].pool.x, y = 3, z = DATA.companies[1].pool.z }; onObjectDrop("Blue", o); settleTable(); choose(1)
+eq(sh(2, 1), 3, "Blue down to 30%"); eq(presidentOf(DATA.companies[1]), "Blue", "a tie keeps the president")
+local fallFrom = tonumber((stackOf(DATA.companies[1].token))); before = cash(2); local price = DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value
+sell(1, 2); assert(ui["sd_title"]:find("gives up"), "the president's certificate asks differently: " .. tostring(ui["sd_title"])); assert(ui["sd_body"]:find("Red becomes president"), "names the successor"); choose(2)
+eq(cash(2), before + 2 * price, "two shares sold"); eq(presidentOf(DATA.companies[1]), "Red", "Red takes over"); eq(sh(2, 1), 1, "Blue has 10% left"); eq(where(1, "pool"), 3, "pool 30%"); everything(); noneLocked()
+-- two shares sold at once fall two spaces (the dump above sold two from $75: 70 and then 65)
+eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].row, DATA.cells[fallFrom].row + 2, "one space for each share")
+-- limits: the pool holds at most half
+sell(1, 4); choose(1); sell(1, 4); choose(1); eq(where(1, "pool"), 5, "pool 50%"); local s = sh(2, 1); sell(1, 2); assert(not open(), "refused"); assert(heard("at most 50%"), "explained"); eq(sh(2, 1), s, "sent back"); everything(); noneLocked()
+-- nobody to take over
+newGame(3, "Red"); settleTable(); eq(PAR[1], nil, "New Game forgets pars"); eq(next(STACKS), nil, "and the market"); eq(where(1, "ipo"), 10, "and puts the certificates back"); everything(); for k = 1, 3 do eq(cash(k), 800, "three players") end
+drag(DATA.companies[3].ipo, seatPoint(1)); choose(1); sell(3, 1); assert(not open(), "refused"); assert(heard("Nobody else has 20%"), "explained"); eq(sh(1, 3), 2, "kept"); everything(); noneLocked()
+-- things that aren't allowed
+drag(home(1, 3), seatPoint(2)); assert(heard("can't trade certificates"), "no trading between players"); eq(sh(1, 3), 2, "sent back")
+drag(home(1, 3), DATA.companies[3].ipo); assert(heard("can't go there"), "no selling to the IPO"); eq(sh(1, 3), 2, "sent back")
+drag(home(1, 3), DATA.companies[4].pool); assert(heard("is not Harvest Home Society's space"), "wrong company's pool"); eq(sh(1, 3), 2, "sent back")
+drag(home(1, 3), { x = 0, z = 3 }); eq(sh(1, 3), 2, "dropped on the island: sent back")
+drag(DATA.companies[3].ipo, DATA.companies[3].pool); eq(where(3, "ipo"), 8, "IPO to pool refused"); noneLocked(); everything()
+drag(home(1, 3), { x = seatPoint(1).x + 1, z = seatPoint(1).z - 2 }); assert(not open(), "moved within the area"); eq(sh(1, 3), 2, "still there"); assert(pileAt(home(1, 3)), "tidied home")
+-- a second drop while a question is open
+drag(DATA.companies[3].ipo, seatPoint(2)); assert(open(), "asked"); local waiting = PEND.o; drag(DATA.companies[3].ipo, seatPoint(3)); eq(PEND.o, waiting, "the first question stands"); eq(sh(3, 3), 0, "the second was sent back"); choose(1); eq(sh(2, 3), 1, "and the first goes through"); everything(); noneLocked()
+-- can't afford it
+setCounter("pl:Green", 30); drag(DATA.companies[3].ipo, seatPoint(3)); eq(ui["sd_opt_1.interactable"], "false", "can't afford"); choose(1); eq(sh(3, 3), 1, "it is only lying there, held"); cancel(); eq(sh(3, 3), 0, "sent back"); eq(cash(3), 30, "not charged")
+drag(DATA.companies[4].ipo, seatPoint(3)); for k = 1, 7 do eq(ui["sd_opt_" .. k .. ".interactable"], "false", "no par is affordable") end; choose(1); eq(PAR[4], nil, "refused"); cancel(); everything(); noneLocked()
+-- several companies in one area keep clear of each other; certificates too
+newGame(4, "Red"); settleTable(); for _, k in ipairs({ 1, 2, 3, 4 }) do setCounter("pl:Red", 600); drag(DATA.companies[k].ipo, seatPoint(1)); choose(1) end
+for a = 1, 4 do for b = a + 1, 4 do
+  local p, q = objs[DATA.companies[a].charter].pos, objs[DATA.companies[b].charter].pos; assert(math.abs(p.x - q.x) >= DATA.charterW or math.abs(p.z - q.z) >= DATA.charterD, "charters overlap")
+  local r, t = home(1, a), home(1, b); assert(math.abs(r.z - t.z) > 1.63, "certificate piles overlap") end
+  local p = objs[DATA.companies[a].charter].pos; assert(home(1, a).x - 1.23 > p.x + DATA.charterW / 2, "a certificate pile lies on a charter") end
+eq(#STACKS[(stackOf(DATA.companies[1].token))], 4, "four tokens share the $60 space"); eq(STACKS[(stackOf(DATA.companies[1].token))][1], DATA.companies[1].token, "first parred is on top")
+-- yellow-zone companies don't count towards the limit; privates do
+local n = certCount(1); eq(n, 4, "four certificates"); local y; for i, c in ipairs(DATA.cells) do if c.yellow then y = i end end
+STACKS[(stackOf(DATA.companies[1].token))][1] = DATA.companies[1].token; removeFromStack(DATA.companies[1].token); STACKS[tostring(y)] = { DATA.companies[1].token }; eq(certCount(1), 3, "yellow is free")
+for _, q in ipairs(getObjects()) do if q.type == "Card" and q.name:find("^Importer") then q.pos = { x = seatPoint(1).x, y = 1, z = seatPoint(1).z }; break end end; eq(certCount(1), 4, "a private counts")
+-- saved and loaded
+local kept; JSON.encode = function(x) kept = x; return "x" end; onSave(); local par = {}; for k, x in pairs(kept.par) do par[tostring(k)] = x end
+local was = cash(1); JSON.decode = function() return { money = kept.money, par = par, floated = {}, players = 4, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank } end
+MONEY, PAR = {}, {}; onLoad("x"); settleTable(); eq(cash(1), was, "money loaded"); eq(PAR[2], 60, "pars loaded, though JSON made the keys text")
+-- a reload with a question open lets go of the certificate
+drag(DATA.companies[2].ipo, seatPoint(2)); local o = objs[PEND.o]; assert(o.locked, "held"); onLoad("x"); settleTable(); assert(not o.locked, "released on load")
+print("stock round ok: New Game, money, par, floating, buying, selling, presidency, dumping, refusals, charters, save")
