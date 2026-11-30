@@ -85,6 +85,7 @@ local function have(c, gi) for i, x in ipairs(DATA.companies) do if x == c then 
 buildCharterButtons()
 local function stock(gi) return STOCK[gi] end
 
+HOME_RULE = false
 IDLE_FAILS = false -- its own test is in test-harvest.lua
 -- reading the table
 eq(presidentOf(A), "Red", "president of A"); eq(presidentOf(B), "Blue", "president of B, card inside no deck")

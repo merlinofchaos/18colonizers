@@ -477,8 +477,14 @@ function turnsTaken()
   return list
 end
 
+function homes()
+  local list = {}
+  for i in pairs(HOME) do list[#list + 1] = i end
+  return list
+end
+
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, ops = turnsTaken(), goods = GOODS, stock = STOCK,
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, ops = turnsTaken(), home = homes(), goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
     active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, firstSR = FIRST_SR, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
 end
@@ -503,6 +509,11 @@ function onLoad(saved)
     if st ~= nil and st.goods ~= nil then
       GOODS = {}
       for k, v in pairs(st.goods) do GOODS[tonumber(k)] = v end -- JSON turns the keys into text
+    end
+    if st ~= nil then
+      HOME = {}
+      for _, i in ipairs(st.home or {}) do HOME[i] = true end
+      if st.home == nil then for i in pairs(FLOATED) do HOME[i] = true end end -- a save from before homes were kept
     end
     if st ~= nil and st.ops ~= nil then
       OPS = {}

@@ -112,7 +112,7 @@ One action per company per OR. Pay the goods, buying missing ones at the market 
 
 - **Upgrade** (by anyone connected to it): you may put a free marker in the new slot if you have none there. If you already have one, the slot stays open.
 - **Connection**: along roads from a settlement with your marker. A settlement with no open slot, where you have no marker, blocks: you may end there but not pass through. An empty slot does not block.
-- **Home**: a new company has no network. In its first operating round its build action is its home: a village on any legal edge-of-island corner, including those touching one hex **[CHECK]** (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price.
+- **Home**: a new company has no network. Its first build **must** be its home, in its first operating round, and it may do nothing after the Trade step until then: a village on any legal edge-of-island corner, including those touching one hex **[CHECK]** (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price.
 - A marker may be used as soon as it is placed.
 
 ## 7. Harvest

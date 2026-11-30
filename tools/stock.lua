@@ -673,7 +673,7 @@ function resetTable(done)
     if not keep[o.getGUID()] and o.type ~= "Hand" then destroyObject(o) end
   end
   STACKS, RANK, NEXT_RANK = {}, {}, 1
-  HARV_FROM, OPS = {}, {}
+  HARV_FROM, OPS, HOME = {}, {}, {}
   ORIGIN, PAR, FLOATED, HELD, PEND, XFER, OP, TR, LAST_SEAT, AUC = {}, {}, {}, {}, nil, nil, nil, nil, nil, nil
   for _, id in ipairs({ "op", "tr", "sd", "mp", "au" }) do UI.setAttribute(id, "active", "false") end
   for _, s in ipairs(START) do

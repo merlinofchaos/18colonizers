@@ -202,15 +202,37 @@ end
 local function say(s, color) printToAll(s, color or { 0.85, 0.92, 1 }) end
 
 -- carry out an action and remember how to take it back
+-- A new company's first build is its home: a village, an open slot, or (from green) an upgrade. Nothing else may come
+-- first, and while it can pay for a village its turn can't go on without one.
+HOME = {}
+HOME_RULE = true
+function needsHome(i) return HOME_RULE and not HOME[i] end
+
+function villageCost(i)
+  local n = 0
+  for gi, g in ipairs(DATA.goods) do
+    local short = math.max(0, (DATA.recipes.village[g.id] or 0) - goodsOf(i, gi))
+    local there = math.min(short, STOCK[gi])
+    n = n + there * DATA.pay[stepOf(g)] + (short - there) * DATA.import
+  end
+  return n
+end
+
+function mustBuildHome(i) return needsHome(i) and counterValue(company(i).counter) >= villageCost(i) end
+
 local function act(what, moves, cash, got, sold, built)
   local c = company(OP.c)
   moveGoods(moves)
   addMoney(c.counter, cash)
   if got ~= nil then OP.got[got.g] = OP.got[got.g] + got.n end
   if got ~= nil and got.n > 0 then OP.harvested = (OP.harvested or 0) + 1 end
-  if built then OP.built = true end
+  local home = false
+  if built then
+    OP.built = true
+    if built ~= "road" and not HOME[OP.c] then HOME[OP.c], home = true, true end
+  end
   OP.sold = OP.sold + (sold or 0)
-  table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0, built = built })
+  table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0, built = built, home = home })
   say(c.name .. ": " .. what)
 end
 
@@ -232,6 +254,7 @@ local function undo()
   if u.got ~= nil then OP.got[u.got.g] = OP.got[u.got.g] - u.got.n end
   if u.got ~= nil and u.got.n > 0 then OP.harvested = OP.harvested - 1 end
   if u.built then OP.built = false end
+  if u.home then HOME[OP.c] = nil end
   OP.sold = OP.sold - u.sold
   say(company(OP.c).name .. ": took back: " .. u.what)
   refreshPanels()
@@ -389,8 +412,8 @@ function refreshOperate()
   for _, k in ipairs({ "road", "village", "town", "city" }) do
     local short = missing(DATA.recipes[k])
     local early = (k == "town" and ph < 2) or (k == "city" and ph < 5)
-    btn("op_build_" .. k, k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not OP.built and not BUSY)
-    txt("op_need_" .. k, OP.built and "built this turn" or early and ("from phase " .. (k == "town" and 2 or 5)) or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
+    btn("op_build_" .. k, k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not OP.built and not (k == "road" and needsHome(OP.c)) and not BUSY)
+    txt("op_need_" .. k, OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and ("from phase " .. (k == "town" and 2 or 5)) or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
   end
   for _, k in ipairs({ "village", "town", "city" }) do
     btn("op_slot_" .. k, "Slot in " .. k .. " $" .. DATA.slotFee[k], cash >= DATA.slotFee[k] and not over and not OP.built and not BUSY)
@@ -406,6 +429,7 @@ function refreshOperate()
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
   end
   btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)
+  if mustBuildHome(OP.c) and not OP.paid then txt("op_turn", company(OP.c).name .. " must build its home: a village ($" .. villageCost(OP.c) .. " from here) or an open slot.") end
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
     or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: as it is, it will go BANKRUPT." or "")))
   btn("op_pay", OP.sold > 0 and ("Pay $" .. OP.sold) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
@@ -425,6 +449,10 @@ function opClick(player, value, id)
   if kind == "undo" then undo() return end
   if kind == "pay" then
     if OP.paid then return end
+    if mustBuildHome(OP.c) then
+      say(c.name .. " must build its home first: a village on the edge, or a marker in an open slot.", { 1, 0.7, 0.6 })
+      return
+    end
     if IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0 and not OP.warned then
       OP.warned = true
       say(c.name .. " has neither built nor harvested, and will go bankrupt at the end of its turn. Press Pay nothing again if you mean it.", { 1, 0.7, 0.6 })
@@ -440,6 +468,11 @@ function opClick(player, value, id)
   local over = tradingOver()
   if over and (kind == "buy" or kind == "build" or kind == "slot") then return end
   if OP.built and (kind == "build" or kind == "slot") then return end
+  if kind == "build" and arg == "road" and needsHome(OP.c) then return end
+  if kind == "harv" and (OP.free or 0) == 0 and not OP.paid and mustBuildHome(OP.c) then
+    say(c.name .. " must build its home first: a village on the edge, or a marker in an open slot.", { 1, 0.7, 0.6 })
+    return
+  end
   if OP.paid and (kind == "harv" or kind == "div") then return end
   if kind == "sell" and over then -- after the dividend, only what it may not keep, and for nothing
     if OP.paid and goodsTotal(OP.c) > storageNow() and goodsOf(OP.c, gi) > 0 then
@@ -476,10 +509,10 @@ function opClick(player, value, id)
     for i, good in ipairs(DATA.goods) do
       for _ = 1, recipe[good.id] or 0 do moves[#moves + 1] = { g = i, from = OP.c, to = "supply" } end
     end
-    act("pays for a " .. arg .. " (place the piece)", moves, 0, nil, nil, true)
+    act("pays for a " .. arg .. " (place the piece)", moves, 0, nil, nil, arg)
   elseif kind == "slot" then
     local fee = DATA.slotFee[arg]
-    if cash >= fee then act("buys a slot in a " .. arg .. " for $" .. fee .. " (place the marker)", {}, -fee, nil, nil, true) end
+    if cash >= fee then act("buys a slot in a " .. arg .. " for $" .. fee .. " (place the marker)", {}, -fee, nil, nil, "slot") end
   end
   refreshPanels()
 end

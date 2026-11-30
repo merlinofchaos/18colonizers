@@ -392,7 +392,7 @@ function failCompany(ci)
   local key = stackOf(c.token)
   removeFromStack(c.token)
   if key ~= nil then tidy(key) end
-  RANK[c.token], PAR[ci], FLOATED[ci] = nil, nil, nil
+  RANK[c.token], PAR[ci], FLOATED[ci], HOME[ci] = nil, nil, nil, nil
   for _, o in ipairs(getObjects()) do
     if o.type == "Card" and (isHarvester(o) or o.hasTag("private")) and onCharter(c, o.getPosition()) then destroyObject(o) end
     if o.type == "Deck" and isHarvester(o) and onCharter(c, o.getPosition()) then destroyObject(o) end
@@ -480,7 +480,9 @@ function useEffect(k)
   local p, c = DATA.privates[i], company(OP.c)
   if p.name ~= "Importer" then -- the others are the turn's build
     if OP.built or tradingOver() then return end
+    if p.name == "Roads" and needsHome(OP.c) then return end
     OP.built = true
+    if p.name == "Builder" then HOME[OP.c] = true end
     OP.undo = {}
   end
   closePrivate(i)
