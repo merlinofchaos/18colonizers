@@ -300,6 +300,7 @@ function handlePrivate(o, from)
   if ph < 2 then no(o, from, "Companies may buy privates from phase 2.") return end
   if not FLOATED[to.c] then no(o, from, c.name .. " hasn't floated.") return end
   local cash, options, seen = counterValue(c.counter), {}, {}
+  if mustBuildHome(to.c) then cash = cash - villageCost(to.c) end -- what its home costs isn't for sale
   local function offer(n)
     n = math.floor(n)
     if n <= cash and n >= p.face / 2 and n <= 2 * p.face and not seen[n] and #options < 7 then
@@ -309,7 +310,7 @@ function handlePrivate(o, from)
   end
   for _, k in ipairs({ 2, 1.75, 1.5, 1.25, 1, 0.5 }) do offer(k * p.face) end
   offer(cash)
-  if #options == 0 then no(o, from, c.name .. " has $" .. cash .. ", and " .. p.name .. " costs at least $" .. math.ceil(p.face / 2) .. ".") return end
+  if #options == 0 then no(o, from, c.name .. " has $" .. cash .. " to spare, and " .. p.name .. " costs at least $" .. math.ceil(p.face / 2) .. ".") return end
   table.sort(options, function(a, b) return a.price > b.price end)
   askCard({ kind = "private", o = o.getGUID(), from = from, ci = to.c, i = i, s = from.s }, c.name .. " buys " .. p.name,
     "From " .. playerName(DATA.seats[from.s].color) .. ", for half to twice its face value of $" .. p.face .. ". " .. c.name .. " has $" .. cash .. ".", options)

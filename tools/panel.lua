@@ -208,14 +208,23 @@ HOME = {}
 HOME_RULE = true
 function needsHome(i) return HOME_RULE and not HOME[i] end
 
-function villageCost(i)
+-- what a village would still cost the company; with `x`, after x.n more of good x.g (and the market that many fewer)
+function villageCost(i, x)
   local n = 0
   for gi, g in ipairs(DATA.goods) do
-    local short = math.max(0, (DATA.recipes.village[g.id] or 0) - goodsOf(i, gi))
-    local there = math.min(short, STOCK[gi])
+    local more = x ~= nil and x.g == gi and x.n or 0
+    local short = math.max(0, (DATA.recipes.village[g.id] or 0) - goodsOf(i, gi) - more)
+    local there = math.min(short, math.max(0, STOCK[gi] - (x ~= nil and x.g == gi and x.fromStock and more or 0)))
     n = n + there * DATA.pay[stepOf(g)] + (short - there) * DATA.import
   end
   return n
+end
+
+-- A company that can still pay for its home may do nothing that would leave it unable to. True if this is such a thing:
+-- the treasury changing by `cash`, and the goods by x.
+function strandsHome(i, cash, x)
+  if not mustBuildHome(i) then return false end
+  return counterValue(company(i).counter) + cash < villageCost(i, x)
 end
 
 function mustBuildHome(i) return needsHome(i) and counterValue(company(i).counter) >= villageCost(i) end
@@ -402,9 +411,9 @@ function refreshOperate()
     txt("op_g" .. gi, g.name)
     txt("op_s" .. gi, stock)
     txt("op_h" .. gi, have .. (OP.got[gi] > 0 and ("  (+" .. OP.got[gi] .. ")") or ""))
-    btn("op_buy_" .. gi, (stock > 0 and "Buy $" or "Import $") .. price, cash >= price and not over and not BUSY)
+    btn("op_buy_" .. gi, (stock > 0 and "Buy $" or "Import $") .. price, cash >= price and not over and not BUSY and not strandsHome(OP.c, -price, { g = gi, n = 1, fromStock = stock > 0 }))
     if OP.paid and excess > 0 then btn("op_sell_" .. gi, "Give up 1", have > 0 and not BUSY)
-    else btn("op_sell_" .. gi, "Sell $" .. g.steps[i].price, have > 0 and not over and not BUSY) end
+    else btn("op_sell_" .. gi, "Sell $" .. g.steps[i].price, have > 0 and not over and not BUSY and not strandsHome(OP.c, g.steps[i].price, { g = gi, n = -1, fromStock = true })) end
     btn("op_harv_" .. gi, (OP.free or 0) > 0 and "Take 1" or "Harvest +1", not OP.paid and not BUSY)
     btn("op_div_" .. gi, "Dividend $" .. g.steps[i].price, have > 0 and OP.got[gi] > 0 and not OP.paid and not BUSY)
   end
@@ -428,7 +437,7 @@ function refreshOperate()
     local b = DATA.cells[marketMove(from, marketSteps(OP.sold, cell.value))]
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
   end
-  btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)
+  btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not needsHome(OP.c) and not BUSY)
   if mustBuildHome(OP.c) and not OP.paid then txt("op_turn", company(OP.c).name .. " must build its home: a village ($" .. villageCost(OP.c) .. " from here) or an open slot.") end
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
     or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: as it is, it will go BANKRUPT." or "")))
@@ -462,7 +471,7 @@ function opClick(player, value, id)
     return
   end
   if kind == "transfer" then
-    openTransfer()
+    if not needsHome(OP.c) then openTransfer() end
     return
   end
   local over = tradingOver()
@@ -484,12 +493,16 @@ function opClick(player, value, id)
   if kind == "buy" then
     local fromStock = STOCK[gi] > 0
     local price = fromStock and DATA.pay[stepOf(g)] or DATA.import
-    if cash >= price then
+    if strandsHome(OP.c, -price, { g = gi, n = 1, fromStock = fromStock }) then
+      say(c.name .. " couldn't pay for its home after that.", { 1, 0.7, 0.6 })
+    elseif cash >= price then
       act((fromStock and "buys 1 " or "imports 1 ") .. g.name:lower() .. " for $" .. price, { { g = gi, from = fromStock and "stock" or "supply", to = OP.c } }, -price)
     end
   elseif kind == "sell" then
     local price = g.steps[stepOf(g)].price
-    if goodsOf(OP.c, gi) > 0 then act("sells 1 " .. g.name:lower() .. " for $" .. price, { { g = gi, from = OP.c, to = "stock" } }, price) end
+    if strandsHome(OP.c, price, { g = gi, n = -1, fromStock = true }) then
+      say(c.name .. " couldn't pay for its home after that.", { 1, 0.7, 0.6 })
+    elseif goodsOf(OP.c, gi) > 0 then act("sells 1 " .. g.name:lower() .. " for $" .. price, { { g = gi, from = OP.c, to = "stock" } }, price) end
   elseif kind == "eff" then
     useEffect(gi)
   elseif kind == "harv" and (OP.free or 0) > 0 then
@@ -530,11 +543,11 @@ local function closeTransfer()
   UI.setAttribute("tr", "active", "false")
 end
 
--- the companies a deal can be made with: floated, and not the one operating
+-- the companies a deal can be made with: floated, not the one operating, and with a home (or nobody is there yet)
 function dealPartners()
   local list = {}
   for i, c in ipairs(DATA.companies) do
-    if i ~= TR.a and floated(c) and cellOf(c) ~= nil then list[#list + 1] = i end
+    if i ~= TR.a and floated(c) and cellOf(c) ~= nil and not needsHome(i) then list[#list + 1] = i end
   end
   return list
 end
@@ -563,7 +576,7 @@ end
 
 -- nil if the deal may be made, otherwise why not
 function dealProblem()
-  if TR.b == nil then return #dealPartners() > 0 and "Choose a company." or "No other company has floated." end
+  if TR.b == nil then return #dealPartners() > 0 and "Choose a company." or "No other company has floated and built its home." end
   local gives, takes = false, false
   for i, n in ipairs(TR.n) do
     local x, y = bounds("g", i)

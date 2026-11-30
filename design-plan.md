@@ -515,3 +515,4 @@ Drift, introduced without the designer deciding. Answered on 2026-11-30 except a
 - **Stock:** nothing is sold in the first stock round.
 - **Stock:** a turn is sell, then buy. Not 1830's sell-buy-sell.
 - **Home:** required as a new company's first build, before it may harvest or pay. **Dividend sales** to other companies at any price: built. OPEN: whether a company without a home may be dealt with, and whether the price of a good sold for the dividend is capped. Stripping a new company before its first turn returns its president all of their money at once (`model/strip.py`, 60% of both companies: 480 in, 480 back, and two spaces on the other company), and it survives if the goods it was sold make a village.
+- **Home:** a company without a marker on the board can't be dealt with and makes no deals, and may not spend what its home needs. The price of a good sold for the dividend isn't capped.
