@@ -34,11 +34,15 @@ end
 function holderName(key)
   if key == "bank" then return "the bank" end
   for _, c in ipairs(DATA.companies) do if c.counter == key then return c.name end end
-  return key:sub(4)
+  return playerName(key:sub(4))
 end
 
 MONEY_SHOWN = {}
-function showMoney(key)
+function plateLabel(s)
+  return shortName(s.color) .. "\n$" .. counterValue(s.counter)
+end
+
+function showMoney(key, renamed)
   for i, c in ipairs(DATA.companies) do
     if c.counter == key and MONEY_SHOWN[key] ~= nil and MONEY_SHOWN[key] ~= counterValue(key) then
       MONEY_SHOWN[key] = counterValue(key)
@@ -47,10 +51,10 @@ function showMoney(key)
     end
   end
   for _, s in ipairs(DATA.seats) do
-    if s.counter == key and MONEY_SHOWN[key] ~= nil and MONEY_SHOWN[key] ~= counterValue(key) then
+    if s.counter == key and MONEY_SHOWN[key] ~= nil and (renamed or MONEY_SHOWN[key] ~= counterValue(key)) then
       MONEY_SHOWN[key] = counterValue(key)
       local o = getObjectFromGUID(s.plate)
-      if o ~= nil then o.editButton({ index = 0, label = "$" .. counterValue(key) }) end
+      if o ~= nil then o.editButton({ index = 0, label = plateLabel(s), tooltip = playerName(s.color) .. ": click to transfer money" }) end
     end
   end
 end
@@ -63,9 +67,9 @@ function buildMoneyButtons()
     local sc = o.getScale()
     MONEY_SHOWN[s.counter] = counterValue(s.counter)
     o.createButton({
-      click_function = "payFromSeat" .. i, function_owner = Global, label = "$" .. counterValue(s.counter), tooltip = s.color .. ": click to transfer money",
+      click_function = "payFromSeat" .. i, function_owner = Global, label = plateLabel(s), tooltip = playerName(s.color) .. ": click to transfer money",
       position = { 0, 0.6, 0 }, rotation = { 0, 180, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
-      width = 1200, height = 450, font_size = 380, color = { 0.1, 0.11, 0.13 }, font_color = { 0.85, 0.95, 0.85 },
+      width = 1250, height = 480, font_size = 210, color = { 0.1, 0.11, 0.13 }, font_color = { 0.85, 0.95, 0.85 },
     })
   end
 end
@@ -103,7 +107,7 @@ function refreshMoney()
   txt("mp_title", "Transfer from " .. holderName(XFER.from) .. " ($" .. counterValue(XFER.from) .. ")")
   txt("mp_amount", "$" .. XFER.amount)
   for k, key in ipairs(moneyParties()) do
-    btn("mp_to_" .. k, key == "bank" and "Bank" or key:sub(4), key ~= XFER.from and XFER.amount > 0 and XFER.amount <= counterValue(XFER.from))
+    btn("mp_to_" .. k, key == "bank" and "Bank" or key:sub(1, 3) == "pl:" and shortName(key:sub(4)) or key:sub(4), key ~= XFER.from and XFER.amount > 0 and XFER.amount <= counterValue(XFER.from))
   end
 end
 
@@ -334,13 +338,13 @@ function swapPresident(ci, p, q)
   if #pres < 1 or #two < 2 then
     for _, o in ipairs(pres) do putCert(o, certHome(p, ci, true)) end
     for _, o in ipairs(two) do putCert(o, certHome(q, ci)) end
-    broadcastToAll(c.name .. "'s president should become " .. DATA.seats[q].color .. ", but the certificates couldn't be found. Please swap them by hand.", { 1, 0.6, 0.5 })
+    broadcastToAll(c.name .. "'s president should become " .. seatName(q) .. ", but the certificates couldn't be found. Please swap them by hand.", { 1, 0.6, 0.5 })
     return false
   end
   for _, o in ipairs(two) do putCert(o, certHome(p, ci)) end
   putCert(pres[1], certHome(q, ci, true))
   teleportCharter(ci, charterSlot(q))
-  broadcastToAll(DATA.seats[q].color .. " becomes president of " .. c.name .. ".", { 1, 0.95, 0.7 })
+  broadcastToAll(seatName(q) .. " becomes president of " .. c.name .. ".", { 1, 0.95, 0.7 })
   return true
 end
 
@@ -373,7 +377,7 @@ function askFreePar(o, ci, s)
   for _, b in ipairs(DATA.parBoxes) do options[#options + 1] = { label = "$" .. b.value, par = b } end
   local p = o.getPosition()
   o.setPosition({ DATA.seats[s].x, p.y + 1, DATA.seats[s].z })
-  ask({ kind = "freepar", o = o.getGUID(), from = { kind = "ipo", c = ci }, ci = ci, s = s }, DATA.seats[s].color .. " is president of " .. company(ci).name,
+  ask({ kind = "freepar", o = o.getGUID(), from = { kind = "ipo", c = ci }, ci = ci, s = s }, seatName(s) .. " is president of " .. company(ci).name,
     "Choose its par price. The certificate came with a private, so it costs nothing.", options)
 end
 
@@ -407,8 +411,8 @@ function handleCert(o, from)
     if info.pres and from.kind == "ipo" and PAR[ci] == nil then
       local options = {}
       for _, b in ipairs(DATA.parBoxes) do options[#options + 1] = { label = "$" .. b.value, par = b, ok = cash >= 2 * b.value } end
-      ask({ kind = "par", o = o.getGUID(), from = from, ci = ci, s = to.s }, seat.color .. " starts " .. c.name,
-        "Choose its par price. The president's certificate is 20% and costs twice par. " .. seat.color .. " has $" .. cash .. ".", options)
+      ask({ kind = "par", o = o.getGUID(), from = from, ci = ci, s = to.s }, playerName(seat.color) .. " starts " .. c.name,
+        "Choose its par price. The president's certificate is 20% and costs twice par. " .. playerName(seat.color) .. " has $" .. cash .. ".", options)
       return
     end
     local price = from.kind == "ipo" and PAR[ci] or marketPrice(ci)
@@ -419,8 +423,8 @@ function handleCert(o, from)
     if held > 6 then warn[#warn + 1] = "That is " .. held * 10 .. "% of the company; the usual limit is 60%." end
     local limit, n = DATA.certLimit[tostring(PLAYERS)], certCount(to.s)
     if limit ~= nil and n > limit then warn[#warn + 1] = "That is " .. n .. " certificates; the limit is " .. limit .. "." end
-    if cash < cost then warn[#warn + 1] = seat.color .. " has only $" .. cash .. "." end
-    ask({ kind = "buy", o = o.getGUID(), from = from, ci = ci, s = to.s, cost = cost }, seat.color .. " buys " .. info.shares * 10 .. "% of " .. c.name,
+    if cash < cost then warn[#warn + 1] = playerName(seat.color) .. " has only $" .. cash .. "." end
+    ask({ kind = "buy", o = o.getGUID(), from = from, ci = ci, s = to.s, cost = cost }, playerName(seat.color) .. " buys " .. info.shares * 10 .. "% of " .. c.name,
       "From the " .. (from.kind == "ipo" and "IPO at par" or "bank pool at the market price") .. ", for $" .. cost .. ". " .. table.concat(warn, " "),
       { { label = "Buy, $" .. cost, ok = cash >= cost } })
     return
@@ -434,14 +438,14 @@ function handleCert(o, from)
       if info.cards > 1 then refuse(o, from, "Sell the president's certificate by itself.") return end
       local q = successor(ci, from.s, 1)
       if q == nil then refuse(o, from, "Nobody else has 20% of " .. c.name .. " to become president.") return end
-      ask({ kind = "dump", o = o.getGUID(), from = from, ci = ci, s = from.s, q = q }, seat.color .. " gives up " .. c.name,
-        DATA.seats[q].color .. " becomes president, and " .. seat.color .. " sells at $" .. price .. " a share. The price falls one space for each.",
+      ask({ kind = "dump", o = o.getGUID(), from = from, ci = ci, s = from.s, q = q }, playerName(seat.color) .. " gives up " .. c.name,
+        seatName(q) .. " becomes president, and " .. playerName(seat.color) .. " sells at $" .. price .. " a share. The price falls one space for each.",
         { { label = "Sell 1, $" .. price, n = 1, ok = already + 1 <= 5 }, { label = "Sell 2, $" .. 2 * price, n = 2, ok = already + 2 <= 5 } })
       return
     end
     if already + info.shares > 5 then refuse(o, from, "The bank pool may hold at most 50% of a company; it has " .. already * 10 .. "%.") return end
     local after = fallTo(ci, info.shares)
-    ask({ kind = "sell", o = o.getGUID(), from = from, ci = ci, s = from.s, n = info.shares }, seat.color .. " sells " .. info.shares * 10 .. "% of " .. c.name,
+    ask({ kind = "sell", o = o.getGUID(), from = from, ci = ci, s = from.s, n = info.shares }, playerName(seat.color) .. " sells " .. info.shares * 10 .. "% of " .. c.name,
       "For $" .. price * info.shares .. ". The share price falls from $" .. price .. " to $" .. DATA.cells[after].value .. ".",
       { { label = "Sell, $" .. price * info.shares } })
     return
@@ -539,18 +543,18 @@ function sdClick(player, value, id)
         end
       end
     end
-    say(seat.color .. " starts " .. c.name .. " at $" .. PAR[ci] .. (cost > 0 and (" and pays $" .. cost) or "") .. ".")
+    say(playerName(seat.color) .. " starts " .. c.name .. " at $" .. PAR[ci] .. (cost > 0 and (" and pays $" .. cost) or "") .. ".")
   elseif p.kind == "buy" then
     if cash < p.cost then return end
     transfer(seat.counter, "bank", p.cost)
     putCert(o, certHome(p.s, ci))
-    say(seat.color .. " buys " .. c.name .. " for $" .. p.cost .. ".")
+    say(playerName(seat.color) .. " buys " .. c.name .. " for $" .. p.cost .. ".")
   elseif p.kind == "sell" then
     local money = marketPrice(ci) * p.n
     transfer("bank", seat.counter, money)
     putCert(o, c.pool)
     drop(ci, p.n)
-    say(seat.color .. " sells " .. p.n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
+    say(playerName(seat.color) .. " sells " .. p.n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
   elseif p.kind == "dump" then
     local money = marketPrice(ci) * op.n
     putCert(o, certHome(p.s, ci, true)) -- back where it was, then exchanged for two shares
@@ -561,7 +565,7 @@ function sdClick(player, value, id)
           for _, k in ipairs(takeCerts(ci, inSeat(seat), op.n, false)) do putCert(k, c.pool) end
           transfer("bank", seat.counter, money)
           drop(ci, op.n)
-          say(seat.color .. " sells " .. op.n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
+          say(playerName(seat.color) .. " sells " .. op.n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
           settle(ci)
         end)
       end
@@ -606,7 +610,7 @@ function passPriority()
   local s = afterSeat(LAST_SEAT)
   LAST_SEAT = nil
   givePriority(s)
-  broadcastToAll(DATA.seats[s].color .. " has priority.", { 1, 0.95, 0.7 })
+  broadcastToAll(seatName(s) .. " has priority.", { 1, 0.95, 0.7 })
 end
 
 -- a card leaves a deck before it is picked up, so its place is the deck's

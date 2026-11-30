@@ -280,7 +280,7 @@ local function payDividend()
   local d, parts = dividendSplit(c, total), {}
   for _, s in ipairs(d.seats) do
     addMoney(s.counter, s.pay)
-    parts[#parts + 1] = s.color .. " $" .. s.pay .. " (" .. s.shares .. ")"
+    parts[#parts + 1] = playerName(s.color) .. " $" .. s.pay .. " (" .. s.shares .. ")"
   end
   addMoney(c.counter, d.company)
   if d.company > 0 then parts[#parts + 1] = "company $" .. d.company end
@@ -335,7 +335,7 @@ function refreshOperate()
   txt("op_order", #names > 0 and ("Order: " .. table.concat(names, ",  ")) or "Order: no floated companies on the market")
   att("op_order", "color", (nextI == nil or nextI == OP.c or OP.paid) and "#c8d4e4" or "#ffb37a")
   txt("op_turn", (nextI ~= nil and nextI ~= OP.c and not OP.paid) and ("It is " .. company(nextI).name .. "'s turn.")
-    or ((presidentOf(c) or "No one") .. " is president.   Harvesters: " .. (#hs > 0 and table.concat(hs, ", ") or "none") .. ", limit " .. DATA.phaseLimits[phaseNow()] .. "."))
+    or ((presidentOf(c) ~= nil and playerName(presidentOf(c)) or "No one") .. " is president.   Harvesters: " .. (#hs > 0 and table.concat(hs, ", ") or "none") .. ", limit " .. DATA.phaseLimits[phaseNow()] .. "."))
   btn("op_next", nextI ~= nil and ("Next: " .. company(nextI).id) or "Next: none", nextI ~= nil and nextI ~= OP.c and not BUSY)
   for gi, g in ipairs(DATA.goods) do
     local i = stepOf(g)
@@ -361,7 +361,7 @@ function refreshOperate()
   end
   local d = dividendSplit(c, OP.sold)
   local lines = {}
-  for _, s in ipairs(d.seats) do lines[#lines + 1] = s.color .. " " .. s.shares .. " sh $" .. s.pay end
+  for _, s in ipairs(d.seats) do lines[#lines + 1] = shortName(s.color) .. " " .. s.shares .. " sh $" .. s.pay end
   if d.company > 0 then lines[#lines + 1] = "company $" .. d.company end
   local move = "no share price token on the market"
   if cell ~= nil then
@@ -537,8 +537,8 @@ function refreshTransfer()
   local ca, cb = b ~= nil and needs("a") or nil, b ~= nil and needs("b") or nil
   local wait = {}
   if problem == nil then
-    if ca ~= nil and not TR.ok.a then wait[#wait + 1] = ca end
-    if cb ~= nil and cb ~= ca and not TR.ok.b then wait[#wait + 1] = cb end
+    if ca ~= nil and not TR.ok.a then wait[#wait + 1] = playerName(ca) end
+    if cb ~= nil and cb ~= ca and not TR.ok.b then wait[#wait + 1] = playerName(cb) end
   end
   local s = b ~= nil and dealSummary() or ""
   txt("tr_sum", s .. (s ~= "" and "\n" or "") .. (problem or (#wait > 0 and ("Waiting for " .. table.concat(wait, " and ") .. " to confirm.") or "Ready.")))

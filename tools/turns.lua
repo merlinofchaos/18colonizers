@@ -19,6 +19,39 @@ function afterSeat(s)
   return ACTIVE[1]
 end
 
+-- ---------------------------------------------------------------- what players are called
+-- Colour -> the name of whoever sits there. Kept when they leave, so a game in progress still reads properly.
+-- Everything shown to people uses these; everything that compares uses colours.
+NAMES = {}
+
+function refreshNames()
+  pcall(function()
+    for _, p in ipairs(Player.getPlayers()) do
+      if seatOfPlayer(p.color) ~= nil and p.steam_name ~= nil and p.steam_name ~= "" then NAMES[p.color] = p.steam_name end
+    end
+  end)
+  for _, s in ipairs(DATA.seats) do showMoney(s.counter, true) end
+end
+
+-- two people with the same name are told apart by colour, and so is a seat nobody has sat in
+function playerName(color)
+  local n = NAMES[color]
+  if n == nil then return color end
+  for c, other in pairs(NAMES) do if c ~= color and other == n then return color end end
+  return n
+end
+
+-- for tight places
+function shortName(color)
+  local n = playerName(color)
+  if #n <= 12 then return n end
+  local cut = 11
+  while cut > 1 and (n:byte(cut + 1) or 0) >= 128 and (n:byte(cut + 1) or 0) < 192 do cut = cut - 1 end -- not inside a character
+  return n:sub(1, cut) .. "."
+end
+
+function seatName(s) return playerName(DATA.seats[s].color) end
+
 -- the seats with somebody in them
 function seatedSeats()
   local list = {}
@@ -123,7 +156,7 @@ function showTurn()
     return
   end
   att("tb", "active", "true")
-  local color, r = DATA.seats[TURN].color, roundIndex()
+  local color, r = seatName(TURN), roundIndex()
   local s
   if AUC ~= nil then
     s = "Auction: " .. color .. "'s turn"
@@ -166,7 +199,7 @@ end
 
 function acted(s)
   if s ~= TURN and TURN ~= nil then
-    broadcastToAll("Out of turn: it is " .. DATA.seats[TURN].color .. "'s turn.", { 1, 0.8, 0.5 })
+    broadcastToAll("Out of turn: it is " .. seatName(TURN) .. "'s turn.", { 1, 0.8, 0.5 })
   end
   PASSES = 0
   if s == TURN then ACTED = true end
@@ -180,7 +213,7 @@ function endTurn()
     syncTurns()
     return
   end
-  local color = DATA.seats[TURN].color
+  local color = seatName(TURN)
   if AUC ~= nil then
     auctionPass()
     syncTurns()
@@ -253,5 +286,11 @@ function activeColors()
   return list
 end
 
-function onPlayerChangeColor() rosterChanged() end
+function onPlayerChangeColor()
+  Wait.time(function()
+    refreshNames()
+    showTurn()
+  end, 1)
+  rosterChanged()
+end
 function onPlayerDisconnect() rosterChanged() end

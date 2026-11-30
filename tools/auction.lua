@@ -101,7 +101,7 @@ local function sellPrivate(i, s, n)
   local pr, seat = DATA.privates[i], DATA.seats[s]
   AUC.sold[i], AUC.bids[i] = true, {}
   transfer(seat.counter, "bank", n)
-  broadcastToAll(seat.color .. " gets " .. pr.name .. " for $" .. n .. ".", { 1, 0.95, 0.7 })
+  broadcastToAll(playerName(seat.color) .. " gets " .. pr.name .. " for $" .. n .. ".", { 1, 0.95, 0.7 })
   local o = privateCard(i)
   if o ~= nil then
     local at = privateHome(s, o)
@@ -179,7 +179,7 @@ function auctionBid(i)
   for _, b in ipairs(AUC.bids[i]) do if b.s == s then mine = b end end
   if mine ~= nil then mine.n = n else table.insert(AUC.bids[i], { s = s, n = n }) end
   AUC.pick[i], AUC.passes = 0, 0
-  say(DATA.seats[s].color .. " bids $" .. n .. " for " .. DATA.privates[i].name .. ".")
+  say(seatName(s) .. " bids $" .. n .. " for " .. DATA.privates[i].name .. ".")
   setTurn(AUC.war ~= nil and lowestBidder(i) or afterSeat(s))
   refreshAuction()
 end
@@ -187,7 +187,7 @@ end
 function auctionPass()
   local s = TURN
   if PEND ~= nil then return end
-  say(DATA.seats[s].color .. " passes.")
+  say(seatName(s) .. " passes.")
   if AUC.war ~= nil then
     local keep = {}
     for _, b in ipairs(AUC.bids[AUC.war]) do if b.s ~= s then keep[#keep + 1] = b end end
@@ -223,13 +223,13 @@ end
 -- ---------------------------------------------------------------- the panel
 function refreshAuction()
   if AUC == nil then return end
-  local color = DATA.seats[TURN].color
+  local color = seatName(TURN)
   txt("au_title", AUC.war ~= nil and (color .. ": raise your bid for " .. DATA.privates[AUC.war].name .. ", or pass")
     or (color .. ": buy the cheapest, bid on a later one, or pass"))
   local i0 = cheapest()
   for i, p in ipairs(DATA.privates) do
     local bids = {}
-    for _, b in ipairs(AUC.bids[i]) do bids[#bids + 1] = DATA.seats[b.s].color .. " $" .. b.n end
+    for _, b in ipairs(AUC.bids[i]) do bids[#bids + 1] = shortName(DATA.seats[b.s].color) .. " $" .. b.n end
     txt("au_name_" .. i, p.name .. "  $" .. AUC.price[i] .. "  pays $" .. p.pays)
     txt("au_bids_" .. i, AUC.sold[i] and "sold" or #bids > 0 and table.concat(bids, ", ") or "")
     local buyable = i == i0 and AUC.war == nil
@@ -243,7 +243,7 @@ function refreshAuction()
   end
   btn("au_pass", "Pass", PEND == nil)
   local cash = {}
-  for _, s in ipairs(ACTIVE) do cash[#cash + 1] = DATA.seats[s].color .. " $" .. spendable(s, 0) end
+  for _, s in ipairs(ACTIVE) do cash[#cash + 1] = shortName(DATA.seats[s].color) .. " $" .. spendable(s, 0) end
   txt("au_cash", "Free to spend: " .. table.concat(cash, ", "))
 end
 

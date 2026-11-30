@@ -468,7 +468,7 @@ end
 function onSave()
   return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
-    active = ACTIVE, turn = TURN, acted = ACTED, passes = PASSES, now = NOW, auction = AUC })
+    active = ACTIVE, turn = TURN, acted = ACTED, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
 end
 
 function onLoad(saved)
@@ -480,10 +480,10 @@ function onLoad(saved)
     if st ~= nil and st.stock ~= nil then STOCK = st.stock end
     if st ~= nil and st.money ~= nil then
       MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
-      AUC = st.auction
+      AUC, NAMES = st.auction, st.names or {}
       if AUC ~= nil then Wait.time(function() UI.setAttribute("au", "active", "true"); refreshAuction() end, 1.7) end
       ACTIVE, TURN, ACTED, PASSES, NOW = st.active or firstSeats(PLAYERS), st.turn, st.acted == true, st.passes or 0, st.now
-      Wait.time(function() decideTurns(); syncTurns(); showTurn() end, 1.6)
+      Wait.time(function() refreshNames(); decideTurns(); syncTurns(); showTurn() end, 1.6)
       for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end
       for k, v in pairs(st.floated or {}) do FLOATED[tonumber(k)] = v end
     end
@@ -606,7 +606,9 @@ function newGame(seats)
     buildMoneyButtons()
     local first = seats[math.random(n)]
     givePriority(first)
-    broadcastToAll(DATA.seats[first].color .. " has priority.", { 1, 0.95, 0.7 })
+    broadcastToAll(seatName(first) .. " has priority.", { 1, 0.95, 0.7 })
+    NAMES = {}
+    refreshNames()
     decideTurns()
     if isHotseat() then broadcastToAll("Hotseat: use the turn bar at the top. Either seat may click anything.", { 1, 1, 1 }) end
     if SKIP_AUCTION then setTurn(first) else beginAuction(first) end

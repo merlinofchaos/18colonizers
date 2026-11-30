@@ -22,8 +22,8 @@ broadcastToAll = printToAll
 local seated = {}
 getSeatedPlayers = function() return seated end
 Turns = { enable = false }
-local steam = {}
-Player = { getPlayers = function() local r = {}; for _, c in ipairs(seated) do r[#r + 1] = { color = c, steam_id = steam[c] or c } end return r end }
+local steam, names = {}, {}
+Player = { getPlayers = function() local r = {}; for _, c in ipairs(seated) do r[#r + 1] = { color = c, steam_id = steam[c] or c, steam_name = names[c] } end return r end }
 local function heard(s) for _, m in ipairs(said) do if m:find(s, 1, true) then return true end end return false end
 
 local objs, uid = {}, 0
@@ -140,7 +140,7 @@ openMoney("pl:Red"); mp("mp_step_p100"); mp("mp_step_p10"); eq(XFER.amount, 110,
 openMoney("pl:Blue"); for _ = 1, 12 do mp("mp_step_p100") end; eq(XFER.amount, 710, "can't give more than it has"); mp("mp_to_3"); eq(cash(2), 710, "can't pay itself"); mp("mp_clear"); mp("mp_to_2"); eq(cash(2), 710, "nothing is not a transfer"); mp("mp_cancel")
 openMoney("pl:Blue"); mp("mp_step_p100"); mp("mp_step_p10"); mp("mp_to_2"); eq(cash(1), 600, "paid back"); openMoney("bank"); mp("mp_step_p50"); mp("mp_to_7"); eq(co(1), 50, "bank pays a company"); eq(TWc.buttons[7].label, "$50", "shown on its charter")
 openMoney("co:TW"); mp("mp_step_p50"); mp("mp_to_1"); eq(co(1), 0, "and back to the bank"); eq(bankValue(), 9600, "bank")
-eq(getObjectFromGUID(DATA.seats[1].plate).buttons[1].label, "$600", "shown on Red's plate")
+eq(getObjectFromGUID(DATA.seats[1].plate).buttons[1].label, "Red\n$600", "shown on Red's plate")
 
 -- par: the charter and everything on it goes to the area, tokens to their places
 local riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "four markers on the charter")
@@ -437,6 +437,26 @@ do -- saved and loaded in the middle of it
   start(3, 1); go(2); go(3); local kept; local oldD, oldE = JSON.decode, JSON.encode; JSON.encode = function(x) kept = x; return "x" end; onSave(); local a = kept.auction
   JSON.decode = function() return { money = kept.money, par = {}, floated = {}, players = 3, stock = kept.stock, goods = {}, stacks = {}, rank = {}, nextRank = 1, active = kept.active, turn = kept.turn, passes = 0, auction = a } end
   AUC, TURN = nil, nil; ui["au.active"] = "false"; onLoad("x"); settleTable(); eq(bids(2), "1:45", "bids loaded"); eq(TURN, 3, "turn loaded"); eq(ui["au.active"], "true", "panel back"); JSON.decode, JSON.encode = oldD, oldE
+end
+-- names: people are called by their names everywhere, and colours are only for telling apart
+do
+  local function plate(s) return objs[DATA.seats[s].plate].buttons[1].label end
+  names = { Red = "Merlin", Blue = "Sam", Green = "Sam", Yellow = "Bartholomew the Great", White = "Watcher" }
+  seated = { "Red", "Blue", "Green", "Yellow", "White" }; newGameSeated(); settleTable(); givePriority(1); settleTable(); beginAuction(1); settleTable()
+  eq(playerName("Red"), "Merlin", "by name"); eq(playerName("Blue"), "Blue", "two Sams go by colour"); eq(playerName("Green"), "Green", "both of them"); eq(playerName("Purple"), "Purple", "an empty seat"); eq(shortName("Yellow"), "Bartholomew.", "shortened"); eq(NAMES.White, nil, "spectators don't count")
+  eq(plate(1), "Merlin\n$600", "on the plate"); eq(plate(5), "Purple\n$0", "empty seat's plate"); assert(bar():find("Merlin's turn"), bar()); assert(ui["au_title"]:find("^Merlin:"), ui["au_title"]); assert(ui["au_cash"]:find("Merlin $600", 1, true) and ui["au_cash"]:find("Bartholomew. $600", 1, true), ui["au_cash"])
+  said = {}; go(2); assert(heard("Merlin bids $45"), "bids"); eq(ui["au_bids_2"], "Merlin $45", "in the panel"); go(1); assert(heard("Merlin gets Importer") and heard("Blue gets Private 1"), "sales"); pass(); assert(heard("Green passes"), "passes")
+  au("au_skip"); givePriority(4); settleTable(); beginTurns(); drag(DATA.companies[1].ipo, seatPoint(4)); assert(ui["sd_title"]:find("^Bartholomew the Great starts"), ui["sd_title"]); choose(1); assert(heard("Bartholomew the Great starts Tidewater"), "par")
+  drag(DATA.companies[1].ipo, seatPoint(1)); assert(ui["sd_title"]:find("^Merlin buys"), ui["sd_title"]); said = {}; choose(1); assert(heard("Merlin buys"), "buy"); assert(heard("it is Bartholomew the Great's turn"), "out of turn")
+  openMoney("pl:Red"); assert(ui["mp_title"]:find("from Merlin"), ui["mp_title"]); eq(ui["mp_to_5.text"], "Bartholomew.", "on the buttons"); mp("mp_step_p10"); said = {}; mp("mp_to_5"); assert(heard("Merlin gives $10 to Bartholomew the Great"), "transfer")
+  openOperate(1); assert(ui["op_turn"]:find("Bartholomew the Great is president"), ui["op_turn"]); local d = dividendSplit(DATA.companies[1], 100); eq(d.seats[1].color, "Red", "money still goes by colour")
+  -- renamed, left, replaced
+  seated = { "Red", "Blue", "Green", "White" }; onPlayerDisconnect(); settleTable(); eq(playerName("Yellow"), "Bartholomew the Great", "kept after leaving")
+  names.Yellow = "Kim"; seated = { "Red", "Blue", "Green", "Yellow" }; onPlayerChangeColor(); settleTable(); eq(playerName("Yellow"), "Kim", "someone took over the seat"); assert(plate(4):find("^Kim"), plate(4)); assert(bar():find("Kim"), bar())
+  names.Blue = "Alex"; onPlayerChangeColor(); settleTable(); eq(playerName("Green"), "Sam", "now the only Sam"); assert(plate(3):find("^Sam"), "and the plate follows")
+  names.Red = "Zoé Müller-Ångström"; onPlayerChangeColor(); settleTable(); local short = shortName("Red"); assert(utf8.len(short), "a name isn't cut in the middle of a letter: " .. short)
+  local kept; local oE = JSON.encode; JSON.encode = function(x) kept = x; return "x" end; onSave(); JSON.encode = oE; eq(kept.names.Yellow, "Kim", "saved")
+  names = {}; newGame(firstSeats(3)); settleTable(); eq(playerName("Yellow"), "Yellow", "a new game forgets the old names")
 end
 SKIP_AUCTION = true
 seated = {}; newGame(firstSeats(4)); settleTable(); for _ = 1, 1 do setCounter("pl:Red", 600) end
