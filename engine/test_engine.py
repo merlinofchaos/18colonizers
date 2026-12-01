@@ -403,24 +403,10 @@ def t_harvesters():
     home = g.board.markers("TW")[0]
     do(g, PAY, {"do": "harvester"})
     eq((g.co["TW"].par, g.cash[0], g.board.sites[home], g.shares["TW"]), (None, 79, [0, []], [0] * 4), "it fails; the president keeps the cash")
-    g = started()
-    do(g, PAY, {"do": "harvester"}, END)
-    eq(g.co["TW"].par, 80, "buying a harvester is enough not to be idle")
     g = started((("TW", 80), ("CC", 70)))
-    g.co["CC"].harvesters = [[0, 0], [0, 0]]
-    g.co["TW"].harvesters = [[0, 0]]
-    do(g, PAY, {"do": "buy_harvester", "with": "CC", "phase": 1, "price": 1}, {"do": "accept"}, END)
-    eq(g.co["TW"].par, 80, "from another company too")
-    eq(g.turn["bought"], False, "which is nothing to the next company")
-    g = started()
-    g.co["TW"].harvesters = [[0, 0]]
-    do(g, {"do": "harvest"}, PAY, END)
-    eq(g.co["TW"].par, 80, "harvesting is enough")
-    # idle
-    g = started()
     g.co["TW"].harvesters = [[0, 0]]
     do(g, PAY, END)
-    eq(g.co["TW"].par, None, "neither built, harvested nor bought: bankrupt")
+    eq(g.co["TW"].par, 80, "doing nothing isn't punished")
 
 
 def t_storage():

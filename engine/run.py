@@ -34,9 +34,8 @@ def one(job):
     r["companies in OR 1"] = next((s["companies"] for s in e if s["kind"] == "or_end"), 0)
     r["floats"] = sum(s["kind"] == "float" for s in e)
     fails = Counter(s["why"] for s in e if s["kind"] == "failed")
-    for w in ("no harvester", "idle", "share price"):
+    for w in ("no harvester", "share price"):
         r["failed: " + w] = fails[w]
-    r["idle, having begun with no harvester"] = sum(s["kind"] == "failed" and s["why"] == "idle" and not s["had"] for s in e)
     r["forced purchases"] = sum(s["kind"] == "forced" for s in e)
     r["imports"] = sum(s["n"] for s in e if s["kind"] == "import")
     r["goods given up"] = sum(s["n"] for s in e if s["kind"] == "gave_up")

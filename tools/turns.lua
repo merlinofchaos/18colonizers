@@ -173,7 +173,7 @@ function showTurn()
     s = "Stock round: " .. color .. (ACTED and " has acted" or "'s turn") .. (PASSES > 0 and ("  (" .. PASSES .. " of " .. #ACTIVE .. " passed)") or "")
     btn("tb_end", ACTED and "End turn" or "Pass", true)
   else
-    s = "OR " .. ((r or 2) - 1) .. ": " .. (NOW ~= nil and (color .. " operates " .. company(NOW).name) or "no company to operate")
+    s = OVER and "The game is over" or "OR " .. ((r or 2) - 1) .. ": " .. (NOW ~= nil and (color .. " operates " .. company(NOW).name) or "no company to operate")
     btn("tb_end", NOW ~= nil and "End turn" or "End OR", true)
   end
   txt("tb_text", s)
@@ -215,7 +215,7 @@ function acted(s)
 end
 
 function endTurn()
-  if TURN == nil then return end
+  if TURN == nil or OVER then return end
   if PEND ~= nil then
     broadcastToAll("Answer the question on screen first.", { 1, 0.8, 0.5 })
     syncTurns()
@@ -263,11 +263,6 @@ function endTurn()
       syncTurns()
       return
     end
-  end
-  if NOW ~= nil and stackOf(company(NOW).token) ~= nil and idle(NOW) then
-    askIdle(NOW)
-    syncTurns()
-    return
   end
   afterCompany()
 end

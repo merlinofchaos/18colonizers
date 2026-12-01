@@ -219,22 +219,6 @@ class Greedy:
                 todo.append(d)
         return best[1] if best else None
 
-    def cost(self, g, c, kind):
-        n = 0
-        for i, q in enumerate(g.rules.recipes[kind]):
-            for k in range(max(0, q - c.goods[i])):
-                n += g.rules.pay[g.rung[i]] if k < g.stock[i] else g.rules.imports
-        return n
-
-    def cheaper(self, g, cid, c):
-        b = g.board
-        opts = [("slot", x, g.rules.fees[b.sites[x][0]]) for x in g.slot_sites(cid)]
-        opts += [("village", x, self.cost(g, c, "village")) for x in g.village_sites(cid)[:1]]
-        opts += [("road", x, self.cost(g, c, "road")) for x in b.road_spots(cid)[:1]]
-        opts += [(LEVELS[b.sites[x][0] + 1], x, self.cost(g, c, LEVELS[b.sites[x][0] + 1])) for x in g.upgrade_sites(cid)]
-        opts = [o for o in opts if o[2] <= c.cash]
-        return min(opts, key=lambda o: o[2])[:2] if opts else None
-
     def next_needs(self, g, cid):
         """Goods worth keeping for the next build."""
         w = self.want(g, cid)
@@ -249,8 +233,6 @@ class Greedy:
 
     def _trade(self, g, cid, c, t):
         w = None if t["built"] else self.want(g, cid)
-        if w and not c.harvesters and g.has_home(cid) and w[0] != "slot" and self.cost(g, c, w[0]) > c.cash:
-            w = self.cheaper(g, cid, c)  # anything, rather than go bankrupt for doing nothing
         if w:
             kind, at = w
             if kind == "slot":

@@ -231,7 +231,6 @@ local function finishBuy(o, ci, i, face)
   local first = i > phaseNow()
   local c = company(ci)
   placeHarvester(ci, o, face == 2)
-  if OPS[ci] ~= nil then OPS[ci].bought = true end
   say(c.name .. " buys a " .. DATA.harvesters[i].faces[face] .. " for $" .. DATA.harvesters[i].price .. ".")
   if first then startPhase(i) end
   for k, p in ipairs(DATA.privates) do
@@ -354,10 +353,6 @@ function cardAnswer(p, op, o)
       cardBack(o, p.from)
       failCompany(p.ci)
     end
-  elseif p.kind == "idle" then
-    closeAsk()
-    failCompany(p.ci)
-    afterCompany()
   elseif p.kind == "discard" then
     closeAsk()
     destroyObject(o)
@@ -377,7 +372,6 @@ function cardAnswer(p, op, o)
 end
 
 function cardCancelled(p, o)
-  if p.kind == "idle" then return true end
   if p.kind == "harvester" or p.kind == "forced" or p.kind == "discard" or p.kind == "private" then
     if o ~= nil then cardBack(o, p.from) end
     return true
@@ -423,19 +417,6 @@ function failCompany(ci)
     UI.setAttribute("op", "active", "false")
   end
   showTurn()
-end
-
--- A company that neither builds, harvests nor buys a harvester in its turn goes bankrupt: companies are there to colonize.
-IDLE_FAILS = true
-function idle(ci)
-  local w = OPS[ci]
-  return IDLE_FAILS and w ~= nil and not w.built and not w.bought and (w.harvested or 0) == 0 -- never on missing information
-end
-
-function askIdle(ci)
-  local c = company(ci)
-  askCard({ kind = "idle", o = c.token, ci = ci }, c.name .. " has neither built, harvested nor bought a harvester",
-    "A company that does none of these in its turn goes bankrupt. Cancel to go back: it may still be able to buy a harvester.", { { label = "It fails" } })
 end
 
 -- may this company end its operating turn? Returns why not, or nil.

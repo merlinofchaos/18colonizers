@@ -586,7 +586,7 @@ class Game:
         if c is None:
             self._end_or()
             return
-        self.turn = {"co": c.id, "bought": False, "had": len(c.harvesters), "step": "trade", "built": False, "harvested": 0, "got": [0] * 5, "sold": 0, "offers": 0, "free": 0,
+        self.turn = {"co": c.id, "step": "trade", "built": False, "harvested": 0, "got": [0] * 5, "sold": 0, "offers": 0, "free": 0,
                      "done_harvest": False}
 
     def _end_or(self):
@@ -768,7 +768,6 @@ class Game:
                 h = next(h for h in o.harvesters if self.rules.harvesters[h[0]]["phase"] == q["phase"])
                 o.harvesters.remove(h)
                 c.harvesters.append(h)
-                self.turn["bought"] = True
                 c.cash -= q["price"]
                 o.cash += q["price"]
                 self._first_harvester(c.id)
@@ -1070,7 +1069,6 @@ class Game:
         if not h.get("unlimited"):
             self.left[i] -= 1
         c.harvesters.append([i, face])
-        self.turn["bought"] = True
         self.say(f"{cid} buys a {h['faces'][face]} for ${h['price']}.")
         self.event("harvester", co=cid, number=h["phase"], face=h["faces"][face])
         self._first_harvester(cid)
@@ -1133,14 +1131,12 @@ class Game:
             raise Illegal("it must buy a harvester")
         if sum(c.goods) > self.storage():
             raise Illegal(f"it holds {sum(c.goods)} goods and may keep {self.storage()}: give up the rest")
-        if not (self.turn["built"] or self.turn["harvested"] or self.turn["bought"]):
-            self._fail(c.id, "idle")
         self._next_company()
 
     def _fail(self, cid, why):
         c = self.co[cid]
         self.say(f"{cid} is bankrupt ({why}).")
-        self.event("failed", co=cid, why=why, had=self.turn["had"], president=c.president, cash=c.cash, harvesters=len(c.harvesters))
+        self.event("failed", co=cid, why=why, president=c.president, cash=c.cash, harvesters=len(c.harvesters))
         self.from_bank(cid=cid, n=-c.cash)
         for s in self.board.sites.values():
             if cid in s[1]:

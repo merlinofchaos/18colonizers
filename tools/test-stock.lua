@@ -97,7 +97,6 @@ assert(load(src))()
 REAL_TURN_PROBLEM = turnProblem; turnProblem = function() return nil end -- these companies needn't buy harvesters; test-harvest.lua checks that
 HOME_RULE = false
 TRADE_FIRST, NO_REBUY, CERT_SALE = false, false, false -- each has its own test
-IDLE_FAILS = false
 SELL_FIRST = false
 NO_FIRST_SALES = false -- these tests sell whenever they like; the rule has its own test
 ONE_PURCHASE = false -- and buy as fast as they like; that rule has its own test
@@ -283,6 +282,19 @@ do
   FIRST_SR = false; onLoad("x"); settleTable(); JSON.encode, JSON.decode = oE, oD; sell(1, 1); assert(not open(), "still refused after loading")
   endRound(); settleTable(); while roundIndex() ~= 1 do endRound(); settleTable() end; sell(1, 1); assert(open(), "the second stock round allows it"); choose(1); eq(where(1, "pool"), 1, "sold")
   newGame(firstSeats(3)); settleTable(); eq(FIRST_SR, true, "a new game starts over"); NO_FIRST_SALES = false
+end
+-- the bank breaks: the set is finished, and the game is over
+do
+  local function near(s) return math.abs(objs[DATA.roundMarker].pos.x - DATA.roundSpots[s].x) < 0.1 end
+  newGame(firstSeats(3)); settleTable(); beginTurns(); drag(DATA.companies[1].ipo, seatPoint(1)); choose(1); buy(1, 1); eq(BROKE, false, "whole")
+  addMoney(DATA.seats[2].counter, bankValue() - 1); settleTable(); eq(BROKE, false, "a dollar left"); addMoney("pl:" .. DATA.seats[1].color, 1); addMoney("pl:" .. DATA.seats[1].color, -1); settleTable(); eq(BROKE, false, "a payment made in two halves doesn't break it")
+  said = {}; addMoney(DATA.seats[1].counter, 1); settleTable(); eq(BROKE, true, "empty"); assert(heard("the next set of operating rounds"), "announced in a stock round"); transfer(DATA.seats[2].counter, "bank", 500); settleTable(); eq(BROKE, true, "it stays broken")
+  said = {}; endRound(); settleTable(); eq(OVER, false, "the set is played"); eq(roundIndex(), 2, "OR 1"); SET_ORS = 2; endRound(); settleTable(); eq(OVER, false, "all of it"); eq(roundIndex(), 3, "OR 2"); local _, label = nextRound(); assert(label:find("the game ends"), label)
+  local kept; local oE, oD = JSON.encode, JSON.decode; said = {}; endRound(); settleTable(); eq(OVER, true, "and it is over"); eq(roundIndex(), 3, "there is no stock round"); assert(heard("the game is over"), "said"); local w = cash(1) + 3 * DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value; eq(worth(1), w, "cash and shares at market price"); assert(heard(": $" .. w), "scores"); do local ns = {}; for _, m in ipairs(said) do local n = m:match("^%S+: %$(%d+)$"); if n ~= nil then ns[#ns + 1] = tonumber(n) end end; eq(#ns, 3, "three scores"); assert(ns[1] > ns[2] and ns[2] >= ns[3] and worth(2) == ns[1], "the winner first: " .. table.concat(ns, " ")) end
+  said = {}; endRound(); settleTable(); eq(roundIndex(), 3, "nothing more"); assert(not heard("in stock"), "and no exports"); PEND = { kind = "x" }; local t = TURN; said = {}; tbClick(); settleTable(); PEND = nil; eq(TURN, t, "no turns"); eq(#said, 0, "nothing at all"); assert((ui["tb_text"] or ""):find("game is over"), ui["tb_text"]); local _, l2 = nextRound(); eq(l2, "The game is over", "the button says so")
+  JSON.encode = function(x) kept = x; return "x" end; onSave(); JSON.encode = oE; eq(kept.over, true, "saved"); JSON.decode = function() return { money = kept.money, par = {}, floated = {}, players = 3, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank, active = kept.active, turn = 1, broke = kept.broke, over = kept.over } end; OVER, BROKE = false, false; onLoad("x"); settleTable(); JSON.decode = oD; eq(OVER, true, "loaded"); eq(BROKE, true, "both")
+  newGame(firstSeats(3)); settleTable(); eq(OVER, false, "a new game starts over"); eq(BROKE, false, "with a whole bank"); drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); endRound(); settleTable(); said = {}; addMoney(DATA.seats[1].counter, bankValue()); settleTable(); assert(heard("this set of operating rounds"), "in an operating round"); SET_ORS = 1; endRound(); settleTable(); eq(OVER, true, "ends with its set")
+  newGame(firstSeats(3)); settleTable()
 end
 -- a company sold in a stock round can't be bought back in it: by the seller, in that round
 do

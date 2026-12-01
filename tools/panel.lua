@@ -450,7 +450,7 @@ function refreshOperate()
   btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)
   if mustBuildHome(OP.c) and not OP.paid then txt("op_turn", company(OP.c).name .. " must build its home: a village ($" .. villageCost(OP.c) .. " from here) or an open slot.") end
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
-    or ("Sold: $" .. OP.sold .. ". Paid in full, $" .. d.per .. " a share: " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. (held and (" if paid, " .. held .. " if withheld") or "") .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: unless it buys a harvester, it will go BANKRUPT." or "")))
+    or ("Sold: $" .. OP.sold .. ". Paid in full, $" .. d.per .. " a share: " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. (held and (" if paid, " .. held .. " if withheld") or "")))
   btn("op_hold", OP.sold > 0 and ("Withhold $" .. OP.sold) or "Withhold", OP.sold > 0 and cell ~= nil and not OP.paid and not BUSY)
   btn("op_pay", OP.sold > 0 and ("Pay $" .. paidOut(OP.sold) .. (OP.sold > paidOut(OP.sold) and (", keep $" .. (OP.sold - paidOut(OP.sold))) or "")) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
   refreshEffects()
@@ -471,11 +471,6 @@ function opClick(player, value, id)
     if OP.paid or (kind == "hold" and OP.sold == 0) then return end
     if mustBuildHome(OP.c) then
       say(c.name .. " must build its home first: a village on the edge, or a marker in an open slot.", { 1, 0.7, 0.6 })
-      return
-    end
-    if IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0 and not OP.warned then
-      OP.warned = true
-      say(c.name .. " has neither built nor harvested, and will go bankrupt at the end of its turn unless it buys a harvester. Press Pay nothing again if you mean it.", { 1, 0.7, 0.6 })
       return
     end
     payDividend(kind == "hold")
@@ -702,7 +697,6 @@ local function carryOut()
           elseif h.guid ~= nil then card = h.obj.takeObject({ guid = h.guid, position = at, smooth = false }) end
           HARV_FROM[card.getGUID()] = nil -- the script moved it, nobody is dragging it
           placeHarvester(to, card, isFlipped(h.obj))
-          if OPS[to] ~= nil then OPS[to].bought = true end
           break
         end
       end

@@ -18,6 +18,37 @@ end
 
 function addMoney(key, n)
   if n ~= 0 and key ~= "bank" then setCounter(key, counterValue(key) + n) end
+  if n > 0 and not BROKE and bankValue() <= 0 then Wait.frames(checkBank, 1) end -- when the whole payment is done
+end
+
+-- The bank breaks when it is empty, and stays broken. The set of operating rounds is finished (from a stock round, the
+-- whole set that follows is played), and then the game is over.
+function checkBank()
+  if BROKE or bankValue() > 0 then return end
+  BROKE = true
+  broadcastToAll("The bank has broken. The game ends after " .. (roundIndex() == 1 and "the next set of operating rounds." or "this set of operating rounds."), { 1, 0.6, 0.5 })
+end
+
+-- cash, and shares at their market price
+function worth(s)
+  local n = counterValue(DATA.seats[s].counter)
+  for ci, c in ipairs(DATA.companies) do
+    local key = stackOf(c.token)
+    if key ~= nil then n = n + (sharesWhere(c, inSeat(DATA.seats[s]))) * DATA.cells[tonumber(key)].value end
+  end
+  return n
+end
+
+function gameOver()
+  OVER, NOW = true, nil
+  local list = {}
+  for _, s in ipairs(ACTIVE) do list[#list + 1] = { s = s, n = worth(s) } end
+  table.sort(list, function(a, b) return a.n > b.n end)
+  broadcastToAll("The bank has broken and the set is finished: the game is over.", { 1, 0.6, 0.5 })
+  for _, x in ipairs(list) do broadcastToAll(playerName(DATA.seats[x.s].color) .. ": $" .. x.n, { 1, 0.95, 0.7 }) end
+  UI.setAttribute("op", "active", "false")
+  OP = nil
+  showTurn()
 end
 
 function transfer(from, to, n)

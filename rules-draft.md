@@ -96,7 +96,6 @@ At the end of each operating round:
    As in 1830: unsold shares in the IPO are paid nothing, and shares in the bank pool pay the company's treasury.
 5. **Buy harvesters**, from the bank or from other companies, up to the limit (section 8). Forced purchase if you own none.
 6. **Storage.** A company holding more than **3 goods in yellow, 5 in green, 7 in brown** gives up the excess, of its choice, to the market for nothing. The limit in force when the turn ends applies, and it matters only at the end of the company's own turn: a deal on another company's turn may take it over.
-7. **Bankruptcy check** (section 9).
 
 ## 6. Building
 
@@ -150,7 +149,7 @@ A company with no harvester in step 5 must buy one, whether or not it has anywhe
 2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**
 3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and go back to the IPO, its harvesters and privates leave the game **[CHECK]**, and it may be parred again later by anyone. Roads and settlements stay.
 
-**A company that neither builds, harvests nor buys a harvester in its turn goes bankrupt**, in step 7. Any one of the three is enough, and a harvester bought from another company counts. Also bankrupt: the company's share price token enters **B** on the stock market.
+A company goes bankrupt in two ways: it fails to buy a harvester it must have (above), or its share price token enters **B** on the stock market. Doing nothing in a turn is allowed.
 
 ## 10. Privates
 

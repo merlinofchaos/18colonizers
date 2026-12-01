@@ -371,6 +371,7 @@ end
 -- SET_ORS is fixed when a set of operating rounds starts; a phase change during it doesn't count.
 SET_ORS = nil
 BROKE = false
+OVER = false -- the game has ended
 
 function nearest(guid, spots)
   local o = getObjectFromGUID(guid)
@@ -394,10 +395,11 @@ end
 function nextRound()
   local r = roundIndex()
   if r == nil then return 1, "" end
+  if OVER then return r, "The game is over" end
   if r == 1 then return 2, "End of SR: start OR 1 of " .. phaseORs() end
   local n = r - 1
   local last = n >= (SET_ORS or phaseORs())
-  if last then return 1, "End of OR " .. n .. ": stock round" end
+  if last then return 1, "End of OR " .. n .. (BROKE and ": the game ends" or ": stock round") end
   return r + 1, "End of OR " .. n .. ": start OR " .. (n + 1) .. " of " .. (SET_ORS or phaseORs())
 end
 
@@ -407,7 +409,7 @@ function endRound()
     broadcastToAll("The auction isn't over.", { 1, 0.8, 0.5 })
     return
   end
-  if from == nil then return end
+  if from == nil or OVER then return end
   if from > 1 then SET_ORS = SET_ORS or phaseORs() end -- marker was moved into an OR by hand
   local to = nextRound()
   if from == 1 then
@@ -421,11 +423,13 @@ function endRound()
     broadcastToAll("End of OR " .. (from - 1) .. ": exports and prices.", { 1, 1, 1 })
     closeMarket()
   end
+  if from > 1 and to == 1 and BROKE then
+    gameOver()
+    return
+  end
   if to == 1 then SET_ORS = nil end
   place(DATA.roundMarker, DATA.roundSpots[to])
-  if from > 1 and to == 1 and BROKE then
-    broadcastToAll("The bank has broken and the set is finished: the game is over.", { 1, 0.6, 0.5 })
-  elseif to == 1 then
+  if to == 1 then
     broadcastToAll("Stock round.", { 1, 1, 1 })
   else
     broadcastToAll("OR " .. (to - 1) .. " of " .. SET_ORS .. ".", { 1, 1, 1 })
@@ -490,7 +494,7 @@ function homes()
 end
 
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, ops = turnsTaken(), home = homes(), goods = GOODS, stock = STOCK,
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, over = OVER, op = OP, ops = turnsTaken(), home = homes(), goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
     active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, soldBy = soldList(), firstSR = FIRST_SR, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
 end
@@ -500,7 +504,7 @@ function onLoad(saved)
   if saved ~= nil and saved ~= "" then
     local st = JSON.decode(saved)
     if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
-    if st ~= nil then SET_ORS, BROKE = st.setORs, st.broke == true end
+    if st ~= nil then SET_ORS, BROKE, OVER = st.setORs, st.broke == true, st.over == true end
     if st ~= nil and st.stock ~= nil then STOCK = st.stock end
     if st ~= nil and st.money ~= nil then
       MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
@@ -636,7 +640,7 @@ function newGame(seats)
     dealIsland()
     resetMarket()
     resetMoney(seats)
-    SET_ORS, BROKE, roundLabel, FIRST_SR = nil, false, nil, true
+    SET_ORS, BROKE, OVER, roundLabel, FIRST_SR = nil, false, false, nil, true
     buildMarketControls()
     buildCharterButtons()
     buildStockButtons()

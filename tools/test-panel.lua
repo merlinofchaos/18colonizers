@@ -87,7 +87,6 @@ local function stock(gi) return STOCK[gi] end
 
 HOME_RULE = false
 TRADE_FIRST = false -- so is this one's
-IDLE_FAILS = false -- its own test is in test-harvest.lua
 -- reading the table
 eq(presidentOf(A), "Red", "president of A"); eq(presidentOf(B), "Blue", "president of B, card inside no deck")
 assert(floated(A) and floated(B) and not floated(C), "floated")
