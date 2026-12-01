@@ -10,7 +10,7 @@ For every answer:
 
 1. **Read your plan** from your note, and what has happened since. Is the plan working? If it is, press onward. If it is failing, abandon it and make a new one.
 2. **Where do you stand?** Compare your value with every other player's, and how fast each is growing. If you are behind and have no plan that will get you ahead, you are losing, and need to consider bigger risks.
-3. **List your options**, including the ones that aren't obvious: not buying, selling, making an offer to another president, doing something early or late.
+3. **List your options**, and which of your priorities each one serves, including the ones that aren't obvious: not buying, selling, making an offer to another president, doing something early or late.
 4. **Judge each by how it advances your plan to win**: what it does for your value now and later, what it does to your opponents, and what they can do about it. Find ways to help yourself while harming your opponents. That's how you win.
 5. **Record it**: the options you considered and why you chose this one, and the plan from here.
 
@@ -24,6 +24,11 @@ For every answer:
 - A company is value, but until it owns a permanent harvester (a 5, 6 or 8: 3+2/2+3, 4+2/3+3, 4+4) it is also a liability. If it must buy a harvester and can't pay, its president pays. Plan for this.
 
 **IMPORTANT RULE: if no one is buying harvesters, whoever is paying the highest dividend is winning and everyone else is losing.** Whoever is losing might have to make a non-optimal play, breaking the next rank of harvesters, to change the balance.
+
+**There are often several competing priorities, and no one rule here outranks the others in every position.** Share count, running a company of your own, getting paid for your privates, denying an opponent, keeping cash for a harvester: money spent on one isn't there for the others. When they pull in different directions, don't just follow the first rule that fits. Name the priorities that compete, work out roughly what each choice is worth over the next few rounds, and choose. For example:
+- A share only pays if its company pays, and **its president decides that, not you**. Before buying into someone else's company, ask what it has paid, and whether its president has reason to pay or to keep the money.
+- A company of your own is where your privates can be bought in, and where you decide what is built, bought and paid. What would the same money do there, if you can float it, alone or with help?
+- In your own company, paying out, building, and saving for a harvester compete too. Whoever else holds its shares gains or loses with you.
 
 # 3. Advice for each kind of decision
 
