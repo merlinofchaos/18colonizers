@@ -44,6 +44,7 @@ Gaps that were filled without a decision. The game does the left column now.
 ## Watch for
 
 1. **Hoarding in OR 1.** With 7 of each village good, one company alone can't squeeze the last of four; two can cost it $40, three $74. The set fills all of a hoarder's storage, so it must buy its road goods fresh each turn. Did anyone do it? Did it pay for itself, by selling to the last company for up to $60 a good or otherwise? Still too strong: 10 of everything, with yellow exports of $100 up to $25. Too weak: 5 or 6.
+   **Rushing 1s in OR 1.** A home uses at most two. How many did each company buy, and did the last one end up with the 2s? With four companies buying two each, yellow lasts one OR: did that happen every game? If so, try 8 of the 1s instead of 6. Did anyone's 1s rust before they harvested, and who pushed? (Item 4 above, the limit checked before rusting, is what stops one company doing it alone in OR 1.)
    **The opening corner.** Did the first company buy out iron, bread or meat? What did the others pay for their villages ($78 untouched, up to $180)? Did anyone sell them goods instead? Was it worth $100 par? Manipulation is wanted: the question is whether it could be *answered*.
 2. **Corners by harvesting.** Did anyone hold one good to shut others out? Did storage stop it, or help it along?
 3. **Selling one and keeping the rest.** Did anyone do it round after round? Did the share price punish it?
