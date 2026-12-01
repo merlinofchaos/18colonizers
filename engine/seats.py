@@ -120,7 +120,7 @@ class Claude:
         P.append(view.table(g, q["seat"]))
         P.append(view.ask(g, q))
         if ctx["error"]:
-            P.append("YOUR LAST ANSWER WASN'T POSSIBLE, and nothing was done: " + ctx["error"])
+            P.append("YOUR ANSWERS SO FAR WEREN'T POSSIBLE, and nothing in them was done. Each plan, and why it was refused. Fix all of these:\n" + ctx["error"])
         return "\n\n".join(P)
 
     def plan(self, g, q, ctx):

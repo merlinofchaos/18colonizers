@@ -127,15 +127,15 @@ def t_wrong_answers():
     long = S.Claude(call=lambda *a: ({"plan": [{"do": "pass"}], "why": "", "note": "word " * 2000}, dict(USE)))
     eq(len(long.plan(m.g, m.g.question(), {"news": [], "note": "", "error": ""})["note"]), S.NOTE_CHARS, "a note is cut to length")
     assert S.NOTE_CHARS >= 400 * 7, "which leaves room for what the instructions allow"
-    assert "YOUR LAST ANSWER WASN'T POSSIBLE" in b.seen[1][1], "it is told why"
-    eq("YOUR LAST ANSWER" in b.seen[0][1], False, "not before")
+    assert "YOUR ANSWERS SO FAR WEREN'T POSSIBLE" in b.seen[1][1], "it is told why"
+    eq("YOUR ANSWERS SO FAR" in b.seen[0][1], False, "not before")
     # paused between tries: the count isn't lost, though a restart begins again
     b = Brain(3, wrong=1.0)
     m = new("wrong2", [{"model": "opus"}, "greedy", "greedy", "greedy"], b, seed=1)
     m.run(2)
     eq(any(d["seat"] == 0 for d in m.decisions), False, "undecided")
     m.run(1)
-    eq("YOUR LAST ANSWER" in b.seen[2][1], True, "still told")
+    eq("YOUR ANSWERS SO FAR" in b.seen[2][1], True, "still told")
     eq(next(d for d in m.decisions if d["seat"] == 0)["tries"], 3, "and it was the third")
 
 
@@ -165,6 +165,59 @@ def t_plans():
     m.g.apply({"do": "pay"})
     done, why = m.try_plan([{"do": "harvester", "face": "3+2"}, {"do": "discard", "n": 0}], m.g.question())
     eq(done, [{"do": "harvester", "face": "3+2"}], "it stops where a discard is asked for")
+
+
+def t_meant():
+    """What they plainly mean is taken, and nothing more. The cases are from the first Opus game."""
+    def case(plan, **kw):
+        m = new("meant", ["greedy"] * 4, seed=2) if not (T / "meant").exists() else again("meant")
+        m.g = started(**kw)
+        return m, m.try_plan(plan, m.g.question())
+    village = [{"do": "buy", "good": x, "n": 1} for x in ("iron", "bread", "meat")] + [{"do": "village", "at": "c08"}]
+    spot = started(home=False).village_sites("TW")[0]
+    village[-1]["at"] = spot
+    buy, end, pay = {"do": "harvester", "face": "1"}, {"do": "end"}, {"do": "pay"}
+    for plan in (village + [buy, end], village + [{"do": "withhold"}, buy, end], village + [pay, buy, end]):
+        m, (done, why) = case(plan, home=False)
+        eq((done, why), (village + [pay, buy, end], None), "pay nothing, said or not")
+    m, (done, why) = case([{"do": json.dumps(a)} for a in village] + [pay, buy, end], home=False)
+    eq(done, village + [pay, buy, end], "actions written inside their names")
+    m, (done, why) = case([buy, end], home=False)
+    eq(done, None, "but a home isn't built for it")
+    assert "must build its home" in why, why
+    # with a harvester it might have harvested: that is for it to say
+    m = again("meant")
+    m.g = started()
+    m.g.co["TW"].harvesters = [[0, 0]]
+    q = m.g.question()
+    for plan in ([end], [buy, end]):
+        done, why = m.try_plan(plan, q)
+        eq(done, None, "its harvest isn't given up for it")
+    done, why = m.try_plan([{"do": "withhold"}, end], q)
+    eq(done, [pay, end], "withholding nothing is paying nothing")
+    m.g.apply({"do": "harvest"})
+    k = next(i for i in range(5) if m.g.turn["got"][i])
+    done, why = m.try_plan([{"do": "sell", "good": view.GOODS[k], "n": 1}, {"do": "withhold"}, end], q)
+    eq([a["do"] for a in done], ["sell", "withhold", "end"], "but withholding something is withholding it")
+    for bad in ({"do": "{"}, {"do": "{}"}, {"do": "[1]"}, {"do": '{"do": 3}'}, "x", None, {"do": '"pay"'}):
+        eq(m.try_plan([bad], q)[0], None, f"no sense is made of {bad}")
+    # every refused answer comes back, each with its plan
+    b = Brain(3)
+    plans = [[{"do": "fly"}], [{"do": "swim"}], [{"do": "pass"}]]
+    seen = []
+
+    def call(system, prompt, *a):
+        seen.append(prompt)
+        return {"plan": plans[len(seen) - 1] if len(seen) <= 3 else [{"do": "pass"}], "why": "", "note": ""}, dict(USE)
+    m = M.Match.new("refused", [{"model": "opus"}] * 4, root=T, books=T / "books", call=call, seed=1)
+    m.run(3)
+    assert "fly" not in seen[0] and '1. [{"do": "fly"}]' in seen[1] and "fly isn't possible now" in seen[1], seen[1][-300:]
+    assert '1. [{"do": "fly"}]' in seen[2] and '2. [{"do": "swim"}]' in seen[2] and "swim isn't possible now" in seen[2], seen[2][-400:]
+    eq("fallback" in m.decisions[0], False, "and the third was accepted")
+    m.run(1)
+    assert "fly" not in seen[3], "the next question starts clean"
+    cs = M.read_lines(m.root / "calls.jsonl")
+    eq([c["error"] for c in cs[:3]], ['action 1, {"do": "fly"}: fly isn\'t possible now', 'action 1, {"do": "swim"}: swim isn\'t possible now', None], "each call has its own error on record")
 
 
 def t_news():

@@ -65,7 +65,7 @@ class Match:
         if m["rules"] != self.version and self.decisions:
             raise Stop("the rules have changed since this match began, so it can't be replayed")
         self.marks, self.note, self.calls = [0] * m["players"], [""] * m["players"], 0
-        self.error, self.tries = "", 0
+        self.error, self.tries, self.rejected = "", 0, []
         for d in self.decisions:
             for a in d["actions"]:
                 self.g.apply(a)
@@ -137,6 +137,24 @@ class Match:
             return None
         return acts[0]
 
+    @staticmethod
+    def meant(g, q, a):
+        """What an action plainly means where the engine wants it said another way: a list of actions. It never decides anything."""
+        if isinstance(a, dict) and isinstance(a.get("do"), str) and a["do"].lstrip().startswith("{"):  # an action written inside its own name
+            try:
+                b = json.loads(a["do"])
+                a = b if isinstance(b, dict) else a
+            except ValueError:
+                pass
+        if q["kind"] != "operate" or not isinstance(a, dict):
+            return [a]
+        t, c = g.turn, g.co[q["co"]]
+        if a.get("do") == "withhold" and t["step"] in ("trade", "sell") and t["sold"] == 0:
+            return [{"do": "pay"}]  # nothing was sold, so withholding it and paying it are the same
+        if t["step"] == "trade" and not c.harvesters and a.get("do") in ("harvester", "buy_harvester", "end", "give"):
+            return [{"do": "pay"}, a]  # without a harvester there is nothing to harvest or pay, so it goes without saying
+        return [a]
+
     def try_plan(self, plan, q):
         """(the actions done, None), or (None, why it can't be). A plan ends when someone else, or another kind of question, is next."""
         def same(x, g):
@@ -146,12 +164,13 @@ class Match:
             now = t.question()
             if now is None or same(now, t) != same(q, self.g) or (done and q["kind"] not in ("operate", "stock", "forced", "discard")):
                 break
-            try:
-                t.apply(a)
-                t.check()
-            except Illegal as e:
-                return None, f"action {k + 1}, {json.dumps(a)}: {e}"
-            done.append(a)
+            for b in self.meant(t, q, a):
+                try:
+                    t.apply(b)
+                    t.check()
+                except Illegal as e:
+                    return None, f"action {k + 1}, {json.dumps(a)}: {e}"
+                done.append(b)
         return (done, None) if done else (None, "the plan is empty")
 
     def step(self):
@@ -182,13 +201,14 @@ class Match:
                     break
                 if not isinstance(seat, Human):
                     self.tries += 1
-                self.error = error
+                self.rejected.append(f"{len(self.rejected) + 1}. {json.dumps(ans['plan'])}\n   {error}")
+                self.error = error = "\n".join(self.rejected)
             if done is None:
                 done = [self.fallback.decide(g.clone(), q)]
-                rec["fallback"] = error or self.error
+                rec["fallback"] = self.rejected[-1].split("\n   ", 1)[-1] if self.rejected else error
                 ans = {}
             rec.update(actions=done, why=ans.get("why", ""), note=ans.get("note"), tries=self.tries)
-            self.error, self.tries = "", 0
+            self.error, self.tries, self.rejected = "", 0, []
         if not rec.get("note"):
             rec.pop("note", None)
         self._append("decisions.jsonl", rec)  # first on disk, then in the game: a crash between them replays it

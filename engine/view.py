@@ -219,7 +219,7 @@ def ask(g, q):
             L.append(network(g, cid))
         L.append(harvest_hint(g, cid))
         L.append(price_moves(g, cid))
-        L.append("Next: buy/sell/deal, then build (one), then harvest and sell some of it, then pay or withhold, then harvesters, then end. One plan can hold all of it.")
+        L.append("Next: buy/sell/deal, then build (one), then harvest and sell some of it, then pay or withhold ({\"do\":\"pay\"} also when there was no harvest), then harvesters, then end. One plan can hold all of it.")
     elif t["step"] == "sell":
         L.append(f"Harvested and unsold: {bag(t['got'])}. Sold so far: ${t['sold']}. Sell what you like of it, then pay (all) or withhold (all).")
         L.append(price_moves(g, cid))
