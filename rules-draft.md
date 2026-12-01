@@ -39,7 +39,7 @@ Stock market: 1889's with two more rows on top (to $450), with a bankruptcy zone
 
 A city counts as a town. Each step is checked by itself: one that isn't allowed isn't taken, and the rest of that move is lost. A cap never moves a price down.
 
- Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
+Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
 
 Shares are bought from the IPO at par or from the pool at the market price. Any number may be sold together: all are paid at the price before the sale, and then it falls one space for each share. A block may include the presidency, if someone else has 20% to take over.
 
@@ -52,6 +52,8 @@ Starting cash **$2,400 in total** ($600 each with 4 players).
 Par spaces are marked *p*. Yellow (*y*) is kept from 1889: those certificates don't count against the certificate limit. **B** is bankrupt.
 
 ```
+    90 100 110 125  140 155 175 200 225 255 285 315 350 390 450
+    80  90 100 110  125 140 155 175 200 225 255 285 315 350 390
     75  80  90 100p 110 125 140 155 175 200 225 255 285 315 350
     70  75  80  90p 100 110 125 140 155 175 200 225 255 285 315
     65  70  75  80p  90 100 110 125 140 155 175 200
