@@ -16,7 +16,7 @@ LIMIT = [4,4,4,3,2,2,2]
 BUDGET = [(20,15),(60,25),(220,35)]
 SITE_FEE = (40,60,100)
 
-def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True, pool0=2400, ors=16, first_n=3, priv=False, push=0, g1=1, atk=0.0, noclose=False, reform=False, knows_end=True, diag=None, reach=20, hold="none", track=None, tiles=(4,4,4,4,3), lo=3, hi=12, st0=(4,4,4,4,4), budget=None, leave=0, rung0=(2,2,2,2,2), storage=(3,5,7)):
+def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True, pool0=2400, ors=16, first_n=3, priv=False, push=0, g1=1, atk=0.0, noclose=False, reform=False, knows_end=True, diag=None, reach=20, hold="none", track=None, tiles=(4,4,4,4,3), lo=3, hi=12, st0=(4,4,4,4,4), budget=None, leave=0, rung0=(2,2,2,2,2), storage=(3,5,7), rush=None, stop=None):
     R=random.Random(seed); H,V,A=mk.island(); gl=[g for g in range(5) for _ in range(tiles[g])]; R.shuffle(gl); G=dict(zip(H,gl))
     stock=list(st0); BUD=budget or BUDGET; rung=list(rung0); lvl={}; slots=defaultdict(list); cos=[]; pool=pool0; left=list(counts); tier=0; top=0
     first={}; forced=0; PV=[[f,i,None] for f,i in ((20,5),(40,10),(70,15),(110,20),(160,25))] if priv else []; pool-=sum(x[0] for x in PV); aid=0.0; dead=0; tr=defaultdict(float); path=[[] for _ in range(5)]; floats=[]
@@ -32,7 +32,7 @@ def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True,
     def stockround(o):
         nonlocal pool
         while len(cos)+(0 if reform else dead)<maxco and (newcos or len(cos)<first_n) and pool>=6*par+(0 if len(cos)<first_n else 100):
-            pool-=6*par; cos.append(dict(cash=(10 if cap=="full" else 6)*par,m=[],h=[],step=0,sold=6,par=par,start=o,g=[0]*5)); floats.append(o)
+            pool-=6*par; cos.append(dict(id=len(floats),cash=(10 if cap=="full" else 6)*par,m=[],h=[],step=0,sold=6,par=par,start=o,g=[0]*5)); floats.append(o)
             if len(cos)>=first_n and o==1: break
         for c in cos:
             while c["sold"]<10 and pool>=c["par"]+300:
@@ -143,6 +143,7 @@ def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True,
                         g=max((g for g in range(5) if out[g]),key=lambda g:SELL[rung[g]]); sold[g]+=1; c["g"][g]-=1
                 rev=sum(sold[g]*SELL[rung[g]] for g in range(5))
                 for g in range(5): stock[g]+=sold[g]
+                if c['id']<4 and o<=10: tr[('in',c['id'],6)]+=(o<=6)*sum(out[g]*SELL[rung[g]] for g in range(5)); tr[('in',c['id'],10)]+=sum(out[g]*SELL[rung[g]] for g in range(5)); tr[('div',c['id'])]+=rev; tr[('goods',c['id'],o)]+=sum(out)
                 tr['rev']+=rev; tr["kept"]+=sum(out)-sum(sold); tr["made"]+=sum(out)
                 w=wish(c)
                 target=PRICE[w[1]] if (w and (w[0]>0 or not c["h"])) else 0
@@ -159,6 +160,9 @@ def run(seed, cap="full", counts=(6,5,4,3,3,2,99), par=80, maxco=8, newcos=True,
                     if w is None: break
                     worth,k,shape=w
                     need=not c["h"]
+                    if rush and o==1 and c["id"] in rush:            # told how many to buy in OR 1
+                        if len(c["h"])>=rush[c["id"]] or c["cash"]<PRICE[k]: break
+                        worth=1
                     if not need and (worth<=0 or len(c["h"])>=LIMIT[max(top,k)]): break
                     if c["cash"]<PRICE[k] and need and hold!="none": sell_to_treasury(c,[0]*5,0)   # emergency sale of goods
                     if c["cash"]<PRICE[k]:

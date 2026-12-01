@@ -456,6 +456,15 @@ Drift, introduced without the designer deciding. All answered on 2026-11-30:
 
 `model/hoard.py`. With 5 of each and storage 3, two companies can make the last of four import its whole village ($180 instead of $79). One can cost it $40. The set fills all three storage places, and a second village needs two roads first (designer), so the hoarder must buy its road goods fresh each turn: keeping a set is a move against the last company, not ordinary prudence, as this first claimed. It costs the victim about one sixth of its treasury, and the answer is to operate earlier by parring higher. The dial is the opening stock: the number of hoarders needed against the last of four companies is the stock less 3 (5: two, 6: three, 7: not possible). Kept at 5, to watch.
 
+### Rushing the first harvesters (designer's question)
+
+`model/rush.py`. A home touches at most 2 hexes and each hex is worked once a company per OR, so **two 1s are the most a home can use**; a third 1 makes nothing until the second village (about OR 4). Harvesters are bought after the harvest, so one bought in OR 1 first works in OR 2.
+
+- A second 1 costs $80 and makes one good an OR (about $25), usually for three ORs before the 2+1 (OR 4.8 in the model). By OR 6, a lone company that buys 2 in OR 1 has harvested about $30 more than if it had bought 1 (407 against 377). Not a dominating move by itself.
+- If **all four** buy 2, green starts after OR 1 (six 1s, then two 2s), and goods harvested in OR 2 go from 4.1 to 10.7. That's the real effect: the table together, not one company.
+- No single company can bring the 2+1 in OR 1 if the others buy 2 or fewer. Four companies can if the others buy 3 each. Pushing needs help, partly because the limit of 4 is checked before rusting (playtest item 4). Changing that item would weaken the protection.
+- 40% of maps have no 2-hex coast corner that gives brick and lumber.
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.
@@ -536,5 +545,5 @@ Drift, introduced without the designer deciding. All answered on 2026-11-30:
 - **2.2 / 2.4** Starting prices by rarity (iron, brick 25; lumber, bread 20; meat 15). Yellow exports up to $20. Opening stock: see the OR 1 hoard below.
 - **DECIDED, the OR 1 hoard: 7 each of iron, bread and meat, 5 each of brick and lumber** (to be tried). three ideas from the designer, in `model/hoard2.py` and `model/game.py`. Extra paid by the last of four companies if 1 / 2 / 3 others hoard: now $40 / 101 / 101; 7 of each village good $0 / 40 / 74, with no change of pace; 8 different village recipes with 5 of each, average $34 / 62 / 76; 10 of each good $0 / 0 / 40. With 10 of each, a yellow export of $20 delays green to OR 3.5 and $60 to $25 to OR 2.4; **$100 to $25 keeps it at OR 2.1**, with prices in OR 2 to 6 close to now.
 - **First-turn deals** keep back only the price of the home. The president paying for the harvester, selling shares, or being stuck without any to sell is accepted.
-- **Pay or withhold:** what a company sells of its harvest is paid in full or withheld in full (designer). Withheld money goes to the treasury and the share price moves left, as for paying nothing. Unsold goods still stay, up to the storage limit; the models don't withhold this way.
+- **Pay or withhold:** what a company sells of its harvest is paid in full or withheld in full (designer). Withheld money goes to the treasury and the share price moves left, as for paying nothing. Unsold goods still stay, up to the storage limit. (`model/game.py` already withholds everything when that gets a company to its next harvester.)
 - **Round payouts:** the company pays in whole $10s and keeps the rest ($157: pays $150, keeps $7). The share price moves by the $150.
