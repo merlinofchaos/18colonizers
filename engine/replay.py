@@ -252,7 +252,7 @@ class Replay:
                 "levels": LEVELS, "corners": corners, "hexes": hexes, "tiles": g.board.tiles,
                 "cells": [[r, c, v, y, (r, c) == g.rules.par_cell.get(v)] for (r, c), (v, y) in g.rules.cells.items()],
                 "harvesters": [{"faces": "/".join(h["faces"]), "price": h["price"], "unlimited": bool(h.get("unlimited"))} for h in g.rules.harvesters],
-                "bank": g.rules.bank, "privates": [p["name"] for p in g.rules.privates], "first": self.first, "steps": self.steps, "problem": self.problem, "books": books,
+                "bank": g.rules.bank, "privates": [p["name"] for p in g.rules.privates], "caps": [c["from"] for c in g.rules.ceilings], "first": self.first, "steps": self.steps, "problem": self.problem, "books": books,
                 "older": m["rules"] != rules_version() and bool(self.steps), "status": self.status(), "systems": self.systems(), "base": self.base(), "live": False}
 
 
