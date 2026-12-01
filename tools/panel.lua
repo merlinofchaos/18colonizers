@@ -277,6 +277,9 @@ function cellAtRC(row, col)
   return nil
 end
 
+-- what is actually paid out of a sale: $1 a share for every $10. The company keeps the rest, and the rest doesn't move the price
+function paidOut(total) return 10 * math.floor(total / 10) end
+
 function marketSteps(total, price)
   if total <= 0 then return -1 end
   if total >= 2 * price then return 2 end
@@ -314,7 +317,7 @@ local function payDividend(withhold)
   local key = stackOf(c.token)
   if key == nil then say(c.name .. " has no share price token on the market.", { 1, 0.7, 0.6 }) return end
   local from = tonumber(key)
-  local to = marketMove(from, marketSteps(total, DATA.cells[from].value))
+  local to = marketMove(from, marketSteps(paidOut(total), DATA.cells[from].value))
   local d, parts = dividendSplit(c, total), {}
   for _, s in ipairs(d.seats) do
     addMoney(s.counter, s.pay)
@@ -332,7 +335,7 @@ local function payDividend(withhold)
   tidy(k)
   if to ~= from then tidy(key) end
   local a, b = DATA.cells[from], DATA.cells[to]
-  say(c.name .. (total > 0 and (" pays $" .. total .. ", $" .. d.per .. " a share: " .. table.concat(parts, ", ")) or sold > 0 and (" withholds $" .. sold) or " pays nothing")
+  say(c.name .. (total > 0 and (" pays $" .. paidOut(total) .. (total > paidOut(total) and (" and keeps $" .. (total - paidOut(total))) or "") .. ", $" .. d.per .. " a share: " .. table.concat(parts, ", ")) or sold > 0 and (" withholds $" .. sold) or " pays nothing")
     .. ". Share price " .. (b.bankrupt and "is BANKRUPT" or to == from and ("stays $" .. a.value) or ("$" .. a.value .. " to $" .. b.value)) .. ".",
     { 1, 0.95, 0.7 })
   if b.bankrupt then
@@ -436,7 +439,7 @@ function refreshOperate()
   local move, held = "no share price token on the market", nil
   if cell ~= nil then
     local from = tonumber((stackOf(c.token)))
-    local b = DATA.cells[marketMove(from, marketSteps(OP.sold, cell.value))]
+    local b = DATA.cells[marketMove(from, marketSteps(paidOut(OP.sold), cell.value))]
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
     if OP.sold > 0 then
       local w = DATA.cells[marketMove(from, marketSteps(0, cell.value))]
@@ -448,7 +451,7 @@ function refreshOperate()
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
     or ("Sold: $" .. OP.sold .. ". Paid in full, $" .. d.per .. " a share: " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. (held and (" if paid, " .. held .. " if withheld") or "") .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: as it is, it will go BANKRUPT." or "")))
   btn("op_hold", OP.sold > 0 and ("Withhold $" .. OP.sold) or "Withhold", OP.sold > 0 and cell ~= nil and not OP.paid and not BUSY)
-  btn("op_pay", OP.sold > 0 and ("Pay $" .. OP.sold) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
+  btn("op_pay", OP.sold > 0 and ("Pay $" .. paidOut(OP.sold) .. (OP.sold > paidOut(OP.sold) and (", keep $" .. (OP.sold - paidOut(OP.sold))) or "")) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
   refreshEffects()
   btn("op_undo", #OP.undo > 0 and ("Undo: " .. OP.undo[#OP.undo].what) or "Undo", #OP.undo > 0 and not BUSY)
 end

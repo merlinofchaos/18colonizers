@@ -163,6 +163,27 @@ do
   -- put everything back as it was
   addGoods(2, 1, -1); addStock(1, -2); setCounter(B.counter, m); local k = stackOf(B.token); removeFromStack(B.token); STACKS[was] = STACKS[was] or {}; table.insert(STACKS[was], 1, B.token); tidy(was); if k ~= was then tidy(k) end
 end
+-- the price moves by what is paid, in round tens, not by what was sold
+do
+  eq(paidOut(157), 150, "157 pays 150"); eq(paidOut(150), 150, "exact"); eq(paidOut(9), 0, "under $1 a share")
+  local was, m, s1, s2 = stackOf(B.token), counterValue(B.counter), counterValue(DATA.seats[1].counter), counterValue(DATA.seats[2].counter)
+  local v = DATA.cells[tonumber(was)].value
+  local function try(sold, steps, text)
+    setFace(objs[B.token], false); OPS = {}; OP = nil; openOperate(2); OP.harvested, OP.sold = 1, sold; refreshPanels()
+    eq(ui["op_pay.text"], text, "the button"); local w = DATA.cells[marketMove(tonumber(was), steps)]; local says = w.value == v and "stays $" .. v or "$" .. v .. " to $" .. w.value; assert(ui["op_div"]:find("Share price: " .. says, 1, true), "the preview: " .. ui["op_div"]); click("op_pay", blue); eq(stackOf(B.token), tostring(marketMove(tonumber(was), steps)), "sold " .. sold .. " at " .. v)
+    eq(counterValue(B.counter), m + dividendSplit(B, sold).company, "the company keeps the odd dollars")
+    local k = stackOf(B.token); removeFromStack(B.token); STACKS[was] = STACKS[was] or {}; table.insert(STACKS[was], 1, B.token); tidy(was); if k ~= was then tidy(k) end
+    setCounter(B.counter, m); setCounter(DATA.seats[1].counter, s1); setCounter(DATA.seats[2].counter, s2)
+  end
+  local up = 10 * math.ceil(v / 10)
+  try(up, 1, "Pay $" .. up); try(up + 7, 1, "Pay $" .. up .. ", keep $7"); try(up - 1, 0, "Pay $" .. (up - 10) .. ", keep $9"); try(9, -1, "Pay $0, keep $9")
+  -- a price that isn't a round ten: $75 sold pays $70, which is less than the price
+  local odd; for i, c in ipairs(DATA.cells) do if c.value == 75 and not odd then odd = tostring(i) end end
+  removeFromStack(B.token); local real = was; was, v = odd, 75; STACKS[odd] = STACKS[odd] or {}; table.insert(STACKS[odd], 1, B.token); tidy(odd)
+  try(75, 0, "Pay $70, keep $5"); try(79, 0, "Pay $70, keep $9"); try(80, 1, "Pay $80")
+  removeFromStack(B.token); was = real; STACKS[was] = STACKS[was] or {}; table.insert(STACKS[was], 1, B.token); tidy(was); tidy(odd)
+  setFace(objs[B.token], true); OPS = {}; OP = nil; openOperate(2)
+end
 -- the order of a turn: after harvesting, no trading, building or dealing; after paying, no harvesting
 eq(ui["op_buy_1.interactable"], "false", "paid: no buying"); local n, k = counterValue(B.counter), have(B, 1); click("op_buy_1"); eq(counterValue(B.counter), n, "refused"); click("op_harv_1"); eq(have(B, 1), k, "no harvesting either"); click("op_transfer"); assert(TR ~= nil, "but it may buy a harvester from another company"); TR = nil
 setFace(objs[B.token], false); OPS = {}; openOperate(2); addGoods(2, 1, 2); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "trading comes first"); click("op_harv_2"); eq(ui["op_sell_1.interactable"], "false", "harvested: trading is over"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "refused"); click("op_buy_3"); eq(have(B, 3), 0, "no buying"); click("op_slot_village"); eq(counterValue(B.counter), n + 20, "no slots"); addGoods(2, 1, 1); addGoods(2, 2, 1); click("op_build_road"); eq(have(B, 1), 2, "no building"); addGoods(2, 1, -1); addGoods(2, 2, -1)

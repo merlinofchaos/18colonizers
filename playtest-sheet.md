@@ -14,7 +14,7 @@ Gaps that were filled without a decision. The game does the left column now.
 | 4 | Limit checked **before** a purchase rusts anything; discards leave the game | After; discards to the bank |
 | 5 | A failed company's harvesters and privates **leave the game** | Back to the bank |
 | 6 | Same share price: **right, then up, then first there** operates first | |
-| 7 | Odd dollars of a dividend go to the **treasury** | To the bank |
+| 7 | *(settled: the company keeps odd dollars, and they don't move the price)* | |
 | 8 | Final score is **cash plus shares at market price** | |
 | 9 | **B** lies left of the rows starting at $50 or less, and 1889's orange zone is gone | B elsewhere, or orange kept |
 | 10 | Deals: only on the operating company's turn (goods before harvesting, harvesters after the dividend), for at least $1 unless things go both ways, no promises | Looser |
