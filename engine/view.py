@@ -2,6 +2,7 @@
 import re
 from pathlib import Path
 
+from game import PAR_VALUES
 from board import GOODS, LEVELS, edge, ends, growth, home_value, scarcity, site_value
 
 DRAFT = Path(__file__).resolve().parent.parent / "rules-draft.md"
@@ -302,8 +303,8 @@ def short_stock(g, s):
                 L.append(f'{{"do":"buy","co":"{c.id}","from":"{src}"}} costs ${c.par if src == "ipo" else g.price(c.id)}')
         if g.sr > 1 and g._max_sale(c.id, s):
             L.append(f'{{"do":"sell","co":"{c.id}","n":1}} up to {g._max_sale(c.id, s)} at ${g.price(c.id)} each')
-    new = [c for c in g.co if g.why_not_par(c, s, 60) is None]
-    pars = [p for p in (60, 65, 70, 75, 80, 90, 100) if new and g.why_not_par(new[0], s, p) is None]
+    new = [c for c in g.co if g.why_not_par(c, s, PAR_VALUES[0]) is None]
+    pars = [p for p in PAR_VALUES if new and g.why_not_par(new[0], s, p) is None]
     if new:
-        L.append(f'{{"do":"par","co":"{new[0]}","par":60}} for {"/".join(new)}, par {"/".join(map(str, pars))} (costs twice par)')
+        L.append(f'{{"do":"par","co":"{new[0]}","par":{pars[0]}}} for {"/".join(new)}, par {"/".join(map(str, pars))} (costs twice par)')
     return "; ".join(L)

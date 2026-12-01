@@ -8,6 +8,8 @@ from bots import Greedy, Mixed, Random, play
 from game import Game, Illegal, Rules, replay
 
 R = Rules()
+DATA_1 = dict(R.harvesters[0])  # as it is in the data
+R.harvesters[0].update(price=80, count=6)  # these tests are about the rules: their sums don't change when the 1s' price does
 N = 0
 
 
@@ -70,6 +72,12 @@ def started(companies=(("TW", 80),), seed=1, home=True, cash=None, **opt):
     do(g, PASS, PASS, PASS, PASS)
     eq(g.mode, "or", "operating")
     return g
+
+
+def t_numbers():
+    eq((DATA_1["price"], DATA_1["count"]), (40, 10), "ten 1s at $40")
+    eq(min(R.par_cell), 65, "the least par")
+    eq(Rules().harvesters[0]["price"], 40, "and the data is untouched")
 
 
 def t_geometry():
@@ -215,6 +223,7 @@ def t_auction():
     refuse(g, {"do": "par", "par": 65}, "isn't possible")
     do(g, BUY)
     refuse(g, {"do": "par", "par": 61}, "par is one of")
+    refuse(g, {"do": "par", "par": 60}, "par is one of")
     do(g, {"do": "par", "par": 65})
     h = Game(4, 3, rules=R)
     do(h, *[BUY] * 5)
@@ -259,7 +268,7 @@ def t_stock_round():
     do(g, {"do": "par", "co": "HH", "par": 100})
     g.srs["seat"] = s
     refuse(g, {"do": "sell", "co": "HH", "n": 1}, "first stock round")
-    refuse(g, {"do": "par", "co": "CC", "par": 60}, "comes with a private")
+    refuse(g, {"do": "par", "co": "CC", "par": 65}, "comes with a private")
     g = started()
     g.shares["TW"] = [6, 4, 0, 0]
     g.co["TW"].ipo = 0
@@ -621,7 +630,7 @@ def t_must_sell():
     g = started()
     do_turns(g)
     g.srs["seat"], g.cert_limit = 0, 4
-    for a in (PASS, {"do": "buy", "co": "TW", "from": "ipo"}, {"do": "par", "co": "HH", "par": 60}):
+    for a in (PASS, {"do": "buy", "co": "TW", "from": "ipo"}, {"do": "par", "co": "HH", "par": 65}):
         refuse(g, a, "must sell")
     eq({a["do"] for a in g.legal()}, {"sell"}, "only selling is offered")
     do(g, {"do": "sell", "co": "TW", "n": 1}, PASS)
@@ -882,7 +891,7 @@ def t_games():
         for a in g.actions:
             acts[a["do"]] = acts.get(a["do"], 0) + 1
         if seed % 5 == 0:
-            eq(state(replay(n, seed, g.actions)), state(g), "replay")
+            eq(state(replay(n, seed, g.actions, rules=R)), state(g), "replay")
     print("   events:", dict(sorted(kinds.items())))
     print("   actions:", dict(sorted(acts.items())))
     if len(sys.argv) > 1 and int(sys.argv[1]) < 30:

@@ -12,7 +12,7 @@ from pathlib import Path
 from board import GOODS, LEVELS, Board, Geometry, edge, ends
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-PAR_VALUES = (60, 65, 70, 75, 80, 90, 100)
+PAR_VALUES = (65, 70, 75, 80, 90, 100)
 
 # Choices the draft marks [CHECK] or leaves unsaid. The value is what the rules draft or the Tabletop Simulator mod does now.
 OPTIONS = {
@@ -1332,8 +1332,8 @@ def basket(d):
     return out
 
 
-def replay(players, seed, actions, options=None, changes=None):
-    g = Game(players, seed, options, changes)
+def replay(players, seed, actions, options=None, changes=None, rules=None):
+    g = Game(players, seed, options, changes, rules)
     for a in actions:
         g.apply(a)
     return g

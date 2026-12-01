@@ -4,6 +4,8 @@ local head = assert(io.open("tools/test-stock.lua")):read("a")
 head = head:sub(1, head:find("-- New Game: everything comes back, once", 1, true) - 1)
 local body = [==[
 turnProblem = REAL_TURN_PROBLEM
+-- the sums here are written for 1s at $80 and six of them; the real ones are checked first
+assert(DATA.harvesters[1].price == 40, "the 1s cost $40"); assert(supplyCount(1) == 0 or supplyCount(1) == 10, "and there are ten"); DATA.harvesters[1].price = 80
 local function bar() return ui["tb_text"] or "" end
 local function co(i) return counterValue(DATA.companies[i].counter) end
 local function endTurnNow() tbClick(); settleTable() end
@@ -16,7 +18,7 @@ local function letgo(o, p) o.pos = { x = p.x, y = 3, z = p.z }; onObjectDrop("Re
 local function tryBuy(i, ci, raw) if not raw and roundIndex() ~= 1 and FLOATED[ci] then NOW = ci; setFace(objs[DATA.companies[ci].token], true) end return letgo(lift(assert(cardAt(DATA.harvesters[i], "harv"), "pile " .. i .. " is empty")), onC(ci)) end
 local function buyH(i, ci, face) tryBuy(i, ci); assert(open(), "not asked: " .. tostring(said[#said])); choose(face or 1) end
 local function sentBack(why) assert(not open(), "should not have asked"); assert(heard(why), "expected '" .. why .. "', heard: " .. tostring(said[#said])); noneLocked(); said = {} end
-local function supply() local r = {}; for i in ipairs(DATA.harvesters) do r[i] = supplyCount(i) end return table.concat(r, ",") end
+local function supply() local r = {}; for i in ipairs(DATA.harvesters) do r[i] = supplyCount(i) - (i == 1 and supplyCount(1) > 0 and 4 or 0) end return table.concat(r, ",") end
 local function found(ci, s, par) setCounter("pl:" .. DATA.seats[s].color, 3000); drag(DATA.companies[ci].ipo, seatPoint(s)); choose(par or 5); for _ = 1, 4 do buy(ci, s) end end
 local function toOR() endRound(); settleTable() end
 local function pay() opClick({}, "-1", "op_pay"); settleTable() end
@@ -25,7 +27,7 @@ local function fresh(n) newGame(firstSeats(n or 3)); settleTable(); givePriority
 local function phase() return DATA.phaseNumbers[phaseNow()] end
 
 -- buying: only in operating rounds, by floated companies, in order, for cash
-fresh(); eq(supply(), "6,4,3,2,3,2,12", "supply"); found(1, 1); found(2, 2, 7); noneLocked()
+fresh(); eq(supplyCount(1), 10, "ten 1s"); eq(supply(), "6,4,3,2,3,2,12", "supply (less four)"); found(1, 1); found(2, 2, 7); noneLocked()
 tryBuy(1, 1); sentBack("bought in operating rounds"); eq(supply(), "6,4,3,2,3,2,12", "back on its pile")
 toOR(); eq(NOW, 2, "Cinder Cape at $100 operates first"); tryBuy(1, 3); sentBack("hasn't floated")
 tryBuy(2, 2); sentBack("bought in order: the 1 comes first"); eq(supply(), "6,4,3,2,3,2,12", "all back")
@@ -92,7 +94,7 @@ for _, o in ipairs(cardsOn(1)) do objs[o.guid] = nil end; for k = 1, 4 do local 
 for _, o in ipairs(getObjects()) do if o.hasTag("cert") and inSeat(DATA.seats[1])(o.pos) then local inf = certInfo(o); if inf and inf.c == 2 then objs[o.guid] = nil; o.pos = { x = DATA.seats[2].x + 3.9, y = 1, z = DATA.seats[2].z - 9.5 }; objs[o.guid] = o end end end
 setCounter("co:TW", 25); setCounter("pl:Red", 40); tryBuy(1, 1); assert(ui["sd_body"]:find("nothing left that can be sold"), ui["sd_body"]); eq(ui["sd_opt_1.text"], "It fails", "offered"); local bank = bankValue(); said = {}; choose(1)
 eq(cash(1), 40, "the president keeps the cash"); eq(co(1), 0, "treasury to the bank"); eq(bankValue(), bank + 25, "to the bank"); assert(heard("is bankrupt"), "announced"); eq(FLOATED[1], nil, "unfloated"); eq(PAR[1], nil, "no par"); eq(stackOf(DATA.companies[1].token), nil, "off the market"); eq(where(1, "ipo"), 10, "all ten shares back in the IPO"); eq(sh(1, 1), 0, "worthless and gone"); everything(); noneLocked()
-local onch = 0; for _, o in ipairs(getObjectsWithTag("marker")) do if o.name:find("^Tidewater") then onch = onch + (onCharter(DATA.companies[1], o.pos) and 1 or 0) end end; eq(onch, 4, "all four markers back on its charter"); assert(objs[DATA.companies[1].charter].pos.z > 27, "back on the shelf"); assert(onCharter(DATA.companies[1], objs[DATA.companies[1].token].pos) and onCharter(DATA.companies[1], objs[DATA.companies[1].parToken].pos), "tokens too"); eq(OP, nil, "panel closed"); eq(NOW, nil, "no longer operating"); eq(supplyCount(1), 3, "the unbought harvester is back")
+local onch = 0; for _, o in ipairs(getObjectsWithTag("marker")) do if o.name:find("^Tidewater") then onch = onch + (onCharter(DATA.companies[1], o.pos) and 1 or 0) end end; eq(onch, 4, "all four markers back on its charter"); assert(objs[DATA.companies[1].charter].pos.z > 27, "back on the shelf"); assert(onCharter(DATA.companies[1], objs[DATA.companies[1].token].pos) and onCharter(DATA.companies[1], objs[DATA.companies[1].parToken].pos), "tokens too"); eq(OP, nil, "panel closed"); eq(NOW, nil, "no longer operating"); eq(supplyCount(1), 7, "the unbought harvester is back")
 endTurnNow(); while roundIndex() ~= 1 do if NOW then pay(); if hs(NOW) == "" then setCounter("co:" .. DATA.companies[NOW].id, 500); buyH(1, NOW) end end; endTurnNow() end
 found(1, 3, 3); eq(FLOATED[1], true, "started again by someone else"); eq(PAR[1], 70, "at a new par"); eq(presidentOf(DATA.companies[1]), "Green", "Green presides"); eq(co(1), 700, "with a new treasury"); everything()
 -- walking into the bankrupt zone fails a company as well

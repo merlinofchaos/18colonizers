@@ -20,7 +20,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 
 - 10 shares: one 20% president's certificate and eight 10% shares. Most shares makes you president.
 - **Full capitalization**: a company floats when 60% is sold, and takes 10 times par into its treasury.
-- Par values: $60 / $65 / $70 / $75 / $80 / $90 / $100.
+- Par values: $65 / $70 / $75 / $80 / $90 / $100.
 - Markers: 4 per company. One marker per company per settlement.
 - **Harvester limit**: 4 in phases 1 to 3. 3 in phase 4. 2 from phase 5. A company at its limit cannot buy a harvester. Over the limit after a phase change: discard down **at once**, whoever's turn it is (the president chooses; discards leave the game **[CHECK]**). The limit is checked before the purchase, so a company at its limit can't buy even a harvester that would rust its others **[CHECK]**.
 
@@ -28,7 +28,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 
 In turn, a player may sell any number of shares, and **then** buy one share or start (par) one company. Buying ends the selling. A company a player has sold in a stock round can't be bought back by them in that round. A player over the certificate limit must sell down to it on their turn, if they can, before buying or passing (not in the first stock round, when nothing may be sold). Round ends when all pass in succession. Nothing may be sold in the first stock round.
 
-Stock market: 1889's, with a $60 par added and a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
+Stock market: 1889's, with a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
 
 Shares are bought from the IPO at par or from the pool at the market price. Any number may be sold together: all are paid at the price before the sale, and then it falls one space for each share. A block may include the presidency, if someone else has 20% to take over.
 
@@ -47,7 +47,7 @@ Par spaces are marked *p*. Yellow (*y*) is kept from 1889: those certificates do
     60  65  70  75p  80  90 100 110 125 140
     55  60  65  70p  75  80  90 100
 B   50y 55  60  65p  70  75  80
-B   45y 50y 55  60p  65  70
+B   45y 50y 55  60   65  70
 B   40y 45y 50y 55   60
 B   30y 40y 45y 50y
 B   20y 30y 40y 45y
@@ -128,7 +128,7 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 
 | Phase | Harvester | Price | Copies | Color | Limit | ORs per set | When the phase starts |
 |---|---|---|---|---|---|---|---|
-| 1 | 1 | $80 | 6 | Yellow | 4 | 1 | |
+| 1 | 1 | $40 | 10 | Yellow | 4 | 1 | |
 | 2 | 2 / 1+1 | $150 | 4 | Green | 4 | 2 | towns; companies may buy privates; homes in open slots or by upgrade |
 | 3 | 2+1 | $250 | 3 | Green | 4 | 2 | 1s rust |
 | 4 | 3+1 / 2+2 | $330 | 2 | Green | 3 | 2 | 2s rust |

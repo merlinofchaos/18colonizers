@@ -10,7 +10,7 @@
     }
   },
   "stock": {
-    "note": "1889's market, with a 60 par and a bankruptcy column. p = par, y = yellow zone.",
+    "note": "1889's market, without its 60 par, with a bankruptcy column. p = par, y = yellow zone.",
     "bankruptRows": [5, 6, 7, 8, 9, 10],
     "rows": [
       "75 80 90 100p 110 125 140 155 175 200 225 255 285 315 350",
@@ -19,7 +19,7 @@
       "60 65 70 75p 80 90 100 110 125 140",
       "55 60 65 70p 75 80 90 100",
       "50y 55 60 65p 70 75 80",
-      "45y 50y 55 60p 65 70",
+      "45y 50y 55 60 65 70",
       "40y 45y 50y 55 60",
       "30y 40y 45y 50y",
       "20y 30y 40y 45y",

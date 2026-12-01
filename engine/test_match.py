@@ -606,7 +606,7 @@ def t_the_view():
     g._fail("TW", "test")
     eq(view.paid_lately(g, "TW"), "Hasn't operated yet.", "a company started again starts afresh")
     # what each payout does to the share price, checked against doing it
-    for par in (60, 75, 80, 100):
+    for par in (65, 75, 80, 100):
         g = started((("TW", par),))
         line = view.price_moves(g, "TW")
         c, p = g.co["TW"], g.price("TW")
@@ -642,7 +642,7 @@ def t_the_view():
     eq(set(seen), known, "every action has an example")
     R = g.rules
     p5, p6 = R.privates[4], R.privates[5]
-    for fact in (f"(face ${p5['face']})", f"for ${2 * p5['face']}", f"costs ${p6['face']},", "$200 at a par of $100, only $120 at $60", "($120 to $200)", f"pays ${p6['pays']} an", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[1]['storage']} or {R.harvesters[4]['storage']}",
+    for fact in (f"(face ${p5['face']})", f"for ${2 * p5['face']}", f"costs ${p6['face']},", "$200 at a par of $100, only $130 at $65", "($130 to $200)", f"pays ${p6['pays']} an", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[1]['storage']} or {R.harvesters[4]['storage']}",
                  f"fewer than {R.rise} in stock", f"more than {R.fall}.", "3+2/2+3, 4+2/3+3, 4+4", f"at least ${p5['face'] + 60} of value"):
         assert fact in text, fact
     eq([h["faces"] for h in R.harvesters if h["phase"] >= 5], [["3+2", "2+3"], ["4+2", "3+3"], ["4+4"]], "the permanent ones")

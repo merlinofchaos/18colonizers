@@ -120,7 +120,14 @@ local function drag(from, to)
   if o.type == "Deck" then local top = o.getObjects()[#o.cards]; o = o.takeObject({ guid = top.guid }) end
   onObjectPickUp("Red", o); o.pos = { x = to.x, y = 3, z = to.z }; onObjectDrop("Red", o); settleTable(); return o
 end
-local function choose(k) sdClick({ color = "Red" }, "-1", "sd_opt_" .. k); settleTable() end
+-- pars are chosen by their place among 60, 65, 70, 75, 80, 90, 100, whatever the least is now
+local PARS = { 60, 65, 70, 75, 80, 90, 100 }
+local function choose(k)
+  if PEND ~= nil and (PEND.kind == "par" or PEND.kind == "freepar") then
+    for i, b in ipairs(DATA.parBoxes) do if b.value == PARS[k] then k = i; break end end
+  end
+  sdClick({ color = "Red" }, "-1", "sd_opt_" .. k); settleTable()
+end
 local function cancel() sdClick({ color = "Red" }, "-1", "sd_cancel"); settleTable() end
 local function open() return ui["sd.active"] == "true" end
 local function home(s, c) return certHome(s, c, false) end
@@ -151,7 +158,7 @@ eq(getObjectFromGUID(DATA.seats[1].plate).buttons[1].label, "Red\n$600", "shown 
 
 -- par: the charter and everything on it goes to the area, tokens to their places
 local riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "four markers on the charter")
-drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(ui["sd_opt_7.text"], "$100", "pars offered"); eq(ui["sd_opt_7.interactable"], "true", "can afford 100")
+drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(#DATA.parBoxes, 6, "six pars"); eq(ui["sd_opt_1.text"], "$65", "from 65"); eq(ui["sd_opt_6.text"], "$100", "to 100"); eq(ui["sd_opt_6.interactable"], "true", "can afford 100")
 local held = PEND.o; assert(objs[held].locked, "held in the air while the question is open")
 cancel(); eq(where(1, "ipo"), 10, "cancelled: back in the IPO"); eq(cash(1), 600, "nothing paid"); eq(PAR[1], nil, "not parred"); assert(not open(), "closed"); noneLocked()
 drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); eq(PAR[1], 80, "par 80"); eq(cash(1), 440, "paid twice par"); eq(sh(1, 1), 2, "has 20%"); everything(); noneLocked()
@@ -231,7 +238,7 @@ drag(homeP(1, 3), { x = seatPoint(1).x + 1, z = seatPoint(1).z - 2 }); assert(no
 drag(DATA.companies[3].ipo, seatPoint(2)); assert(open(), "asked"); local waiting = PEND.o; drag(DATA.companies[3].ipo, seatPoint(3)); eq(PEND.o, waiting, "the first question stands"); eq(sh(3, 3), 0, "the second was sent back"); choose(1); eq(sh(2, 3), 1, "and the first goes through"); everything(); noneLocked()
 -- can't afford it
 setCounter("pl:Green", 30); drag(DATA.companies[3].ipo, seatPoint(3)); eq(ui["sd_opt_1.interactable"], "false", "can't afford"); choose(1); eq(sh(3, 3), 1, "it is only lying there, held"); cancel(); eq(sh(3, 3), 0, "sent back"); eq(cash(3), 30, "not charged")
-drag(DATA.companies[4].ipo, seatPoint(3)); for k = 1, 7 do eq(ui["sd_opt_" .. k .. ".interactable"], "false", "no par is affordable") end; choose(1); eq(PAR[4], nil, "refused"); cancel(); everything(); noneLocked()
+drag(DATA.companies[4].ipo, seatPoint(3)); for k = 1, #DATA.parBoxes do eq(ui["sd_opt_" .. k .. ".interactable"], "false", "no par is affordable") end; choose(1); eq(PAR[4], nil, "refused"); cancel(); everything(); noneLocked()
 -- several companies in one area keep clear of each other; certificates too
 newGame(firstSeats(4)); settleTable(); for _, k in ipairs({ 1, 2, 3, 4 }) do setCounter("pl:Red", 600); drag(DATA.companies[k].ipo, seatPoint(1)); choose(1) end
 for a = 1, 4 do for b = a + 1, 4 do
@@ -246,7 +253,7 @@ for _, q in ipairs(getObjects()) do if q.type == "Card" and q.name:find("^Import
 -- saved and loaded
 local kept; JSON.encode = function(x) kept = x; return "x" end; onSave(); local par = {}; for k, x in pairs(kept.par) do par[tostring(k)] = x end
 local was = cash(1); JSON.decode = function() return { money = kept.money, par = par, floated = {}, players = 4, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank } end
-MONEY, PAR = {}, {}; onLoad("x"); settleTable(); eq(cash(1), was, "money loaded"); eq(PAR[2], 60, "pars loaded, though JSON made the keys text")
+MONEY, PAR = {}, {}; onLoad("x"); settleTable(); eq(cash(1), was, "money loaded"); eq(PAR[2], 65, "pars loaded, though JSON made the keys text")
 -- New Game on a messy table: settlements gone, strays home, a deleted piece and a merged private replaced
 do
   local want = {}; for _, s in ipairs(START) do if not s.deck then want[s.guid] = s end end

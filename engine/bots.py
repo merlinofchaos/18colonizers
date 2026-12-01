@@ -85,7 +85,7 @@ class Greedy:
         return {"do": "pass"}
 
     def _privatepar(self, g, q):
-        return {"do": "par", "par": self.par or self.r.choice((60, 65, 70))}
+        return {"do": "par", "par": self.par or self.r.choice((65, 70, 75))}
 
     def _stock(self, g, q):
         s, cash = q["seat"], g.cash[q["seat"]]
