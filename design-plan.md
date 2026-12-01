@@ -486,6 +486,15 @@ Haiku at low effort against three simple bots, 46 ORs, 118 decision calls, 104 l
 - Phase 4 came at OR 41. Watch the stall, but with better players.
 - Nobody made a deal.
 
+### The first Opus game: early observations
+
+Four Opus seats (`engine/matches/opus1`, not in git), as far as OR 4.
+
+- Three companies upgraded their home to a town before building a second village. From green, a new company can then take the open slot as its home for $60, against $139 for a village at that moment, and a town gives twice the goods of a village (two 1s: 4 against 2). Two companies did it in OR 4, one of them the sibling of the company that built the town. The fee goes to the bank.
+- **DECIDED (designer): leave the slots alone.** Not clear whether it is bad. The board is far more open than expected. But two companies of one president building together and leeching off each other's upgrades is wanted: owning two companies that help each other is very powerful in 1830.
+- Siblings also sell each other goods and harvesters for $1 (both allowed).
+- Phase 4 began in OR 4: a new company with $900 bought two 2+1s and a 2+2 in its first turn. The model had phase 4 near OR 8. WATCH: the pace.
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.
