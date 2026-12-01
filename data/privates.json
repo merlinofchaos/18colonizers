@@ -2,7 +2,7 @@
   "privates": [
     {"id": "P1", "name": "Private 1", "face": 20,  "pays": 5,  "text": "Income only."},
     {"id": "P2", "name": "Importer", "effect": "Importer: take 2 goods",  "face": 40,  "pays": 10, "text": "The owning company may close this to take any 2 goods from the supply."},
-    {"id": "P3", "name": "Roads",    "effect": "Roads: 2 roads free",  "face": 70,  "pays": 15, "text": "The owning company may close this to build 2 roads for free, as its build action."},
+    {"id": "P3", "name": "Roads",    "effect": "Roads: 2 roads free",  "face": 70,  "pays": 15, "text": "The owning company may close this to build 2 roads for free. This does not use its build action."},
     {"id": "P4", "name": "Builder",  "effect": "Builder: free town",  "face": 110, "pays": 20, "text": "The owning company may close this to upgrade a village to a town for free, as its build action."},
     {"id": "P5", "name": "Private 5", "face": 160, "pays": 25, "text": "Comes with a 10% share of Tidewater Company.", "share": "TW"},
     {"id": "P6", "name": "Private 6", "face": 220, "pays": 30, "text": "Comes with the president's certificate of Cinder Cape Company; the buyer sets its par. Closes when that company buys its first harvester. A company may not buy this.", "president": "CC"}

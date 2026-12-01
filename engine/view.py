@@ -237,6 +237,9 @@ def ask(g, q):
         L.append(("It hasn't built yet." if not t["built"] else "It has built; trading is over.") + (" It MUST build its home now." if g.must_build_home(cid) else ""))
         if not t["built"]:
             L.append(network(g, cid))
+        if g.has_home(cid) and any(g.rules.privates[i]["name"] == "Roads" for i in c.privates):
+            L.append("It owns Roads: 2 free roads, any time before the harvest, which do NOT use its build. So it can lay them and then build, "
+                     "a village they reach, or 2 more roads.")
         L.append(harvest_hint(g, cid))
         L.append(price_moves(g, cid))
         L.append("Next: buy/sell/deal, then build (one), then harvest and sell some of it, then pay or withhold ({\"do\":\"pay\"} also when there was no harvest), then harvesters, then end. One plan can hold all of it.")

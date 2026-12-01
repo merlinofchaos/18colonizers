@@ -167,13 +167,14 @@ When the cheapest is sold, the next one becomes the cheapest. If it has no bids,
 |---|---|---|---|
 | 1 | $20 | $5 | Income only. |
 | 2 | $40 | $10 | Importer. Close it to take any 2 goods from the supply. |
-| 3 | $70 | $15 | Roads. Close it to build 2 roads for free. |
+| 3 | $70 | $15 | Roads. Close it to build 2 roads for free, **beside** the turn's build. |
 | 4 | $110 | $20 | Builder. Close it to upgrade a village to a town for free (green on). |
 | 5 | $160 | $25 | Comes with a 10% share of a company. |
 | 6 | $220 | $30 | Comes with the president's certificate of a company, whose par its buyer sets at once. Closes when that company buys its first harvester. A company may not buy it. |
 
 - Effects 2 to 4 are used by the company that owns the private, in its own turn, so a player must sell it to a company (from green) first.
-- Effects 3 and 4 use the build action of that OR, and only the goods are free. Free roads are placed one after the other, so the second may extend the first. The free upgrade places a marker as usual.
+- **Roads doesn't use the build action.** The two free roads are laid in any turn of the company that owns it, before it harvests, before or after its build: for example two free roads and then a village they reach, or four roads for the price of two. It needs its home first. They are placed one after the other, so the second may extend the first.
+- **The Builder uses the build action** of that OR, and only the goods are free. The free upgrade places a marker as usual.
 - Privates 5 and 6 are fixed to particular companies, for easier accounting. For now Tidewater (5) and Cinder Cape (6).
 
 ## 11. Market prices

@@ -626,7 +626,33 @@ def t_privates():
     eq((g.cash[0] - red, g.private_owner[2]), (140, "TW"), "sold to the company, whose president owns it")
     r = g.board.road_spots("TW")[0]
     do(g, {"do": "free_roads", "at": [r]})
-    eq((g.private_owner[2], r in g.board.roads, g.turn["built"]), ("closed", True, True), "two free roads are the build, and close it")
+    eq((g.private_owner[2], r in g.board.roads, g.turn["built"]), ("closed", True, False), "free roads close it, and aren't the build")
+    def with_roads(**kw):
+        h = started(**kw)
+        own(h, 2, "TW")
+        h.co["TW"].goods = [1, 1, 1, 1, 1]
+        return h
+    h = with_roads()
+    pair = next(list(p) for p in h.road_pairs("TW") if p[1] not in h.board.road_spots("TW"))
+    do(h, {"do": "free_roads", "at": pair})
+    at = h.village_sites("TW")[0]
+    do(h, {"do": "village", "at": at})
+    eq((len(h.board.markers("TW")), h.co["TW"].goods), (2, [1, 1, 0, 0, 0]), "two free roads and then a village they reach, in one turn")
+    refuse(h, {"do": "free_roads", "at": [h.board.road_spots("TW")[0]]}, "doesn't own Roads")
+    h = with_roads()
+    do(h, {"do": "road", "at": pair})
+    more = list(h.road_pairs("TW")[0])
+    do(h, {"do": "free_roads", "at": more})
+    eq((len(h.board.roads), h.co["TW"].goods[:2]), (4, [0, 0]), "or four roads for the price of two, after the build")
+    h = with_roads(home=False)
+    refuse(h, {"do": "free_roads", "at": pair}, "home comes first")
+    h = with_roads()
+    h.co["TW"].harvesters = [[0, 0]]
+    do(h, {"do": "harvest"})
+    refuse(h, {"do": "free_roads", "at": pair}, "the harvest is in")
+    h = with_roads()
+    refuse(h, {"do": "free_roads", "at": pair + more}, "one to 2 roads")
+    eq(h.private_owner[2], "TW", "a refusal doesn't close it")
     g = started()
     own(g, 1, "TW")
     refuse(g, {"do": "import2", "take": {"iron": 1}}, "exactly 2")

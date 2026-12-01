@@ -919,12 +919,14 @@ class Game:
         self.private_owner[i] = "closed"
 
     def _operate_free_roads(self, act, q):
-        self._build_ok()
+        """Beside the turn's build, before or after it: this isn't one."""
+        self._step("trade")
         cid, i = q["co"], self._effect(q["co"], "Roads")
         b, spots = self._laid(cid, act, 2)
         self.board = b
         self._close(i)
-        self._built(cid, "free roads", "+".join(spots))
+        self.say(f"{cid} builds: free roads at {'+'.join(spots)}.")
+        self.event("build", co=cid, what="free roads", at="+".join(spots))
 
     def _operate_free_town(self, act, q):
         self._build_ok()
@@ -1233,10 +1235,11 @@ class Game:
                 out += [{"do": "upgrade", "at": x} for x in self.upgrade_sites(c.id) if enough[LEVELS[self.board.sites[x][0] + 1]]]
                 out += [{"do": "slot", "at": x} for x in self.slot_sites(c.id) if c.cash >= self.rules.fees[self.board.sites[x][0]]]
                 names = {self.rules.privates[i]["name"] for i in c.privates}
-                if "Roads" in names and self.has_home(c.id):
-                    out += [{"do": "free_roads", "at": [x]} for x in self.board.road_spots(c.id)]
                 if "Builder" in names:
                     out += [{"do": "free_town", "at": x} for x in self.upgrade_sites(c.id, 0)]
+            if any(self.rules.privates[i]["name"] == "Roads" for i in c.privates) and self.has_home(c.id):
+                out += [{"do": "free_roads", "at": [x]} for x in self.board.road_spots(c.id)]
+                out += [{"do": "free_roads", "at": [x, y]} for x, y in self.road_pairs(c.id)]
             if any(self.rules.privates[i]["name"] == "Importer" for i in c.privates):
                 out += [{"do": "import2", "take": {GOODS[g]: 2}} for g in range(5)]
             if not home:

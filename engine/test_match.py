@@ -569,6 +569,8 @@ def t_the_view():
         h.apply({"do": "road", "at": [x, y]})
         assert c in h.village_sites("TW"), (x, y, c)
     assert "Two roads" not in view.network(started(roads_per_build=1), "TW"), "not when a build is one road"
+    own(g, 2, "TW")
+    assert "which do NOT use its build" in view.ask(g, g.question()), "what Roads does is said to its owner"
     # privates can be bought in: said when it is possible, and before
     g = started((("TW", 80), ("CC", 70)))
     for i, o in ((2, 1), (4, 0), (5, 0)):

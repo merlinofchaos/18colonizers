@@ -454,20 +454,27 @@ function refreshEffects()
   for k = 1, 3 do
     local i = list[k]
     att("op_eff_" .. k, "active", i ~= nil and "true" or "false")
-    if i ~= nil then btn("op_eff_" .. k, DATA.privates[i].effect, not BUSY and (DATA.privates[i].name == "Importer" or not (OP.built or tradingOver()))) end
+    if i ~= nil then btn("op_eff_" .. k, DATA.privates[i].effect, not BUSY and (DATA.privates[i].name == "Importer" or (DATA.privates[i].name == "Roads" and roadsOpen()) or (DATA.privates[i].name == "Builder" and not (OP.built or tradingOver())))) end
   end
   txt("op_free", (OP.free or 0) > 0 and ("Importer: take " .. OP.free .. " more with the Harvest buttons.") or "")
+end
+
+-- the free roads may be laid until it harvests or pays, once it has its home
+function roadsOpen()
+  return not needsHome(OP.c) and not OP.paid and (OP.harvested or 0) == 0
 end
 
 function useEffect(k)
   local i = ownedPrivates(OP.c)[k]
   if i == nil then return end
   local p, c = DATA.privates[i], company(OP.c)
-  if p.name ~= "Importer" then -- the others are the turn's build
+  if p.name == "Roads" then -- beside the build, before or after it
+    if not roadsOpen() then return end
+    OP.undo = {}
+  elseif p.name == "Builder" then -- is the build
     if OP.built or tradingOver() then return end
-    if p.name == "Roads" and needsHome(OP.c) then return end
     OP.built = true
-    if p.name == "Builder" then HOME[OP.c] = true end
+    HOME[OP.c] = true
     OP.undo = {}
   end
   closePrivate(i)
@@ -475,7 +482,7 @@ function useEffect(k)
     OP.free = 2
     say(c.name .. " closes " .. p.name .. " and takes 2 goods.")
   else
-    say(c.name .. " closes " .. p.name .. ": " .. p.effect .. ", as its build this round (place the pieces).")
+    say(c.name .. " closes " .. p.name .. ": " .. p.effect .. (p.name == "Builder" and ", as its build this round" or ", beside its build") .. " (place the pieces).")
   end
   Wait.time(refreshPanels, 0.3)
 end

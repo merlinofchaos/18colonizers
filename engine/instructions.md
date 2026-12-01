@@ -103,8 +103,8 @@ Operating, in this order:
            {"do":"road","at":["c01-c04","c04-c08"]}         up to two roads, for one brick and one lumber together
            {"do":"village","at":"c12"}
            {"do":"upgrade","at":"c12","marker":true}  {"do":"slot","at":"c12"}
-           {"do":"free_roads","at":["c01-c04","c04-c08"]}   Roads
            {"do":"free_town","at":"c12"}                    Builder
+   free    {"do":"free_roads","at":["c01-c04","c04-c08"]}   Roads: beside the build, before or after it (not instead of it)
  3 harvest {"do":"harvest"}                           the one worth most at today's prices, which may not be what you need
            {"do":"harvest","prefer":{"iron":60}}      values goods your way
            {"do":"harvest","visits":[[0,"c12",[3],[]]]}     exactly: [harvester, corner, [hexes], [bonus goods]]
