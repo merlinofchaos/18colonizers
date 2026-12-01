@@ -495,6 +495,17 @@ Four Opus seats (`engine/matches/opus1`, not in git), as far as OR 4.
 - Siblings also sell each other goods and harvesters for $1 (both allowed).
 - Phase 4 began in OR 4: a new company with $900 bought two 2+1s and a 2+2 in its first turn. The model had phase 4 near OR 8. WATCH: the pace.
 
+### Three overnight Opus games (low effort, islands 11, 12, 13, the new rules)
+
+opus2 to OR 28 (bank broken), opus3 to OR 26, opus4 to OR 25; stopped by a cost cap. Not in git.
+
+- A second village before a town in OR 3 by 3, 4 and 3 of the first four companies (one in the first game). Green starts in OR 5, 3, 3 and brown in OR 6, 5, 4. Settlements 7, 8, 6 after OR 3, but only 10 to 12 ever: almost nothing is built after OR 10.
+- Phases 2 to 5 take one to three ORs, after the private buy-ins float three or four companies. All eight float, which is more than in 1830 (designer: usually six in green there). WATCH.
+- Goods fall to $10 to $15 from about OR 13, with 80 to 155 in stock.
+- One harvester passed between two siblings for $1 each OR, for ten ORs (opus4). **DECIDED (designer): leave it. It happens in 1830 and is a losing strategy there; here bankruptcy may make it less so. Bankruptcy may be the problem; more data first.** No "once an OR" rule, and no rule about restarted companies: they are hard to remember and don't feel right.
+- A failed company restarted at $100 and its treasury passed to siblings' dividends, twice (opus4, RC). Left alone for the same reason.
+- The first 4+4 came in OR 13, 16 and 21: the 1871 ending would fall after OR 16, 20 and 26.
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.
