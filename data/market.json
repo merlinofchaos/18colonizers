@@ -10,9 +10,17 @@
     }
   },
   "stock": {
-    "note": "1889's market, without its 60 par, with a bankruptcy column. p = par, y = yellow zone.",
-    "bankruptRows": [5, 6, 7, 8, 9, 10],
+    "note": "1889's market, without its 60 par, with a bankruptcy column and two more rows on top. p = par, y = yellow zone. ceilings: to enter a space of this price or more a company needs markers at this many cities, towns or better, and settlements in all.",
+    "ceilings": [
+      {"from": 110, "cities": 0, "towns": 1, "all": 1},
+      {"from": 140, "cities": 1, "towns": 2, "all": 2},
+      {"from": 200, "cities": 1, "towns": 3, "all": 3},
+      {"from": 350, "cities": 2, "towns": 3, "all": 4}
+    ],
+    "bankruptRows": [7, 8, 9, 10, 11, 12],
     "rows": [
+      "90 100 110 125 140 155 175 200 225 255 285 315 350 390 450",
+      "80 90 100 110 125 140 155 175 200 225 255 285 315 350 390",
       "75 80 90 100p 110 125 140 155 175 200 225 255 285 315 350",
       "70 75 80 90p 100 110 125 140 155 175 200 225 255 285 315",
       "65 70 75 80p 90 100 110 125 140 155 175 200",

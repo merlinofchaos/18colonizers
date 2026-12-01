@@ -288,11 +288,15 @@ function marketSteps(total, price)
 end
 
 -- where a token ends up: right, or up at the right edge; left, or down at the left edge
-function marketMove(cellIndex, steps)
-  local at = cellIndex
+-- A step into a price the company may not enter isn't taken, nor any after it. Without a company, nothing is capped.
+function marketMove(cellIndex, steps, ci)
+  local at, cap = cellIndex, ci and priceCap(ci)
   for _ = 1, math.abs(steps) do
     local c = DATA.cells[at]
-    if steps > 0 then at = cellAtRC(c.row, c.col + 1) or cellAtRC(c.row - 1, c.col) or at
+    if steps > 0 then
+      local to = cellAtRC(c.row, c.col + 1) or cellAtRC(c.row - 1, c.col) or at
+      if cap and DATA.cells[to].value >= cap.from then break end
+      at = to
     else at = cellAtRC(c.row, c.col - 1) or cellAtRC(c.row + 1, c.col) or at end
   end
   return at
@@ -317,7 +321,7 @@ local function payDividend(withhold)
   local key = stackOf(c.token)
   if key == nil then say(c.name .. " has no share price token on the market.", { 1, 0.7, 0.6 }) return end
   local from = tonumber(key)
-  local to = marketMove(from, marketSteps(paidOut(total), DATA.cells[from].value))
+  local to = marketMove(from, marketSteps(paidOut(total), DATA.cells[from].value), OP.c)
   local d, parts = dividendSplit(c, total), {}
   for _, s in ipairs(d.seats) do
     addMoney(s.counter, s.pay)
@@ -338,6 +342,7 @@ local function payDividend(withhold)
   say(c.name .. (total > 0 and (" pays $" .. paidOut(total) .. (total > paidOut(total) and (" and keeps $" .. (total - paidOut(total))) or "") .. ", $" .. d.per .. " a share: " .. table.concat(parts, ", ")) or sold > 0 and (" withholds $" .. sold) or " pays nothing")
     .. ". Share price " .. (b.bankrupt and "is BANKRUPT" or to == from and ("stays $" .. a.value) or ("$" .. a.value .. " to $" .. b.value)) .. ".",
     { 1, 0.95, 0.7 })
+  if marketMove(from, marketSteps(paidOut(total), a.value)) ~= to then say(c.name .. " is held by its price cap: it needs " .. capNeeds(priceCap(OP.c)) .. ".", { 1, 0.95, 0.7 }) end
   if b.bankrupt then
     failCompany(OP.c)
     return
@@ -440,8 +445,9 @@ function refreshOperate()
   local move, held = "no share price token on the market", nil
   if cell ~= nil then
     local from = tonumber((stackOf(c.token)))
-    local b = DATA.cells[marketMove(from, marketSteps(paidOut(OP.sold), cell.value))]
+    local b = DATA.cells[marketMove(from, marketSteps(paidOut(OP.sold), cell.value), OP.c)]
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
+    if marketMove(from, marketSteps(paidOut(OP.sold), cell.value)) ~= marketMove(from, marketSteps(paidOut(OP.sold), cell.value), OP.c) then move = move .. " (capped: it needs " .. capNeeds(priceCap(OP.c)) .. ")" end
     if OP.sold > 0 then
       local w = DATA.cells[marketMove(from, marketSteps(0, cell.value))]
       held = w.bankrupt and "BANKRUPT" or "$" .. w.value

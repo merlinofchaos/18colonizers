@@ -659,13 +659,29 @@ def t_the_view():
         c, p = g.co["TW"], g.price("TW")
         n = [int(x) for x in __import__("re").findall(r"\$(\d+)", line)]
         price, left, low, high, right_at, right, twice_at, twice = n
-        where = lambda paid: R_.cells[R_.moved(c.cell, R_.steps(paid, p))][0]
+        where = lambda paid: R_.cells[g.moved("TW", R_.steps(paid, p))][0]
         R_ = g.rules
         eq((price, left, right, twice), (p, where(0), where(right_at), where(twice_at)), "where it goes")
         eq([R_.steps(x, p) for x in (0, low, high, right_at, twice_at - 10, twice_at)], [-1, 0, 0, 1, 1, 2], f"at exactly these payouts ({line})")
     assert "Share price $" in view.ask(g, g.question()), "shown when trading"
-    g.co["TW"].cell = (5, 0)
+    g.co["TW"].cell = (7, 0)
     assert "left to B, bankrupt" in view.price_moves(g, "TW"), "and the edge"
+    # caps, in the table and in what a payout would do
+    g = started((("TW", 100),))
+    site = g.board.markers("TW")[0]
+    for level, words in ((0, "can't enter $110 or more without markers in 1 town or better."), (1, "can't enter $140 or more without markers in 1 city and 1 town or better.")):
+        g.board.sites[site][0] = level
+        assert words in view.table(g, 0), words
+        eq("held by its cap" in view.price_moves(g, "TW"), level == 0, "and the payout says so")
+        import replay
+        g.turn["step"], g.turn["sold"] = "sell", 100
+        assert replay.words(g, "operate", {"do": "pay"}).endswith("price stays $100" if level == 0 else "price $100 to $110"), "and the viewer's line"
+    for c_, words in zip(g.rules.ceilings, ("1 town or better", "1 city and 1 town or better", "1 city and 2 towns or better", "2 cities and 1 town or better and 1 more settlement of any kind")):
+        eq(view.needs(c_), words, "in words")
+    told = Path(view.__file__).with_name("instructions.md").read_text()
+    for c_ in g.rules.ceilings:
+        assert f"${c_['from']}" in told, "the instructions know every cap"
+    assert "caps should influence what you pay out" in told
     # what a lap of passes does
     g = Game(4, 3)
     assert "all 4 pass in succession, Private 1 gets $5 cheaper. Passes in a row so far: 0." in view.ask(g, g.question()), view.ask(g, g.question())

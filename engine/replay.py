@@ -93,7 +93,7 @@ def words(g, kind, a):
     if k in ("pay", "withhold"):
         sold = g.turn["sold"]
         c, paid = g.co[co], g.rules.paid_out(sold) if k == "pay" else 0
-        to = g.rules.moved(c.cell, g.rules.steps(paid, g.price(co)))
+        to = g.moved(co, g.rules.steps(paid, g.price(co)))
         move = "goes BANKRUPT" if to[1] < 0 else f"stays ${g.price(co)}" if to == c.cell else f"${g.price(co)} to ${g.rules.cells[to][0]}"
         return (f"{co} withholds ${sold}" if k == "withhold" else f"{co} pays ${paid}" if paid else f"{co} pays nothing") + f": price {move}"
     if k == "harvester":

@@ -166,7 +166,7 @@ function moveUpSoldOut()
   for _, c in ipairs(DATA.companies) do
     local key = stackOf(c.token)
     if key ~= nil and certsAt(c.ipo) == nil and certsAt(c.pool) == nil then
-      list[#list + 1] = { c = c, key = key, cell = DATA.cells[tonumber(key)] }
+      list[#list + 1] = { c = c, i = _, key = key, cell = DATA.cells[tonumber(key)] }
     end
   end
   table.sort(list, function(a, b)
@@ -180,7 +180,10 @@ function moveUpSoldOut()
     for i, c in ipairs(DATA.cells) do
       if c.col == m.cell.col and c.row == m.cell.row - 1 and not c.bankrupt and not m.cell.bankrupt then to = i end
     end
-    if to ~= nil then
+    local cap = to ~= nil and priceCap(m.i) or nil
+    if cap ~= nil and DATA.cells[to].value >= cap.from then
+      said[#said + 1] = m.c.name .. " stays $" .. m.cell.value .. " (capped: it needs " .. capNeeds(cap) .. ")"
+    elseif to ~= nil then
       removeFromStack(m.c.token)
       tidy(m.key)
       local key = tostring(to)
@@ -391,6 +394,48 @@ function onIsland(name)
     end
   end
   return n
+end
+
+-- The level of each settlement a company has a marker in: 0 village, 1 town, 2 city. A marker belongs to the piece it stands on
+function markerLevels(ci)
+  local a, b, name, out = DATA.spots[1], DATA.spots[2], DATA.companies[ci].name, {}
+  local d = (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 -- the square of the distance between two hexes
+  local level = { Village = 0, Town = 1, City = 2 }
+  for _, m in ipairs(getObjectsWithTag("marker")) do
+    if m.getName():sub(1, #name) == name then
+      local p, best, island = m.getPosition(), nil, false
+      for _, s in ipairs(DATA.spots) do if (p.x - s.x) ^ 2 + (p.z - s.z) ^ 2 < d * 0.5 then island = true break end end
+      if island then
+        for _, o in ipairs(getObjectsWithTag("site")) do
+          local q, l = o.getPosition(), level[o.getName()]
+          if l ~= nil and (p.x - q.x) ^ 2 + (p.z - q.z) ^ 2 < d * 0.08 and (best == nil or l > best) then best = l end
+        end
+      end
+      if best ~= nil then out[#out + 1] = best end
+    end
+  end
+  return out
+end
+
+-- the first price a company with these levels may not enter: one of DATA.ceilings, or nil
+function capFor(levels)
+  local cities, towns = 0, 0
+  for _, l in ipairs(levels) do
+    if l >= 2 then cities = cities + 1 end
+    if l >= 1 then towns = towns + 1 end
+  end
+  for _, c in ipairs(DATA.ceilings) do
+    if cities < c.cities or towns < c.towns or #levels < c.all then return c end
+  end
+end
+function priceCap(ci) return capFor(markerLevels(ci)) end
+
+function capNeeds(c)
+  local out, town, rest = {}, c.towns - c.cities, c.all - c.towns
+  if c.cities > 0 then out[#out + 1] = c.cities == 1 and "a city" or c.cities .. " cities" end
+  if town > 0 then out[#out + 1] = town == 1 and "a town" or town .. " towns" end
+  if rest > 0 then out[#out + 1] = "another settlement" end
+  return table.concat(out, " and ")
 end
 
 -- Fully colonized? It can still be taken back (a piece put down by mistake) until the set is over.

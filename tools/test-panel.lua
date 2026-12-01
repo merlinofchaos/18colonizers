@@ -77,7 +77,7 @@ deck({ S(A), S(A), S(A), P(A) }, certArea(1)); deck({ S(A), S(A), S(B) }, certAr
 -- B: Blue president; C: not floated, 70% still in the IPO
 card(P(B), { x = certArea(2).x, z = certArea(2).z - 3 }); deck({ S(B), S(B), S(B), S(B), S(B), S(B), S(B) }, certArea(3))
 card(P(C), certArea(4)); deck({ S(C), S(C), S(C), S(C), S(C), S(C), S(C), S(C) }, C.ipo)
-list(1, cell(2, 3), 1); list(2, cell(1, 3), 2); list(3, cell(0, 3), 3)
+list(1, cell(4, 3), 1); list(2, cell(3, 3), 2); list(3, cell(2, 3), 3)
 setCounter(A.counter, 200); setCounter(B.counter, 100)
 local red, blue = { color = "Red" }, { color = "Blue" }
 local function click(id, who) opClick(who or red, "-1", id) end
@@ -140,16 +140,28 @@ for _ = 1, 5 do click("op_div_5") end; eq(OP.sold, 80, "four sold, the fifth ref
 click("op_undo"); eq(OP.sold, 60, "undo a dividend sale"); click("op_div_5"); eq(OP.sold, 80, "sold again")
 -- $80 on an $80 share: $8 a share; Red 5, Blue 2, pool 1 to the company, IPO nothing; exactly the price moves right once
 click("op_pay"); eq(counterValue(DATA.seats[1].counter), 40, "Red paid"); eq(counterValue(DATA.seats[2].counter), 16, "Blue paid"); eq(counterValue(DATA.seats[3].counter), 0, "no shares, no pay")
-eq(counterValue(A.counter), money + 8, "pool share pays the company"); eq(stackOf(A.token), tostring(cell(2, 4)), "right once"); assert(isFlipped(objs[A.token]), "token flipped")
+eq(counterValue(A.counter), money + 8, "pool share pays the company"); eq(stackOf(A.token), tostring(cell(4, 4)), "right once"); assert(isFlipped(objs[A.token]), "token flipped")
 click("op_pay"); eq(counterValue(DATA.seats[1].counter), 40, "can't pay twice"); eq(#OP.undo, 0, "a dividend can't be undone")
 -- rounding: $87 pays $8 a share, the odd $7 goes to the treasury
 local d = dividendSplit(A, 87); eq(d.per, 8, "rounded down"); eq(d.company, 8 + 7, "remainder to treasury")
 -- every step of the payout rule, and the edges of the market
 eq(marketSteps(0, 80), -1, "nothing"); eq(marketSteps(1, 80), 0, "some"); eq(marketSteps(79, 80), 0, "short of the price"); eq(marketSteps(80, 80), 1, "the price"); eq(marketSteps(159, 80), 1, "short of double"); eq(marketSteps(160, 80), 2, "double")
-eq(marketMove(cell(0, 14), 1), cell(0, 14), "top right stays"); eq(marketMove(cell(2, 11), 1), cell(1, 11), "right edge goes up"); eq(marketMove(cell(2, 11), 2), cell(1, 12), "and then right")
-eq(marketMove(cell(0, 0), -1), cell(1, 0), "left edge goes down"); assert(DATA.cells[marketMove(cell(5, 0), -1)].bankrupt, "left of $50 is bankrupt")
+eq(marketMove(cell(0, 14), 1), cell(0, 14), "top right stays"); eq(marketMove(cell(4, 11), 1), cell(3, 11), "right edge goes up"); eq(marketMove(cell(4, 11), 2), cell(3, 12), "and then right")
+eq(marketMove(cell(0, 0), -1), cell(1, 0), "left edge goes down"); assert(DATA.cells[marketMove(cell(7, 0), -1)].bankrupt, "left of $50 is bankrupt")
+-- price caps: what a company's markers let it enter
+for _, x in ipairs({ { {}, 110 }, { { 0, 0, 0, 0 }, 110 }, { { 1 }, 140 }, { { 1, 1, 1, 1 }, 140 }, { { 2, 0 }, 140 }, { { 2, 1 }, 200 }, { { 2, 2 }, 200 }, { { 2, 1, 1 }, 350 }, { { 2, 2, 2 }, 350 }, { { 2, 2, 0, 0 }, 200 }, { { 2, 2, 1, 0 } } }) do
+  local c = capFor(x[1]); eq(c and c.from, x[2], "the cap with " .. table.concat(x[1], ","))
+end
+eq(capNeeds(DATA.ceilings[1]), "a town", "words"); eq(capNeeds(DATA.ceilings[2]), "a city and a town", "words"); eq(capNeeds(DATA.ceilings[3]), "a city and 2 towns", "words"); eq(capNeeds(DATA.ceilings[4]), "2 cities and a town and another settlement", "words")
+do
+  local real, lv = markerLevels, {}; markerLevels = function() return lv end
+  local function go(at, n) return DATA.cells[marketMove(at, n, 1)].value end
+  eq(go(cell(2, 3), 1), 100, "no town: held at 100"); lv = { 1 }; eq(go(cell(2, 3), 1), 110, "a town: 110"); eq(go(cell(2, 4), 2), 125, "a double takes one step"); eq(go(cell(2, 5), 2), 125, "or none"); eq(go(cell(2, 9), -1), 175, "falls are free")
+  lv = { 2, 1 }; eq(marketMove(cell(4, 11), 1, 1), cell(4, 11), "up at the edge is capped"); lv = { 2, 1, 1 }; eq(marketMove(cell(4, 11), 1, 1), cell(3, 11), "and allowed")
+  markerLevels = real
+end
 -- withholding
-openOperate(2); click("op_pay", blue); eq(stackOf(B.token), tostring(cell(1, 2)), "paying nothing moves left"); eq(nextToOperate(), nil, "everyone has operated")
+openOperate(2); click("op_pay", blue); eq(stackOf(B.token), tostring(cell(3, 2)), "paying nothing moves left"); eq(nextToOperate(), nil, "everyone has operated")
 
 -- withholding: everything sold goes to the treasury, nobody is paid, and the price moves as for paying nothing
 do
@@ -162,6 +174,17 @@ do
   click("op_hold", blue); click("op_pay", blue); eq(counterValue(B.counter), m + n, "once only"); eq(counterValue(DATA.seats[1].counter), s1, "and no paying after withholding"); eq(#OP.undo, 0, "it can't be undone")
   -- put everything back as it was
   addGoods(2, 1, -1); addStock(1, -2); setCounter(B.counter, m); local k = stackOf(B.token); removeFromStack(B.token); STACKS[was] = STACKS[was] or {}; table.insert(STACKS[was], 1, B.token); tidy(was); if k ~= was then tidy(k) end
+end
+-- a payout is held by the company's cap: in the preview, on the board and in words
+do
+  local real, lv, asked = markerLevels, {}, nil; markerLevels = function(i) asked = i return lv end
+  local was, m, s1, s2 = stackOf(B.token), counterValue(B.counter), counterValue(DATA.seats[1].counter), counterValue(DATA.seats[2].counter)
+  local function at(c) local k = stackOf(B.token); removeFromStack(B.token); tidy(k); STACKS[tostring(c)] = STACKS[tostring(c)] or {}; table.insert(STACKS[tostring(c)], 1, B.token); tidy(tostring(c)) end
+  for _, x in ipairs({ { {}, 100, "stays $100 (capped: it needs a town)" }, { { 1 }, 110, "$100 to $110" } }) do
+    lv = x[1]; at(cell(2, 3)); setFace(objs[B.token], false); OPS = {}; OP = nil; openOperate(2); OP.harvested, OP.sold = 1, 100; refreshPanels()
+    assert(ui["op_div"]:find("Share price: " .. x[3], 1, true), "the preview: " .. ui["op_div"]); click("op_pay", blue); eq(asked, 2, "its own markers"); eq(DATA.cells[tonumber((stackOf(B.token)))].value, x[2], "the board")
+  end
+  markerLevels = real; at(tonumber(was)); setCounter(B.counter, m); setCounter(DATA.seats[1].counter, s1); setCounter(DATA.seats[2].counter, s2)
 end
 -- the price moves by what is paid, in round tens, not by what was sold
 do

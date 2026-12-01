@@ -123,7 +123,7 @@ local away = cert(B.name, "Card", { x = -10, z = -15 }); onObjectDrop("Red", awa
 -- A has shares in the pool, B is sold out, C has shares in the IPO, D (top row) is sold out
 cert(C.name, "Deck", C.ipo)
 local function cellRC(r, c) for i, x in ipairs(DATA.cells) do if x.row == r and x.col == c then return i end end end
-for i, at in ipairs({ { 2, 3 }, { 2, 3 }, { 2, 3 }, { 0, 5 }, { 1, 3 } }) do
+for i, at in ipairs({ { 4, 3 }, { 4, 3 }, { 4, 3 }, { 0, 5 }, { 3, 3 } }) do
   local o = { pos = { x = 0, y = 1, z = 0 }, rot = { x = 0, y = 0, z = 0 } }
   local g = T[i]; o.getGUID = function() return g end; o.hasTag = function(t) return t == "price" end
   o.getPosition = function() return o.pos end; o.getRotation = function() return o.rot end
@@ -135,10 +135,18 @@ rm.pos = { x = DATA.roundSpots[1].x, y = 1, z = DATA.roundSpots[1].z }
 cert(DATA.companies[5].name, "Deck", DATA.companies[5].ipo)
 local messages = {}; broadcastToAll = function(m) messages[#messages + 1] = m end
 go()
-eq(order(cellRC(2, 3)), "1,3", "companies with unsold shares stay"); eq(order(cellRC(1, 3)), "5,2", "the sold-out company moves up, under")
+eq(order(cellRC(4, 3)), "1,3", "companies with unsold shares stay"); eq(order(cellRC(3, 3)), "5,2", "the sold-out company moves up, under")
 eq(order(cellRC(0, 5)), "4", "nothing above the top row")
 assert(messages[1]:find("Cinder Cape Company %$80 to %$90"), "move announced: " .. messages[1])
 eq(roundIndex(), 2, "and the OR starts")
+do -- a sold-out company is held by its cap, and only by it
+  local real, lv = markerLevels, {}; markerLevels = function(i) eq(i, 4, "asks about the company that moves") return lv end
+  for _, i in ipairs({ 1, 2, 3, 5 }) do removeFromStack(T[i]) end
+  local function again() rm.pos = { x = DATA.roundSpots[1].x, y = 1, z = DATA.roundSpots[1].z }; removeFromStack(T[4]); STACKS = {}; drop(4, cellRC(3, 4)); messages = {}; go() end
+  again(); eq(order(cellRC(3, 4)), "4", "$100 to $110 without a town: held"); assert(messages[1]:find("capped: it needs a town", 1, true), messages[1])
+  lv = { 1 }; again(); eq(order(cellRC(2, 4)), "4", "with a town it rises")
+  markerLevels = real
+end
 -- presidents on top, whatever way the deck was made
 local function cards(s) local r = {}; for k in s:gmatch("%S") do r[#r + 1] = { Nickname = k == "P" and "X 20% president" or "X 10%", CardID = k == "P" and 7 or 8, tag = k .. #r } end; return r end
 local function show(l) if l == nil then return nil end; local s = {}; for _, c in ipairs(l) do s[#s + 1] = isPresident(c.Nickname) and "P" or "s" end; return table.concat(s, " ") end

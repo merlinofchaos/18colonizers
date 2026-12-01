@@ -28,7 +28,18 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 
 In turn, a player may sell any number of shares, and **then** buy one share or start (par) one company. Buying ends the selling. A company a player has sold in a stock round can't be bought back by them in that round. A player over the certificate limit must sell down to it on their turn, if they can, before buying or passing (not in the first stock round, when nothing may be sold). Round ends when all pass in succession. Nothing may be sold in the first stock round.
 
-Stock market: 1889's, with a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
+Stock market: 1889's with two more rows on top (to $450), with a bankruptcy zone (below). **Price caps:** to enter a space of this price or more, by paying or by selling out, a company needs markers in (its own settlements or anyone's):
+
+| Price | Needs |
+|---|---|
+| $110 | a town |
+| $140 | a city and a town |
+| $200 | a city and two towns |
+| $350 | two cities, a town, and one more settlement of any kind |
+
+A city counts as a town. Each step is checked by itself: one that isn't allowed isn't taken, and the rest of that move is lost. A cap never moves a price down.
+
+ Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
 
 Shares are bought from the IPO at par or from the pool at the market price. Any number may be sold together: all are paid at the price before the sale, and then it falls one space for each share. A block may include the presidency, if someone else has 20% to take over.
 
@@ -193,4 +204,4 @@ Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 
 
 The game ends when the island is **fully colonized**: when all **6 towns and 3 cities** are on it at once. Finish the set of operating rounds in progress, then play **one more stock round and one full set of 3 operating rounds**, and the game is over. Once set off this can't be undone.
 
-As a backstop, if the $12,000 bank breaks first, finish the current set of operating rounds (if it breaks in a stock round, play the whole set that follows) and the game is over. If both happen, whichever ends sooner counts. A stock market ceiling is not used.
+As a backstop, if the $12,000 bank breaks first, finish the current set of operating rounds (if it breaks in a stock round, play the whole set that follows) and the game is over. If both happen, whichever ends sooner counts. Reaching the top of the stock market does not end the game.

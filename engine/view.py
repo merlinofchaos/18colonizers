@@ -55,7 +55,7 @@ def table(g, seat):
             homes = "; ".join(f"{LEVELS[g.board.sites[m][0]]} {at(g, m)}" for m in ms) or "NO MARKER ON THE BOARD"
             L.append(f"      treasury ${c.cash}. Goods: {bag(c.goods)}. Harvesters: {faces(g, c.harvesters)}. {len(ms)} of {R.markers} markers: {homes}."
                      + (f" Privates: {', '.join(R.privates[i]['name'] for i in c.privates)}." if c.privates else "")
-                     + f" {paid_lately(g, c.id)}")
+                     + f" {cap(g, c.id)} {paid_lately(g, c.id)}")
     rest = [c.id for c in g.co.values() if c.par is None]
     if rest:
         L.append("  Not started: " + ", ".join(f"{x} ({R.names[x]})" for x in rest) + ".")
@@ -277,13 +277,27 @@ def ask(g, q):
     return "\n".join(x for x in L if x)
 
 
+def needs(c):
+    """A cap in words."""
+    n = lambda k, w, p: f"{k} {w if k == 1 else p}"
+    town, rest = c["towns"] - c["cities"], c["all"] - c["towns"]
+    return " and ".join(x for x in (n(c["cities"], "city", "cities") if c["cities"] else "", n(town, "town or better", "towns or better") if town else "",
+                                    n(rest, "more settlement of any kind", "more settlements of any kind") if rest else "") if x)
+
+
+def cap(g, cid):
+    """What the company may not enter yet, and what it lacks."""
+    c = g.rules.ceiling(g.levels(cid))
+    return f"Price cap: can't enter ${c['from']} or more without markers in {needs(c)}." if c else "Price cap: none."
+
+
 def price_moves(g, cid):
     """What each payout would do to the share price, since it is easy to get wrong."""
     c, R, p = g.co[cid], g.rules, g.price(cid)
 
     def to(n):
-        v = R.cells[R.moved(c.cell, n)]
-        return "B, bankrupt" if R.moved(c.cell, n)[1] < 0 else f"${v[0]}"
+        there = g.moved(cid, n)
+        return "B, bankrupt" if there[1] < 0 else f"${R.cells[there][0]}" + (" (held by its cap)" if R.moved(c.cell, n) != there else "")
     up = lambda x: -(-x // 10) * 10
     return (f"Share price ${p}. Paying nothing or withholding moves it left to {to(-1)}, even if goods are kept to sell later; paying $10 to ${up(p) - 10} leaves it; "
             f"${up(p)} or more moves it right to {to(1)}; ${up(2 * p)} or more, twice, to {to(2)}.")

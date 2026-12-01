@@ -85,18 +85,55 @@ def t_geometry():
     eq(len(R.geo.edges), 72, "edges")
     eq(len(R.geo.coast), 30, "coast corners")
     eq(sorted(len(t) for t in R.geo.touch.values()).count(2), 12, "touching two")
-    eq(len(R.cells), 96, "stock market cells, as on the mod's board")
+    eq(len(R.cells), 126, "stock market cells, as on the mod's board")
     eq(sorted(v for v, y in R.cells.values() if y), [10, 20, 20, 30, 30, 30] + [40] * 4 + [45] * 4 + [50] * 4, "yellow: everything that was 1889's yellow or orange")
 
 
 def t_stock_market():
     # cases from test-panel.lua and test-market.lua
     c = lambda r, k: (r, k)
+    eq([R.cells[c(r, 14)][0] for r in range(4)], [450, 390, 350, 315], "the right-hand column")
     eq(R.moved(c(0, 14), 1), c(0, 14), "top right stays")
-    eq(R.moved(c(2, 11), 1), c(1, 11), "right edge goes up")
-    eq(R.moved(c(2, 11), 2), c(1, 12), "and then right")
+    eq(R.moved(c(4, 11), 1), c(3, 11), "right edge goes up")
+    eq(R.moved(c(4, 11), 2), c(3, 12), "and then right")
     eq(R.moved(c(0, 0), -1), c(1, 0), "left edge goes down")
-    eq(R.moved(c(5, 0), -1), c(5, -1), "left of $50 is bankrupt")
+    eq(R.moved(c(7, 0), -1), c(7, -1), "left of $50 is bankrupt")
+    # caps: V village 0, T town 1, C city 2. The first price a company with these can't enter
+    for lv, want in (([], 110), ([0, 0, 0, 0], 110), ([1], 140), ([1, 1, 1, 1], 140), ([2], 140), ([2, 0, 0], 140), ([2, 1], 200), ([1, 2], 200), ([2, 2], 200),
+                     ([2, 1, 0], 200), ([2, 1, 1], 350), ([2, 2, 1], 350), ([2, 1, 1, 1], 350), ([2, 2, 0, 0], 200), ([2, 2, 1, 0], None), ([2, 2, 2, 0], None),
+                     ([2, 2, 2, 2], None), ([2, 2, 1, 1], None), ([2, 2, 2], 350)):
+        got = R.ceiling(lv)
+        eq(got and got["from"], want, f"the cap with {lv}")
+    top = c(2, 3)                                        # $100, in the par row: 110, 125, 140 follow
+    for lv, steps, want in (([], 1, 100), ([], 2, 100), ([1], 1, 110), ([1], 2, 125)):
+        eq(R.cells[R.moved(top, steps, lv)][0], want, f"{steps} from $100 with {lv}")
+    eq(R.cells[R.moved(c(2, 5), 2, [1])][0], 125, "a double that can take no step")
+    eq(R.cells[R.moved(c(2, 4), 2, [1])][0], 125, "and one that can take one")
+    eq(R.moved(c(4, 11), 1, [2, 1]), c(4, 11), "up at the right edge is capped too")
+    eq(R.moved(c(4, 11), 1, [2, 1, 1]), c(3, 11), "and allowed")
+    eq(R.moved(c(2, 9), -1, []), c(2, 8), "a cap never stops a fall, or forces one")
+    eq(R.moved(c(2, 9), 0, []), c(2, 9), "a price over the cap stays")
+    old = Rules({"ceilings": []})
+    eq(old.moved(c(2, 12), 2, []), c(2, 14), "the caps can be left out")
+    # in a game: a payout, a sold-out company, and another's town
+    g = started((("TW", 100),))
+    tw = g.co["TW"]
+    site = g.board.markers("TW")[0]
+    for level, want in ((0, 100), (1, 110)):
+        g.board.sites[site][0] = level
+        tw.cell = c(2, 3)
+        eq(R.cells[g.moved("TW", 1)][0], want, f"by its own level {level}")
+    g.board.sites[site][0] = 0
+    g.turn["step"], g.turn["sold"] = "sell", 200
+    g._dividend("TW", False)
+    eq(g.price("TW"), 100, "a payout of twice the price is held")
+    for level, want in ((0, 100), (1, 110)):
+        g = started((("TW", 100),))
+        tw = g.co["TW"]
+        g.board.sites[g.board.markers("TW")[0]][0] = level
+        tw.cell, tw.ipo, tw.pool = c(2, 3), 0, 0
+        g._end_sr()
+        eq(g.price("TW"), want, f"sold out with level {level}")
     for paid, price, want in ((0, 80, -1), (1, 80, 0), (79, 80, 0), (80, 80, 1), (159, 80, 1), (160, 80, 2)):
         eq(R.steps(paid, price), want, f"paid {paid} at {price}")
     for sold, paid in ((157, 150), (150, 150), (9, 0), (75, 70)):
@@ -721,7 +758,7 @@ def t_order():
     right, up = max(same, key=lambda c: c[1]), min(same)
     g.co["HH"].cell = right
     eq(ids()[0], "HH", "then further right")
-    g.co["TW"].cell, g.co["CC"].cell, g.co["HH"].cell = (4, 4), (4, 4), (4, 4)
+    g.co["TW"].cell, g.co["CC"].cell, g.co["HH"].cell = (6, 4), (6, 4), (6, 4)
     g.co["TW"].rank, g.co["CC"].rank, g.co["HH"].rank = 5, 4, 3
     eq(ids(), ["HH", "CC", "TW"], "the first there first")
     above = [(a, b) for a in R.cells for b in R.cells if a[1] == b[1] and a[0] < b[0] and R.cells[a][0] == R.cells[b][0] and a[1] >= 0]
@@ -873,7 +910,7 @@ def t_more_operating():
     # going bankrupt: the marker comes off, the settlement stays
     g = started()
     home = g.board.markers("TW")[0]
-    g.co["TW"].cell = (5, 0)
+    g.co["TW"].cell = (7, 0)
     g.turn["built"] = True
     do(g, PAY)
     eq((g.co["TW"].par, g.board.sites[home]), (None, [0, []]), "into B: bankrupt")

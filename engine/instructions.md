@@ -30,6 +30,8 @@ For every answer:
 - A company of your own is where your privates can be bought in, and where you decide what is built, bought and paid. What would the same money do there, if you can float it, alone or with help?
 - In your own company, paying out, building, and saving for a harvester compete too. Whoever else holds its shares gains or loses with you.
 
+**Share prices are capped by what a company has built**, counting every settlement it has a marker in, including a slot in someone else's. To enter a price of $110 or more it needs a town; $140, a city and another town; $200, a city and two more towns; $350, two cities, a town, and a fourth settlement of any kind. A city counts as a town. A step the company may not take isn't taken, whether it comes from a payout or from being sold out; nothing is ever pushed down. These caps should influence what you pay out.
+
 **When it ends.** When all 6 towns and all 3 cities are on the island at once, the set in progress is finished, then there is one more stock round and one full set, and the game is over. Any company can build the last one. So watch how many are left: would you rather it ended soon or late, and who would rather the opposite? If you are in last place and can no longer see a way to win, do what people do at a table: you have no reason to make the game longer, so build the last pieces and get it over with. If you still have a real chance, play for it. Before you give up, say in "why" what the leader has, what you have, and why no plan of yours closes the gap in the time that is left. (The bank breaking would end it too, but that is unlikely to come first.)
 
 # 3. Advice for each kind of decision
@@ -46,6 +48,8 @@ Getting a private at face is pretty good, but the later privates at face are bet
 - Consider what you bid on, and what effect it will have on the next player's actions.
 - A private can be bid on only while it is not the cheapest one left. If someone else would get a good one at face, bid on it now, because once it is the cheapest you no longer can. If you would get it, expect others to bid.
 - If nobody buys, the privates pay each lap. What does each lap buy you, and what does it buy each of the others? Who can afford to wait, and who will have to move first?
+
+**A private that two players are already bidding on won't go cheaply**, and they will run each other up without you. Their cash is tied up there, so look at what nobody is contesting: that's where the bargains are. Don't let a private go at $5 over face because everyone is watching a bigger one. And before you buy the cheapest, see which lone bidders that hands a private to.
 
 The expensive ones:
 - **Private 5** (face $160) can be sold to a company for $320, PLUS it comes with a share of a company. You cannot allow another player to get it for face value, or you are giving them at least $220 of value. On the other hand, bidding it up beyond a certain point costs you too much. The same is true of the other privates.

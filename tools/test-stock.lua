@@ -303,6 +303,23 @@ do
   newGame(firstSeats(3)); settleTable(); eq(OVER, false, "a new game starts over"); eq(BROKE, false, "with a whole bank"); drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); endRound(); settleTable(); said = {}; addMoney(DATA.seats[1].counter, bankValue()); settleTable(); assert(heard("this set of operating rounds"), "in an operating round"); SET_ORS = 1; endRound(); settleTable(); eq(OVER, true, "ends with its set")
   newGame(firstSeats(3)); settleTable()
 end
+-- price caps read the real pieces: a marker counts at the best piece it stands on, on the island only
+do
+  newGame(firstSeats(3)); settleTable()
+  local n, d = 0, math.sqrt((DATA.spots[1].x - DATA.spots[2].x) ^ 2 + (DATA.spots[1].z - DATA.spots[2].z) ^ 2) / math.sqrt(3)
+  local function corner(k) local s = DATA.spots[k]; return { x = s.x, z = s.z + d } end
+  local made = {}
+  local function site(name, at) n = n + 1; local o = spawn({ GUID = "cap" .. n, Name = "Custom_Model", Nickname = name, Tags = { "site" }, Transform = { posX = 0, posY = 2, posZ = 3, rotX = 0, rotY = 0, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 } }); o.pos = { x = at.x, y = 1, z = at.z }; made[#made + 1] = o; return o end
+  local ms = {}; for _, o in ipairs(getObjectsWithTag("marker")) do if o.getName():sub(1, #DATA.companies[1].name) == DATA.companies[1].name then ms[#ms + 1] = o end end; eq(#ms, 4, "four markers")
+  local other; for _, o in ipairs(getObjectsWithTag("marker")) do if o.getName():sub(1, #DATA.companies[2].name) == DATA.companies[2].name then other = o end end
+  local function put(m, at, off) m.pos = { x = at.x + (off or 0), y = 1.3, z = at.z } end
+  local function levels() local l = markerLevels(1); table.sort(l); return table.concat(l, ",") end
+  eq(levels(), "", "on the charter: none"); local home = corner(1); put(ms[1], home, 0.15 * d); eq(levels(), "", "on no piece"); local v = site("Village", home); eq(levels(), "0", "a village")
+  local t = site("Town", home); eq(levels(), "1", "the best piece there"); put(other, corner(2)); site("City", corner(2)); eq(levels(), "1", "another company's marker isn't its own"); put(ms[2], corner(2), -0.2 * d); eq(levels(), "1,2", "in anyone's city")
+  eq(priceCap(1).from, 200, "city and town"); site("City", { x = 15, z = 2 }); put(ms[3], { x = 15, z = 2 }); eq(levels(), "1,2", "beside the island doesn't count"); local c2 = corner(2); put(ms[3], { x = c2.x, z = c2.z - 0.9 * d }); eq(levels(), "1,2", "nor beside the piece")
+  for _, o in ipairs(made) do objs[o.getGUID()] = nil end
+  newGame(firstSeats(3)); settleTable()
+end
 -- fully colonized: the set is finished, then one stock round and one last set
 do
   local made = 0

@@ -98,7 +98,7 @@ local onch = 0; for _, o in ipairs(getObjectsWithTag("marker")) do if o.name:fin
 endTurnNow(); while roundIndex() ~= 1 do if NOW then pay(); if hs(NOW) == "" then setCounter("co:" .. DATA.companies[NOW].id, 500); buyH(1, NOW) end end; endTurnNow() end
 found(1, 3, 3); eq(FLOATED[1], true, "started again by someone else"); eq(PAR[1], 70, "at a new par"); eq(presidentOf(DATA.companies[1]), "Green", "Green presides"); eq(co(1), 700, "with a new treasury"); everything()
 -- walking into the bankrupt zone fails a company as well
-toOR(); local at; for i, x in ipairs(DATA.cells) do if x.row == 5 and x.col == 0 then at = i end end; removeFromStack(DATA.companies[1].token); STACKS[tostring(at)] = { DATA.companies[1].token }; openOperate(1); NOW = 1; assert(ui["op_div"]:find("BANKRUPT"), ui["op_div"]); pay(); eq(FLOATED[1], nil, "failed"); eq(where(1, "ipo"), 10, "shares back"); everything(); endTurnNow(); assert(NOW ~= 1, "the round goes on")
+toOR(); local at; for i, x in ipairs(DATA.cells) do if x.row == 7 and x.col == 0 then at = i end end; removeFromStack(DATA.companies[1].token); STACKS[tostring(at)] = { DATA.companies[1].token }; openOperate(1); NOW = 1; assert(ui["op_div"]:find("BANKRUPT"), ui["op_div"]); pay(); eq(FLOATED[1], nil, "failed"); eq(where(1, "ipo"), 10, "shares back"); everything(); endTurnNow(); assert(NOW ~= 1, "the round goes on")
 
 -- privates and companies
 fresh(); found(1, 1); found(2, 2, 7); for i in ipairs(DATA.privates) do local o = privateCard(i); local p = privateHome(1, o); o.pos = { x = p.x, y = 1, z = p.z } end

@@ -166,7 +166,7 @@ for (const c of companies)
    <div style="padding:6px 26px;font-size:23px;line-height:1.3;border-top:3px solid #b9ae94">One build per OR: 1 or 2 roads (${recipe("road")}), village (${recipe("village")}), town (${recipe("town")}), city (${recipe("city")}), or open slot $${goodsData.slotFee.village} / $${goodsData.slotFee.town} / $${goodsData.slotFee.city}.</div></div>`);
 
 // ---------------------------------------------------------------- stock market mat
-const CW = 110, CH = 110, PAD = 20, HEAD = 90;
+const CW = 110, CH = 95, PAD = 20, HEAD = 90;
 const cols = Math.max(...stockCells.map((c) => c.col)) + 2, rowsN = market.stock.rows.length;
 const GRIDW = PAD * 2 + cols * CW, GRIDH = PAD * 2 + HEAD + rowsN * CH;
 // IPO and bank pool columns down the right (one row per company), a par chart along the bottom
@@ -177,12 +177,12 @@ const PARX = PAD + 100, PARY = GRIDH + 10, PARW = (GRIDW - PARX - PAD) / PARS.le
 const cellXY = (c) => ({ x: PAD + (c.col + 1) * CW, y: PAD + HEAD + c.row * CH });
 const bankruptLabel = "B";
 // the empty corner holds the round tracker and the phase chart
-const RX = PAD + 9 * CW, RW = GRIDW - RX - PAD, RY = PAD + HEAD + 4 * CH + 24, RH = 120;
+const RX = PAD + 9 * CW, RW = GRIDW - RX - PAD, RY = PAD + HEAD + 6 * CH + 14, RH = 92;
 const ROUNDS = ["SR", "OR 1", "OR 2", "OR 3"];
 const roundsHtml = ROUNDS.map((x, i) => `<div style="position:absolute;left:${RX + (i * RW) / 4}px;top:${RY}px;width:${RW / 4}px;height:${RH}px;border:3px solid #4a443b;background:#fff;font-size:38px;font-weight:700;padding:6px 12px">${x}</div>`).join("");
-const PY = RY + RH + 18, PH = 52, PCOL = [0, 100, 260, 345, 420, 530];
+const PY = RY + RH + 10, PH = 43, PCOL = [0, 100, 260, 345, 420, 530];
 const phaseText = (h) => [h.phase === 2 ? "Towns, private sales" : "", h.phase === 5 ? "Cities, privates close" : "", h.rusts ? `${h.rusts}s rust` : ""].filter(Boolean).join(". ");
-const phaseRow = (cells, y, bg, bold) => `<div style="position:absolute;left:${RX}px;top:${y}px;width:${RW}px;height:${PH}px;background:${bg};border:1px solid #4a443b;font-size:${bold ? 25 : 24}px;font-weight:${bold ? 800 : 500}">${cells.map((c, i) => `<span style="position:absolute;left:${PCOL[i] + (i ? 0 : 12)}px;top:11px;white-space:nowrap">${c}</span>`).join("")}</div>`;
+const phaseRow = (cells, y, bg, bold) => `<div style="position:absolute;left:${RX}px;top:${y}px;width:${RW}px;height:${PH}px;background:${bg};border:1px solid #4a443b;font-size:${bold ? 25 : 24}px;font-weight:${bold ? 800 : 500}">${cells.map((c, i) => `<span style="position:absolute;left:${PCOL[i] + (i ? 0 : 12)}px;top:6px;white-space:nowrap">${c}</span>`).join("")}</div>`;
 const phasesHtml = phaseRow(["Phase", "Harvester", "Limit", "ORs", "Store", ""], PY, "#efe7d3", true) +
   harvesters.map((h, i) => phaseRow([h.phase, h.faces.join(" / "), h.limit, h.ors, h.storage, `<span style="font-size:19px">${phaseText(h)}</span>`], PY + (i + 1) * PH, PHASE[h.color])).join("");
 shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:#efe7d3"><div style="position:absolute;left:${PAD}px;top:12px;font-size:56px;font-weight:800">Stock market</div>
@@ -190,8 +190,8 @@ shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:#efe
  ${["IPO", "Bank pool"].flatMap((label, col) => companies.map((c, i) => { const p = ipoXY(i, col); return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${IPO.w}px;height:${IPO.h}px;border:5px solid ${c.color === "#f4f1e8" ? "#8a8270" : c.color};background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:700;color:#8a8270;${col ? "background:#f3ecdb;border-style:dashed" : ""}">${label}<br>${c.name}</div>`; })).join("")}
  <div style="position:absolute;left:${PAD}px;top:${PARY}px;font-size:56px;font-weight:800">Par</div>
  ${PARS.map((v, i) => `<div style="position:absolute;left:${PARX + i * PARW}px;top:${PARY}px;width:${PARW}px;height:${PARH}px;border:4px solid #b3261e;background:#fff;font-size:40px;font-weight:800;padding:4px 12px">${v}</div>`).join("")}
- <div style="position:absolute;left:${RX}px;top:${PY + (harvesters.length + 1) * PH + 8}px;width:${RW}px;font-size:27px;line-height:1.3">Paid $0: left. Below price: stay.<br>At least price: right. At least double: right twice.<br>Shares sold: down. Par spaces are outlined red.<br>Yellow: certificates don't count to the limit.</div>
- ${stockCells.map((c) => { const p = cellXY(c); return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${CW}px;height:${CH}px;border:${c.par ? "6px solid #b3261e" : "2px solid #4a443b"};background:${c.bankrupt ? "#1c1a17" : c.yellow ? "#f7e27a" : "#fff"};color:${c.bankrupt ? "#fff" : "#1c1a17"};font-size:34px;font-weight:700;padding:6px 10px">${c.bankrupt ? bankruptLabel : c.value}</div>`; }).join("")}</div>`);
+ <div style="position:absolute;left:${RX}px;top:${PY + (harvesters.length + 1) * PH + 6}px;width:${RW}px;font-size:22px;line-height:1.22">Paid $0: left. Below price: stay.<br>At least price: right. At least double: right twice.<br>Shares sold: down. Par spaces are outlined red.<br>Yellow: certificates don't count to the limit.<br><b>To enter these prices a company needs markers in:</b> ${market.stock.ceilings.map((c) => `$${c.from}+ ${[c.cities ? (c.cities > 1 ? c.cities + " cities" : "a city") : "", c.towns - c.cities ? (c.towns - c.cities > 1 ? c.towns - c.cities + " towns" : "a town") : "", c.all - c.towns ? "one more" : ""].filter(Boolean).join(", ")}`).join("; ")}.</div>
+ ${stockCells.map((c) => { const p = cellXY(c); return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${CW}px;height:${CH}px;border:${c.par ? "6px solid #b3261e" : "2px solid #4a443b"};background:${c.bankrupt ? "#1c1a17" : c.yellow ? "#f7e27a" : ["#fff", "#e3efe0", "#d5e4f2", "#e6d9f0", "#f3d6cf"][market.stock.ceilings.filter((x) => c.value >= x.from).length]};color:${c.bankrupt ? "#fff" : "#1c1a17"};font-size:34px;font-weight:700;padding:6px 10px">${c.bankrupt ? bankruptLabel : c.value}</div>`; }).join("")}</div>`);
 const stockLayout = stockCells.map((c) => { const p = cellXY(c); return { ...c, fx: (p.x + CW / 2) / SW, fy: (p.y + CH * 0.6) / SH }; });
 
 // ---------------------------------------------------------------- goods market mat

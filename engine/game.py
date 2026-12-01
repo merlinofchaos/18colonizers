@@ -83,12 +83,29 @@ class Rules:
                 if "p" in word:
                     self.par_cell[v] = (r, c)
         assert tuple(sorted(self.par_cell)) == PAR_VALUES
+        # what a company must have built to enter the high prices. None in the list: no limits
+        self.ceilings = ch.get("ceilings", mk["stock"]["ceilings"])
 
-    def moved(self, at, steps):
+    def ceiling(self, levels):
+        """The first limit that a company with markers at these levels (0 village, 1 town, 2 city) doesn't meet, or None."""
+        for c in self.ceilings:
+            if sum(x >= 2 for x in levels) < c["cities"] or sum(x >= 1 for x in levels) < c["towns"] or len(levels) < c["all"]:
+                return c
+        return None
+
+    def may_enter(self, at, levels):
+        c = self.ceiling(levels)
+        return c is None or self.cells[at][0] < c["from"]
+
+    def moved(self, at, steps, levels=None):
+        """Where a token ends. A step up or right into a price the company may not enter isn't taken, nor any after it."""
         for _ in range(abs(steps)):
             r, c = at
             if steps > 0:
-                at = (r, c + 1) if (r, c + 1) in self.cells else (r - 1, c) if (r - 1, c) in self.cells else at
+                to = (r, c + 1) if (r, c + 1) in self.cells else (r - 1, c) if (r - 1, c) in self.cells else at
+                if levels is not None and not self.may_enter(to, levels):
+                    break
+                at = to
             else:
                 at = (r, c - 1) if (r, c - 1) in self.cells else (r + 1, c) if (r + 1, c) in self.cells else at
         return at
@@ -201,6 +218,13 @@ class Game:
     def storage(self):
         s = self.rules.storage
         return s[("yellow", "green", "brown").index(self.color())] if s else self.rules.harvesters[self.phase]["storage"]
+
+    def levels(self, cid):
+        """The level of each settlement the company has a marker in, anyone's."""
+        return [self.board.sites[m][0] for m in self.board.markers(cid)]
+
+    def moved(self, cid, steps):
+        return self.rules.moved(self.co[cid].cell, steps, self.levels(cid))
 
     def price(self, cid):
         return self.rules.cells[self.co[cid].cell][0]
@@ -574,7 +598,7 @@ class Game:
         up = [c for c in self.co.values() if c.cell is not None and c.ipo == 0 and c.pool == 0]
         for c in sorted(up, key=lambda c: (-self.price(c.id), -c.cell[1], c.rank)):
             to = (c.cell[0] - 1, c.cell[1])
-            if c.cell[1] >= 0 and to in self.rules.cells:
+            if c.cell[1] >= 0 and to in self.rules.cells and self.rules.may_enter(to, self.levels(c.id)):
                 self.place_token(c.id, to)
         if self.srs["last"] is not None:
             self.priority = (self.srs["last"] + 1) % self.n
@@ -1014,7 +1038,7 @@ class Game:
             self.from_bank(seat=s, n=self.shares[cid][s] * per)
         self.from_bank(cid=cid, n=c.pool * per + sold - paid)
         old = self.price(cid)
-        to = self.rules.moved(c.cell, self.rules.steps(paid, old))
+        to = self.moved(cid, self.rules.steps(paid, old))
         c.last_paid, c.operated = per, True
         self.place_token(cid, to)
         self.say(f"{cid} {'withholds' if withhold else 'pays'} ${sold if withhold else paid}; ${old} to ${self.price(cid)}.")
