@@ -43,6 +43,7 @@ Getting a private at face is pretty good, but the later privates at face are bet
 - Does your bid allow the next player to get good privates cheap?
 - Consider what you bid on, and what effect it will have on the next player's actions.
 - A private can be bid on only while it is not the cheapest one left. If someone else would get a good one at face, bid on it now, because once it is the cheapest you no longer can. If you would get it, expect others to bid.
+- If nobody buys, the privates pay each lap. What does each lap buy you, and what does it buy each of the others? Who can afford to wait, and who will have to move first?
 
 The expensive ones:
 - **Private 5** (face $160) can be sold to a company for $320, PLUS it comes with a share of a company. You cannot allow another player to get it for face value, or you are giving them at least $220 of value. On the other hand, bidding it up beyond a certain point costs you too much. The same is true of the other privates.

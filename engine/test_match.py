@@ -568,6 +568,13 @@ def t_the_view():
         h.co["TW"].goods = [1, 1, 0, 0, 0]
         h.apply({"do": "road", "at": [x, y]})
         assert c in h.village_sites("TW"), (x, y, c)
+    for at in range(12):  # with a road already laid, a site one more road reaches isn't listed as needing two
+        h = g.clone()
+        h.board.roads.add(h.board.road_spots("TW")[at % len(h.board.road_spots("TW"))])
+        near = {c for e in h.board.road_spots("TW") for c in e.split("-")}
+        listed = set(re_.findall(r" to (c\d\d)", view.two_roads(h, "TW")))
+        eq(listed & near, set(), "only what one road doesn't reach")
+        eq(bool(listed), True, "and there is some")
     assert "Two roads" not in view.network(started(roads_per_build=1), "TW"), "not when a build is one road"
     own(g, 2, "TW")
     assert "which do NOT use its build" in view.ask(g, g.question()), "what Roads does is said to its owner"
@@ -612,6 +619,17 @@ def t_the_view():
     assert "Share price $" in view.ask(g, g.question()), "shown when trading"
     g.co["TW"].cell = (5, 0)
     assert "left to B, bankrupt" in view.price_moves(g, "TW"), "and the edge"
+    # what a lap of passes does
+    g = Game(4, 3)
+    assert "all 4 pass in succession, Private 1 gets $5 cheaper. Passes in a row so far: 0." in view.ask(g, g.question()), view.ask(g, g.question())
+    for _ in range(5):
+        g.apply({"do": "buy"})
+    g.apply({"do": "pass"})
+    line = next(x for x in view.ask(g, g.question()).split("\n") if "in succession" in x)
+    before = list(g.cash)
+    for _ in range(3):
+        g.apply({"do": "pass"})
+    eq(line, "If all 4 pass in succession, the privates pay: " + ", ".join(f"seat {k} ${b - a}" for k, (a, b) in enumerate(zip(before, g.cash))) + ". Passes in a row so far: 1.", "and it does")
     # every example in the instructions is an action the engine knows, and the facts in them are the data's
     text, at, seen = S.INSTRUCTIONS.read_text(), 0, []
     while (at := text.find('{"do"', at)) >= 0:

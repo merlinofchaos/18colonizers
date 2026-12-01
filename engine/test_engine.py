@@ -78,6 +78,7 @@ def t_geometry():
     eq(len(R.geo.coast), 30, "coast corners")
     eq(sorted(len(t) for t in R.geo.touch.values()).count(2), 12, "touching two")
     eq(len(R.cells), 96, "stock market cells, as on the mod's board")
+    eq(sorted(v for v, y in R.cells.values() if y), [10, 20, 20, 30, 30, 30] + [40] * 4 + [45] * 4 + [50] * 4, "yellow: everything that was 1889's yellow or orange")
 
 
 def t_stock_market():
@@ -215,6 +216,16 @@ def t_auction():
     do(g, BUY)
     refuse(g, {"do": "par", "par": 61}, "par is one of")
     do(g, {"do": "par", "par": 65})
+    h = Game(4, 3, rules=R)
+    do(h, *[BUY] * 5)
+    before, s = list(h.cash), h.auc["seat"]
+    do(h, PASS, PASS, PASS)
+    eq(h.cash, before, "three passes of four pay nothing")
+    do(h, PASS)
+    eq(sorted(b - a for a, b in zip(before, h.cash)), [10, 15, 20, 30], "when all pass in succession, the privates pay their owners")
+    eq((h.mode, h.auc["price"][5], h.auc["seat"], h.auc["passes"]), ("auction", 220, s, 0), "and the auction goes on, at the same price")
+    do(h, PASS, PASS, PASS, PASS)
+    eq(sorted(b - a for a, b in zip(before, h.cash)), [20, 30, 40, 60], "every time")
     eq((g.co["CC"].president, g.mode, g.priority), ((a + 1) % 4, "sr", (a + 2) % 4), "Cinder Cape's president, and priority after the last to buy")
 
 
@@ -286,6 +297,15 @@ def t_dividend():
     eq(sum(c.goods), 2, "two 1s at a two-hex home")
     k = next(i for i in range(5) if g.turn["got"][i])
     h = g.clone()
+    h.turn["got"][k] -= 1  # as selling it to a company does, in place or not
+    eq(sum(next(s for s in h.stats if s["kind"] == "harvest")["got"]), 2, "its own list")
+    h.turn["got"][k] += 1
+    i = started()
+    i.co["TW"].harvesters = [[0, 0], [0, 0]]
+    i.apply({"do": "harvest"})
+    j = next(x for x in range(5) if i.turn["got"][x])
+    i.apply({"do": "sell", "good": GOODS[j], "n": 1})
+    eq(sum(next(s for s in i.stats if s["kind"] == "harvest")["got"]), 2, "nor as it is sold to the market")
     h.apply({"do": "sell", "good": GOODS[k], "n": 1})
     eq(sum(next(s for s in h.stats if s["kind"] == "harvest")["got"]), 2, "the record of it doesn't shrink as it is sold")
     refuse(g, buy("iron"), "the harvest is in")

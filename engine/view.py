@@ -205,6 +205,11 @@ def ask(g, q):
             L.append(f"  {i}: {p['name']} ${a['price'][i]}, pays ${p['pays']}. {p['text']} " + ("SOLD" if a["sold"][i] else f"Bids: {bids or 'none'}."))
         L.append("You are " + (f"bidding for {R.privates[a['war']]['name']} against the others who bid: raise or pass." if a["war"] is not None
                                else "to buy the cheapest unsold, bid on a later one, or pass."))
+        if a["sold"][0]:
+            pays = [sum(R.privates[i]["pays"] for i, o in g.private_owner.items() if o == x and isinstance(o, int)) for x in range(g.n)]
+            L.append(f"If all {g.n} pass in succession, the privates pay: " + ", ".join(f"seat {x} ${n}" for x, n in enumerate(pays)) + f". Passes in a row so far: {a['passes']}.")
+        else:
+            L.append(f"If all {g.n} pass in succession, {R.privates[0]['name']} gets $5 cheaper. Passes in a row so far: {a['passes']}.")
         return "\n".join(L) + "\nAnswers: " + show(g.legal()) + "\nA bid may be any whole amount from the one shown up to your uncommitted cash."
     if k == "privatepar":
         return f"You got the president's certificate (20%) of {q['co']} with the private: it is already paid for. Set its par, which is what its other shares will cost and a tenth of its treasury when it floats.\nAnswers: " + show(g.legal())

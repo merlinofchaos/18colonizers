@@ -49,13 +49,13 @@ Par spaces are marked *p*. Yellow (*y*) is kept from 1889: those certificates do
 B   50y 55  60  65p  70  75  80
 B   45y 50y 55  60p  65  70
 B   40y 45y 50y 55   60
-B   30  40y 45y 50y
-B   20  30  40y 45y
-B   10  20  30  40y
+B   30y 40y 45y 50y
+B   20y 30y 40y 45y
+B   10y 20y 30y 40y
 ```
 
 - **[CHECK]** B sits left of the rows that start at $50 or less. In the rows above, a left move from the left edge goes down a row instead, as in 1889.
-- **[CHECK]** 1889's orange zone is dropped.
+- **[CHECK]** 1889's orange zone is dropped: its spaces (30, 20 and 10) are yellow.
 - A company whose token enters B goes bankrupt as in section 9, except that no harvester purchase is involved.
 
 ## 5. Operating rounds
