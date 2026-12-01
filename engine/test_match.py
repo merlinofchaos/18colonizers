@@ -349,6 +349,7 @@ def t_replay():
         g.apply(a)
         s.update(step["ch"])
         eq(s, R.snapshot(g), "the state after every step, from the changes alone")
+    eq([x for step in r.steps for x in step["log"]], g.log, "each line of the log at its own step")
     heads = [x for x in r.steps if "why" in x]
     eq([x["d"] for x in heads], list(range(len(m.decisions))), "one head a decision")
     cs = M.read_lines(m.root / "calls.jsonl")
