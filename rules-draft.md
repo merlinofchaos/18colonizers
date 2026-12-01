@@ -75,7 +75,15 @@ At the end of each operating round:
    | Yellow | $20 | $20 |
    | Green | $60 | $20 |
    | Brown | $250 | $25 |
-3. **Price changes.** For each good with fewer than 3 in stock, up one step. With more than 7, down one step **[OPEN]**.
+3. **Price changes.** Each good's price moves by what is left of it:
+
+   | Left in stock | Price |
+   |---|---|
+   | none | up two steps |
+   | 1 or 2 | up one |
+   | 3 to 7 | stays |
+   | 8 to 14 | down one |
+   | 15 or more | down two |
 
 ### A company's turn
 

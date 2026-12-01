@@ -594,6 +594,7 @@ def t_the_view():
     g = started()
     g.ors_played, g.sr, g.or_in_set, g.set_ors = 23, 10, 3, 3
     assert "Operating round: OR 23 (10.3), 3 of 3 in its set" in view.table(g, 0), view.table(g, 0)[:200]
+    assert "none up two steps, under 3 up one, over 7 down one, 15 or more down two" in view.table(started(), 0), "how prices move"
     # privates can be bought in: said when it is possible, and before
     g = started((("TW", 80), ("CC", 70)))
     for i, o in ((2, 1), (4, 0), (5, 0)):
@@ -655,7 +656,7 @@ def t_the_view():
     R = g.rules
     p5, p6 = R.privates[4], R.privates[5]
     for fact in (f"(face ${p5['face']})", f"for ${2 * p5['face']}", f"costs ${p6['face']},", "$200 at a par of $100, only $130 at $65", "($130 to $200)", f"pays ${p6['pays']} an", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[1]['storage']} or {R.harvesters[4]['storage']}",
-                 f"fewer than {R.rise} in stock", f"more than {R.fall}.", "3+2/2+3, 4+2/3+3, 4+4", f"at least ${p5['face'] + 60} of value"):
+                 f"fewer than {R.rise}, up one", "none, up two steps", f"more than {R.fall}, down one", f"{R.fall2} or more, down two", "3+2/2+3, 4+2/3+3, 4+4", f"at least ${p5['face'] + 60} of value"):
         assert fact in text, fact
     eq([h["faces"] for h in R.harvesters if h["phase"] >= 5], [["3+2", "2+3"], ["4+2", "3+3"], ["4+4"]], "the permanent ones")
     assert all(h["rusts"] not in (5, 6, 8) for h in R.harvesters), "which never rust"

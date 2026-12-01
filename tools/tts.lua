@@ -261,7 +261,7 @@ function closeMarket()
       local out = price <= e.ceiling and math.min(STOCK[gi], math.floor(e.budget / price)) or 0
       addStock(gi, -out)
       local left, to = STOCK[gi], i
-      if left < DATA.riseBelow then to = i + 1 elseif left > DATA.fallAbove then to = i - 1 end
+      if left < DATA.riseBelow then to = i + (left <= DATA.riseTwoAt and 2 or 1) elseif left > DATA.fallAbove then to = i - (left >= DATA.fallTwoFrom and 2 or 1) end
       to = math.max(1, math.min(#g.steps, to))
       place(g.marker, g.steps[to])
       local now = g.steps[to].price

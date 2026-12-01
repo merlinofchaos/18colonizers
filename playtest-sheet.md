@@ -30,7 +30,7 @@ Gaps that were filled without a decision. The game does the left column now.
 | Value | Now | It's wrong if |
 |---|---|---|
 | Opening stock | 7 iron, bread, meat; 5 brick, lumber | the opening corner (below) decides games |
-| Price moves | below 3 up, above 7 down | prices sit at $40 or $10 for several ORs |
+| Price moves | 0 up two, 1-2 up one, 8-14 down one, 15+ down two | prices sit at $40 or $10 for several ORs |
 | Starting prices | iron, brick $25; lumber, bread $20; meat $15 | nobody cares which corner their home is on |
 | Export budget, ceiling | $20 to $20, $60 to $20, $250 to $25 | the same |
 | Import | $60 | nobody ever imports, or everybody always does |

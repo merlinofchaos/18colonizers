@@ -67,8 +67,9 @@ Consider where the 2nd village will go, two roads away. Will that also get you g
 
 ## The market: buy low, sell high
 
-Trading doesn't move a good's price. Prices move only at the end of each operating round, after exports: up a step with fewer than 3 in stock, down a step with more than 7. So what matters is how much is left then.
+Trading doesn't move a good's price. Prices move only at the end of each operating round, after exports: by what is left in stock: none, up two steps; fewer than 3, up one; more than 7, down one; 15 or more, down two. So what matters is how much is left then.
 - If you can, don't sell moderately priced goods that would drive the price down. Hoard them for a turn instead, but pay attention to what others might sell after you. If scarcity drives the price up, you get more income, for a later harvester or a village.
+- What you harvest is a choice: most harvesters can take different hexes, and a town's or city's bonus is yours to pick. If a good is short now, its price is about to rise: you might make something else this round, and make a lot of it next round when it pays. When everyone has done that its price falls again, and you wait for it to be exported. What will the others make?
 - Hoard goods others need. If you drive up the price of goods other players need, or leave them to import, they spend more money, and that gives you an advantage.
 - You can't keep many goods (storage is 3, 5 or 7), so be smart about what you hoard and what you sell.
 

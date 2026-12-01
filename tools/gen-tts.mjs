@@ -218,7 +218,7 @@ const data = {
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
   phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit), phaseStorage: harvesters.map((h) => h.storage),
   companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parToken: parTokens[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
-  roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove,
+  roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove, riseTwoAt: market.goods.riseTwoAt, fallTwoFrom: market.goods.fallTwoFrom,
 };
 const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/auction.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/harvest.lua"), "utf8")
   + "\nSTART = {\n" + objects.filter((o) => !isFixed(o)).map((o) => {

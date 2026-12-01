@@ -57,6 +57,8 @@ class Rules:
         g = mk["goods"]
         self.receive, self.pay, self.imports = g["receive"], g["pay"], ch.get("import", g["import"])
         self.rise, self.fall = ch.get("rise", g["riseBelow"]), ch.get("fall", g["fallAbove"])
+        # at the extremes a price moves two steps. None: it doesn't
+        self.rise2, self.fall2 = ch.get("rise2", g["riseTwoAt"]), ch.get("fall2", g["fallTwoFrom"])
         self.exports = ch.get("exports", g["exports"])
         assert [x["id"] for x in gd["goods"]] == list(GOODS)
         self.tiles = ch.get("tiles", [x["tiles"] for x in gd["goods"]])
@@ -90,6 +92,14 @@ class Rules:
             else:
                 at = (r, c - 1) if (r, c - 1) in self.cells else (r + 1, c) if (r + 1, c) in self.cells else at
         return at
+
+    def price_steps(self, stock):
+        """How far a good's price moves at the end of an operating round, with this many left."""
+        if stock < self.rise:
+            return 2 if self.rise2 is not None and stock <= self.rise2 else 1
+        if stock > self.fall:
+            return -2 if self.fall2 is not None and stock >= self.fall2 else -1
+        return 0
 
     @staticmethod
     def paid_out(total):
@@ -606,7 +616,7 @@ class Game:
             sent[g] = min(self.stock[g], e["budget"] // p) if p <= e["ceiling"] else 0
             self.stock[g] -= sent[g]
             self.rung[g] = max(0, min(len(self.rules.receive) - 1,
-                                      self.rung[g] + (self.stock[g] < self.rules.rise) - (self.stock[g] > self.rules.fall)))
+                                      self.rung[g] + self.rules.price_steps(self.stock[g])))
         self.event("or_end", exports=sent, prices=[self.rules.receive[r] for r in before], stock=list(self.stock),
                    color=self.color(), companies=sum(c.floated for c in self.co.values()), left=list(self.left))
         if self.ors_played >= self.opt["max_ors"]:

@@ -66,7 +66,7 @@ def table(g, seat):
     for i in range(5):
         L.append(f"  {GOODS[i]}: {g.stock[i]} in stock, receive {g.sell_price(i)} / pay {R.pay[g.rung[i]]}")
     L.append(f"  At the end of the OR each good exports floor({e['budget']} / receive price) if that price is {e['ceiling']} or less; "
-             f"then under {R.rise} in stock goes up a step, over {R.fall} down a step.")
+             f"then, by what is left: none up two steps, under {R.rise} up one, over {R.fall} down one, {R.fall2} or more down two.")
     i = g.on_sale()
     L.append("\nHARVESTERS for sale, in order: " + "; ".join(
         f"{'/'.join(h['faces'])} ${h['price']} x{'unlimited' if h.get('unlimited') else n}" + (f" (rusts {h['rusts']}s)" if h["rusts"] else "")
