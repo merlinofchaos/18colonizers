@@ -196,16 +196,14 @@ def report(label, **kw):
     g=[r[0].get(4,kw.get("ors",20)+1)-r[0][1] for r in rs if 1 in r[0]]
     print(f"{label:38}", " ".join(s), f"| green lasts {st.mean(g):4.1f} ORs | floated {st.mean(len(r[2]) for r in rs):.1f} closed {st.mean(r[5] for r in rs):.1f} | forced {st.mean(r[3] for r in rs):.1f}, players paid ${st.mean(r[4] for r in rs):.0f}")
 if __name__=="__main__":
-    names="brick lumber meat bread iron".split(); TILES=(3,4,5,4,3)
-    B15=[(20,15),(60,20),(150,25)]; B20=[(20,20),(60,20),(150,25)]; B20b=[(40,20),(60,20),(150,25)]; B25=[(25,25),(60,25),(150,25)]
-    base=dict(first_n=4,par=80,ors=20,g1=1,atk=.25,priv=True,push=100,counts=(6,4,3,2,3,2,99),reform=True,hold="build",lo=3,hi=7,tiles=TILES,st0=(5,)*5)
-    flat=(2,2,2,2,2); low=(2,2,1,1,2); rare=(3,2,1,2,3); rare2=(3,2,1,1,3); all15=(1,)*5; steep=(4,2,1,2,4)
-    cases=[("now: all $20, yellow to $15",flat,B15),("all $20, yellow exports 1 at $20",flat,B20),("all $20, yellow exports 2 at $20",flat,B20b),("all $15, yellow to $15",all15,B15),
-      ("meat and bread $15",low,B15),("by rarity: iron brick 25, meat 15",rare,B15),("by rarity, yellow exports 1 at $20",rare,B20),("by rarity, yellow exports 1 at $25",rare,B25),("rarity, bread 15 too",rare2,B15),("steep: iron brick 30, meat 15",steep,B15)]
-    print("goods: "+" ".join(names)+f", tiles {TILES}. 120 games a line\n")
-    for label,r0,B in cases:
-        d=defaultdict(float); report(label,track=d,**{**base,"rung0":r0,"budget":B}); n=d["n"]
-        v=sum(BUY[r0[g]] for g in (2,3,4)); rd=sum(BUY[r0[g]] for g in (0,1))
-        print(f"     opening village ${v}, road ${rd} | yellow exports a game: "+" ".join(f"{d[('exp',0,g)]/n:.1f}" for g in range(5))+" | imported: "+" ".join(f"{d[('imp',g)]/n:.1f}" for g in range(5))+f" | green {sum(d[('exp',1,g)] for g in range(5))/n:.0f}, brown {sum(d[('exp',2,g)] for g in range(5))/n:.0f}")
-        print("     price during OR1/2/3/5/8/14: "+" | ".join(" ".join(f"{d[('price',o,g)]/n:2.0f}" for g in range(5)) for o in(1,2,3,5,8,14))+"   at $35+: "+" ".join(f"{d[('top',g)]/d[('obs',g)]:3.0%}" for g in range(5)))
-    print("\nhow long yellow lasts: first 2 bought at OR (average above, column 2/1+1); ORs of exports it allows are one fewer")
+    TILES=(3,4,5,4,3); R=(3,2,1,2,3)
+    def Y(b,c=20): return [(b,c),(60,20),(150,25)]
+    base=dict(first_n=4,par=80,ors=20,g1=1,atk=.25,priv=True,push=100,counts=(6,4,3,2,3,2,99),reform=True,hold="build",lo=3,hi=7,tiles=TILES,rung0=R)
+    cases=[("now: 5 of each",dict(st0=(5,)*5,budget=Y(20)))]
+    for k in (6,7,8,9): cases.append((f"{k} village goods, 5 others",dict(st0=(5,5,k,k,k),budget=Y(20))))
+    cases+=[("10 of each, yellow $20 to $20",dict(st0=(10,)*5,budget=Y(20))),("10 of each, yellow $60 to $20",dict(st0=(10,)*5,budget=Y(60))),
+      ("10 of each, yellow $60 to $25",dict(st0=(10,)*5,budget=Y(60,25))),("10 of each, yellow $100 to $25",dict(st0=(10,)*5,budget=Y(100,25)))]
+    for label,kw in cases:
+        d=defaultdict(float); report(label,track=d,**{**base,**kw}); n=d["n"]
+        print("     yellow exports: "+" ".join(f"{d[('exp',0,g)]/n:.1f}" for g in range(5))+" | imported: "+" ".join(f"{d[('imp',g)]/n:.1f}" for g in range(5)))
+        print("     price OR1/2/3/4/6/10: "+" | ".join(" ".join(f"{d[('price',o,g)]/n:2.0f}" for g in range(5)) for o in(1,2,3,4,6,10)))

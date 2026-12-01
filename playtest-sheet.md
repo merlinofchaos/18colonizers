@@ -43,7 +43,7 @@ Gaps that were filled without a decision. The game does the left column now.
 
 ## Watch for
 
-1. **Hoarding in OR 1.** Two companies keeping 3 goods each can make the fourth import all of its village ($180, not $79). Keeping a set is also plain good sense: it saves about $59 on a second village in OR 4. Did everyone do it? Did players bid up par to avoid operating last? If it decides games, open with 6 of each (three hoarders needed) or 7 (it can't be done).
+1. **Hoarding in OR 1.** Two companies keeping 3 goods each can make the fourth import all of its village ($180, not $79). The set fills all of a hoarder's storage, so it must buy its road goods fresh each turn until its second village. Did it pay for itself, by selling to the last company for up to $60 a good or otherwise? Did everyone do it? Did players bid up par to avoid operating last? If it decides games, open with 6 of each (three hoarders needed) or 7 (it can't be done).
    **The opening corner.** Did the first company buy out iron, bread or meat? What did the others pay for their villages ($78 untouched, up to $180)? Did anyone sell them goods instead? Was it worth $100 par? Manipulation is wanted: the question is whether it could be *answered*.
 2. **Corners by harvesting.** Did anyone hold one good to shut others out? Did storage stop it, or help it along?
 3. **Selling one and keeping the rest.** Did anyone do it round after round? Did the share price punish it?
@@ -52,7 +52,7 @@ Gaps that were filled without a decision. The game does the left column now.
 6. **Pushing phases.** Who bought the first 2, 3, 4, 5 and 6, and why? Did anyone gain by it?
 7. **Failing.** Did companies fail? Did it feel deserved? Was one dumped on someone?
 8. **Deals.** Did companies trade, and across players, or only with their siblings?
-9. **Stripping.** Did anyone sell a fresh good to their other company for most of its treasury and pay it out? Could the others have seen it coming, stayed out, or answered it? (With 60% of both at par $80 it returns up to $384 of the $480 put in, at once. A company without a home can't be dealt with, so it takes a turn to set up.)
+9. **Stripping.** Did anyone sell a fresh good to their other company for most of its treasury and pay it out? Could the others have seen it coming, stayed out, or answered it? (With 60% of both at par $80 it returns up to $384 of the $480 put in, at once. Nobody can deal with a company before its first turn, but on that turn it may buy from a sibling down to the price of its home.)
 10. **The share price.** Did anything move twice? Did anything reach B?
 11. **Time.** Where did it drag?
 

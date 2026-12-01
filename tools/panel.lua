@@ -208,11 +208,11 @@ HOME = {}
 HOME_RULE = true
 function needsHome(i) return HOME_RULE and not HOME[i] end
 
--- what a village would still cost the company; with `x`, after x.n more of good x.g (and the market that many fewer)
+-- what a village would still cost the company; with `x`, after x.n more of good x.g (and the market that many fewer), or after a deal that brings x.goods of each
 function villageCost(i, x)
   local n = 0
   for gi, g in ipairs(DATA.goods) do
-    local more = x ~= nil and x.g == gi and x.n or 0
+    local more = x ~= nil and (x.goods ~= nil and x.goods[gi] or x.g == gi and x.n) or 0
     local short = math.max(0, (DATA.recipes.village[g.id] or 0) - goodsOf(i, gi) - more)
     local there = math.min(short, math.max(0, STOCK[gi] - (x ~= nil and x.g == gi and x.fromStock and more or 0)))
     n = n + there * DATA.pay[stepOf(g)] + (short - there) * DATA.import
@@ -437,7 +437,7 @@ function refreshOperate()
     local b = DATA.cells[marketMove(from, marketSteps(OP.sold, cell.value))]
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
   end
-  btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not needsHome(OP.c) and not BUSY)
+  btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)
   if mustBuildHome(OP.c) and not OP.paid then txt("op_turn", company(OP.c).name .. " must build its home: a village ($" .. villageCost(OP.c) .. " from here) or an open slot.") end
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
     or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: as it is, it will go BANKRUPT." or "")))
@@ -471,7 +471,7 @@ function opClick(player, value, id)
     return
   end
   if kind == "transfer" then
-    if not needsHome(OP.c) then openTransfer() end
+    openTransfer()
     return
   end
   local over = tradingOver()
@@ -594,6 +594,9 @@ function dealProblem()
   if not gives and not takes then return TR.cash ~= 0 and "Cash can't be given for nothing." or "Nothing to transfer yet." end
   if gives and not takes and TR.cash > -1 then return company(TR.b).name .. " must pay at least $1." end
   if takes and not gives and TR.cash < 1 then return company(TR.a).name .. " must pay at least $1." end
+  local got = {}
+  for i, n in ipairs(TR.n) do got[i] = -n end
+  if dealMode() ~= "dividend" and strandsHome(TR.a, -TR.cash, { goods = got }) then return company(TR.a).name .. " couldn't pay for its home after that." end
   local limit = DATA.phaseLimits[phaseNow()]
   if netH < 0 and #harvestersOf(company(TR.a)) - netH > limit then return company(TR.a).name .. " would be over its harvester limit of " .. limit .. "." end
   return nil

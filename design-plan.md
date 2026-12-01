@@ -454,7 +454,7 @@ Drift, introduced without the designer deciding. All answered on 2026-11-30:
 
 ### Hoarding village goods in OR 1 (designer)
 
-`model/hoard.py`. With 5 of each and storage 3, two companies can make the last of four import its whole village ($180 instead of $79). One can cost it $40. It isn't only spite: a set of iron, bread and meat bought for $79 in OR 1 sells for $105 at OR 4, or saves $59 on a second village then. So expect it in most games. It costs the victim about one sixth of its treasury, and the answer is to operate earlier by parring higher. The dial is the opening stock: the number of hoarders needed against the last of four companies is the stock less 3 (5: two, 6: three, 7: not possible). Kept at 5, to watch.
+`model/hoard.py`. With 5 of each and storage 3, two companies can make the last of four import its whole village ($180 instead of $79). One can cost it $40. The set fills all three storage places, and a second village needs two roads first (designer), so the hoarder must buy its road goods fresh each turn: keeping a set is a move against the last company, not ordinary prudence, as this first claimed. It costs the victim about one sixth of its treasury, and the answer is to operate earlier by parring higher. The dial is the opening stock: the number of hoarders needed against the last of four companies is the stock less 3 (5: two, 6: three, 7: not possible). Kept at 5, to watch.
 
 ## Decision log
 
@@ -531,6 +531,7 @@ Drift, introduced without the designer deciding. All answered on 2026-11-30:
 - **Stock:** nothing is sold in the first stock round.
 - **Stock:** a turn is sell, then buy. Not 1830's sell-buy-sell.
 - **Home:** required as a new company's first build, before it may harvest or pay. **Dividend sales** to other companies at any price: built. OPEN: whether a company without a home may be dealt with, and whether the price of a good sold for the dividend is capped. Stripping a new company before its first turn returns its president all of their money at once (`model/strip.py`, 60% of both companies: 480 in, 480 back, and two spaces on the other company), and it survives if the goods it was sold make a village.
-- **Home:** a company without a marker on the board can't be dealt with and makes no deals, and may not spend what its home needs. The price of a good sold for the dividend isn't capped.
+- **Home:** a company without a marker on the board can't be approached by others. On its own turn it may deal, if it can still pay for its home afterwards. The price of a good sold for the dividend isn't capped.
 - **3.4** Roster confirmed as built, including 2+1 alone, 3+2 / 2+3 and the 4+4.
 - **2.2 / 2.4** Starting prices by rarity (iron, brick 25; lumber, bread 20; meat 15). Yellow exports up to $20. Opening stock stays 5: hoarding in OR 1 is expected and accepted for now.
+- **OPEN, the OR 1 hoard:** three ideas from the designer, in `model/hoard2.py` and `model/game.py`. Extra paid by the last of four companies if 1 / 2 / 3 others hoard: now $40 / 101 / 101; 7 of each village good $0 / 40 / 74, with no change of pace; 8 different village recipes with 5 of each, average $34 / 62 / 76; 10 of each good $0 / 0 / 40. With 10 of each, a yellow export of $20 delays green to OR 3.5 and $60 to $25 to OR 2.4; **$100 to $25 keeps it at OR 2.1**, with prices in OR 2 to 6 close to now.
