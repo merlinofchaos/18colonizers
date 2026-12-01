@@ -125,7 +125,8 @@ const goodsOut = goods.map((g, i) => {
   const m = put(block(`price:${g.id}`, { x: at.x, y: MAT_Y + 0.15, z: at.z }, { x: 0.5, y: 0.25, z: 0.5 }, { name: `${g.name} price`, color: rgb(g.color), tags: ["price-marker"] }));
   const bx = onMat(goodsMat, col.stock.box.fx, col.stock.box.fy);
   const steps = col.steps.map((s) => { const q = onMat(goodsMat, s.fx, s.fy); return { price: s.price, x: q.x, z: q.z }; });
-  return { id: g.id, name: g.name, steps, color: rgb(g.color), slotX: ((676 + 110 * i) / 1200 - 0.5) * CH_W, slotZ: (0.5 - 290 / 800) * CH_D, boxX: bx.x - goodsMat.x, boxZ: bx.z - goodsMat.z - 0.2, marker: m.GUID, start: { x: at.x, z: at.z } };
+  if (!Number.isInteger(g.stock)) throw new Error(`${g.name} has no opening stock`);
+  return { id: g.id, name: g.name, startStock: g.stock, steps, color: rgb(g.color), slotX: ((676 + 110 * i) / 1200 - 0.5) * CH_W, slotZ: (0.5 - 290 / 800) * CH_D, boxX: bx.x - goodsMat.x, boxZ: bx.z - goodsMat.z - 0.2, marker: m.GUID, start: { x: at.x, z: at.z } };
 });
 
 // ---------------------------------------------------------------- cards
@@ -204,7 +205,7 @@ const CERT_W = 2.45 * (CERT_SCALE / CARD_SCALE), GAP = 0.1;
 const PRES_X = -SEAT.w / 2 + 0.15 + CH_W + GAP + CERT_W / 2, SHARE_X = PRES_X + CERT_W + GAP;
 if (SHARE_X + CERT_W / 2 > SEAT.w / 2) throw new Error("certificates don't fit in a player's area");
 const data = {
-  plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut, startStock: market.goods.startStock,
+  plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },

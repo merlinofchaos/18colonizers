@@ -2,7 +2,7 @@
   "goods": {
     "receive": [10, 15, 20, 25, 30, 35, 40],
     "pay":     [13, 20, 26, 33, 40, 46, 52],
-    "import": 60, "startStock": 5, "riseBelow": 3, "fallAbove": 7,
+    "import": 60, "riseBelow": 3, "fallAbove": 7,
     "exports": {
       "yellow": {"budget": 20,  "ceiling": 20},
       "green":  {"budget": 60,  "ceiling": 20},

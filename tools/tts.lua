@@ -595,7 +595,7 @@ end
 function resetMarket()
   for gi, g in ipairs(DATA.goods) do
     place(g.marker, g.start)
-    addStock(gi, DATA.startStock - STOCK[gi])
+    addStock(gi, g.startStock - STOCK[gi])
   end
 end
 

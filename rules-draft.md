@@ -112,7 +112,7 @@ One action per company per OR. Pay the goods, buying missing ones at the market 
 
 - **Upgrade** (by anyone connected to it): you may put a free marker in the new slot if you have none there. If you already have one, the slot stays open.
 - **Connection**: along roads from a settlement with your marker. A settlement with no open slot, where you have no marker, blocks: you may end there but not pass through. An empty slot does not block.
-- **Home**: a new company has no network. Its first build **must** be its home, in its first operating round, and it may do nothing after the Trade step until then. Until it has a marker on the board other companies can't deal with it. On its own turn it may make deals with companies that have a home, but no deal, purchase, sale or payment may leave it unable to pay for a village. The home is: a village on any legal edge-of-island corner, including those touching one hex **[CHECK]** (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price.
+- **Home**: a new company has no network. Its first build **must** be its home, in its first operating round, and it may do nothing after the Trade step until then. Until it has a marker on the board other companies can't deal with it. On its own turn it may make deals with companies that have a home, but no deal, purchase, sale or payment may leave it unable to pay for a village. (The harvester isn't protected: if the treasury can't pay for one, the president must.) The home is: a village on any legal edge-of-island corner, including those touching one hex **[CHECK]** (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price.
 - A marker may be used as soon as it is placed.
 
 ## 7. Harvest
@@ -171,7 +171,7 @@ Auctioned before the first stock round, by 1830's rules. A player chosen at rand
 
 ## 11. Market prices
 
-Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Goods start with 5 of each in stock, priced by rarity: **iron and brick $25, lumber and bread $20, meat $15** (what companies receive).
+Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Goods start with **7 each of iron, bread and meat** (a village) and **5 each of brick and lumber** in stock, priced by rarity: **iron and brick $25, lumber and bread $20, meat $15** (what companies receive).
 
 ## 12. End of game
 
