@@ -483,6 +483,18 @@ def t_replay():
     r = R.Replay(m.root)
     assert "Decision 6 can't be replayed" in r.problem, r.problem
     eq(max(x["d"] for x in r.steps), 4, "shown up to there")
+    # a dividend says what it does to the price: the page shows the table after it
+    for sold, hold, want in ((60, False, "pays $60: price stays $80"), (80, False, "pays $80: price $80 to $90"), (167, False, "pays $160: price $80 to $100"),
+                             (0, False, "pays nothing: price $80 to $75"), (60, True, "withholds $60: price $80 to $75"), (9, False, "pays nothing: price $80 to $75")):
+        g = started()
+        g.turn["sold"] = sold
+        w = R.words(g, "operate", {"do": "withhold" if hold else "pay"})
+        eq(w, "TW " + want, "said before it is done")
+        g._dividend("TW", hold)
+        eq(w.split("$")[-1], str(g.price("TW")), "and it is what happens")
+    g = started((("TW", 80), ("CC", 70)))
+    deal = {"do": "deal", "with": "CC", "give": {"iron": 1}}
+    eq([R.words(g, "operate", {**deal, **x}).split("takes none, ")[1] for x in ({"pay": -50}, {"pay": 5}, {})], ["is paid $50", "pays $5", "no money"], "who pays whom")
     # every kind of action of some strange games has its words
     for seed in range(4):
         g, ps = Game(4, seed), [Mixed(seed * 3 + k) for k in range(4)]

@@ -83,10 +83,13 @@ def words(g, kind, a):
             return f"{co} buys {n} {a['good']} at ${g.buy_price(i)}" + (", some of it imported" if 0 < g.stock[i] < n else " (import)" if not g.stock[i] else "")
         return f"{co} sells {n} {a['good']} at ${g.sell_price(i)}" + (" of its harvest" if g.turn["step"] == "sell" else "")
     if k == "deal":
-        return f"{co} offers {a['with']}: gives {give(a.get('give', {}))}, takes {give(a.get('take', {}))}, pays ${a.get('pay', 0)}"
+        return f"{co} offers {a['with']}: gives {give(a.get('give', {}))}, takes {give(a.get('take', {}))}, " + (f"pays ${a['pay']}" if a.get("pay", 0) > 0 else f"is paid ${-a['pay']}" if a.get("pay", 0) < 0 else "no money")
     if k in ("pay", "withhold"):
         sold = g.turn["sold"]
-        return f"{co} withholds ${sold}" if k == "withhold" else f"{co} pays ${g.rules.paid_out(sold)}" if sold else f"{co} pays nothing"
+        c, paid = g.co[co], g.rules.paid_out(sold) if k == "pay" else 0
+        to = g.rules.moved(c.cell, g.rules.steps(paid, g.price(co)))
+        move = "goes BANKRUPT" if to[1] < 0 else f"stays ${g.price(co)}" if to == c.cell else f"${g.price(co)} to ${g.rules.cells[to][0]}"
+        return (f"{co} withholds ${sold}" if k == "withhold" else f"{co} pays ${paid}" if paid else f"{co} pays nothing") + f": price {move}"
     if k == "harvester":
         return f"{co} buys a {a.get('face') or g.rules.harvesters[g.on_sale()]['faces'][0]}"
     if k == "buy_harvester":
