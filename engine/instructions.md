@@ -100,7 +100,8 @@ Operating, in this order:
                                                       pay is from you to them; negative means they pay you
            {"do":"import2","take":{"iron":1,"brick":1}}     the Importer
  2 build   one of these, with goods already bought (building doesn't buy them). No trading after it.
-           {"do":"road","at":"c01-c04"}  {"do":"village","at":"c12"}
+           {"do":"road","at":["c01-c04","c04-c08"]}         up to two roads, for one brick and one lumber together
+           {"do":"village","at":"c12"}
            {"do":"upgrade","at":"c12","marker":true}  {"do":"slot","at":"c12"}
            {"do":"free_roads","at":["c01-c04","c04-c08"]}   Roads
            {"do":"free_town","at":"c12"}                    Builder

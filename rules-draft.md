@@ -103,7 +103,7 @@ One action per company per OR. Pay the goods, buying missing ones at the market 
 
 | Action | Cost | Notes |
 |---|---|---|
-| Road | brick + lumber | on an edge that connects to your network |
+| Roads | brick + lumber | **one or two roads**, for one brick and one lumber together. Each on an edge that connects to your network; the second may extend the first. |
 | Village | iron + bread + meat | on a corner, with no settlement adjacent. Your marker goes in its slot, so a company with all four placed can't build one. |
 | Upgrade village to town | lumber + brick + bread + meat | from green. Adds a slot. |
 | Upgrade town to city | 2 iron + 2 meat + bread | from brown. Adds a slot. |

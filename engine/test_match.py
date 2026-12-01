@@ -558,6 +558,17 @@ def t_the_view():
     g.turn["built"] = True
     g.turn["step"] = "buy"
     assert "no more trading, building or harvesting" in view.ask(g, g.question()), "what is over"
+    # two roads in one build: what they reach is said
+    g = started()
+    say = view.network(g, "TW")
+    assert "lays up to 2 of them, for one brick and one lumber together" in say and "Two roads together reach: c" in say, say
+    import re as re_
+    for x, y, c in re_.findall(r"(c\d\d-c\d\d)\+(c\d\d-c\d\d) to (c\d\d)", say):
+        h = g.clone()
+        h.co["TW"].goods = [1, 1, 0, 0, 0]
+        h.apply({"do": "road", "at": [x, y]})
+        assert c in h.village_sites("TW"), (x, y, c)
+    assert "Two roads" not in view.network(started(roads_per_build=1), "TW"), "not when a build is one road"
     # privates can be bought in: said when it is possible, and before
     g = started((("TW", 80), ("CC", 70)))
     for i, o in ((2, 1), (4, 0), (5, 0)):

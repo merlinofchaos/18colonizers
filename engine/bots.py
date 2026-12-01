@@ -213,6 +213,15 @@ class Greedy:
                 todo.append(d)
         return best[1] if best else None
 
+    def two_roads(self, g, cid, first):
+        """The first road and the next on the way, unless the first one gets there."""
+        h = g.clone()
+        h.board.roads.add(first)
+        if h.village_sites(cid) and not g.village_sites(cid):
+            return [first]
+        second = self.road_toward(h, cid)
+        return [first, second] if second else [first]
+
     def next_needs(self, g, cid):
         """Goods worth keeping for the next build."""
         w = self.want(g, cid)
@@ -256,6 +265,8 @@ class Greedy:
                             a = {"do": "sell", "good": GOODS[i], "n": 1}
                             if rest[i] > 0 and sum(rest) > g.storage() and g.allowed(a):
                                 return a
+                        if kind == "road" and g.opt["roads_per_build"] > 1:
+                            return {"do": "road", "at": self.two_roads(g, cid, at)}
                         return {"do": kind if kind in ("road", "village") else "upgrade", "at": at}
         if c.harvesters and g.has_home(cid):
             need = self.next_needs(g, cid) if t["built"] else [0] * 5

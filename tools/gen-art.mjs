@@ -163,7 +163,7 @@ for (const c of companies)
       <div style="display:flex;gap:10px;margin-top:14px">${goods.map((g) => `<div style="flex:1;height:200px;border:4px solid ${g.color};text-align:center;font-size:24px;padding-top:6px">${g.name}<div style="font-size:60px;display:flex;justify-content:center;opacity:.35;margin-top:30px">${icon(g.id, g.color)}</div></div>`).join("")}</div>
       <div style="margin-top:22px">Markers</div><div style="display:flex;gap:34px;margin-top:10px">${[1, 2, 3, 4].map(() => `<div style="width:100px;height:100px;border-radius:50%;border:4px dashed ${c.color === "#f4f1e8" ? "#8a8270" : c.color}"></div>`).join("")}</div>
     </div></div>
-   <div style="padding:6px 26px;font-size:23px;line-height:1.3;border-top:3px solid #b9ae94">One build per OR: road (${recipe("road")}), village (${recipe("village")}), town (${recipe("town")}), city (${recipe("city")}), or open slot $${goodsData.slotFee.village} / $${goodsData.slotFee.town} / $${goodsData.slotFee.city}.</div></div>`);
+   <div style="padding:6px 26px;font-size:23px;line-height:1.3;border-top:3px solid #b9ae94">One build per OR: 1 or 2 roads (${recipe("road")}), village (${recipe("village")}), town (${recipe("town")}), city (${recipe("city")}), or open slot $${goodsData.slotFee.village} / $${goodsData.slotFee.town} / $${goodsData.slotFee.city}.</div></div>`);
 
 // ---------------------------------------------------------------- stock market mat
 const CW = 110, CH = 110, PAD = 20, HEAD = 90;

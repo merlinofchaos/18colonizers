@@ -427,7 +427,7 @@ function refreshOperate()
   for _, k in ipairs({ "road", "village", "town", "city" }) do
     local short = missing(DATA.recipes[k])
     local early = (k == "town" and ph < 2) or (k == "city" and ph < 5)
-    btn("op_build_" .. k, k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not OP.built and not (k == "road" and needsHome(OP.c)) and not BUSY)
+    btn("op_build_" .. k, k == "road" and "Roads (1 or 2)" or k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not OP.built and not (k == "road" and needsHome(OP.c)) and not BUSY)
     txt("op_need_" .. k, OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and ("from phase " .. (k == "town" and 2 or 5)) or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
   end
   for _, k in ipairs({ "village", "town", "city" }) do

@@ -149,6 +149,9 @@ def network(g, cid):
             what = ("a site for a village" if b.free_corner(far) else LEVELS[b.sites[far][0]] if far in b.sites
                     else "next to a settlement" if any(d in b.sites for d in g.rules.geo.adj[far]) else "open")
             L.append(f"  road {e} reaches {at(g, far)}: {what}")
+    if g.has_home(cid) and g.opt["roads_per_build"] > 1:
+        L.append(f"One road build lays up to {g.opt['roads_per_build']} of them, for one brick and one lumber together.")
+        L.append(two_roads(g, cid))
     if g.slot_sites(cid):
         L.append("Open slots it may take (it can place a marker nowhere else): " + ", ".join(f"{c} ${g.rules.fees[b.sites[c][0]]}" for c in g.slot_sites(cid)))
     else:
@@ -156,6 +159,23 @@ def network(g, cid):
     if g.upgrade_sites(cid):
         L.append("It may upgrade: " + ", ".join(f"{c} to a {LEVELS[b.sites[c][0] + 1]}" for c in g.upgrade_sites(cid)))
     return "\n".join(L)
+
+
+def two_roads(g, cid):
+    """The places worth building at that two roads would reach and one wouldn't."""
+    b, best = g.board, {}
+    one = {far for e in b.road_spots(cid) for far in ends(e)}
+    for x, y in g.road_pairs(cid):
+        for c in ends(y):
+            if c in b.reach(cid) or c in one:
+                continue
+            if b.free_corner(c) or c in b.sites and b.open_slot(c) and cid not in b.sites[c][1]:
+                best.setdefault(c, (x, y))
+    if not best:
+        return ""
+    return "Two roads together reach: " + "; ".join(
+        f"{x}+{y} to {site(g, c)}" + ("" if b.free_corner(c) else f" (open slot in a {LEVELS[b.sites[c][0]]})") for c, (x, y) in
+        sorted(best.items(), key=lambda v: -site_value(b, v[0], prices(g)))[:8])
 
 
 def harvest_hint(g, cid):

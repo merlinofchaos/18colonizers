@@ -10,15 +10,9 @@ from bots import Greedy, play
 from game import Game, Rules
 
 CASES = [
-    ("as drafted", {}, {}, {}),
-    ("everyone wants two 1s in OR 1", {}, {}, {"rush": 2}),
-    ("eight 1s, everyone wants two", {}, {"copies": [8]}, {"rush": 2}),
-    ("everyone hoards in OR 1", {}, {}, {"hoard": True}),
-    ("5 of each village good, everyone hoards", {}, {"stock": [5, 5, 5, 5, 5]}, {"hoard": True}),
-    ("homes need two hexes", {"one_hex_homes": False}, {}, {}),
-    ("harvester limit after rusting", {"limit_before": False}, {}, {}),
-    ("failed harvesters back to the bank", {"failed_to_bank": True}, {}, {}),
-    ("trade open until the harvest", {"trade_after_build": True}, {}, {}),
+    ("one road a build (as it was)", {"roads_per_build": 1}, {}, {}),
+    ("as drafted: two roads a build", {}, {}, {}),
+    ("two roads, and ten 1s (still $80)", {}, {"copies": [10]}, {"rush": 2}),
 ]
 
 
@@ -40,6 +34,15 @@ def one(job):
     r["imports"] = sum(s["n"] for s in e if s["kind"] == "import")
     r["goods given up"] = sum(s["n"] for s in e if s["kind"] == "gave_up")
     r["withheld"] = sum(s.get("withheld", False) for s in e if s["kind"] == "dividend")
+    for k in (5, 8, 12):
+        seen = [s for s in e if s["kind"] == "build" and s["or"] <= k]
+        r[f"settlements by OR {k}"] = sum(s["what"] in ("home", "village") for s in seen)
+        r[f"roads by OR {k}"] = sum(len(s["at"].split("+")) for s in seen if "road" in s["what"])
+    second = {}
+    for s in e:
+        if s["kind"] == "build" and s["what"] == "village":
+            second.setdefault(s["co"], s["or"])
+    r["first second village, OR"] = min(second.values()) if second else None
     ends = [s for s in e if s["kind"] == "or_end"]
     for c in ("yellow", "green", "brown"):
         r[f"exported in {c}"] = sum(sum(s["exports"]) for s in ends if s["color"] == c)

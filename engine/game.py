@@ -25,6 +25,7 @@ OPTIONS = {
     "trade_after_build": False,  # True: trading stays open until the harvest
     "rebuy_same_round": False,   # True: a player may buy back a company they sold this stock round
     "must_sell_down": True,      # a player over the certificate limit must sell before passing or buying
+    "roads_per_build": 2,        # roads in one build, for one brick and one lumber together
     "max_ors": 80,               # a game that is still going then is stopped, and says so
 }
 MAX_OFFERS = 8  # in one company turn, so a game can't be stalled
@@ -819,6 +820,18 @@ class Game:
         # roads lead to it; a corner of the network that is a settlement isn't free anyway
         return sorted(c for c in self.board.reach(cid) if self.board.free_corner(c))
 
+    def road_pairs(self, cid):
+        """Every two roads that can be laid together, in an order that works. Each pair once."""
+        b, first, out, seen = self.board, self.board.road_spots(cid), [], set()
+        for x in first:
+            c = b.clone()
+            c.roads.add(x)
+            for y in c.road_spots(cid):
+                if frozenset((x, y)) not in seen:
+                    seen.add(frozenset((x, y)))
+                    out.append((x, y))
+        return out
+
     def slot_sites(self, cid):
         if not self.free_marker(cid):
             return []
@@ -835,14 +848,24 @@ class Game:
 
     def _operate_road(self, act, q):
         self._build_ok()
-        e = str(act["at"])
-        if not self.has_home(q["co"]):
-            raise Illegal("its home comes first")
-        if e not in self.board.road_spots(q["co"]):
-            raise Illegal(f"{e} isn't a free edge connected to {q['co']}")
+        b, spots = self._laid(q["co"], act, self.opt["roads_per_build"])
         self._spend(q["co"], self._pay_goods(q["co"], "road"))
-        self.board.roads.add(e)
-        self._built(q["co"], "road", e)
+        self.board = b
+        self._built(q["co"], "road", "+".join(spots))
+
+    def _laid(self, cid, act, most):
+        """The board with these roads on it, one after the other, so the second may extend the first."""
+        if not self.has_home(cid):
+            raise Illegal("its home comes first")
+        spots = [act["at"]] if isinstance(act["at"], str) else list(act["at"])
+        if not 1 <= len(spots) <= most:
+            raise Illegal("one road" if most == 1 else f"one to {most} roads")
+        b = self.board.clone()
+        for e in spots:
+            if e not in b.road_spots(cid):
+                raise Illegal(f"{e} isn't a free edge connected to {cid}")
+            b.roads.add(e)
+        return b, spots
 
     def _operate_village(self, act, q):
         self._build_ok()
@@ -897,16 +920,8 @@ class Game:
 
     def _operate_free_roads(self, act, q):
         self._build_ok()
-        cid, i, b = q["co"], self._effect(q["co"], "Roads"), self.board.clone()
-        if not self.has_home(cid):
-            raise Illegal("its home comes first")
-        spots = list(act["at"])
-        if not 1 <= len(spots) <= 2:
-            raise Illegal("one or two roads")
-        for e in spots:
-            if e not in b.road_spots(cid):
-                raise Illegal(f"{e} isn't a free edge connected to {cid}")
-            b.roads.add(e)
+        cid, i = q["co"], self._effect(q["co"], "Roads")
+        b, spots = self._laid(cid, act, 2)
         self.board = b
         self._close(i)
         self._built(cid, "free roads", "+".join(spots))
@@ -955,7 +970,7 @@ class Game:
         c.goods = [a + b for a, b in zip(c.goods, got)]
         self.turn.update(step="sell", got=got, harvested=sum(got))
         self.say(f"{cid} harvests " + ", ".join(f"{n} {GOODS[g]}" for g, n in enumerate(got) if n) + ".")
-        self.event("harvest", co=cid, got=got)
+        self.event("harvest", co=cid, got=list(got))
 
     def _dividend(self, cid, withhold):
         c, t = self.co[cid], self.turn
@@ -1213,6 +1228,8 @@ class Game:
                     out += [{"do": "village", "at": x} for x in self.village_sites(c.id)]
                 if enough["road"] and self.has_home(c.id):
                     out += [{"do": "road", "at": x} for x in self.board.road_spots(c.id)]
+                    if self.opt["roads_per_build"] > 1:
+                        out += [{"do": "road", "at": [x, y]} for x, y in self.road_pairs(c.id)]
                 out += [{"do": "upgrade", "at": x} for x in self.upgrade_sites(c.id) if enough[LEVELS[self.board.sites[x][0] + 1]]]
                 out += [{"do": "slot", "at": x} for x in self.slot_sites(c.id) if c.cash >= self.rules.fees[self.board.sites[x][0]]]
                 names = {self.rules.privates[i]["name"] for i in c.privates}

@@ -284,6 +284,10 @@ def t_dividend():
     g.shares["TW"], c.ipo, c.pool = [5, 2, 0, 0], 2, 1
     do(g, {"do": "harvest"})
     eq(sum(c.goods), 2, "two 1s at a two-hex home")
+    k = next(i for i in range(5) if g.turn["got"][i])
+    h = g.clone()
+    h.apply({"do": "sell", "good": GOODS[k], "n": 1})
+    eq(sum(next(s for s in h.stats if s["kind"] == "harvest")["got"]), 2, "the record of it doesn't shrink as it is sold")
     refuse(g, buy("iron"), "the harvest is in")
     g.turn["sold"], g.bank = 157, g.bank
     a, b, cash, cell = g.cash[0], g.cash[1], c.cash, c.cell
@@ -373,6 +377,33 @@ def t_building():
     eq(b.reach("TW") >= {home, d, f}, True, "reached")
     b.sites[f] = [1, ["CC"]]
     eq(any(f in x for x in b.road_spots("TW")), True, "an empty slot doesn't block")
+    # two roads for the price of one, the second from the first
+    h = started()
+    cw = h.co["TW"]
+    cw.goods = [1, 1, 0, 0, 0]
+    pairs = h.road_pairs("TW")
+    eq(len({frozenset(p) for p in pairs}), len(pairs), "each pair once")
+    x, y = next(p for p in pairs if p[1] not in h.board.road_spots("TW"))
+    refuse(h, {"do": "road", "at": [y, x]}, "isn't a free edge")
+    refuse(h, {"do": "road", "at": [x, x]}, "isn't a free edge")
+    refuse(h, {"do": "road", "at": [x, y, pairs[0][0]]}, "one to 2 roads")
+    refuse(h, {"do": "road", "at": []}, "one to 2 roads")
+    eq((cw.goods, h.board.roads), ([1, 1, 0, 0, 0], set()), "a refusal costs nothing and lays nothing")
+    for p in pairs:
+        k = h.clone()
+        k.apply({"do": "road", "at": list(p)})
+        eq(k.board.roads, set(p), "every pair can be laid")
+    do(h, {"do": "road", "at": [x, y]})
+    eq((cw.goods, h.board.roads, h.turn["built"]), ([0] * 5, {x, y}, True), "one brick and one lumber for both, and that is the build")
+    h = started(roads_per_build=1)
+    h.co["TW"].goods = [1, 1, 0, 0, 0]
+    refuse(h, {"do": "road", "at": [x, y]}, "one road")
+    # home in OR 1, two roads, and the second village in OR 3
+    h = started()
+    h.co["TW"].goods = [1, 1, 1, 1, 1]
+    far = next(list(p) for p in h.road_pairs("TW") if any(R.geo.touch[c] and len(R.geo.touch[c]) == 3 and h.board.free_corner(c) for c in p[1].split("-")) and p[1] not in h.board.road_spots("TW"))
+    do(h, {"do": "road", "at": far})
+    eq(h.village_sites("TW") != [], True, "two roads reach a village site at once")
     g.turn["built"] = False
     g.phase = 1
     cash = c.cash
