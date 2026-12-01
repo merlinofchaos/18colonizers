@@ -224,6 +224,14 @@ def t_stops():
         raise S.Stop("claude stopped: You've hit your session limit")
     m = again("stop", limit)
     n = len(m.decisions)
+    eq(M.Match.dollars, 1.0, "a dollar, unless told otherwise")
+    b = Brain(4)
+    d = new("dollars", [{"model": "opus"}] * 4, lambda *a: (b(*a)[0], {**USE, "usd": 0.25}), seed=1)
+    b.m = d
+    eq(d.run(99, 0.6), "paused: the calls so far are estimated at $0.75, and the limit is $0.60", "it stops at so many dollars")
+    eq(b.n, 3, "after the call that passed it")
+    eq(d.run(1, 0.6), "paused: 1 calls have been made", "each run starts from nothing")
+    assert "Estimated $1.000" in d.summary(), d.summary()
     eq(m.run(9), "paused: claude stopped: You've hit your session limit", "a usage limit pauses")
     eq(len(m.decisions), n, "and isn't an answer")
     # a crash in the middle of writing
@@ -269,7 +277,7 @@ def t_the_command():
     c = fake('a = sys.argv[1:]\njson.dump({"a": a, "env": sorted(os.environ), "cwd": os.getcwd(), "files": os.listdir("."), "in": sys.stdin.read(),'
              f'"rules": open(a[a.index("--system-prompt-file") + 1]).read()}}, open({str(T / "seen.json")!r}, "w"))\n'
              f'print(json.dumps({{"is_error": False, "structured_output": {good!r}, "usage": {{"input_tokens": 3, "output_tokens": 4, "cache_read_input_tokens": 5,'
-             ' "cache_creation_input_tokens": 6}, "duration_ms": 7, "num_turns": 1, "modelUsage": {"m": {}}}))')
+             ' "cache_creation_input_tokens": 6}, "total_cost_usd": 0.5, "duration_ms": 7, "num_turns": 1, "modelUsage": {"m": {}}}))')
     old = dict(os.environ)
     os.environ.update(ANTHROPIC_API_KEY="x", ANTHROPIC_AUTH_TOKEN="x", CLAUDE_CODE_OAUTH_TOKEN="x", CLAUDE_CODE_USE_BEDROCK="1", CLAUDECODE="1", anthropic_base_url="x")
     try:
@@ -279,7 +287,7 @@ def t_the_command():
         os.environ.update(old)
     d = json.loads((T / "seen.json").read_text())
     eq(ans, good, "the answer")
-    eq((use["input"], use["output"], use["cache_read"], use["cache_write"], use["ms"], use["models"]), (3, 4, 5, 6, 7, ["m"]), "the tokens")
+    eq((use["input"], use["output"], use["cache_read"], use["cache_write"], use["ms"], use["usd"], use["models"]), (3, 4, 5, 6, 7, 0.5, ["m"]), "the tokens")
     eq([e for e in d["env"] if e.upper().startswith(("ANTHROPIC", "CLAUDE"))], [], "no key, token or session reaches it")
     eq((d["in"], d["rules"], d["files"]), ("the prompt", "the rules", ["rules.txt"]), "only what it is sent")
     assert "18Settlers" not in d["cwd"], d["cwd"]

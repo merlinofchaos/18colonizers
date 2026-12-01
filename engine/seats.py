@@ -127,7 +127,7 @@ def call_claude(system, prompt, schema, model, effort, claude="claude", timeout=
     u = out.get("usage") or {}
     return ans, {"input": u.get("input_tokens", 0), "cache_write": u.get("cache_creation_input_tokens", 0),
                  "cache_read": u.get("cache_read_input_tokens", 0), "output": u.get("output_tokens", 0),
-                 "ms": out.get("duration_ms"), "turns": out.get("num_turns"), "models": sorted(out.get("modelUsage") or {})}
+                 "usd": out.get("total_cost_usd") or 0, "ms": out.get("duration_ms"), "turns": out.get("num_turns"), "models": sorted(out.get("modelUsage") or {})}
 
 
 class Claude:

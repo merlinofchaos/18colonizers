@@ -135,7 +135,7 @@ def ask(g, q):
                                else "to buy the cheapest unsold, bid on a later one, or pass."))
         return "\n".join(L) + "\nAnswers: " + show(g.legal()) + "\nA bid may be any whole amount from the one shown up to your uncommitted cash."
     if k == "privatepar":
-        return f"You got the president's certificate of {q['co']}. Set its par.\nAnswers: " + show(g.legal())
+        return f"You got the president's certificate (20%) of {q['co']} with the private: it is already paid for. Set its par, which is what its other shares will cost and a tenth of its treasury when it floats.\nAnswers: " + show(g.legal())
     if k == "stock":
         L = ["YOUR STOCK ROUND TURN. Sell any shares first, then buy one or start one company, which ends your turn. pass ends it too."]
         if g.must_sell(s):

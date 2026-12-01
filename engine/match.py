@@ -158,6 +158,7 @@ class Match:
                 done, error = (None, ans["bad"]) if ans.get("bad") else self.try_plan(ans["plan"], q)
                 if isinstance(seat, Claude):
                     self.calls += 1
+                    self.spent += ans["usage"].get("usd") or 0
                     self._append("calls.jsonl", {**rec, **ans["usage"], "ok": done is not None, "error": error, "plan": ans["plan"], "why": ans.get("why")})
                 if done is not None:
                     break
@@ -184,12 +185,14 @@ class Match:
             raise Stop("there is a STOP file")
         if self.calls >= self.budget:
             raise Stop(f"{self.budget} calls have been made")
+        if self.spent >= self.dollars:
+            raise Stop(f"the calls so far are estimated at ${self.spent:.2f}, and the limit is ${self.dollars:.2f}")
 
-    budget = 0
+    budget, dollars, spent = 0, 1.0, 0.0
 
-    def run(self, budget=0):
+    def run(self, budget=0, dollars=1.0):
         """Play until the game ends or something stops it. Says which."""
-        self.budget, self.calls = budget, 0
+        self.budget, self.calls, self.dollars, self.spent = budget, 0, dollars, 0.0
         try:
             while self.step():
                 pass
@@ -209,6 +212,7 @@ class Match:
             history = "\n".join(f"OR {d['or']} SR {d['sr']} {d['kind']}: {json.dumps(d['actions'])} {d.get('why', '')}" for d in mine)[-40000:]
             text, use = seat.review(self.g, k, history, seat.notebook["text"] if seat.notebook else "")
             self.calls += 1
+            self.spent += use.get("usd") or 0
             self._append("calls.jsonl", {"seat": k, "kind": "review", **use, "ok": text is not None})
             if text is not None:
                 self.books.mkdir(exist_ok=True)
@@ -226,9 +230,9 @@ class Match:
         if cs:
             tot = Counter()
             for c in cs:
-                tot.update({k: c.get(k) or 0 for k in ("input", "cache_write", "cache_read", "output", "ms")})
+                tot.update({k: c.get(k) or 0 for k in ("input", "cache_write", "cache_read", "output", "ms", "usd")})
             L.append(f"{len(cs)} calls, {sum(not c['ok'] for c in cs)} with an illegal or empty answer, {tot['ms'] / 60000:.1f} minutes. Tokens: "
-                     + ", ".join(f"{k} {tot[k]:,}" for k in ("input", "cache_write", "cache_read", "output")) + f". Models: {sorted({m for c in cs for m in c.get('models') or []})}")
+                     + ", ".join(f"{k} {tot[k]:,}" for k in ("input", "cache_write", "cache_read", "output")) + f". Estimated ${tot['usd']:.3f} at API prices. Models: {sorted({m for c in cs for m in c.get('models') or []})}")
             for kind in sorted({c["kind"] for c in cs}):
                 x = [c for c in cs if c["kind"] == kind]
                 L.append(f"   {kind}: {len(x)} calls, {sum(c.get('output') or 0 for c in x) // len(x)} output tokens each, {sum(not c['ok'] for c in x)} bad")
@@ -251,6 +255,7 @@ def main(argv=None):
         s.add_argument("name")
         if c == "run":
             s.add_argument("--calls", type=int, default=0, help="the most calls of claude to make now (none unless given)")
+            s.add_argument("--dollars", type=float, default=1.0, help="pause when the calls made now are estimated to have cost this much ($1 unless given)")
     a = p.parse_args(argv)
     try:
         if a.cmd == "new":
@@ -273,7 +278,7 @@ def main(argv=None):
         else:
             if a.calls and any(isinstance(s, Claude) for s in m.seats):
                 check_login()
-            print(m.run(a.calls))
+            print(m.run(a.calls, a.dollars))
             print(m.summary())
     except FileExistsError:
         sys.exit(f"there is already a match called {a.name}")
