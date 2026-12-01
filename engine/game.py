@@ -22,10 +22,9 @@ OPTIONS = {
     "limit_before": True,        # the harvester limit is checked before a purchase rusts anything
     "discards_to_bank": False,   # discarded harvesters go back on sale
     "failed_to_bank": False,     # a failed company's harvesters go back on sale
-    "trade_after_build": True,   # trading stays open until the harvest, as in the mod (the draft says Trade, then Build)
-    "rebuy_same_round": True,    # a player may buy a company they sold this stock round (the draft doesn't say)
-    "marker_needed": True,       # a company with no free marker may not build a village
-    "rusted_not_idle": False,    # a company that starts its turn without a harvester can't go bankrupt for being idle
+    "trade_after_build": False,  # True: trading stays open until the harvest
+    "rebuy_same_round": False,   # True: a player may buy back a company they sold this stock round
+    "must_sell_down": True,      # a player over the certificate limit must sell before passing or buying
     "max_ors": 80,               # a game that is still going then is stopped, and says so
 }
 MAX_OFFERS = 8  # in one company turn, so a game can't be stalled
@@ -428,7 +427,14 @@ class Game:
         else:
             s["seat"] = (s["seat"] + 1) % self.n
 
+    def must_sell(self, seat):
+        """Over the certificate limit, with something that can be sold, in a round that allows it."""
+        return (self.opt["must_sell_down"] and self.sr > 1 and self.certs(seat) > self.cert_limit
+                and any(self._max_sale(c, seat) for c in self.co))
+
     def _stock_pass(self, act, q):
+        if self.must_sell(q["seat"]):
+            raise Illegal("you are over the certificate limit and must sell")
         self._next_sr()
 
     def _max_sale(self, cid, seat):
@@ -479,6 +485,8 @@ class Game:
 
     def why_not_buy(self, cid, seat, src):
         c = self.co[cid]
+        if self.must_sell(seat):
+            return "you are over the certificate limit and must sell"
         if c.par is None:
             return "it hasn't been started"
         if src not in ("ipo", "pool") or getattr(c, src) < 1:
@@ -507,6 +515,8 @@ class Game:
 
     def why_not_par(self, cid, seat, par):
         c = self.co[cid]
+        if self.must_sell(seat):
+            return "you are over the certificate limit and must sell"
         if c.par is not None:
             return "it has been started"
         if par not in PAR_VALUES:
@@ -576,7 +586,7 @@ class Game:
         if c is None:
             self._end_or()
             return
-        self.turn = {"co": c.id, "had": len(c.harvesters), "step": "trade", "built": False, "harvested": 0, "got": [0] * 5, "sold": 0, "offers": 0, "free": 0,
+        self.turn = {"co": c.id, "bought": False, "had": len(c.harvesters), "step": "trade", "built": False, "harvested": 0, "got": [0] * 5, "sold": 0, "offers": 0, "free": 0,
                      "done_harvest": False}
 
     def _end_or(self):
@@ -758,6 +768,7 @@ class Game:
                 h = next(h for h in o.harvesters if self.rules.harvesters[h[0]]["phase"] == q["phase"])
                 o.harvesters.remove(h)
                 c.harvesters.append(h)
+                self.turn["bought"] = True
                 c.cash -= q["price"]
                 o.cash += q["price"]
                 self._first_harvester(c.id)
@@ -804,7 +815,7 @@ class Game:
     def village_sites(self, cid):
         if not self.has_home(cid):
             return self.home_sites(cid)
-        if self.opt["marker_needed"] and not self.free_marker(cid):
+        if not self.free_marker(cid):
             return []
         # roads lead to it; a corner of the network that is a settlement isn't free anyway
         return sorted(c for c in self.board.reach(cid) if self.board.free_corner(c))
@@ -1059,6 +1070,7 @@ class Game:
         if not h.get("unlimited"):
             self.left[i] -= 1
         c.harvesters.append([i, face])
+        self.turn["bought"] = True
         self.say(f"{cid} buys a {h['faces'][face]} for ${h['price']}.")
         self.event("harvester", co=cid, number=h["phase"], face=h["faces"][face])
         self._first_harvester(cid)
@@ -1121,7 +1133,7 @@ class Game:
             raise Illegal("it must buy a harvester")
         if sum(c.goods) > self.storage():
             raise Illegal(f"it holds {sum(c.goods)} goods and may keep {self.storage()}: give up the rest")
-        if not self.turn["built"] and not self.turn["harvested"] and (self.turn["had"] or not self.opt["rusted_not_idle"]):
+        if not (self.turn["built"] or self.turn["harvested"] or self.turn["bought"]):
             self._fail(c.id, "idle")
         self._next_company()
 
@@ -1165,7 +1177,7 @@ class Game:
         return [{"do": "par", "par": p} for p in PAR_VALUES]
 
     def _legal_stock(self, q):
-        s, out = q["seat"], [{"do": "pass"}]
+        s, out = q["seat"], [] if self.must_sell(q["seat"]) else [{"do": "pass"}]
         for cid in self.co:
             for src in ("ipo", "pool"):
                 if self.why_not_buy(cid, s, src) is None:

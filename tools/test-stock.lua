@@ -96,6 +96,7 @@ spawnObjectData = function(p) Wait.time(function() spawn(p.data) end, 0.35) end 
 assert(load(src))()
 REAL_TURN_PROBLEM = turnProblem; turnProblem = function() return nil end -- these companies needn't buy harvesters; test-harvest.lua checks that
 HOME_RULE = false
+TRADE_FIRST, NO_REBUY, CERT_SALE = false, false, false -- each has its own test
 IDLE_FAILS = false
 SELL_FIRST = false
 NO_FIRST_SALES = false -- these tests sell whenever they like; the rule has its own test
@@ -282,6 +283,22 @@ do
   FIRST_SR = false; onLoad("x"); settleTable(); JSON.encode, JSON.decode = oE, oD; sell(1, 1); assert(not open(), "still refused after loading")
   endRound(); settleTable(); while roundIndex() ~= 1 do endRound(); settleTable() end; sell(1, 1); assert(open(), "the second stock round allows it"); choose(1); eq(where(1, "pool"), 1, "sold")
   newGame(firstSeats(3)); settleTable(); eq(FIRST_SR, true, "a new game starts over"); NO_FIRST_SALES = false
+end
+-- a company sold in a stock round can't be bought back in it: by the seller, in that round
+do
+  NO_REBUY = true; newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end; beginTurns()
+  drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); for _ = 1, 3 do buy(1, 1) end; buy(1, 2); buy(1, 2); sell(1, 1); choose(1); eq(where(1, "pool"), 1, "sold one")
+  for _, from in ipairs({ "pool", "ipo" }) do said = {}; drag(DATA.companies[1][from], seatPoint(1)); assert(not open(), "not asked"); assert(heard("can't buy it back"), "explained"); noneLocked() end; eq(sh(1, 1), 4, "kept"); buy(1, 2, "pool"); eq(sh(2, 1), 3, "others may")
+  local kept; local oE, oD = JSON.encode, JSON.decode; JSON.encode = function(x) kept = x; return "x" end; onSave(); JSON.encode = oE; eq(#kept.soldBy, 1, "saved"); SOLD = {}; JSON.decode = function() return { money = kept.money, par = { ["1"] = 80 }, floated = { ["1"] = true }, players = 3, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank, active = kept.active, turn = 1, soldBy = kept.soldBy } end; onLoad("x"); settleTable(); JSON.decode = oD
+  said = {}; drag(DATA.companies[1].ipo, seatPoint(1)); assert(not open() and heard("can't buy it back"), "still, after loading"); beginTurns(); buy(1, 1); eq(sh(1, 1), 5, "the next stock round allows it"); everything(); noneLocked(); NO_REBUY = false
+end
+-- a player over the certificate limit must sell before ending the turn or buying
+do
+  newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end; FIRST_SR = false; setTurn(1); local real = DATA.certLimit["3"]
+  drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); for _ = 1, 4 do buy(1, 1) end; eq(certCount(1), 5, "five certificates"); CERT_SALE = true; DATA.certLimit["3"] = 4; setTurn(1); said = {}
+  tbClick(); settleTable(); eq(TURN, 1, "the turn doesn't end"); assert(heard("5 certificates and the limit is 4"), "explained"); said = {}; drag(DATA.companies[2].ipo, seatPoint(1)); assert(not open() and heard("must sell first"), "nor buy"); noneLocked()
+  sell(1, 1); choose(1); eq(certCount(1), 4, "sold one"); drag(DATA.companies[2].ipo, seatPoint(1)); assert(open(), "at the limit, not over it: asked"); cancel(); tbClick(); settleTable(); eq(TURN, 2, "and it ends"); DATA.certLimit["3"] = 3; setTurn(1); FIRST_SR = true; tbClick(); settleTable(); eq(TURN, 2, "nobody can sell in the first stock round"); FIRST_SR = false
+  setTurn(1); drag(DATA.companies[1].pool, seatPoint(2)); choose(1); for _ = 1, 3 do sell(1, 1); choose(1) end; DATA.certLimit["3"] = 0; setTurn(1); eq(sellableElsewhere(1, nil), nil, "the last 20% can't be sold"); tbClick(); settleTable(); eq(TURN, 2, "so it can't be demanded"); DATA.certLimit["3"] = real; CERT_SALE = false; everything(); noneLocked()
 end
 -- one purchase a turn, after any selling; a new turn, or somebody else, may buy
 do

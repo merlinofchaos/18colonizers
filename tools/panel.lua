@@ -351,8 +351,9 @@ OPS = {} -- what each company has done this turn, so closing the panel and openi
 
 -- A company's turn goes in order: trade and deals, build, harvest, sell for the dividend, harvesters. Once it has
 -- harvested the first steps are over, or it could sell its harvest to the treasury and call it trading.
+TRADE_FIRST = true -- nor once it has built
 function tradingOver()
-  return OP.paid or (OP.harvested or 0) > 0
+  return OP.paid or (OP.harvested or 0) > 0 or (TRADE_FIRST and OP.built == true)
 end
 
 -- What a deal may contain now: goods and cash before harvesting; then the new harvest, sold for the dividend; then,
@@ -449,7 +450,7 @@ function refreshOperate()
   btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)
   if mustBuildHome(OP.c) and not OP.paid then txt("op_turn", company(OP.c).name .. " must build its home: a village ($" .. villageCost(OP.c) .. " from here) or an open slot.") end
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
-    or ("Sold: $" .. OP.sold .. ". Paid in full, $" .. d.per .. " a share: " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. (held and (" if paid, " .. held .. " if withheld") or "") .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: as it is, it will go BANKRUPT." or "")))
+    or ("Sold: $" .. OP.sold .. ". Paid in full, $" .. d.per .. " a share: " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. (held and (" if paid, " .. held .. " if withheld") or "") .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: unless it buys a harvester, it will go BANKRUPT." or "")))
   btn("op_hold", OP.sold > 0 and ("Withhold $" .. OP.sold) or "Withhold", OP.sold > 0 and cell ~= nil and not OP.paid and not BUSY)
   btn("op_pay", OP.sold > 0 and ("Pay $" .. paidOut(OP.sold) .. (OP.sold > paidOut(OP.sold) and (", keep $" .. (OP.sold - paidOut(OP.sold))) or "")) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
   refreshEffects()
@@ -474,7 +475,7 @@ function opClick(player, value, id)
     end
     if IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0 and not OP.warned then
       OP.warned = true
-      say(c.name .. " has neither built nor harvested, and will go bankrupt at the end of its turn. Press Pay nothing again if you mean it.", { 1, 0.7, 0.6 })
+      say(c.name .. " has neither built nor harvested, and will go bankrupt at the end of its turn unless it buys a harvester. Press Pay nothing again if you mean it.", { 1, 0.7, 0.6 })
       return
     end
     payDividend(kind == "hold")
@@ -607,6 +608,8 @@ function dealProblem()
   local got = {}
   for i, n in ipairs(TR.n) do got[i] = -n end
   if dealMode() ~= "dividend" and strandsHome(TR.a, -TR.cash, { goods = got }) then return company(TR.a).name .. " couldn't pay for its home after that." end
+  local late = dealMode() == "harvester" and overLimit()[1] or nil
+  if late ~= nil then return company(late.c).name .. " must discard down to its limit first." end
   local limit = DATA.phaseLimits[phaseNow()]
   if netH < 0 and #harvestersOf(company(TR.a)) - netH > limit then return company(TR.a).name .. " would be over its harvester limit of " .. limit .. "." end
   return nil
@@ -699,6 +702,7 @@ local function carryOut()
           elseif h.guid ~= nil then card = h.obj.takeObject({ guid = h.guid, position = at, smooth = false }) end
           HARV_FROM[card.getGUID()] = nil -- the script moved it, nobody is dragging it
           placeHarvester(to, card, isFlipped(h.obj))
+          if OPS[to] ~= nil then OPS[to].bought = true end
           break
         end
       end

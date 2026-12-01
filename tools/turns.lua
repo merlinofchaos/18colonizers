@@ -5,6 +5,9 @@ ACTIVE = { 1, 2, 3, 4 } -- the seats playing, in order round the table
 TURN = nil              -- the seat whose turn it is
 ACTED = false           -- has that player bought or sold this turn
 BOUGHT = false          -- and have they bought
+NO_REBUY = true         -- a company sold in a stock round can't be bought back in it
+SOLD = {}               -- "seat:company" for each, this stock round
+CERT_SALE = true        -- a player over the certificate limit must sell on their turn of a stock round
 ONE_PURCHASE = true     -- a player buys one certificate a turn
 FIRST_SR = false        -- the first stock round, when nothing may be sold
 NO_FIRST_SALES = true
@@ -178,7 +181,7 @@ end
 
 -- called when a round begins: who goes first
 function beginTurns()
-  PASSES, NOW, OPS = 0, nil, {}
+  PASSES, NOW, OPS, SOLD = 0, nil, {}, {}
   if roundIndex() == 1 then
     setTurn(priorityHolder() or ACTIVE[1])
   else
@@ -225,6 +228,12 @@ function endTurn()
     return
   end
   if roundIndex() == 1 then
+    local most = DATA.certLimit[tostring(PLAYERS)]
+    if CERT_SALE and not FIRST_SR and not BOUGHT and most ~= nil and certCount(TURN) > most and sellableElsewhere(TURN, nil) ~= nil then
+      broadcastToAll(playerName(color) .. " has " .. certCount(TURN) .. " certificates and the limit is " .. most .. ": some must be sold.", { 1, 0.8, 0.5 })
+      syncTurns()
+      return
+    end
     if not ACTED then
       PASSES = PASSES + 1
       say(color .. " passes.")

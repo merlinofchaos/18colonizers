@@ -26,7 +26,7 @@ class Random:
                     go = [a for a in acts if a["do"] == "village" or a["do"] == "buy" and a["good"] in need] or go
                 if go and self.r.random() < 0.7:
                     acts = go
-        if q["kind"] == "stock" and self.r.random() < 0.3:
+        if q["kind"] == "stock" and not g.must_sell(q["seat"]) and self.r.random() < 0.3:
             return {"do": "pass"}
         kinds = sorted({a["do"] for a in acts})  # a kind first, so many edges don't drown out everything else
         k = self.r.choice(kinds)
@@ -90,6 +90,9 @@ class Greedy:
     def _stock(self, g, q):
         s, cash = q["seat"], g.cash[q["seat"]]
         mine = [c for c in g.co.values() if c.president == s]
+        if g.must_sell(s):
+            k = min((c for c in g.co if g._max_sale(c, s)), key=lambda c: (g.co[c].president == s, g.co[c].last_paid))
+            return {"do": "sell", "co": k, "n": 1}
         # leave sinking ships: sell what neither pays nor is ours
         if g.sr > 1:
             for c in g.co.values():
@@ -268,11 +271,16 @@ class Greedy:
                         if g.allowed(a):
                             return a
                     else:
+                        if self.hoard and g.ors_played == 1 and kind == "village":
+                            for i in (4, 3, 2):
+                                if sum(c.goods) < 3 + g.storage() and c.goods[i] < 3 and g.stock[i] and c.cash > 320:
+                                    return {"do": "buy", "good": GOODS[i], "n": 1}
+                        rest = [c.goods[i] - r[i] for i in range(5)]
+                        for i in range(5):
+                            a = {"do": "sell", "good": GOODS[i], "n": 1}
+                            if rest[i] > 0 and sum(rest) > g.storage() and g.allowed(a):
+                                return a
                         return {"do": kind if kind in ("road", "village") else "upgrade", "at": at}
-        if self.hoard and t["built"] and g.ors_played == 1:
-            for i in (4, 3, 2):
-                if sum(c.goods) < g.storage() and c.goods[i] < 2 and g.stock[i] and c.cash > 320:
-                    return {"do": "buy", "good": GOODS[i], "n": 1}
         if c.harvesters and g.has_home(cid):
             need = self.next_needs(g, cid) if t["built"] else [0] * 5
             pref = {GOODS[i]: g.sell_price(i) + (15 if need[i] > c.goods[i] else 0) for i in range(5)}

@@ -155,7 +155,7 @@ function startPhase(i)
   broadcastToAll(table.concat(what, "; ") .. ".", { 1, 0.95, 0.7 })
   Wait.time(function()
     for _, x in ipairs(overLimit()) do
-      broadcastToAll(company(x.c).name .. " has " .. x.n .. " harvesters and the limit is " .. DATA.phaseLimits[phaseNow()] .. ": drag one off its charter to discard it.", { 1, 0.8, 0.5 })
+      broadcastToAll(company(x.c).name .. " has " .. x.n .. " harvesters and the limit is " .. DATA.phaseLimits[phaseNow()] .. ": drag one off its charter to discard it, now.", { 1, 0.8, 0.5 })
     end
     refreshPanels()
   end, 0.5)
@@ -168,7 +168,7 @@ local function buyOptions(i, ok)
   return list
 end
 
-local function sellableElsewhere(s, ci)
+function sellableElsewhere(s, ci)
   for k, c in ipairs(DATA.companies) do
     if k ~= ci and stackOf(c.token) ~= nil then
       local n, pres = sharesWhere(c, inSeat(DATA.seats[s]))
@@ -231,6 +231,7 @@ local function finishBuy(o, ci, i, face)
   local first = i > phaseNow()
   local c = company(ci)
   placeHarvester(ci, o, face == 2)
+  if OPS[ci] ~= nil then OPS[ci].bought = true end
   say(c.name .. " buys a " .. DATA.harvesters[i].faces[face] .. " for $" .. DATA.harvesters[i].price .. ".")
   if first then startPhase(i) end
   for k, p in ipairs(DATA.privates) do
@@ -266,6 +267,8 @@ function handleHarvester(o, from)
   if NOW ~= ci then no(o, from, "A company buys harvesters on its own turn" .. (NOW ~= nil and (": it is " .. company(NOW).name .. "'s.") or ".")) return end
   local token = getObjectFromGUID(c.token)
   if token == nil or not isFlipped(token) then no(o, from, c.name .. " buys harvesters after paying its dividend, or paying nothing.") return end
+  local late = overLimit()[1]
+  if late ~= nil then no(o, from, company(late.c).name .. " must discard down to its limit first.") return end
   local cash = counterValue(c.counter)
   if cash < h.price then
     if n > 0 then no(o, from, c.name .. " has only $" .. cash .. ".") else askForced(o, from, ci, i) end
@@ -422,17 +425,17 @@ function failCompany(ci)
   showTurn()
 end
 
--- A company that neither builds nor harvests in its turn goes bankrupt: companies are there to colonize.
+-- A company that neither builds, harvests nor buys a harvester in its turn goes bankrupt: companies are there to colonize.
 IDLE_FAILS = true
 function idle(ci)
   local w = OPS[ci]
-  return IDLE_FAILS and w ~= nil and not w.built and (w.harvested or 0) == 0 -- never on missing information
+  return IDLE_FAILS and w ~= nil and not w.built and not w.bought and (w.harvested or 0) == 0 -- never on missing information
 end
 
 function askIdle(ci)
   local c = company(ci)
-  askCard({ kind = "idle", o = c.token, ci = ci }, c.name .. " has neither built nor harvested",
-    "A company that does neither in its turn goes bankrupt. Cancel to go back, if it isn't too late to do one.", { { label = "It fails" } })
+  askCard({ kind = "idle", o = c.token, ci = ci }, c.name .. " has neither built, harvested nor bought a harvester",
+    "A company that does none of these in its turn goes bankrupt. Cancel to go back: it may still be able to buy a harvester.", { { label = "It fails" } })
 end
 
 -- may this company end its operating turn? Returns why not, or nil.
@@ -445,7 +448,7 @@ function turnProblem(ci)
   local excess = goodsTotal(ci) - storageNow()
   if excess > 0 then return c.name .. " may keep " .. storageNow() .. " goods and has " .. goodsTotal(ci) .. ": give up " .. excess .. " with the buttons in its panel. They go back to the market, unpaid." end
   for _, x in ipairs(overLimit()) do
-    if x.c == ci then return c.name .. " is over its harvester limit: drag one off its charter." end
+    return company(x.c).name .. " is over its harvester limit: drag one off its charter." -- at once, whoever's turn it is
   end
   return nil
 end

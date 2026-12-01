@@ -22,11 +22,11 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 - **Full capitalization**: a company floats when 60% is sold, and takes 10 times par into its treasury.
 - Par values: $60 / $65 / $70 / $75 / $80 / $90 / $100.
 - Markers: 4 per company. One marker per company per settlement.
-- **Harvester limit**: 4 in phases 1 to 3. 3 in phase 4. 2 from phase 5. A company at its limit cannot buy a harvester. Over the limit after a phase change: discard down **[CHECK]** (owner chooses; discards leave the game). The limit is checked before the purchase, so a company at its limit can't buy even a harvester that would rust its others **[CHECK]**.
+- **Harvester limit**: 4 in phases 1 to 3. 3 in phase 4. 2 from phase 5. A company at its limit cannot buy a harvester. Over the limit after a phase change: discard down **at once**, whoever's turn it is (the president chooses; discards leave the game **[CHECK]**). The limit is checked before the purchase, so a company at its limit can't buy even a harvester that would rust its others **[CHECK]**.
 
 ## 4. Stock round
 
-In turn, a player may sell any number of shares, and **then** buy one share or start (par) one company. Buying ends the selling. Round ends when all pass in succession. Nothing may be sold in the first stock round.
+In turn, a player may sell any number of shares, and **then** buy one share or start (par) one company. Buying ends the selling. A company a player has sold in a stock round can't be bought back by them in that round. A player over the certificate limit must sell down to it on their turn, if they can, before buying or passing (not in the first stock round, when nothing may be sold). Round ends when all pass in succession. Nothing may be sold in the first stock round.
 
 Stock market: 1889's, with a $60 par added and a bankruptcy zone (below). Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
 
@@ -79,7 +79,7 @@ At the end of each operating round:
 
 ### A company's turn
 
-1. **Trade.** Buy from and sell to the market, as much as you like. Proceeds and costs use the company treasury. Prices do not move.
+1. **Trade.** Buy from and sell to the market, as much as you like, before building: there is no trading after the build, apart from selling the new harvest in step 4. Proceeds and costs use the company treasury. Prices do not move.
    - **Deals with other companies.** The operating company may buy, sell or swap goods with any other company if both presidents agree, including when one player is president of both. Any price, and goods for goods is allowed. Money moves between the two treasuries.
    - **[CHECK]** Only the operating company may make deals, only in this step, and never with players. Money prices are at least $1 per deal unless goods change hands both ways. Only goods and money the companies hold now may change hands: no promises that bind later turns.
 2. **Build**, one action (section 6).
@@ -105,7 +105,7 @@ One action per company per OR. Pay the goods, buying missing ones at the market 
 | Action | Cost | Notes |
 |---|---|---|
 | Road | brick + lumber | on an edge that connects to your network |
-| Village | iron + bread + meat | on a corner, with no settlement adjacent. Your marker goes in its slot. |
+| Village | iron + bread + meat | on a corner, with no settlement adjacent. Your marker goes in its slot, so a company with all four placed can't build one. |
 | Upgrade village to town | lumber + brick + bread + meat | from green. Adds a slot. |
 | Upgrade town to city | 2 iron + 2 meat + bread | from brown. Adds a slot. |
 | Buy an open slot | $40 village, $60 town, $100 city | place your marker. No goods. |
@@ -150,7 +150,7 @@ A company with no harvester in step 5 must buy one, whether or not it has anywhe
 2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**
 3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and go back to the IPO, its harvesters and privates leave the game **[CHECK]**, and it may be parred again later by anyone. Roads and settlements stay.
 
-**A company that neither builds nor harvests in its turn goes bankrupt**, in step 7. Also bankrupt: the company's share price token enters **B** on the stock market.
+**A company that neither builds, harvests nor buys a harvester in its turn goes bankrupt**, in step 7. Any one of the three is enough, and a harvester bought from another company counts. Also bankrupt: the company's share price token enters **B** on the stock market.
 
 ## 10. Privates
 

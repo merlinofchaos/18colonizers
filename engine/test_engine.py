@@ -204,6 +204,7 @@ def t_stock_round():
     eq(g.shares["TW"], [3, 2, 2, 0], "others hold 20%")
     g.srs["seat"] = 0
     do(g, {"do": "sell", "co": "TW", "n": 3})
+    refuse(g, {"do": "buy", "co": "TW", "from": "ipo"}, "you sold it this round")
     eq(g.co["TW"].president, 1, "the presidency goes to the next in turn with the most")
     g = Game(4, 1, rules=R)
     g.mode = "sr"
@@ -402,17 +403,24 @@ def t_harvesters():
     home = g.board.markers("TW")[0]
     do(g, PAY, {"do": "harvester"})
     eq((g.co["TW"].par, g.cash[0], g.board.sites[home], g.shares["TW"]), (None, 79, [0, []], [0] * 4), "it fails; the president keeps the cash")
-    g = started(rusted_not_idle=True)
-    do(g, PAY, {"do": "harvester"}, END)
-    eq(g.co["TW"].par, 80, "with the switch, one that began without a harvester isn't idle")
     g = started()
     do(g, PAY, {"do": "harvester"}, END)
-    eq(g.co["TW"].par, None, "as drafted it buys a harvester and goes bankrupt all the same")
+    eq(g.co["TW"].par, 80, "buying a harvester is enough not to be idle")
+    g = started((("TW", 80), ("CC", 70)))
+    g.co["CC"].harvesters = [[0, 0], [0, 0]]
+    g.co["TW"].harvesters = [[0, 0]]
+    do(g, PAY, {"do": "buy_harvester", "with": "CC", "phase": 1, "price": 1}, {"do": "accept"}, END)
+    eq(g.co["TW"].par, 80, "from another company too")
+    eq(g.turn["bought"], False, "which is nothing to the next company")
+    g = started()
+    g.co["TW"].harvesters = [[0, 0]]
+    do(g, {"do": "harvest"}, PAY, END)
+    eq(g.co["TW"].par, 80, "harvesting is enough")
     # idle
     g = started()
     g.co["TW"].harvesters = [[0, 0]]
     do(g, PAY, END)
-    eq(g.co["TW"].par, None, "neither built nor harvested: bankrupt")
+    eq(g.co["TW"].par, None, "neither built, harvested nor bought: bankrupt")
 
 
 def t_storage():
@@ -501,6 +509,23 @@ def t_more_stock():
     do(g, {"do": "buy", "co": "AS", "from": "ipo"})
     own(g, 0, 0)
     eq(g.certs(0), 14, "a private counts")
+
+
+def t_must_sell():
+    g = started()
+    do_turns(g)
+    g.srs["seat"], g.cert_limit = 0, 4
+    for a in (PASS, {"do": "buy", "co": "TW", "from": "ipo"}, {"do": "par", "co": "HH", "par": 60}):
+        refuse(g, a, "must sell")
+    eq({a["do"] for a in g.legal()}, {"sell"}, "only selling is offered")
+    do(g, {"do": "sell", "co": "TW", "n": 1}, PASS)
+    g.srs["seat"], g.cert_limit, g.co["TW"].pool = 0, 3, 5
+    g.shares["TW"], g.co["TW"].ipo = [5, 0, 0, 0], 0
+    do(g, PASS)  # the pool is full, so it can't be demanded
+    g = started()
+    g.mode = "sr"
+    g.cert_limit, g.srs["seat"], g.srs["passes"] = 4, 0, 0
+    do(g, PASS)  # nobody can sell in the first stock round
 
 
 def t_order():
@@ -620,9 +645,19 @@ def t_more_operating():
     g.co["TW"].harvesters = []
     do(g, deal, {"do": "accept"})
     eq((g.co["TW"].harvesters, g.co["CC"].harvesters, g.co["CC"].cash), ([[0, 0]], [], 301), "bought for $1")
-    g = started(trade_after_build=False)
-    g.turn["built"] = True
-    refuse(g, buy("iron"), "trading comes before building")
+    g = started((("TW", 80), ("CC", 70)))
+    g.turn["built"], g.co["TW"].goods = True, [1] * 5
+    for a in (buy("iron"), {"do": "sell", "good": "iron", "n": 1}, {"do": "deal", "with": "CC", "give": {"iron": 1}, "pay": -5}):
+        refuse(g, a, "trading comes before building")
+    b = g.board
+    b.roads = set(R.geo.edges)
+    eq(g.village_sites("TW") != [], True, "connected to the whole island")
+    for x in R.geo.corners:
+        if len(b.markers("TW")) < 4 and b.free_corner(x):
+            b.sites[x] = [0, ["TW"]]
+    eq(g.village_sites("TW"), [], "with four markers placed, no village")
+    g.phase = 1
+    eq(len(g.upgrade_sites("TW")) >= 4, True, "but upgrades")
     # going bankrupt: the marker comes off, the settlement stays
     g = started()
     home = g.board.markers("TW")[0]

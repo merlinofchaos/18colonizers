@@ -477,6 +477,12 @@ function turnsTaken()
   return list
 end
 
+function soldList()
+  local list = {}
+  for k in pairs(SOLD) do list[#list + 1] = k end
+  return list
+end
+
 function homes()
   local list = {}
   for i in pairs(HOME) do list[#list + 1] = i end
@@ -486,7 +492,7 @@ end
 function onSave()
   return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, op = OP, ops = turnsTaken(), home = homes(), goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
-    active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, firstSR = FIRST_SR, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
+    active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, soldBy = soldList(), firstSR = FIRST_SR, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
 end
 
 function onLoad(saved)
@@ -501,6 +507,8 @@ function onLoad(saved)
       AUC, NAMES = st.auction, st.names or {}
       if AUC ~= nil then Wait.time(function() UI.setAttribute("au", "active", "true"); refreshAuction() end, 1.7) end
       BOUGHT, FIRST_SR = st.bought == true, st.firstSR == true
+      SOLD = {}
+      for _, k in ipairs(st.soldBy or {}) do SOLD[k] = true end
       ACTIVE, TURN, ACTED, PASSES, NOW = st.active or firstSeats(PLAYERS), st.turn, st.acted == true, st.passes or 0, st.now
       Wait.time(function() refreshNames(); decideTurns(); syncTurns(); showTurn() end, 1.6)
       for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end

@@ -15,11 +15,10 @@ CASES = [
     ("eight 1s, everyone wants two", {}, {"copies": [8]}, {"rush": 2}),
     ("everyone hoards in OR 1", {}, {}, {"hoard": True}),
     ("5 of each village good, everyone hoards", {}, {"stock": [5, 5, 5, 5, 5]}, {"hoard": True}),
-    ("rusted companies aren't idle", {"rusted_not_idle": True}, {}, {}),
     ("homes need two hexes", {"one_hex_homes": False}, {}, {}),
     ("harvester limit after rusting", {"limit_before": False}, {}, {}),
     ("failed harvesters back to the bank", {"failed_to_bank": True}, {}, {}),
-    ("trade closes at the build", {"trade_after_build": False}, {}, {}),
+    ("trade open until the harvest", {"trade_after_build": True}, {}, {}),
 ]
 
 

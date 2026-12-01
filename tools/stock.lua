@@ -410,6 +410,11 @@ function handleCert(o, from)
     local cash = counterValue(seat.counter)
     if info.cards > 1 then refuse(o, from, "Buy one certificate at a time.") return end
     if ONE_PURCHASE and BOUGHT and to.s == TURN then refuse(o, from, playerName(seat.color) .. " has already bought this turn.") return end
+    local most = DATA.certLimit[tostring(PLAYERS)]
+    if CERT_SALE and most ~= nil and certCount(to.s) - 1 > most and sellableElsewhere(to.s, nil) ~= nil then -- not counting this one
+      refuse(o, from, playerName(seat.color) .. " is over the certificate limit of " .. most .. ", and must sell first.")
+      return
+    end
     if info.pres and from.kind == "ipo" and PAR[ci] == nil then
       local options = {}
       for _, b in ipairs(DATA.parBoxes) do options[#options + 1] = { label = "$" .. b.value, par = b, ok = cash >= 2 * b.value } end
@@ -417,6 +422,7 @@ function handleCert(o, from)
         "Choose its par price. The president's certificate is 20% and costs twice par. " .. playerName(seat.color) .. " has $" .. cash .. ".", options)
       return
     end
+    if NO_REBUY and SOLD[to.s .. ":" .. ci] then refuse(o, from, playerName(seat.color) .. " has sold " .. c.name .. " this stock round, and can't buy it back until the next.") return end
     local price = from.kind == "ipo" and PAR[ci] or marketPrice(ci)
     if price == nil then refuse(o, from, c.name .. " hasn't been started: its president's certificate is bought first.") return end
     local cost = price * info.shares
@@ -573,6 +579,7 @@ function sdClick(player, value, id)
   elseif p.kind == "sell" then
     local n, money = op.n, marketPrice(ci) * op.n
     local function sold()
+      if roundIndex() == 1 then SOLD[p.s .. ":" .. ci] = true end
       transfer("bank", seat.counter, money)
       drop(ci, n)
       say(playerName(seat.color) .. " sells " .. n * 10 .. "% of " .. c.name .. " for $" .. money .. ".")
