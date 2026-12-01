@@ -1,0 +1,203 @@
+"""The game as text, for a player who sees nothing else. Everything on the table is open, so every seat gets the same."""
+import re
+from pathlib import Path
+
+from board import GOODS, LEVELS, edge, ends
+
+DRAFT = Path(__file__).resolve().parent.parent / "rules-draft.md"
+
+
+def rules_text():
+    """The rules draft without its notes to the designer."""
+    t = DRAFT.read_text()
+    t = t[t.index("## 1. Object"):]
+    t = re.sub(r" ?\*\*\[(CHECK|OPEN)\]\*\* ?", " ", t)
+    return re.sub(r"[ \t]+\n", "\n", t).replace("  ", " ").replace(" .", ".").replace(" ,", ",").replace(" ;", ";")
+
+
+def bag(v):
+    return ", ".join(f"{n} {GOODS[g]}" for g, n in enumerate(v) if n) or "none"
+
+
+def at(g, c):
+    """A corner, and what it touches."""
+    return f"{c} ({'+'.join(GOODS[x] for x in g.board.goods_at(c))})"
+
+
+def faces(g, hs):
+    return ", ".join(g.rules.harvesters[i]["faces"][f] for i, f in hs) or "none"
+
+
+def table(g, seat):
+    """Everything public, marked with which seat is reading."""
+    L, R = [], g.rules
+    where = {"auction": "The auction of the privates", "sr": f"Stock round {g.sr}",
+             "or": f"Operating round {g.or_in_set} of {g.set_ors} in this set (the {g.ors_played}th of the game)"}[g.mode]
+    L.append(f"{where}. Phase {g.phase_number()}, {g.color()}. Harvester limit {g.limit()}, storage {g.storage()}. "
+             f"Bank ${g.bank}{' (BROKEN: this set is the last)' if g.broke else ''}. Priority: seat {g.priority}.")
+    L.append("\nPLAYERS (certificate limit " + str(g.cert_limit) + ")")
+    for s in range(g.n):
+        own = "; ".join(f"{c} {n * 10}%{' president' if g.co[c].president == s else ''}" for c in g.co for n in [g.shares[c][s]] if n)
+        pv = ", ".join(R.privates[i]["name"] for i, o in g.private_owner.items() if o == s and isinstance(o, int))
+        L.append(f"  seat {s}{' (YOU)' if s == seat else ''}: ${g.cash[s]}, {g.certs(s)} certificates, worth ${g.worth(s)}. Shares: {own or 'none'}."
+                 + (f" Privates: {pv}." if pv else ""))
+    live = [c for c in g.co.values() if c.par is not None]
+    L.append("\nCOMPANIES" + ("" if live else ": none started"))
+    for c in live:
+        r, k = c.cell
+        yellow = ", yellow zone" if R.cells[c.cell][1] else ""
+        L.append(f"  {c.id}: par {c.par}, price {g.price(c.id)} (row {r + 1}, column {k + 1}{yellow}), president seat {c.president}, "
+                 f"IPO {c.ipo * 10}%, pool {c.pool * 10}%{'' if c.floated else ', NOT FLOATED'}.")
+        if c.floated:
+            ms = g.board.markers(c.id)
+            homes = "; ".join(f"{LEVELS[g.board.sites[m][0]]} {at(g, m)}" for m in ms) or "NO MARKER ON THE BOARD"
+            L.append(f"      treasury ${c.cash}. Goods: {bag(c.goods)}. Harvesters: {faces(g, c.harvesters)}. {len(ms)} of {R.markers} markers: {homes}."
+                     + (f" Privates: {', '.join(R.privates[i]['name'] for i in c.privates)}." if c.privates else "")
+                     + f" Last dividend ${c.last_paid} a share.")
+    rest = [c.id for c in g.co.values() if c.par is None]
+    if rest:
+        L.append("  Not started: " + ", ".join(f"{x} ({R.names[x]})" for x in rest) + ".")
+    if g.order():
+        L.append("  Operating order at today's prices: " + ", ".join(c.id for c in g.order()) + ".")
+    e = R.exports[g.color()]
+    L.append("\nMARKET (companies receive / pay; import $%d when there is no stock)" % R.imports)
+    for i in range(5):
+        L.append(f"  {GOODS[i]}: {g.stock[i]} in stock, receive {g.sell_price(i)} / pay {R.pay[g.rung[i]]}")
+    L.append(f"  At the end of the OR each good exports floor({e['budget']} / receive price) if that price is {e['ceiling']} or less; "
+             f"then under {R.rise} in stock goes up a step, over {R.fall} down a step.")
+    i = g.on_sale()
+    L.append("\nHARVESTERS for sale, in order: " + "; ".join(
+        f"{'/'.join(h['faces'])} ${h['price']} x{'unlimited' if h.get('unlimited') else n}" + (f" (rusts {h['rusts']}s)" if h["rusts"] else "")
+        for h, n in zip(R.harvesters[i:], g.left[i:]) if n or h.get("unlimited")))
+    b = g.board
+    if b.sites or b.roads:
+        L.append("\nON THE ISLAND")
+        for c in sorted(b.sites):
+            lv, ms = b.sites[c]
+            free = lv + 1 - len(ms)
+            L.append(f"  {LEVELS[lv]} at {at(g, c)}: {', '.join(ms) or 'no markers'}" + (f", {free} open slot{'s' if free > 1 else ''}" if free else ", full"))
+        L.append("  roads: " + (", ".join(sorted(b.roads)) or "none"))
+    return "\n".join(L)
+
+
+def island(g):
+    """The whole map, once: every corner with its hexes and neighbors."""
+    L = ["The island. Corners, the hexes they touch (number=good), and the corners next to them. An edge is written c01-c04, lower first."]
+    for c in g.rules.geo.corners:
+        hx = " ".join(f"{h}={GOODS[g.board.tiles[h]]}" for h in g.rules.geo.touch[c])
+        L.append(f"  {c}{' coast' if c in g.rules.geo.coast else ''}: {hx} | {' '.join(g.rules.geo.adj[c])}")
+    return "\n".join(L)
+
+
+def network(g, cid):
+    """Where a company can build now, whether or not it has the goods."""
+    b, L = g.board, []
+    if not g.has_home(cid):
+        L.append(f"{cid} has no home. Village sites: " + (", ".join(at(g, c) for c in g.village_sites(cid)) or "none"))
+    else:
+        L.append("Village sites: " + (", ".join(at(g, c) for c in g.village_sites(cid)) or "none"))
+        for e in b.road_spots(cid):
+            x, y = ends(e)
+            far = y if x in b.reach(cid) else x
+            what = ("a site for a village" if b.free_corner(far) else LEVELS[b.sites[far][0]] if far in b.sites
+                    else "next to a settlement" if any(d in b.sites for d in g.rules.geo.adj[far]) else "open")
+            L.append(f"  road {e} reaches {at(g, far)}: {what}")
+    if g.slot_sites(cid):
+        L.append("Open slots it may take: " + ", ".join(f"{c} ${g.rules.fees[b.sites[c][0]]}" for c in g.slot_sites(cid)))
+    if g.upgrade_sites(cid):
+        L.append("It may upgrade: " + ", ".join(f"{c} to a {LEVELS[b.sites[c][0] + 1]}" for c in g.upgrade_sites(cid)))
+    return "\n".join(L)
+
+
+def harvest_hint(g, cid):
+    c = g.co[cid]
+    if not c.harvesters or not g.has_home(cid):
+        return ""
+    L = ["Harvesters by number: " + ", ".join(f"{k} is a {x}+{y}" for k, (x, y) in enumerate(g.harv_xy(cid))) + ". Connected settlements: "
+         + " | ".join(" ".join(comp) for comp in g.board.components(cid))]
+    best = g.board.best_harvest(cid, g.harv_xy(cid), [g.sell_price(x) for x in range(5)], g.opt["visit_must_harvest"])
+    if best:
+        got = g.board.check_harvest(cid, g.harv_xy(cid), best, g.opt["visit_must_harvest"])[1]
+        L.append(f"The harvest worth most at today's prices: {bag(got)}.")
+    return "\n".join(L)
+
+
+def ask(g, q):
+    """The question, and what can be answered."""
+    s, k, R = q["seat"], q["kind"], g.rules
+    if k == "auction":
+        a = g.auc
+        L = ["AUCTION. Privates, in order:"]
+        for i, p in enumerate(R.privates):
+            bids = ", ".join(f"seat {x} ${n}" for x, n in a["bids"][i])
+            L.append(f"  {i}: {p['name']} ${a['price'][i]}, pays ${p['pays']}. {p['text']} " + ("SOLD" if a["sold"][i] else f"Bids: {bids or 'none'}."))
+        L.append("You are " + (f"bidding for {R.privates[a['war']]['name']} against the others who bid: raise or pass." if a["war"] is not None
+                               else "to buy the cheapest unsold, bid on a later one, or pass."))
+        return "\n".join(L) + "\nAnswers: " + show(g.legal()) + "\nA bid may be any whole amount from the one shown up to your uncommitted cash."
+    if k == "privatepar":
+        return f"You got the president's certificate of {q['co']}. Set its par.\nAnswers: " + show(g.legal())
+    if k == "stock":
+        L = ["YOUR STOCK ROUND TURN. Sell any shares first, then buy one or start one company, which ends your turn. pass ends it too."]
+        if g.must_sell(s):
+            L.append("You are over the certificate limit and must sell.")
+        L.append("You may: " + short_stock(g, s))
+        return "\n".join(L)
+    if k == "consent":
+        by = f"Seat {q['by']}, president of {q['co']}, offers you"
+        if q["deal"] == "goods":
+            o, c = q["with"], q["co"]
+            pay = q["pay"]
+            m = f"{c} pays {o} ${pay}" if pay > 0 else f"{o} pays {c} ${-pay}" if pay < 0 else "no money"
+            return (f"{by} (as president of {o}): {c} gives {o}: {bag(q['give'])}. {o} gives {c}: {bag(q['take'])}. Money: {m}. "
+                    + ("This is new harvest: the money goes into what it pays or withholds. " if g.turn["step"] == "sell" else "")
+                    + (f'They say: "{q["say"]}" ' if q["say"] else "") + '\nAnswers: {"do":"accept"} or {"do":"refuse","say":"..."}')
+        if q["deal"] == "harvester":
+            return f"{by}: {q['co']} buys a {q['phase']}-harvester from {q['with']} for ${q['price']}. \"{q['say']}\"\nAnswers: " + '{"do":"accept"} or {"do":"refuse"}'
+        return f"{by}: {q['co']} buys {R.privates[q['private']]['name']} from you for ${q['price']}. \"{q['say']}\"\nAnswers: " + '{"do":"accept"} or {"do":"refuse"}'
+    if k == "discard":
+        hs = g.co[q["co"]].harvesters
+        return f"{q['co']} is over its limit of {g.limit()}. Discard one: " + ", ".join(f"n={i} is a {faces(g, [h])}" for i, h in enumerate(hs)) + '\nAnswers: {"do":"discard","n":0}'
+    if k == "forced":
+        short = R.harvesters[q["harvester"]]["price"] - g.co[q["co"]].cash - g.cash[s]
+        return (f"{q['co']} must buy a harvester and you, its president, are ${short} short. Sell shares of other companies (if you can't raise it, {q['co']} fails): "
+                + ", ".join(f"{c} up to {m} at ${g.price(c)}" for c, m in g.forced_sales(q["co"], s)) + '\nAnswers: {"do":"sell","co":"XX","n":1}')
+    cid, t = q["co"], g.turn
+    c = g.co[cid]
+    L = [f"YOU OPERATE {cid}. Treasury ${c.cash}. Goods: {bag(c.goods)}. Harvesters: {faces(g, c.harvesters)}."]
+    if t["step"] == "trade":
+        L.append(("It hasn't built yet." if not t["built"] else "It has built; trading is over.") + (" It MUST build its home now." if g.must_build_home(cid) else ""))
+        if not t["built"]:
+            L.append(network(g, cid))
+        L.append(harvest_hint(g, cid))
+        L.append("Next: buy/sell/deal, then build (one), then harvest, or pay (nothing).")
+    elif t["step"] == "sell":
+        L.append(f"Harvested and unsold: {bag(t['got'])}. Sold so far: ${t['sold']}. Sell what you like of it, then pay (all) or withhold (all).")
+    else:
+        why = g.why_not_harvester(cid)
+        h = R.harvesters[g.on_sale()]
+        L.append(f"The dividend is done. Next harvester: {'/'.join(h['faces'])} ${h['price']}" + (f" (not possible: {why})" if why else "")
+                 + ("" if c.harvesters else ". It has none and MUST get one: treasury, then its goods, then your own cash and shares.")
+                 + (f" It holds {sum(c.goods)} goods and may keep {g.storage()}: give up the rest before ending." if sum(c.goods) > g.storage() else ""))
+    return "\n".join(x for x in L if x)
+
+
+def show(acts):
+    import json
+    return "  ".join(json.dumps(a, separators=(",", ":")) for a in acts)
+
+
+def short_stock(g, s):
+    L = []
+    if not g.must_sell(s):
+        L.append('{"do":"pass"}')
+    for c in g.co.values():
+        for src in ("ipo", "pool"):
+            if g.why_not_buy(c.id, s, src) is None:
+                L.append(f'{{"do":"buy","co":"{c.id}","from":"{src}"}} costs ${c.par if src == "ipo" else g.price(c.id)}')
+        if g.sr > 1 and g._max_sale(c.id, s):
+            L.append(f'{{"do":"sell","co":"{c.id}","n":1}} up to {g._max_sale(c.id, s)} at ${g.price(c.id)} each')
+    new = [c for c in g.co if g.why_not_par(c, s, 60) is None]
+    pars = [p for p in (60, 65, 70, 75, 80, 90, 100) if new and g.why_not_par(new[0], s, p) is None]
+    if new:
+        L.append(f'{{"do":"par","co":"{new[0]}","par":60}} for {"/".join(new)}, par {"/".join(map(str, pars))} (costs twice par)')
+    return "; ".join(L)

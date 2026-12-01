@@ -37,3 +37,6 @@ __pycache__/
 .claude/settings.local.json
 # generated TTS art and saves (rebuild with tools/)
 /print/tts/
+# matches and notebooks of the agents
+/engine/matches/
+/engine/notebooks/
