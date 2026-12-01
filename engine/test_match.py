@@ -495,6 +495,14 @@ def t_replay():
     g = started((("TW", 80), ("CC", 70)))
     deal = {"do": "deal", "with": "CC", "give": {"iron": 1}}
     eq([R.words(g, "operate", {**deal, **x}).split("takes none, ")[1] for x in ({"pay": -50}, {"pay": 5}, {})], ["is paid $50", "pays $5", "no money"], "who pays whom")
+    # a first bid, one that joins, a raise, and the final bidding are told apart
+    g, said = Game(4, 3), []
+    for x in ({"do": "bid", "private": 1, "bid": 50}, {"do": "bid", "private": 1, "bid": 55}, {"do": "pass"}, {"do": "pass"}, {"do": "bid", "private": 1, "bid": 60},
+              {"do": "buy"}, {"do": "bid", "private": 1, "bid": 70}, {"do": "pass"}):
+        said.append(R.words(g, "auction", x))
+        g.apply(x)
+    eq(said, ["opens with $50 for Importer ($5 over the least)", "joins with $55 for Importer", "passes", "passes", "raises to $60 for Importer", "buys Private 1 for $20",
+              "raises to $70 for Importer, final bidding ($5 over the least)", "drops out of the final bidding"], "each bid for what it is")
     # every kind of action of some strange games has its words
     for seed in range(4):
         g, ps = Game(4, seed), [Mixed(seed * 3 + k) for k in range(4)]

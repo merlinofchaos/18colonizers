@@ -65,7 +65,13 @@ def words(g, kind, a):
         if k == "buy":
             i = g.cheapest()
             return f"buys {g.rules.privates[i]['name']} for ${g.auc['price'][i]}"
-        return f"bids ${a['bid']} for {g.rules.privates[a['private']]['name']}" if k == "bid" else "passes"
+        if k != "bid":
+            return "drops out of the final bidding" if g.auc["war"] is not None else "passes"
+        i, name = a["private"], g.rules.privates[a["private"]]["name"]
+        mine, least = g.bid_of(i, g.auc["seat"]), g.min_bid(i)
+        how = "raises to" if mine else "opens with" if not g.auc["bids"][i] else "joins with"
+        where = ", final bidding" if g.auc["war"] is not None else ""
+        return f"{how} ${a['bid']} for {name}{where}" + (f" (${a['bid'] - least} over the least)" if a["bid"] > least else "")
     if kind == "stock":
         return {"buy": f"buys {a.get('co')} from the {a.get('from')}", "sell": f"sells {n * 10}% of {a.get('co')}",
                 "par": f"starts {a.get('co')} at ${a.get('par')}"}.get(k, "passes")
