@@ -6,7 +6,7 @@
     "exports": {
       "yellow": {"budget": 20,  "ceiling": 20},
       "green":  {"budget": 60,  "ceiling": 20},
-      "brown":  {"budget": 150, "ceiling": 25}
+      "brown":  {"budget": 250, "ceiling": 25}
     }
   },
   "stock": {

@@ -106,7 +106,7 @@ def t_stock_market():
 def t_exports():
     # (phase number, stock, price) -> (stock, price), from test-market.lua
     for ph, n, p, n2, p2 in ((1, 5, 25, 5, 25), (1, 5, 20, 4, 20), (1, 5, 10, 3, 10), (1, 3, 15, 2, 20), (2, 10, 20, 7, 20), (2, 11, 20, 8, 15),
-                             (4, 9, 25, 9, 20), (5, 4, 25, 0, 30), (8, 18, 10, 3, 10), (1, 0, 40, 0, 40), (1, 20, 10, 18, 10)):
+                             (4, 9, 25, 9, 20), (5, 4, 25, 0, 30), (8, 18, 10, 0, 15), (8, 30, 10, 5, 10), (5, 18, 20, 6, 20), (5, 40, 30, 40, 25), (1, 0, 40, 0, 40), (1, 20, 10, 18, 10)):
         g = started()
         g.phase = [h["phase"] for h in R.harvesters].index(ph)
         g.stock[0], g.rung[0] = n, R.receive.index(p)

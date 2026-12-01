@@ -74,7 +74,7 @@ At the end of each operating round:
    |---|---|---|
    | Yellow | $20 | $20 |
    | Green | $60 | $20 |
-   | Brown | $150 **[OPEN]** | $25 |
+   | Brown | $250 | $25 |
 3. **Price changes.** For each good with fewer than 3 in stock, up one step. With more than 7, down one step **[OPEN]**.
 
 ### A company's turn

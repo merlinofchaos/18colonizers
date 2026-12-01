@@ -185,7 +185,7 @@ do
   case(2, G, 11, 20, 8, 15, "green, 8 left: down")
   case(4, G, 9, 25, 9, 20, "green ceiling is $20; a glut still falls")
   case(5, G, 4, 25, 0, 30, "brown exports what there is")
-  case(7, G, 18, 10, 3, 10, "brown exports 15 at $10")
+  case(7, G, 30, 10, 5, 10, "brown exports 25 at $10"); case(7, G, 18, 10, 0, 15, "or all there is, and then it is short: up"); case(5, G, 18, 20, 6, 20, "12 at $20"); case(5, G, 40, 30, 40, 25, "none over the ceiling of $25")
   case(1, G, 0, 40, 0, 40, "cannot rise past the top"); case(1, G, 20, 10, 18, 10, "cannot fall past the bottom")
   local other = DATA.goods[2]; setup(other, 5, 25); case(1, G, 5, 10, 3, 10, "one good's exports"); eq(STOCK[2], 5, "leave the others alone")
   lines = {}; rm.pos = { x = DATA.roundSpots[1].x, y = 1, z = DATA.roundSpots[1].z }; go(); eq(#lines, 0, "starting the first OR doesn't move the market")

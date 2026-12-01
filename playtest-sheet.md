@@ -32,7 +32,7 @@ Gaps that were filled without a decision. The game does the left column now.
 | Opening stock | 7 iron, bread, meat; 5 brick, lumber | the opening corner (below) decides games |
 | Price moves | below 3 up, above 7 down | prices sit at $40 or $10 for several ORs |
 | Starting prices | iron, brick $25; lumber, bread $20; meat $15 | nobody cares which corner their home is on |
-| Export budget, ceiling | $20 to $20, $60 to $20, $150 to $25 | the same |
+| Export budget, ceiling | $20 to $20, $60 to $20, $250 to $25 | the same |
 | Import | $60 | nobody ever imports, or everybody always does |
 | Storage | 3 / 5 / 7 | it never matters, or it forces every sale |
 | Tiles | meat 5, lumber 4, bread 4, brick 3, iron 3 | one good is never or always short |
