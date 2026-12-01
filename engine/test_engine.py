@@ -169,6 +169,15 @@ def t_where_to_live():
             eq(x not in R.geo.adj[d] and any(x in R.geo.adj[y] for y in R.geo.adj[d]), True, "two roads away")
         b.sites[growth(b, d)[0]] = [0, ["CC"]]
         eq(growth(b, d)[0] in b.sites, False, "a taken corner is no room to grow")
+    g = started(seed=3, home=False)
+    by = lambda prices: {x: site_value(g.board, c, prices) for c in R.geo.coast for x in [g.board.goods_at(c)] if len(x) == 1}
+    v = by([20] * 5)
+    for x in v:
+        for y in v:
+            eq(v[x] > v[y], g.board.tiles.count(x[0]) < g.board.tiles.count(y[0]), f"at the same price the rarer is worth more ({x}, {y})")
+    k = next(iter(v))
+    dear = by([40 if i == k[0] else 20 for i in range(5)])
+    eq((dear[k], [dear[x] for x in v if x != k]), (2 * v[k], [v[x] for x in v if x != k]), "and at twice the price, twice as much")
     b = Board(R.geo, [0, 1, 2, 3, 4] * 3 + [2] * 4)
     two = [x for x in R.geo.coast if len(R.geo.touch[x]) == 2]
     a, z = max(two, key=lambda x: site_value(b, x, p)), min(two, key=lambda x: site_value(b, x, p))
