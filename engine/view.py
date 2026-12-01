@@ -216,7 +216,19 @@ def ask(g, q):
         L.append(f"The dividend is done: no more trading, building or harvesting this turn. Only harvesters, then end. Next harvester: {'/'.join(h['faces'])} ${h['price']}" + (f" (not possible: {why})" if why else "")
                  + ("" if c.harvesters else ". It has none and MUST get one: treasury, then its goods, then your own cash and shares.")
                  + (f" It holds {sum(c.goods)} goods and may keep {g.storage()}: give up the rest before ending." if sum(c.goods) > g.storage() else ""))
+    L.append(buy_in(g, cid, s))
     return "\n".join(x for x in L if x)
+
+
+def buy_in(g, cid, seat):
+    """The privates this company could buy, now or once green has been broken."""
+    R, ph = g.rules, g.phase_number()
+    can = [(i, o) for i, o in g.private_owner.items() if isinstance(o, int) and not isinstance(o, bool) and "president" not in R.privates[i]]
+    if not can or ph >= 5:
+        return ""
+    said = "; ".join(f"private {i} ({R.privates[i]['name']}) from {'you' if o == seat else f'seat {o}'}, ${-(-R.privates[i]['face'] // 2)} to ${2 * R.privates[i]['face']}"
+                     for i, o in can)
+    return (f"Privates {cid} may buy, at any point of its turn: " if ph >= 2 else f"Privates {cid} could buy from phase 2, also later in the turn that starts it: ") + said + "."
 
 
 def show(acts):

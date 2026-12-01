@@ -16,7 +16,7 @@ SCHEMA = {"type": "object", "required": ["plan", "why", "note"], "additionalProp
     "plan": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["do"], "properties": {"do": {"type": "string"}}}},
     "why": {"type": "string"}, "note": {"type": "string"}}}
 REVIEW = {"type": "object", "required": ["notebook"], "additionalProperties": False, "properties": {"notebook": {"type": "string"}}}
-NOTEBOOK_WORDS, NOTE_CHARS = 600, 1200
+NOTEBOOK_WORDS, NOTE_CHARS = 600, 3200  # a note of 400 words, with room to spare
 
 
 class Stop(Exception):

@@ -11,7 +11,7 @@ import seats as S
 import view
 from bots import Greedy, Mixed, play
 from game import Game
-from test_engine import eq, started, state
+from test_engine import eq, own, started, state
 
 T = Path(tempfile.mkdtemp(prefix="match-"))
 USE = {"input": 10, "cache_write": 1, "cache_read": 5, "output": 20, "ms": 1000, "models": ["stand-in"]}
@@ -124,6 +124,9 @@ def t_wrong_answers():
     m.run(3)
     first = next(d for d in m.decisions if d["seat"] == 0)
     eq((b.n, first["tries"], "fallback" in first), (3, 3, True), "three tries, and then a bot answers")
+    long = S.Claude(call=lambda *a: ({"plan": [{"do": "pass"}], "why": "", "note": "word " * 2000}, dict(USE)))
+    eq(len(long.plan(m.g, m.g.question(), {"news": [], "note": "", "error": ""})["note"]), S.NOTE_CHARS, "a note is cut to length")
+    assert S.NOTE_CHARS >= 400 * 7, "which leaves room for what the instructions allow"
     assert "YOUR LAST ANSWER WASN'T POSSIBLE" in b.seen[1][1], "it is told why"
     eq("YOUR LAST ANSWER" in b.seen[0][1], False, "not before")
     # paused between tries: the count isn't lost, though a restart begins again
@@ -482,6 +485,38 @@ def t_the_view():
     g.turn["built"] = True
     g.turn["step"] = "buy"
     assert "no more trading, building or harvesting" in view.ask(g, g.question()), "what is over"
+    # privates can be bought in: said when it is possible, and before
+    g = started((("TW", 80), ("CC", 70)))
+    for i, o in ((2, 1), (4, 0), (5, 0)):
+        own(g, i, o)
+    say = lambda: view.ask(g, g.question())
+    assert "could buy from phase 2, also later in the turn that starts it: private 2 (Roads) from seat 1, $35 to $140; private 4 (Private 5) from you, $80 to $320." in say(), say()
+    g.turn["built"] = True
+    g.left = [0, 4, 3, 2, 3, 2, 12]
+    g.apply({"do": "pay"})
+    g.apply({"do": "harvester", "face": "1+1"})
+    assert "TW may buy, at any point of its turn: private 2" in say(), say()
+    g.apply({"do": "private", "private": 4, "price": 320})
+    assert "private 4" not in say(), "sold"
+    g.phase = 4
+    eq("may buy, at any" in say(), False, "nor once they have closed")
+    # every example in the instructions is an action the engine knows, and the facts in them are the data's
+    text, at, seen = S.INSTRUCTIONS.read_text(), 0, []
+    while (at := text.find('{"do"', at)) >= 0:
+        a, n = json.JSONDecoder().raw_decode(text[at:])
+        seen.append(a["do"])
+        kinds_ = [k for k in ("auction", "privatepar", "stock", "operate", "consent", "discard", "forced") if hasattr(Game, f"_{k}_{a['do']}")]
+        assert kinds_, a
+        at += n
+    known = {n.split("_", 2)[2] for n in dir(Game) for k in ("auction", "privatepar", "stock", "operate", "consent", "discard", "forced") if n.startswith(f"_{k}_")}
+    eq(set(seen), known, "every action has an example")
+    R = g.rules
+    p5, p6 = R.privates[4], R.privates[5]
+    for fact in (f"(face ${p5['face']})", f"for ${2 * p5['face']}", f"costs ${p6['face']}", f"pays ${p6['pays']} an", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[1]['storage']} or {R.harvesters[4]['storage']}",
+                 f"fewer than {R.rise} in stock", f"more than {R.fall}.", "3+2/2+3, 4+2/3+3, 4+4", f"at least ${p5['face'] + 60} of value"):
+        assert fact in text, fact
+    eq([h["faces"] for h in R.harvesters if h["phase"] >= 5], [["3+2", "2+3"], ["4+2", "3+3"], ["4+4"]], "the permanent ones")
+    assert all(h["rusts"] not in (5, 6, 8) for h in R.harvesters), "which never rust"
     t = view.rules_text()
     for bad in ("[CHECK]", "[OPEN]", "designer", "playtest-sheet", "design-plan"):
         assert bad not in t, bad
