@@ -207,9 +207,11 @@ def ask(g, q):
         if not t["built"]:
             L.append(network(g, cid))
         L.append(harvest_hint(g, cid))
-        L.append("Next: buy/sell/deal, then build (one), then harvest, or pay (nothing).")
+        L.append(price_moves(g, cid))
+        L.append("Next: buy/sell/deal, then build (one), then harvest and sell some of it, then pay or withhold, then harvesters, then end. One plan can hold all of it.")
     elif t["step"] == "sell":
         L.append(f"Harvested and unsold: {bag(t['got'])}. Sold so far: ${t['sold']}. Sell what you like of it, then pay (all) or withhold (all).")
+        L.append(price_moves(g, cid))
     else:
         why = g.why_not_harvester(cid)
         h = R.harvesters[g.on_sale()]
@@ -218,6 +220,18 @@ def ask(g, q):
                  + (f" It holds {sum(c.goods)} goods and may keep {g.storage()}: give up the rest before ending." if sum(c.goods) > g.storage() else ""))
     L.append(buy_in(g, cid, s))
     return "\n".join(x for x in L if x)
+
+
+def price_moves(g, cid):
+    """What each payout would do to the share price, since it is easy to get wrong."""
+    c, R, p = g.co[cid], g.rules, g.price(cid)
+
+    def to(n):
+        v = R.cells[R.moved(c.cell, n)]
+        return "B, bankrupt" if R.moved(c.cell, n)[1] < 0 else f"${v[0]}"
+    up = lambda x: -(-x // 10) * 10
+    return (f"Share price ${p}. Paying nothing or withholding moves it left to {to(-1)}, even if goods are kept to sell later; paying $10 to ${up(p) - 10} leaves it; "
+            f"${up(p)} or more moves it right to {to(1)}; ${up(2 * p)} or more, twice, to {to(2)}.")
 
 
 def buy_in(g, cid, seat):

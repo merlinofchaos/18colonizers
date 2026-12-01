@@ -153,7 +153,15 @@ A company goes bankrupt in two ways: it fails to buy a harvester it must have (a
 
 ## 10. Privates
 
-Auctioned before the first stock round, by 1830's rules. A player chosen at random starts. Afterwards priority goes to the player after the last to buy a private outright. Pay each operating round. All close when phase 5 starts. Names **[OPEN]**.
+Auctioned before the first stock round, by 1830's rules. A player chosen at random starts. In turn, a player does one of these:
+
+- **Buy** the cheapest private not yet sold, at its price.
+- **Bid** on any *later* private: at least $5 more than its price or the highest bid on it. The money of a bid is committed and can't be spent on anything else. The cheapest can't be bid on.
+- **Pass**, which doesn't stop a player from acting on a later turn.
+
+When the cheapest is sold, the next one becomes the cheapest. If it has no bids, it is for sale at its price to the player whose turn is next. If one player has bid on it, that player gets it at once for the bid. If several have, they alone fight for it: the lowest bidder must raise or drop out, until one is left. Then the turn goes on after the last player who bought the cheapest outright. If everyone passes in succession, the first private gets $5 cheaper (at $0 the next player must take it), or, once it has been sold, the privates pay their owners.
+
+ Afterwards priority goes to the player after the last to buy a private outright. Pay each operating round. All close when phase 5 starts. Names **[OPEN]**.
 
 | # | Face | Pays | Effect |
 |---|---|---|---|

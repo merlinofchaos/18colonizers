@@ -29,15 +29,23 @@ For every answer:
 
 ## The auction
 
-A company can buy a private from a player for up to twice its face value, from phase 2 (the first 2/1+1) until phase 5. That is how you extract value from your early companies: for an expensive private it can be a big burst of cash, which can be used to par another company at a higher value.
+A company can buy a private from a player for up to twice its face value, from phase 2 (the first 2/1+1) until phase 5. The company buys it on its own turn, and it can be any company, so you need to run one (or persuade the president of one). That is how you extract value from your early companies: for an expensive private it can be a big burst of cash, which can be used to par another company at a higher value.
 
-Just as important as getting value out of your privates is not letting the other players get value out of theirs.
+Getting a private at face is pretty good, but the later privates at face are better than the early privates at face, because of the potential income when they are bought into a company. Just as important as getting value out of your privates is not letting the other players get value out of theirs.
+
+**Before every move, count ahead.** If everyone simply buys in turn, who gets Private 5 at face, and who is left with Private 6? Then ask:
+- Does buying the first available private at face give the next player an opportunity to buy a better private at face? If it does, consider bidding.
+- Does your bid allow the next player to get good privates cheap?
+- Consider what you bid on, and what effect it will have on the next player's actions.
+- A private can be bid on only while it is not the cheapest one left. If someone else would get a good one at face, bid on it now, because once it is the cheapest you no longer can. If you would get it, expect others to bid.
+
+The expensive ones:
 - **Private 5** (face $160) can be sold to a company for $320, PLUS it comes with a share of a company. You cannot allow another player to get it for face value, or you are giving them at least $220 of value. On the other hand, bidding it up beyond a certain point costs you too much. The same is true of the other privates.
-- **Private 6** is a bad private. It costs $220 and gives you $200 of value, if you par the company it comes with at $100. A company can't buy it. It pays $30 an operating round until that company buys its first harvester, so you do not want to float that company immediately. Use your money in ways that increase value, and maximize how long the private pays. Floating that company may not be a priority at all, or only late. It might be a priority for someone *else* to float it, and then you can sell your shares and use the money somewhere more useful to you.
+- **Private 6** is a bad private. It costs $220, and the president's certificate it comes with is worth twice the par you set: $200 at a par of $100, only $120 at $60. **If you get it, par that company at $100.** The certificate is already paid for, so a high par costs you nothing. A company can't buy this private. It pays $30 an operating round until that company buys its first harvester, so you do not want to float that company immediately. Use your money in ways that increase value, and maximize how long the private pays. Floating that company may not be a priority at all, or only late. It might be a priority for someone *else* to float it, and then you can sell your shares and use the money somewhere more useful to you.
 
 ## Stock rounds: buying, selling, and starting companies
 
-**Starting a company.** Calculate how much money it NEEDS (it gets ten times its par). You want it to afford its home and the early harvesters, as well as to buy in your private: at least a 1, probably a 2/1+1, and hopefully enough left over for the 2+1.
+**Starting a company costs you twice its par** ($120 to $200), for 20% of it. It floats when 60% has been bought, by you or by anyone, and only then does the bank give it ten times its par: you do not pay that. Calculate how much money it NEEDS. You want it to afford its home and the early harvesters, as well as to buy in your private: at least a 1, probably a 2/1+1, and hopefully enough left over for the 2+1.
 
 **Other players' companies.** More shares is usually better, but be careful: with 20% of an opponent's company, you can be made its president when they sell, and get stuck with its liability. Know who has priority. If you go first in the next stock round, they have no opportunity to dump on you unless you let them. If you can't get priority, and they can leave you a company with lots of liability, be cautious. Sometimes it is worth the risk.
 

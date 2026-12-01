@@ -500,6 +500,20 @@ def t_the_view():
     assert "private 4" not in say(), "sold"
     g.phase = 4
     eq("may buy, at any" in say(), False, "nor once they have closed")
+    # what each payout does to the share price, checked against doing it
+    for par in (60, 75, 80, 100):
+        g = started((("TW", par),))
+        line = view.price_moves(g, "TW")
+        c, p = g.co["TW"], g.price("TW")
+        n = [int(x) for x in __import__("re").findall(r"\$(\d+)", line)]
+        price, left, low, high, right_at, right, twice_at, twice = n
+        where = lambda paid: R_.cells[R_.moved(c.cell, R_.steps(paid, p))][0]
+        R_ = g.rules
+        eq((price, left, right, twice), (p, where(0), where(right_at), where(twice_at)), "where it goes")
+        eq([R_.steps(x, p) for x in (0, low, high, right_at, twice_at - 10, twice_at)], [-1, 0, 0, 1, 1, 2], f"at exactly these payouts ({line})")
+    assert "Share price $" in view.ask(g, g.question()), "shown when trading"
+    g.co["TW"].cell = (5, 0)
+    assert "left to B, bankrupt" in view.price_moves(g, "TW"), "and the edge"
     # every example in the instructions is an action the engine knows, and the facts in them are the data's
     text, at, seen = S.INSTRUCTIONS.read_text(), 0, []
     while (at := text.find('{"do"', at)) >= 0:
@@ -512,7 +526,7 @@ def t_the_view():
     eq(set(seen), known, "every action has an example")
     R = g.rules
     p5, p6 = R.privates[4], R.privates[5]
-    for fact in (f"(face ${p5['face']})", f"for ${2 * p5['face']}", f"costs ${p6['face']}", f"pays ${p6['pays']} an", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[1]['storage']} or {R.harvesters[4]['storage']}",
+    for fact in (f"(face ${p5['face']})", f"for ${2 * p5['face']}", f"costs ${p6['face']},", "$200 at a par of $100, only $120 at $60", "($120 to $200)", f"pays ${p6['pays']} an", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[1]['storage']} or {R.harvesters[4]['storage']}",
                  f"fewer than {R.rise} in stock", f"more than {R.fall}.", "3+2/2+3, 4+2/3+3, 4+4", f"at least ${p5['face'] + 60} of value"):
         assert fact in text, fact
     eq([h["faces"] for h in R.harvesters if h["phase"] >= 5], [["3+2", "2+3"], ["4+2", "3+3"], ["4+4"]], "the permanent ones")
@@ -520,7 +534,7 @@ def t_the_view():
     t = view.rules_text()
     for bad in ("[CHECK]", "[OPEN]", "designer", "playtest-sheet", "design-plan"):
         assert bad not in t, bad
-    for part in ("## 1. Object", "## 12. End of game", "Withheld proceeds", "Full capitalization"):
+    for part in ("The cheapest can't be bid on", "the lowest bidder must raise or drop out", "## 1. Object", "## 12. End of game", "Withheld proceeds", "Full capitalization"):
         assert part in t, part
 
 
