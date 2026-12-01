@@ -14,5 +14,6 @@
   },
   "slotFee": {"village": 40, "town": 60, "city": 100},
   "bonus":   {"village": 0, "town": 1, "city": 2},
+  "pieces":  {"town": 6, "city": 3},
   "supplyPerGood": 30
 }

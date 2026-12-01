@@ -64,6 +64,8 @@ class Rules:
         self.stock = ch.get("stock", [x["stock"] for x in gd["goods"]])
         self.recipes = {k: [v.get(x, 0) for x in GOODS] for k, v in gd["recipes"].items()}
         self.fees = [gd["slotFee"][x] for x in LEVELS]
+        # how many there are of each level; a town that becomes a city goes back to the supply. None: no limit
+        self.pieces = ch.get("pieces", [None, gd["pieces"]["town"], gd["pieces"]["city"]])
         self.storage = ch.get("storage")
         self.bank = ch.get("bank", mk["bank"])
         self.players = {int(k): v for k, v in mk["players"].items()}
@@ -844,7 +846,12 @@ class Game:
     def upgrade_sites(self, cid, level=None):
         top = {"yellow": 0, "green": 1, "brown": 2}[self.color()]
         near = self.board.reach(cid) if self.has_home(cid) else self.board.sites
-        return sorted(c for c, s in self.board.sites.items() if c in near and s[0] < top and (level is None or s[0] == level))
+        return sorted(c for c, s in self.board.sites.items() if c in near and s[0] < top and (level is None or s[0] == level) and self.pieces_left(s[0] + 1) != 0)
+
+    def pieces_left(self, level):
+        """Towns (1) or cities (2) still in the supply, or None if there is no limit."""
+        n = self.rules.pieces[level]
+        return None if n is None else n - sum(s[0] == level for s in self.board.sites.values())
 
     def _operate_road(self, act, q):
         self._build_ok()
@@ -887,6 +894,9 @@ class Game:
         self._build_ok()
         at, cid = act["at"], q["co"]
         if at not in self.upgrade_sites(cid):
+            lv = self.board.sites[at][0] if at in self.board.sites else None
+            if lv in (0, 1) and self.pieces_left(lv + 1) == 0:
+                raise Illegal(f"there is no {LEVELS[lv + 1]} left in the supply")
             raise Illegal(f"{cid} can't upgrade {at} now")
         home, kind = not self.has_home(cid), LEVELS[self.board.sites[at][0] + 1]
         self._spend(cid, self._pay_goods(cid, kind))
@@ -1291,6 +1301,8 @@ class Game:
             if not any(p["kind"] == "discard" for p in self.pending):
                 assert len(c.harvesters) <= self.limit(), ("limit", c.id)
         assert all(x >= 0 for x in self.stock), ("stock", self.stock)
+        for lv in (1, 2):
+            assert self.pieces_left(lv) is None or self.pieces_left(lv) >= 0, ("pieces", LEVELS[lv])
         for at, (lv, ms) in self.board.sites.items():
             assert len(ms) <= lv + 1 and len(set(ms)) == len(ms), ("slots", at)
             assert all(d not in self.board.sites for d in self.board.geo.adj[at]), ("spacing", at)

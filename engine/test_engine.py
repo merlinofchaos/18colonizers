@@ -418,6 +418,40 @@ def t_building():
     eq(b.sites[home][0], 2, "cities in brown")
 
 
+def t_pieces():
+    eq(R.pieces, [None, 6, 3], "six towns and three cities")
+    g = started()
+    home, c, spots = g.board.markers("TW")[0], g.co["TW"], []
+    g.board.roads = set(R.geo.edges)
+    for x in R.geo.corners:
+        if g.board.free_corner(x):
+            g.board.sites[x] = [0, []]
+            spots.append(x)
+    g.phase, c.goods = 1, [9] * 5
+    for x in spots[:6]:
+        eq(g.pieces_left(1), 6 - spots.index(x), "towns left")
+        do(g, {"do": "upgrade", "at": x, "marker": False})
+        g.turn["built"] = False
+        c.goods = [9] * 5
+    eq((g.pieces_left(1), g.upgrade_sites("TW")), (0, []), "the last town is gone")
+    refuse(g, {"do": "upgrade", "at": spots[6]}, "no town left in the supply")
+    own(g, 3, "TW")
+    refuse(g, {"do": "free_town", "at": spots[6]}, "can't upgrade")
+    eq(c.goods, [9] * 5, "refused before anything is paid")
+    g.phase = 4
+    for k, x in enumerate(spots[:3]):
+        do(g, {"do": "upgrade", "at": x, "marker": False})
+        g.turn["built"] = False
+        c.goods = [9] * 5
+        eq((g.pieces_left(1), g.pieces_left(2)), (k + 1, 2 - k), "a town that becomes a city goes back")
+    refuse(g, {"do": "upgrade", "at": spots[3]}, "no city left in the supply")
+    do(g, {"do": "upgrade", "at": spots[6], "marker": False})
+    eq(g.pieces_left(1), 2, "and may be built again")
+    g = started()
+    g.rules = Rules({"pieces": [None, None, None]})
+    eq(g.pieces_left(1), None, "or without a limit")
+
+
 def t_harvesters():
     g = started(cash=2000)
     c = g.co["TW"]

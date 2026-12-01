@@ -38,6 +38,7 @@ Gaps that were filled without a decision. The game does the left column now.
 | Tiles | meat 5, lumber 4, bread 4, brick 3, iron 3 | one good is never or always short |
 | Harvester prices, copies | on the board; 6 4 3 2 3 2 | a phase stalls, or 6s and 8s never come |
 | Markers | 4 a company | nobody can run a 4+ |
+| Towns, cities | 6 and 3 in all; a town that becomes a city goes back | the map is empty, or nobody can grow |
 | Slot fees | $40 / $60 / $100 | nobody buys one, or nobody builds |
 | Bank | $12,000 | the game is too long |
 

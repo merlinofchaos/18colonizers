@@ -571,6 +571,10 @@ def t_the_view():
     assert "Two roads" not in view.network(started(roads_per_build=1), "TW"), "not when a build is one road"
     own(g, 2, "TW")
     assert "which do NOT use its build" in view.ask(g, g.question()), "what Roads does is said to its owner"
+    g = started()
+    assert "LEFT TO BUILD, for everyone: 6 towns, 3 cities." in view.table(g, 0), "the supply is shown"
+    g.board.sites[g.board.markers("TW")[0]][0] = 1
+    assert "5 towns, 3 cities" in view.table(g, 0), "as it goes down"
     # privates can be bought in: said when it is possible, and before
     g = started((("TW", 80), ("CC", 70)))
     for i, o in ((2, 1), (4, 0), (5, 0)):

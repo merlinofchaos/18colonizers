@@ -105,8 +105,8 @@ One action per company per OR. Pay the goods, buying missing ones at the market 
 |---|---|---|
 | Roads | brick + lumber | **one or two roads**, for one brick and one lumber together. Each on an edge that connects to your network; the second may extend the first. |
 | Village | iron + bread + meat | on a corner, with no settlement adjacent. Your marker goes in its slot, so a company with all four placed can't build one. |
-| Upgrade village to town | lumber + brick + bread + meat | from green. Adds a slot. |
-| Upgrade town to city | 2 iron + 2 meat + bread | from brown. Adds a slot. |
+| Upgrade village to town | lumber + brick + bread + meat | from green. Adds a slot. There are **6 towns**. |
+| Upgrade town to city | 2 iron + 2 meat + bread | from brown. Adds a slot. There are **3 cities**; the town goes back to the supply. |
 | Buy an open slot | $40 village, $60 town, $100 city | place your marker. No goods. |
 
 - **Upgrade** (by anyone connected to it): you may put a free marker in the new slot if you have none there. If you already have one, the slot stays open.

@@ -9,10 +9,12 @@ from concurrent.futures import ProcessPoolExecutor
 from bots import Greedy, play
 from game import Game, Rules
 
+NO_LIMIT = {"pieces": [None, None, None]}
 CASES = [
-    ("one road a build (as it was)", {"roads_per_build": 1}, {}, {}),
-    ("as drafted: two roads a build", {}, {}, {}),
-    ("two roads, and ten 1s (still $80)", {}, {"copies": [10]}, {"rush": 2}),
+    ("one road a build, no limit on towns and cities (as it was)", {"roads_per_build": 1}, NO_LIMIT, {}),
+    ("two roads, no limit", {}, NO_LIMIT, {}),
+    ("as drafted: two roads, 6 towns, 3 cities", {}, {}, {}),
+    ("two roads, 8 towns, 4 cities", {}, {"pieces": [None, 8, 4]}, {}),
 ]
 
 
@@ -38,6 +40,10 @@ def one(job):
         seen = [s for s in e if s["kind"] == "build" and s["or"] <= k]
         r[f"settlements by OR {k}"] = sum(s["what"] in ("home", "village") for s in seen)
         r[f"roads by OR {k}"] = sum(len(s["at"].split("+")) for s in seen if "road" in s["what"])
+    s = list(g.board.sites.values())
+    for k, what in enumerate(("villages", "towns", "cities")):
+        r[what + " at the end"] = sum(x[0] == k for x in s)
+    r["slots at the end"], r["open slots at the end"] = sum(x[0] + 1 for x in s), sum(x[0] + 1 - len(x[1]) for x in s)
     second = {}
     for s in e:
         if s["kind"] == "build" and s["what"] == "village":

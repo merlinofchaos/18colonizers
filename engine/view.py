@@ -70,6 +70,9 @@ def table(g, seat):
         f"{'/'.join(h['faces'])} ${h['price']} x{'unlimited' if h.get('unlimited') else n}" + (f" (rusts {h['rusts']}s)" if h["rusts"] else "")
         for h, n in zip(R.harvesters[i:], g.left[i:]) if n or h.get("unlimited")))
     b = g.board
+    left = [f"{g.pieces_left(k)} {name}" for k, name in ((1, "towns"), (2, "cities")) if g.pieces_left(k) is not None]
+    if left:
+        L.append("\nLEFT TO BUILD, for everyone: " + ", ".join(left) + ". A town that becomes a city goes back.")
     if b.sites or b.roads:
         L.append("\nON THE ISLAND")
         for c in sorted(b.sites):

@@ -112,7 +112,7 @@ Object.entries(SITE).forEach(([kind, dia], i) => {
   const wells = L.wells[kind].map(([x, y]) => ({ Position: { x: x, y: 0.6, z: -y }, Tags: ["marker"] }));
   const item = model(`piece:${kind}`, `site-${kind}.obj`, `site-${kind}.png`, { x: 0, y: 0, z: 0 }, { x: dia, y: SITE_H, z: dia },
     { name: kind[0].toUpperCase() + kind.slice(1), tags: ["site"], extra: { AttachedSnapPoints: wells } });
-  bag(`bag:${kind}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z }, `${kind} (endless)`, "#8d8472", item);
+  bag(`bag:${kind}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z }, `${kind}${{ town: " (6 in all)", city: " (3 in all; its town goes back)" }[kind] ?? " (endless)"}`, "#8d8472", item);
 });
 bag("bag:road", { x: tray.x + 1.8, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4632",
   block("piece:road", { x: 0, y: 0, z: 0 }, { x: ROAD.len, y: ROAD.h, z: ROAD.wid }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
