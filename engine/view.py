@@ -33,9 +33,10 @@ def table(g, seat):
     """Everything public, marked with which seat is reading."""
     L, R = [], g.rules
     where = {"auction": "The auction of the privates", "sr": f"Stock round {g.sr}",
-             "or": f"Operating round {g.or_in_set} of {g.set_ors} in this set (the {g.ors_played}th of the game)"}[g.mode]
+             "or": f"Operating round: {g.or_name()}, {g.or_in_set} of {g.set_ors} in its set"}[g.mode]
     L.append(f"{where}. Phase {g.phase_number()}, {g.color()}. Harvester limit {g.limit()}, storage {g.storage()}. "
              f"Bank ${g.bank}{' (BROKEN: this set is the last)' if g.broke else ''}. {ending(g)}Priority: seat {g.priority}.")
+    L.append("(OR X (Y.Z) is the Xth operating round of the game, the Zth since stock round Y. Write them that way.)")
     L.append("\nPLAYERS (certificate limit " + str(g.cert_limit) + ")")
     for s in range(g.n):
         own = "; ".join(f"{c} {n * 10}%{' president' if g.co[c].president == s else ''}" for c in g.co for n in [g.shares[c][s]] if n)

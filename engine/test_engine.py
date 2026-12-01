@@ -733,6 +733,7 @@ def t_order():
     eq(g.set_ors, 2, "two ORs in green")
     do_turns(g)
     eq((g.ors_played, g.sr), (3, 3), "both were played")
+    eq([x.split(",")[0] for x in g.log if x.startswith("OR ")], ["OR 1 (1.1)", "OR 2 (2.1)", "OR 3 (2.2)"], "each by its number, its stock round and its place in the set")
 
 
 def t_privates():

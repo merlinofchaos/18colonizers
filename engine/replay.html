@@ -49,7 +49,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")
 const PC=["#c0392b","#2471a3","#1e8449","#8e44ad","#b9770e"],who=s=>`<span class="tag" style="background:${PC[s]};color:#fff">${s}</span>`
 const tag=c=>{const x=D.companies[c];return `<span class="tag" style="background:${x.color};color:${x.ink}">${c}</span>`}
 const goods=v=>v.map((n,i)=>n?`${n} ${D.goods[i].name.toLowerCase()}`:"").filter(Boolean).join(", ")||"none"
-const label=s=>s.over?"Game over":s.mode=="auction"?"Auction":s.mode=="sr"?`SR ${s.sr}`:`OR ${s.or} (${s.in} of ${s.set})`
+const label=s=>s.over?"Game over":s.mode=="auction"?"Auction":s.mode=="sr"?`SR ${s.sr}`:`OR ${s.or} (${s.sr}.${s.in})`
 // the state at every 100th step whole; the others are made from it and the changes since
 const keys=[D.first],worth=[D.first.worth],labels=[label(D.first)];let N=0,run=D.first
 function take(){while(N<D.steps.length){run={...run,...D.steps[N].ch};N++;if(N%100==0)keys.push(run);worth.push(run.worth);labels.push(label(run))}$("slider").max=N}
@@ -79,7 +79,7 @@ function drawChart(){const m=Math.max(1,...worth.map(w=>Math.max(...w))),y=v=>(C
 $("chart").onclick=e=>{const b=$("chart").getBoundingClientRect();stop();go(Math.round(((e.clientX-b.left)/b.width*CW-38)/(CW-48)*N))}
 const head=i=>{if(!i)return null;let k=i-1;while(k>0&&D.steps[k].why===undefined&&D.steps[k-1].d==D.steps[i-1].d)k--;return D.steps[k]}
 function show(){const s=at(I),b=I?at(I-1):s,st=I?D.steps[I-1]:null,ch=f=>JSON.stringify(f(s))!=JSON.stringify(f(b))?" chg":"",hd=head(I)
- $("slider").value=I;$("where").textContent=`step ${I} of ${N}`;$("state").textContent=`${label(s)}, phase ${s.phase} (${s.color}), limit ${s.limit}, storage ${s.storage}`
+ $("slider").value=I;$("where").textContent=`step ${I} of ${N}`;$("state").textContent=`${label(s)}${s.mode=="or"?`, set of ${s.set}`:""}, phase ${s.phase} (${s.color}), limit ${s.limit}, storage ${s.storage}`
  $("bank").textContent=s.broke?`The bank has BROKEN: the game ends after this set`:`Bank $${s.bank} of $${D.bank}`
  if(s.colony)$("bank").textContent+=s.colony=="last"?`. Fully colonized: the last ${s.mode=="sr"?"stock round, then the last set":"set"}`:`. Fully colonized: after this set, one stock round and one last set`
  $("what").innerHTML=st?`${who(st.seat)} ${esc(st.say)}`:"The start"

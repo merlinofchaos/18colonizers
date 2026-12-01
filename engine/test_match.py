@@ -591,6 +591,9 @@ def t_the_view():
     assert "after this stock round comes the LAST set" in view.table(g, 0), "in the last stock round"
     eq(R_pieces := g.rules.pieces, [None, 6, 3], "six and three")
     assert "all 6 towns and all 3 cities" in S.INSTRUCTIONS.read_text() and "**6 towns and 3 cities**" in view.rules_text(), "as they are told"
+    g = started()
+    g.ors_played, g.sr, g.or_in_set, g.set_ors = 23, 10, 3, 3
+    assert "Operating round: OR 23 (10.3), 3 of 3 in its set" in view.table(g, 0), view.table(g, 0)[:200]
     # privates can be bought in: said when it is possible, and before
     g = started((("TW", 80), ("CC", 70)))
     for i, o in ((2, 1), (4, 0), (5, 0)):

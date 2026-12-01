@@ -175,6 +175,10 @@ class Game:
     def event(self, kind, **kw):
         self.stats.append({"kind": kind, "or": self.ors_played, "sr": self.sr, "phase": self.phase_number(), **kw})
 
+    def or_name(self):
+        """OR 23 (10.3) is the 23rd of the game, the 3rd since stock round 10."""
+        return f"OR {self.ors_played} ({self.sr}.{self.or_in_set})"
+
     def phase_number(self):
         return self.rules.harvesters[self.phase]["phase"]
 
@@ -579,7 +583,7 @@ class Game:
     def _start_or(self):
         self.or_in_set += 1
         self.ors_played += 1
-        self.say(f"OR {self.or_in_set} of {self.set_ors} ({self.color()}).")
+        self.say(f"{self.or_name()}, {self.or_in_set} of {self.set_ors} in its set ({self.color()}).")
         self._pay_privates()
         for c in self.co.values():
             c.operated = False

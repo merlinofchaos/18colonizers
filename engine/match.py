@@ -252,7 +252,7 @@ class Match:
                 continue
             self._may_call()
             mine = [d for d in self.decisions if d["seat"] == k and not d.get("auto")]
-            history = "\n".join(f"OR {d['or']} SR {d['sr']} {d['kind']}: {json.dumps(d['actions'])} {d.get('why', '')}" for d in mine)[-40000:]
+            history = "\n".join(f"OR {d['or']} (SR {d['sr']}) {d['kind']}: {json.dumps(d['actions'])} {d.get('why', '')}" for d in mine)[-40000:]
             text, use = seat.review(self.g, k, history, seat.notebook["text"] if seat.notebook else "")
             self.calls += 1
             self.spent += use.get("usd") or 0
@@ -267,7 +267,7 @@ class Match:
         g, L = self.g, []
         cs = read_lines(self.root / "calls.jsonl")
         q = g.question()
-        L.append("over" if q is None else f"OR {g.ors_played}, SR {g.sr}, phase {g.phase_number()}; next: seat {q['seat']}, {q['kind']}")
+        L.append("over" if q is None else f"{g.or_name() if g.mode == 'or' else f'SR {g.sr}, after OR {g.ors_played}'}, phase {g.phase_number()}; next: seat {q['seat']}, {q['kind']}")
         L.append("worth: " + ", ".join(f"seat {s} ({self.meta['seats'][s] if isinstance(self.meta['seats'][s], str) else self.meta['seats'][s].get('model')}) ${g.worth(s)}" for s in range(g.n)))
         L.append(f"{len(self.decisions)} decisions, {sum(bool(d.get('auto')) for d in self.decisions)} automatic, {sum('fallback' in d for d in self.decisions)} by the fallback bot")
         if cs:
