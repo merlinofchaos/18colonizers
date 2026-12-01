@@ -82,7 +82,7 @@ function show(){const s=at(I),b=I?at(I-1):s,st=I?D.steps[I-1]:null,ch=f=>JSON.st
  $("slider").value=I;$("where").textContent=`step ${I} of ${N}`;$("state").textContent=`${label(s)}${s.mode=="or"?`, set of ${s.set}`:""}, phase ${s.phase} (${s.color}), limit ${s.limit}, storage ${s.storage}`
  $("bank").textContent=s.broke?`The bank has BROKEN: the game ends after this set`:`Bank $${s.bank} of $${D.bank}`
  if(s.colony)$("bank").textContent+=s.colony=="last"?`. Fully colonized: the last ${s.mode=="sr"?"stock round, then the last set":"set"}`:`. Fully colonized: after this set, one stock round and one last set`
- $("what").innerHTML=st?`${who(st.seat)} ${esc(st.say)}`:"The start"
+ $("what").innerHTML=st?`${who(st.seat)} ${esc(st.say)}`+(st.also||[]).map(([w,x])=>`<div class=hot style="font-size:14px">${w===null?"":who(w)+" "}${esc(x)}</div>`).join(""):"The start"
  $("detail").innerHTML=st?[`<div class="dim">${esc(D.seats[st.seat])}${hd.auto?", the only possible move":""}${hd.ms?`, ${(hd.ms/1000).toFixed(0)} s and ${hd.out} tokens`:""}${s.next?`. Next: seat ${s.next.seat}, ${s.next.kind}${s.next.co?" "+s.next.co:""}`:""}</div>`,
   hd.why?`<div class="q">${esc(hd.why)}</div>`:"",st.offer?`<div class="q">says: ${esc(st.offer)}</div>`:"",hd.fallback?`<div class="bad">A bot decided this one, after: ${esc(hd.fallback)}</div>`:"",
   ...(hd.tries||[]).map(t=>`<div class="bad">Rejected: ${esc(t.error)}<br><span class="dim">${esc(t.plan)}</span><br>${esc(t.why)}</div>`),
@@ -101,12 +101,13 @@ function show(){const s=at(I),b=I?at(I-1):s,st=I?D.steps[I-1]:null,ch=f=>JSON.st
  drawMap(s,b);drawStock(s);$("cur").setAttribute("x1",cx(I));$("cur").setAttribute("x2",cx(I))
  document.querySelectorAll(".row.on").forEach(e=>e.classList.remove("on"));const r=document.querySelector(`.row[data-i="${I}"]`);if(r){r.classList.add("on");const L=$("list"),a=L.getBoundingClientRect(),z=r.getBoundingClientRect();if(z.top<a.top||z.bottom>a.bottom)L.scrollTop+=z.top-a.top-a.height/2}
  try{history.replaceState(null,"","#"+I)}catch(e){}}
-const OPEN={},BIG=/bankrupt|fully colonized|Phase|floats|becomes president|towards|The bank has broken|gets Private/
+const OPEN={},BIG=/bankrupt|fully colonized|phase|floats|becomes president|towards|bank has broken|^gets /
 function list(){const fs=$("fs").value,fk=$("fk").value,ft=$("ft").value.toLowerCase(),out=[];let last=""
- D.steps.forEach((s,k)=>{if(fs!==""&&s.seat!=fs)return;if(fk=="why"&&!s.why)return;if(["auction","stock","operate"].includes(fk)&&s.kind!=fk)return;if(fk=="deal"&&!(/ offers /.test(s.say)||s.kind=="consent"))return;if(fk=="bad"&&!(s.tries?.length||s.fallback))return;if(fk=="big"&&!s.log.some(x=>BIG.test(x)))return
-  if(ft&&!(s.say+" "+(s.why||"")+" "+(s.note||"")+" "+s.log.join(" ")).toLowerCase().includes(ft))return
+ D.steps.forEach((s,k)=>{if(fs!==""&&s.seat!=fs)return;if(fk=="why"&&!s.why)return;if(["auction","stock","operate"].includes(fk)&&s.kind!=fk)return;if(fk=="deal"&&!(/ offers /.test(s.say)||s.kind=="consent"))return;if(fk=="bad"&&!(s.tries?.length||s.fallback))return;if(fk=="big"&&!(s.also||[]).some(x=>BIG.test(x[1])))return
+  if(ft&&!(s.say+" "+(s.why||"")+" "+(s.note||"")+" "+s.log.join(" ")+" "+(s.also||[]).map(x=>x[1]).join(" ")).toLowerCase().includes(ft))return
   if(labels[k]!=last){last=labels[k];out.push(`<div class="row sep">${esc(last)}</div>`)}
-  out.push(`<div class="row" data-i="${k+1}"><span class=s style="color:${PC[s.seat]}">${s.seat}</span><span>${esc(fk=="big"?s.log.filter(x=>BIG.test(x)).join(" "):s.say)}${s.tries?.length||s.fallback?' <span class=hot title="rejected answers">!</span>':""}${s.why?' <span class=dim title="has a reason">”</span>':""}</span></div>`)})
+  const also=s.also||[]
+  out.push(`<div class="row" data-i="${k+1}"><span class=s style="color:${PC[s.seat]}">${s.seat}</span><span>${esc(s.say)}${s.tries?.length||s.fallback?' <span class=hot title="rejected answers">!</span>':""}${s.why?' <span class=dim title="has a reason">”</span>':""}</span></div>`,...also.map(([w,x])=>`<div class="row" data-i="${k+1}" style="border-top:0;padding-top:0"><span class=s style="color:${w===null?"inherit":PC[w]}">${w===null?"":w}</span><span class=hot style="font-weight:500">${esc(x)}</span></div>`))})
  $("list").innerHTML=out.join("")||'<div class="row sep">nothing matches</div>'}
 function go(i){I=Math.max(0,Math.min(N,i));show()}
 function dec(d){let k=I;if(d>0){const c=k?D.steps[k-1].d:-1;while(k<N&&D.steps[k].d==c)k++;const e=k<N?D.steps[k].d:null;while(k<N&&D.steps[k].d==e)k++}else if(k){const c=D.steps[k-1].d;while(k>0&&D.steps[k-1].d==c)k--}go(k)}

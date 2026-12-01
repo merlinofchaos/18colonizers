@@ -111,6 +111,36 @@ def words(g, kind, a):
     return {"give": f"{co} gives up {n} {a.get('good')}", "harvest": f"{co} harvests", "end": f"{co} ends its turn"}.get(k, json.dumps(a))
 
 
+def set_off(g, a, stats, kind):
+    """What an action brought about besides itself: [seat or None, words], in the order it happened."""
+    out = []
+    for i, e in enumerate(stats):
+        k, co = e["kind"], e.get("co")
+        if k == "private" and not (a.get("do") == "buy" and kind == "auction" and i == 0):
+            out.append([e["seat"], f"gets {g.rules.privates[e['private']]['name']} for ${e['price']}"])
+        elif k == "float":
+            out.append([None, f"{co} floats with ${10 * e['par']}"])
+        elif k == "president":
+            out.append([e["new"], f"becomes president of {co}"])
+        elif k == "phase":
+            lost = ", ".join(f"{n} of {c}'s" if n > 1 else f"{c}'s" for c, n in e["rusted"].items())
+            h = next(h for h in g.rules.harvesters if h["phase"] == e["number"])
+            out.append([None, f"phase {e['number']} begins" + (f"; the {h['rusts']}s rust: {lost or 'nobody had one'}" if h["rusts"] else "") + ("; the privates close" if h.get("closesPrivates") else "")])
+        elif k == "failed":
+            out.append([None, f"{co} is bankrupt ({e['why']})"])
+        elif k == "forced":
+            out.append([e["seat"], f"pays ${e['paid']} towards {co}'s harvester"])
+        elif k == "colonized":
+            out.append([None, "the island is fully colonized"])
+        elif k == "bank_broke":
+            out.append([None, "the bank has broken"])
+        elif k == "or_end":
+            sent = view.bag(e["exports"])
+            moved = [f"{GOODS[j]} ${p} to ${g.sell_price(j)}" for j, p in enumerate(e["prices"]) if p != g.sell_price(j)]
+            out.append([None, "end of the round. Exported: " + sent + ". Prices: " + (", ".join(moved) or "none moved")])
+    return out
+
+
 def whole_lines(path):
     """The finished records of a file, which somebody else may be adding to. It is never changed."""
     try:
@@ -183,13 +213,13 @@ class Replay:
                 "prompt": (final or {}).get("prompt", ""), "system": (final or {}).get("system", ""), "out": (final or {}).get("output"), "ms": (final or {}).get("ms")}
         for k, a in enumerate(d["actions"]):
             try:
-                w = words(self.g, d["kind"], a)
+                w, n = words(self.g, d["kind"], a), len(self.g.stats)
                 self.g.apply(a)
             except (Illegal, KeyError, ValueError, TypeError, AttributeError, IndexError) as e:
                 self.problem = f"Decision {self.done + 1} can't be replayed under today's rules: {json.dumps(a)}: {e}"
                 return
             now = snapshot(self.g)
-            self.steps.append({"d": self.done, "seat": d["seat"], "kind": d["kind"], **(head if k == 0 else {}), "say": w, "log": self.g.log[self.logged:],
+            self.steps.append({"d": self.done, "seat": d["seat"], "kind": d["kind"], **(head if k == 0 else {}), "say": w, "also": set_off(self.g, a, self.g.stats[n:], d["kind"]), "log": self.g.log[self.logged:],
                                "ch": diff(self.prev, now), "offer": a.get("say", "") if a.get("do") in ("deal", "private", "buy_harvester") else ""})
             self.prev, self.logged = now, len(self.g.log)
 

@@ -503,6 +503,40 @@ def t_replay():
         g.apply(x)
     eq(said, ["opens with $50 for Importer ($5 over the least)", "joins with $55 for Importer", "passes", "passes", "raises to $60 for Importer", "buys Private 1 for $20",
               "raises to $70 for Importer, final bidding ($5 over the least)", "drops out of the final bidding"], "each bid for what it is")
+    # what an action sets off is told, after it: the private of a lone bidder, who wins a fight, and the rest
+    def off(g, *acts):
+        out = []
+        for a in acts:
+            n, k = len(g.stats), g.question()["kind"]
+            g.apply(a)
+            out.append(R.set_off(g, a, g.stats[n:], k))
+        return out
+    B, P, bid = {"do": "buy"}, {"do": "pass"}, lambda i, n: {"do": "bid", "private": i, "bid": n}
+    g = Game(4, 3)
+    s = g.auc["seat"]
+    got = off(g, bid(1, 45), bid(2, 75), bid(2, 80), B, P)
+    eq(got[:3], [[], [], []], "a bid sets nothing off")
+    eq(got[3], [[s, "gets Importer for $45"]], "the lone bidder gets it, when the cheapest is bought")
+    eq(got[4], [[(s + 2) % 4, "gets Roads for $80"]], "and the winner, when the other drops out")
+    g = Game(4, 3)
+    eq(off(g, B), [[]], "buying the cheapest is the action itself")
+    g = started((("TW", 80), ("CC", 70)), cash=3000)
+    g.turn["built"], g.left, g.co["CC"].harvesters = True, [0, 1, 1, 1, 1, 1, 12], [[0, 0], [0, 0], [1, 1]]
+    got = off(g, {"do": "pay"}, {"do": "harvester", "face": "1+1"}, {"do": "harvester", "face": "2+1"}, {"do": "harvester", "face": "2+2"}, {"do": "harvester", "face": "3+2"})
+    eq(got[1:], [[[None, "phase 2 begins"]], [[None, "phase 3 begins; the 1s rust: 2 of CC's"]], [[None, "phase 4 begins; the 2s rust: TW's, CC's"]],
+                 [[None, "phase 5 begins; the privates close"]]], "a phase, what rusts, and the privates")
+    g = started()
+    got = off(g, *[{"do": "pay"}, {"do": "harvester", "face": "1"}, {"do": "end"}])
+    assert got[2][0][1].startswith("end of the round. Exported: 1 brick, 1 lumber, 1 meat, 1 bread, 1 iron. Prices: none moved"), got
+    g = Game(4, 1)
+    g.mode = "sr"
+    g._start_sr()
+    seat = g.question()["seat"]
+    off(g, {"do": "par", "co": "HH", "par": 65})
+    for _ in range(3):
+        off(g, P)
+    got = [off(g, {"do": "buy", "co": "HH", "from": "ipo"})[0] for _ in range(4)]
+    eq(got[3], [[None, "HH floats with $650"]], "a float")
     # every kind of action of some strange games has its words
     for seed in range(4):
         g, ps = Game(4, seed), [Mixed(seed * 3 + k) for k in range(4)]
