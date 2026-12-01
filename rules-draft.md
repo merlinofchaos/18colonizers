@@ -84,7 +84,7 @@ At the end of each operating round:
    - **[CHECK]** Only the operating company may make deals, only in this step, and never with players. Money prices are at least $1 per deal unless goods change hands both ways. Only goods and money the companies hold now may change hands: no promises that bind later turns.
 2. **Build**, one action (section 6).
 3. **Harvest** (section 7).
-4. **Sell and pay dividends.** Of the goods just harvested (not goods held from before), sell any, all or none, to the market or to other companies. Another company pays whatever its president agrees to, at least $1, from its treasury, and that is part of the proceeds. The proceeds are divided by 10 shares, rounded down, and paid on every share players hold, and to the company for shares in the bank pool. Remainder to the treasury **[CHECK]**. Unsold goods stay with the company. Share price moves by total proceeds paid out:
+4. **Sell and pay dividends.** Of the goods just harvested (not goods held from before), sell any, all or none, to the market or to other companies. Another company pays whatever its president agrees to, at least $1, from its treasury, and that is part of the proceeds. Then the company **pays all of the proceeds or withholds all of them**; it can't pay a part. Withheld proceeds all go to the treasury, and the total paid out is $0. Proceeds that are paid are divided by 10 shares, rounded down, and paid on every share players hold, and to the company for shares in the bank pool. Remainder to the treasury **[CHECK]**. Unsold goods stay with the company. Share price moves by total proceeds paid out:
 
    | Total paid out | Move |
    |---|---|

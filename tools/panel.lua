@@ -307,8 +307,10 @@ function dividendSplit(c, total)
   return d
 end
 
-local function payDividend()
-  local c, total = company(OP.c), OP.sold
+-- What the harvest sold for is paid out in full, or withheld in full: all of it goes to the treasury, and nothing is paid.
+local function payDividend(withhold)
+  local c, sold = company(OP.c), OP.sold
+  local total = withhold and 0 or sold
   local key = stackOf(c.token)
   if key == nil then say(c.name .. " has no share price token on the market.", { 1, 0.7, 0.6 }) return end
   local from = tonumber(key)
@@ -318,7 +320,7 @@ local function payDividend()
     addMoney(s.counter, s.pay)
     parts[#parts + 1] = playerName(s.color) .. " $" .. s.pay .. " (" .. s.shares .. ")"
   end
-  addMoney(c.counter, d.company)
+  addMoney(c.counter, d.company + sold - total)
   if d.company > 0 then parts[#parts + 1] = "company $" .. d.company end
   local t = getObjectFromGUID(c.token)
   setFace(t, true)
@@ -330,7 +332,7 @@ local function payDividend()
   tidy(k)
   if to ~= from then tidy(key) end
   local a, b = DATA.cells[from], DATA.cells[to]
-  say(c.name .. (total > 0 and (" pays $" .. total .. ", $" .. d.per .. " a share: " .. table.concat(parts, ", ")) or " pays nothing")
+  say(c.name .. (total > 0 and (" pays $" .. total .. ", $" .. d.per .. " a share: " .. table.concat(parts, ", ")) or sold > 0 and (" withholds $" .. sold) or " pays nothing")
     .. ". Share price " .. (b.bankrupt and "is BANKRUPT" or to == from and ("stays $" .. a.value) or ("$" .. a.value .. " to $" .. b.value)) .. ".",
     { 1, 0.95, 0.7 })
   if b.bankrupt then
@@ -415,7 +417,7 @@ function refreshOperate()
     if OP.paid and excess > 0 then btn("op_sell_" .. gi, "Give up 1", have > 0 and not BUSY)
     else btn("op_sell_" .. gi, "Sell $" .. g.steps[i].price, have > 0 and not over and not BUSY and not strandsHome(OP.c, g.steps[i].price, { g = gi, n = -1, fromStock = true })) end
     btn("op_harv_" .. gi, (OP.free or 0) > 0 and "Take 1" or "Harvest +1", not OP.paid and not BUSY)
-    btn("op_div_" .. gi, "Dividend $" .. g.steps[i].price, have > 0 and OP.got[gi] > 0 and not OP.paid and not BUSY)
+    btn("op_div_" .. gi, "Sell 1 $" .. g.steps[i].price, have > 0 and OP.got[gi] > 0 and not OP.paid and not BUSY)
   end
   local ph = DATA.phaseNumbers[phaseNow()]
   for _, k in ipairs({ "road", "village", "town", "city" }) do
@@ -431,16 +433,21 @@ function refreshOperate()
   local lines = {}
   for _, s in ipairs(d.seats) do lines[#lines + 1] = shortName(s.color) .. " " .. s.shares .. " sh $" .. s.pay end
   if d.company > 0 then lines[#lines + 1] = "company $" .. d.company end
-  local move = "no share price token on the market"
+  local move, held = "no share price token on the market", nil
   if cell ~= nil then
     local from = tonumber((stackOf(c.token)))
     local b = DATA.cells[marketMove(from, marketSteps(OP.sold, cell.value))]
     move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
+    if OP.sold > 0 then
+      local w = DATA.cells[marketMove(from, marketSteps(0, cell.value))]
+      held = w.bankrupt and "BANKRUPT" or "$" .. w.value
+    end
   end
   btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)
   if mustBuildHome(OP.c) and not OP.paid then txt("op_turn", company(OP.c).name .. " must build its home: a village ($" .. villageCost(OP.c) .. " from here) or an open slot.") end
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
-    or ("Sold for dividend: $" .. OP.sold .. ", $" .. d.per .. " a share.  " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: as it is, it will go BANKRUPT." or "")))
+    or ("Sold: $" .. OP.sold .. ". Paid in full, $" .. d.per .. " a share: " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. (held and (" if paid, " .. held .. " if withheld") or "") .. ((not OP.paid and IDLE_FAILS and not OP.built and (OP.harvested or 0) == 0) and ".  It has neither built nor harvested: as it is, it will go BANKRUPT." or "")))
+  btn("op_hold", OP.sold > 0 and ("Withhold $" .. OP.sold) or "Withhold", OP.sold > 0 and cell ~= nil and not OP.paid and not BUSY)
   btn("op_pay", OP.sold > 0 and ("Pay $" .. OP.sold) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
   refreshEffects()
   btn("op_undo", #OP.undo > 0 and ("Undo: " .. OP.undo[#OP.undo].what) or "Undo", #OP.undo > 0 and not BUSY)
@@ -456,8 +463,8 @@ function opClick(player, value, id)
   local g = gi ~= nil and DATA.goods[gi] or nil
   if kind == "next" then local i = nextToOperate(); if i ~= nil then openOperate(i) end return end
   if kind == "undo" then undo() return end
-  if kind == "pay" then
-    if OP.paid then return end
+  if kind == "pay" or kind == "hold" then
+    if OP.paid or (kind == "hold" and OP.sold == 0) then return end
     if mustBuildHome(OP.c) then
       say(c.name .. " must build its home first: a village on the edge, or a marker in an open slot.", { 1, 0.7, 0.6 })
       return
@@ -467,7 +474,7 @@ function opClick(player, value, id)
       say(c.name .. " has neither built nor harvested, and will go bankrupt at the end of its turn. Press Pay nothing again if you mean it.", { 1, 0.7, 0.6 })
       return
     end
-    payDividend()
+    payDividend(kind == "hold")
     return
   end
   if kind == "transfer" then
@@ -514,7 +521,7 @@ function opClick(player, value, id)
   elseif kind == "div" then
     local price = g.steps[stepOf(g)].price
     if OP.got[gi] > 0 and goodsOf(OP.c, gi) > 0 then
-      act("sells 1 " .. g.name:lower() .. " for the dividend, $" .. price, { { g = gi, from = OP.c, to = "stock" } }, 0, { g = gi, n = -1 }, price)
+      act("sells 1 " .. g.name:lower() .. " of its harvest, $" .. price, { { g = gi, from = OP.c, to = "stock" } }, 0, { g = gi, n = -1 }, price)
     end
   elseif kind == "build" then
     local recipe, moves = DATA.recipes[arg], {}

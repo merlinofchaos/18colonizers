@@ -151,6 +151,18 @@ eq(marketMove(cell(0, 0), -1), cell(1, 0), "left edge goes down"); assert(DATA.c
 -- withholding
 openOperate(2); click("op_pay", blue); eq(stackOf(B.token), tostring(cell(1, 2)), "paying nothing moves left"); eq(nextToOperate(), nil, "everyone has operated")
 
+-- withholding: everything sold goes to the treasury, nobody is paid, and the price moves as for paying nothing
+do
+  eq(ui["op_hold.interactable"], "false", "nothing to withhold once paid"); local function reset(i, o) setFace(objs[o.token], false); OPS = {}; OP = nil; openOperate(i) end
+  local was = stackOf(B.token); reset(2, B); local s1, s2, m = counterValue(DATA.seats[1].counter), counterValue(DATA.seats[2].counter), counterValue(B.counter)
+  eq(ui["op_hold.interactable"], "false", "nothing sold"); click("op_hold", blue); eq(OP.paid, false, "refused"); eq(stackOf(B.token), was, "and nothing moved")
+  for _ = 1, 3 do click("op_harv_1", blue) end; click("op_div_1", blue); click("op_div_1", blue); local n = OP.sold; assert(n > 0, "sold two"); eq(ui["op_hold.interactable"], "true", "may withhold"); eq(ui["op_hold.text"], "Withhold $" .. n, "all of it"); assert(ui["op_div"]:find("if withheld", 1, true), ui["op_div"])
+  eq(counterValue(B.counter), m, "not in the treasury until it decides"); click("op_hold", blue); eq(counterValue(B.counter), m + n, "then all of it is")
+  eq(counterValue(DATA.seats[1].counter), s1, "Red isn't paid"); eq(counterValue(DATA.seats[2].counter), s2, "nor Blue"); eq(stackOf(B.token), tostring(marketMove(tonumber(was), -1)), "left once"); assert(isFlipped(objs[B.token]), "it has operated"); eq(OP.paid, true, "its sales are over")
+  click("op_hold", blue); click("op_pay", blue); eq(counterValue(B.counter), m + n, "once only"); eq(counterValue(DATA.seats[1].counter), s1, "and no paying after withholding"); eq(#OP.undo, 0, "it can't be undone")
+  -- put everything back as it was
+  addGoods(2, 1, -1); addStock(1, -2); setCounter(B.counter, m); local k = stackOf(B.token); removeFromStack(B.token); STACKS[was] = STACKS[was] or {}; table.insert(STACKS[was], 1, B.token); tidy(was); if k ~= was then tidy(k) end
+end
 -- the order of a turn: after harvesting, no trading, building or dealing; after paying, no harvesting
 eq(ui["op_buy_1.interactable"], "false", "paid: no buying"); local n, k = counterValue(B.counter), have(B, 1); click("op_buy_1"); eq(counterValue(B.counter), n, "refused"); click("op_harv_1"); eq(have(B, 1), k, "no harvesting either"); click("op_transfer"); assert(TR ~= nil, "but it may buy a harvester from another company"); TR = nil
 setFace(objs[B.token], false); OPS = {}; openOperate(2); addGoods(2, 1, 2); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "trading comes first"); click("op_harv_2"); eq(ui["op_sell_1.interactable"], "false", "harvested: trading is over"); click("op_sell_1"); eq(counterValue(B.counter), n + 20, "refused"); click("op_buy_3"); eq(have(B, 3), 0, "no buying"); click("op_slot_village"); eq(counterValue(B.counter), n + 20, "no slots"); addGoods(2, 1, 1); addGoods(2, 2, 1); click("op_build_road"); eq(have(B, 1), 2, "no building"); addGoods(2, 1, -1); addGoods(2, 2, -1)

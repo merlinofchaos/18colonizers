@@ -14,7 +14,7 @@ export function panelXml(goods, companies, harvesters, privates) {
   const op = [];
   op.push(text("op_title", 16, 8, 440, 34, 22, 'fontStyle="Bold"'), button("op_next", "opClick", 460, 10, 120, 30), button("op_close", "opClick", 588, 10, 72, 30, "Close"));
   op.push(text("op_order", 16, 44, 644, 24, 15), text("op_turn", 16, 68, 644, 24, 15));
-  op.push(label("Stock", 96, 96, 60, 20), label("Company", 150, 96, 90, 20), label("1. Trade", 236, 96, 120, 20), label("3. Harvest", 448, 96, 90, 20), label("4. Sell for dividend", 548, 96, 120, 20));
+  op.push(label("Stock", 96, 96, 60, 20), label("Company", 150, 96, 90, 20), label("1. Trade", 236, 96, 120, 20), label("3. Harvest", 448, 96, 90, 20), label("4. Sell harvest", 548, 96, 120, 20));
   goods.forEach((g, i) => {
     const n = i + 1, y = 118 + i * 34;
     op.push(text(`op_g${n}`, 16, y, 80, 30), text(`op_s${n}`, 100, y, 44, 30), text(`op_h${n}`, 154, y, 80, 30),
@@ -26,7 +26,7 @@ export function panelXml(goods, companies, harvesters, privates) {
   ["village", "town", "city"].forEach((k, i) => op.push(button(`op_slot_${k}`, "opClick", 16 + i * 162, 380, 156, 30, "-", 14)));
   op.push(button("op_transfer", "opClick", 502, 380, 158, 30, "Deal with company"));
   op.push(text("op_div", 16, 416, 644, 48, 15, 'alignment="UpperLeft"'));
-  op.push(button("op_pay", "opClick", 16, 470, 200, 34), button("op_undo", "opClick", 224, 470, 436, 34, "-", 14));
+  op.push(button("op_pay", "opClick", 16, 470, 150, 34), button("op_hold", "opClick", 172, 470, 150, 34), button("op_undo", "opClick", 328, 470, 332, 34, "-", 14));
   for (let k = 1; k <= 3; k++) op.push(button(`op_eff_${k}`, "opClick", 16 + (k - 1) * 217, 510, 210, 30, "-", 14));
   op.push(text("op_free", 16, 542, 644, 22, 14, 'color="#ffe08a"'));
 
