@@ -26,3 +26,10 @@ touch engine/matches/first/STOP           # pause before the next call
 ```
 
 Matches and notebooks aren't in git. A match can't go on once the rules, the engine or the data have changed.
+
+## Seeing a match
+
+- `instructions.md` is the base prompt, the words every Claude seat is given before the rules. Change it there; a match keeps a copy of every version it was sent.
+- `python3 engine/replay.py NAME --open` writes one page: the island, stock market, players, companies and market at every step, every reason, note and rejected answer, and exactly what was sent.
+- `python3 engine/replay.py NAME --watch --open` follows a match while it plays. It is served to this computer only, reads the match without changing it, and calls no model.
+- `python3 engine/replay.py NAME --prompt` prints the whole base text: instructions, rules, island.

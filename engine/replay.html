@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>18Colonizers replay</title>
+<style>
+:root{--bg:#f3efe6;--card:#fffdf8;--ink:#23201b;--dim:#6b6357;--line:#d9d1c1;--hot:#b3541e;--wash:#b3541e26}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#262421;--ink:#ece6da;--dim:#a89f91;--line:#403b34;--hot:#f0a05a;--wash:#f0a05a2e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:16px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+button{cursor:pointer}button.on{border-color:var(--hot);color:var(--hot);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--hot)}
+#slider{flex:1;min-width:140px;padding:0}
+.warn{background:#b3261e;color:#fff;padding:6px 12px}#now{padding:5px 12px;background:var(--wash);border-bottom:1px solid var(--line)}#now:empty{display:none}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(330px,1.1fr) minmax(400px,1.3fr) minmax(290px,.85fr);gap:10px;padding:10px}
+.col{min-height:0;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.card{flex:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.card h2{font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:600}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:2px 5px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}th{color:var(--dim);font-weight:500;border:0;font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;border-radius:4px;padding:0 5px;font-weight:600;font-size:12px;border:1px solid #0003}
+.hot{color:var(--hot);font-weight:600}.dim{color:var(--dim)}#what{font-size:16px;font-weight:600}
+.q{border-left:3px solid var(--hot);padding-left:8px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.bad{border-left:3px solid #b3261e;padding-left:8px;margin:6px 0;font-size:13px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;margin:6px 0;max-height:60vh;overflow:auto;background:var(--bg);padding:8px;border-radius:6px}
+#list{flex:1 1 200px;overflow:auto;padding:0}
+.row{padding:3px 10px;cursor:pointer;border-top:1px solid var(--line);display:flex;gap:6px}.row.on{background:var(--wash)}
+.row.sep{font-weight:600;background:var(--bg);cursor:default}.row .s{flex:none;width:14px;font-weight:700}
+svg{display:block;width:100%;height:auto}svg text{font-family:system-ui,sans-serif}.chg{background:var(--wash)}
+dialog{width:min(900px,92vw);max-height:88vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px}
+dialog pre{max-height:66vh}
+@media(max-width:1050px){body{height:auto}main{grid-template-columns:minmax(0,1fr)}.col{overflow:visible}#list{max-height:50vh}}
+</style></head><body>
+<header><b id="title"></b>
+<button id="o0" title="previous round" aria-label="previous round">⏮</button><button id="d0" title="previous decision (shift+left)" aria-label="previous decision">≪</button><button id="p" title="back (left)" aria-label="back">◀</button><button id="play" title="play (space)">Play</button><button id="n" title="on (right)" aria-label="on">▶</button><button id="d1" title="next decision (shift+right)" aria-label="next decision">≫</button><button id="o1" title="next round" aria-label="next round">⏭</button>
+<button id="follow" hidden>Follow</button><button id="ins">Instructions</button>
+<input id="slider" type="range" min="0" value="0" aria-label="step"><span id="where" class="dim"></span></header>
+<div id="warn"></div><div id="now" role="status"></div>
+<main><div class="col"><div class="card"><h2 id="state"></h2><svg id="map" role="img" aria-label="island"></svg></div><div class="card"><h2>Stock market</h2><svg id="stock" role="img" aria-label="stock market"></svg></div><div class="card"><h2>Worth of each seat</h2><svg id="chart" role="img" aria-label="worth of each seat over the game"></svg></div></div>
+<div class="col"><div class="card"><div id="what"></div><div id="detail"></div></div><div class="card wide"><h2>Players</h2><table id="players"></table></div><div class="card wide"><h2>Companies, in operating order</h2><table id="cos"></table></div><div class="card"><h2>Market</h2><table id="market"></table></div><div class="card"><h2>Harvesters for sale</h2><div id="harv"></div></div><div class="card"><h2>Privates</h2><div id="privs"></div></div></div>
+<div class="col"><div class="card"><select id="fs" aria-label="seat"></select> <select id="fk" aria-label="kind"><option value="">everything</option><option value="why">with a reason</option><option value="auction">auction</option><option value="stock">stock rounds</option><option value="operate">operating</option><option value="deal">deals</option><option value="bad">rejected answers</option><option value="big">big moments</option></select> <input id="ft" placeholder="search" aria-label="search" size="10"></div><div class="card" id="list"></div><div class="card" id="books"></div></div></main>
+<dialog id="dlg"><div style="display:flex;gap:8px;align-items:center"><b>What the models are told, before every question</b><select id="dv" aria-label="version" style="margin-left:auto"></select><button id="dx">Close</button></div><pre id="dp"></pre></dialog>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+const D=JSON.parse(document.getElementById("data").textContent),$=i=>document.getElementById(i)
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")
+const PC=["#c0392b","#2471a3","#1e8449","#8e44ad","#b9770e"],who=s=>`<span class="tag" style="background:${PC[s]};color:#fff">${s}</span>`
+const tag=c=>{const x=D.companies[c];return `<span class="tag" style="background:${x.color};color:${x.ink}">${c}</span>`}
+const goods=v=>v.map((n,i)=>n?`${n} ${D.goods[i].name.toLowerCase()}`:"").filter(Boolean).join(", ")||"none"
+const label=s=>s.over?"Game over":s.mode=="auction"?"Auction":s.mode=="sr"?`SR ${s.sr}`:`OR ${s.or} (${s.in} of ${s.set})`
+// the state at every 100th step whole; the others are made from it and the changes since
+const keys=[D.first],worth=[D.first.worth],labels=[label(D.first)];let N=0,run=D.first
+function take(){while(N<D.steps.length){run={...run,...D.steps[N].ch};N++;if(N%100==0)keys.push(run);worth.push(run.worth);labels.push(label(run))}$("slider").max=N}
+const at=i=>{const k=Math.floor(i/100);let s=keys[k];for(let j=k*100;j<i;j++)s={...s,...D.steps[j].ch};return s}
+let I=0,follow=false
+const HEX=[[0,-1],[.8660254,-.5],[.8660254,.5],[0,1],[-.8660254,.5],[-.8660254,-.5]]
+function drawMap(s,was){const S=46,X=x=>(x*S).toFixed(1),out=[],all=Object.values(D.corners),xs=all.map(c=>c[0]),ys=all.map(c=>c[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)
+ $("map").setAttribute("viewBox",`${X(x0-.7)} ${X(y0-.6)} ${X(x1-x0+1.4)} ${X(y1-y0+1.2)}`)
+ D.hexes.forEach(([x,y],i)=>{const g=D.goods[D.tiles[i]];out.push(`<polygon points="${HEX.map(([a,b])=>X(x+a)+","+X(y+b)).join(" ")}" fill="${g.color}" fill-opacity=".5" stroke="var(--card)" stroke-width="2"/><text x="${X(x)}" y="${X(y+.06)}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${g.name.toLowerCase()}</text><text x="${X(x)}" y="${X(y+.36)}" text-anchor="middle" font-size="10" fill="var(--ink)" opacity=".7">${i}</text>`)})
+ for(const r of s.roads){const [a,b]=r.split("-").map(c=>D.corners[c]),nw=!was.roads.includes(r);out.push(`<line x1="${X(a[0])}" y1="${X(a[1])}" x2="${X(b[0])}" y2="${X(b[1])}" stroke="${nw?"var(--hot)":"#4a3524"}" stroke-width="${nw?9:6}" stroke-linecap="round"><title>road ${r}</title></line>`)}
+ for(const [c,[x,y]] of Object.entries(D.corners))if(!s.sites[c])out.push(`<text x="${X(x)}" y="${X(y+.07)}" text-anchor="middle" font-size="9" fill="var(--ink)" opacity=".75">${c.slice(1)}</text>`)
+ for(const [c,[lv,ms]] of Object.entries(s.sites)){const [x,y]=D.corners[c],n=lv+1,w=n*17+8,nw=JSON.stringify(was.sites[c])!=JSON.stringify(s.sites[c])
+  out.push(`<g><title>${D.levels[lv]} ${c}: ${ms.join(", ")||"no markers"}</title><rect x="${(x*S-w/2).toFixed(1)}" y="${(y*S-12).toFixed(1)}" width="${w}" height="24" rx="${lv==0?12:lv==1?6:1}" fill="#f7f1e1" stroke="${nw?"var(--hot)":"#4a3524"}" stroke-width="${nw?4:2}"/>`)
+  for(let k=0;k<n;k++){const cx=(x*S-w/2+12.5+k*17).toFixed(1),m=ms[k];out.push(m?`<circle cx="${cx}" cy="${X(y)}" r="8" fill="${D.companies[m].color}" stroke="#0006"/><text x="${cx}" y="${(y*S+2.8).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="${D.companies[m].ink}">${m}</text>`:`<circle cx="${cx}" cy="${X(y)}" r="7" fill="none" stroke="#8a7a60" stroke-dasharray="2 2"/>`)}
+  out.push("</g>")}
+ $("map").innerHTML=out.join("")}
+function drawStock(s){const W=44,H=30,out=[],here={};$("stock").setAttribute("viewBox",`0 0 ${16*W} ${11*H}`)
+ for(const [c,x] of Object.entries(s.co))(here[x.cell]??=[]).push([x.rank,c])
+ for(const [r,c,v,y,p] of D.cells){const x=(c+1)*W,t=r*H,h=(here[[r,c]]||[]).sort((a,b)=>a[0]-b[0]),step=h.length>1?Math.min(18,19/(h.length-1)):0;out.push(`<rect x="${x+1}" y="${t+1}" width="${W-3}" height="${H-3}" rx="3" fill="${c<0?"#1c1a17":y?"#f7e27a":"#fff"}" stroke="${p?"#b3261e":"#bbb"}" stroke-width="${p?2:1}"/><text x="${x+4}" y="${t+12}" font-size="11" fill="${c<0?"#fff":"#444"}">${c<0?"B":v}</text>`)
+  h.forEach(([,k],i)=>out.push(`<g><title>${k} $${s.co[k].price}</title><rect x="${x+2+i*step}" y="${t+14}" width="21" height="13" rx="3" fill="${D.companies[k].color}" stroke="#777"/><text x="${x+12.5+i*step}" y="${t+24}" font-size="10" font-weight="700" text-anchor="middle" fill="${D.companies[k].ink}">${k}</text></g>`))}
+ $("stock").innerHTML=out.join("")}
+const CW=600,CH=180,cx=i=>(38+i/Math.max(1,N)*(CW-48)).toFixed(1)
+function drawChart(){const m=Math.max(1,...worth.map(w=>Math.max(...w))),y=v=>(CH-8-v/m*(CH-34)).toFixed(1),out=[];$("chart").setAttribute("viewBox",`0 0 ${CW} ${CH}`)
+ for(let k=0;k<=4;k++){const v=m*k/4;out.push(`<line x1="38" x2="${CW-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="34" y="${+y(v)+4}" font-size="11" text-anchor="end" fill="var(--dim)">${Math.round(v)}</text>`)}
+ const jump=Math.max(1,Math.floor(N/400));D.seats.forEach((n,s)=>{const p=[];for(let i=0;i<N;i+=jump)p.push(cx(i)+","+y(worth[i][s]));p.push(cx(N)+","+y(worth[N][s]));out.push(`<polyline points="${p.join(" ")}" fill="none" stroke="${PC[s]}" stroke-width="2"/><rect x="${40+s*112}" y="3" width="10" height="10" fill="${PC[s]}"/><text x="${54+s*112}" y="12" font-size="11" fill="var(--ink)">${s} ${esc(n)}</text>`)})
+ out.push(`<line id="cur" y1="18" y2="${CH-8}" stroke="var(--hot)" stroke-width="2"/>`);$("chart").innerHTML=out.join("")}
+$("chart").onclick=e=>{const b=$("chart").getBoundingClientRect();stop();go(Math.round(((e.clientX-b.left)/b.width*CW-38)/(CW-48)*N))}
+const head=i=>{if(!i)return null;let k=i-1;while(k>0&&D.steps[k].why===undefined&&D.steps[k-1].d==D.steps[i-1].d)k--;return D.steps[k]}
+function show(){const s=at(I),b=I?at(I-1):s,st=I?D.steps[I-1]:null,ch=f=>JSON.stringify(f(s))!=JSON.stringify(f(b))?" chg":"",hd=head(I)
+ $("slider").value=I;$("where").textContent=`step ${I} of ${N}`;$("state").textContent=`${label(s)}, phase ${s.phase} (${s.color}), limit ${s.limit}, storage ${s.storage}, bank $${s.bank}${s.broke?", BROKEN":""}`
+ $("what").innerHTML=st?`${who(st.seat)} ${esc(st.say)}`:"The start"
+ $("detail").innerHTML=st?[`<div class="dim">${esc(D.seats[st.seat])}${hd.auto?", the only possible move":""}${hd.ms?`, ${(hd.ms/1000).toFixed(0)} s and ${hd.out} tokens`:""}${s.next?`. Next: seat ${s.next.seat}, ${s.next.kind}${s.next.co?" "+s.next.co:""}`:""}</div>`,
+  hd.why?`<div class="q">${esc(hd.why)}</div>`:"",st.offer?`<div class="q">says: ${esc(st.offer)}</div>`:"",hd.fallback?`<div class="bad">A bot decided this one, after: ${esc(hd.fallback)}</div>`:"",
+  ...(hd.tries||[]).map(t=>`<div class="bad">Rejected: ${esc(t.error)}<br><span class="dim">${esc(t.plan)}</span><br>${esc(t.why)}</div>`),
+  s.turn&&s.turn.step=="sell"?`<div class="dim">harvest unsold: ${goods(s.turn.got)}; sold $${s.turn.sold}</div>`:"",st.log.length?`<div class="dim">${st.log.map(esc).join("<br>")}</div>`:"",
+  hd.note?`<details data-k="note"><summary class="dim">its note to itself</summary><div class="q">${esc(hd.note)}</div></details>`:"",
+  ...(hd.tries||[]).filter(t=>t.prompt).map((t,i)=>`<details data-k="rej${i}"><summary class="dim">what it was sent for rejected answer ${i+1}</summary><pre>${esc(t.prompt)}</pre></details>`),
+  hd.prompt?`<details data-k="sent"><summary class="dim">exactly what it was sent (after the instructions)</summary><pre>${esc(hd.prompt)}</pre></details>`:""].join(""):""
+ document.querySelectorAll("#detail details").forEach(d=>{d.open=!!OPEN[d.dataset.k];d.ontoggle=()=>OPEN[d.dataset.k]=d.open})
+ $("players").innerHTML="<tr><th>seat</th><th class=n>cash</th><th class=n>worth</th><th class=n>certs</th><th>shares</th><th>privates</th></tr>"+D.seats.map((n,i)=>`<tr><td>${who(i)} ${esc(n)}${s.priority==i?" ★":""}</td><td class="n${ch(z=>z.cash[i])}">$${s.cash[i]}</td><td class="n${ch(z=>z.worth[i])}">$${s.worth[i]}</td><td class=n>${s.certs[i]}</td><td>${[...Object.entries(s.co).map(([c,x])=>[c,x.shares,x.pres]),...Object.entries(s.early).map(([c,x])=>[c,x,null])].filter(x=>x[1][i]).map(([c,x,p])=>`${tag(c)} ${x[i]*10}%${p===i?" P":""}`).join(", ")}</td><td>${Object.entries(s.priv).filter(([,o])=>o===i).map(([k])=>esc(D.privates[k])).join(", ")}</td></tr>`).join("")
+ const ids=[...s.order,...Object.keys(s.co).filter(c=>!s.order.includes(c))]
+ $("cos").innerHTML="<tr><th></th><th class=n>price</th><th class=n>cash</th><th>goods</th><th>harvesters</th><th class=n>markers</th><th class=n>paid</th><th class=n>IPO, pool</th><th>pres.</th></tr>"+ids.map(c=>{const x=s.co[c],f=k=>ch(z=>z.co[c]?.[k]);return `<tr style="${s.turn?.co==c?"outline:2px solid var(--hot)":""}"><td>${tag(c)}${x.float?"":" <span class=dim>not floated</span>"}${x.priv.length?`<br><span class=dim>${x.priv.map(esc).join(", ")}</span>`:""}</td><td class="n${f("price")}">$${x.price}<br><span class=dim>par ${x.par}</span></td><td class="n${f("cash")}">$${x.cash}</td><td class="${f("goods")}">${goods(x.goods)}</td><td class="${f("harv")}">${x.harv.join(", ")||"none"}</td><td class="n${f("markers")}">${x.markers}</td><td class="n${f("last")}">$${x.last}</td><td class=n>${x.ipo*10}%, ${x.pool*10}%</td><td>${x.pres===null?"":who(x.pres)}</td></tr>`}).join("")
+ $("market").innerHTML="<tr><th></th><th class=n>stock</th><th class=n>receive</th><th class=n>pay</th></tr>"+D.goods.map((g,i)=>`<tr><td><span style="color:${g.color}">⬢</span> ${g.name}</td><td class="n${ch(z=>z.stock[i])}">${s.stock[i]}</td><td class="n${ch(z=>z.recv[i])}">$${s.recv[i]}</td><td class="n${ch(z=>z.pay[i])}">$${s.pay[i]}</td></tr>`).join("")
+ $("harv").textContent=D.harvesters.map((h,i)=>(h.unlimited||s.left[i])?`${h.faces} $${h.price} (${h.unlimited?"unlimited":s.left[i]+" left"})`:"").filter(Boolean).join("; ")
+ $("privs").innerHTML=D.privates.map((p,i)=>{const o=s.priv[i];return `${esc(p)}: ${o===null?(s.auc?`$${s.auc.price[i]}${s.auc.bids[i].map(([a,n])=>` ${who(a)} $${n}`).join("")}`:"unsold"):o=="closed"?"closed":typeof o=="number"?who(o):tag(o)}`}).join("; ")
+ drawMap(s,b);drawStock(s);$("cur").setAttribute("x1",cx(I));$("cur").setAttribute("x2",cx(I))
+ document.querySelectorAll(".row.on").forEach(e=>e.classList.remove("on"));const r=document.querySelector(`.row[data-i="${I}"]`);if(r){r.classList.add("on");const L=$("list"),a=L.getBoundingClientRect(),z=r.getBoundingClientRect();if(z.top<a.top||z.bottom>a.bottom)L.scrollTop+=z.top-a.top-a.height/2}
+ try{history.replaceState(null,"","#"+I)}catch(e){}}
+const OPEN={},BIG=/bankrupt|Phase|floats|becomes president|towards|The bank has broken|gets Private/
+function list(){const fs=$("fs").value,fk=$("fk").value,ft=$("ft").value.toLowerCase(),out=[];let last=""
+ D.steps.forEach((s,k)=>{if(fs!==""&&s.seat!=fs)return;if(fk=="why"&&!s.why)return;if(["auction","stock","operate"].includes(fk)&&s.kind!=fk)return;if(fk=="deal"&&!(/ offers /.test(s.say)||s.kind=="consent"))return;if(fk=="bad"&&!(s.tries?.length||s.fallback))return;if(fk=="big"&&!s.log.some(x=>BIG.test(x)))return
+  if(ft&&!(s.say+" "+(s.why||"")+" "+(s.note||"")+" "+s.log.join(" ")).toLowerCase().includes(ft))return
+  if(labels[k]!=last){last=labels[k];out.push(`<div class="row sep">${esc(last)}</div>`)}
+  out.push(`<div class="row" data-i="${k+1}"><span class=s style="color:${PC[s.seat]}">${s.seat}</span><span>${esc(fk=="big"?s.log.filter(x=>BIG.test(x)).join(" "):s.say)}${s.tries?.length||s.fallback?' <span class=hot title="rejected answers">!</span>':""}${s.why?' <span class=dim title="has a reason">”</span>':""}</span></div>`)})
+ $("list").innerHTML=out.join("")||'<div class="row sep">nothing matches</div>'}
+function go(i){I=Math.max(0,Math.min(N,i));show()}
+function dec(d){let k=I;if(d>0){const c=k?D.steps[k-1].d:-1;while(k<N&&D.steps[k].d==c)k++;const e=k<N?D.steps[k].d:null;while(k<N&&D.steps[k].d==e)k++}else if(k){const c=D.steps[k-1].d;while(k>0&&D.steps[k-1].d==c)k--}go(k)}
+function round(d){let k=I;if(d>0){while(k<N&&labels[k]==labels[I])k++}else if(k){k--;while(k>0&&labels[k-1]==labels[k])k--}go(k)}
+let T=null;function play(){if(T){clearInterval(T);T=null}else T=setInterval(()=>{if(I>=N)play();else go(I+1)},600);$("play").textContent=T?"Pause":"Play"}
+function setFollow(v){follow=v;$("follow").classList.toggle("on",v);$("follow").textContent=v?"Following":"Follow";if(v)go(N)}
+function stop(){if(follow)setFollow(false);if(T)play()}
+const by=f=>()=>{stop();f()}
+$("p").onclick=by(()=>go(I-1));$("n").onclick=by(()=>go(I+1));$("d0").onclick=by(()=>dec(-1));$("d1").onclick=by(()=>dec(1));$("o0").onclick=by(()=>round(-1));$("o1").onclick=by(()=>round(1));$("play").onclick=()=>{if(follow)setFollow(false);play()};$("slider").oninput=e=>{stop();go(+e.target.value)};$("follow").onclick=()=>{if(T)play();setFollow(!follow)}
+$("list").onclick=e=>{const r=e.target.closest(".row[data-i]");if(r){stop();go(+r.dataset.i)}};["fs","fk"].forEach(i=>$(i).onchange=()=>{list();show()});$("ft").oninput=()=>{list();show()}
+document.onkeydown=e=>{if($("dlg").open||(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.id!="slider"))return;const k=e.key;if(k=="ArrowRight"){stop();e.shiftKey?dec(1):go(I+1)}else if(k=="ArrowLeft"){stop();e.shiftKey?dec(-1):go(I-1)}else if(k==" "&&e.target.tagName!="BUTTON"&&e.target.tagName!="SUMMARY"){if(follow)setFollow(false);play()}else if(k=="Home"){stop();go(0)}else if(k=="End"){stop();go(N)}else return;e.preventDefault()}
+// the instructions: what was really sent, or what would be
+function versions(){const v=Object.keys(D.systems);$("dv").innerHTML=v.map((k,i)=>`<option value="${esc(k)}">as sent${v.length>1?` (${i+1})`:""}</option>`).join("")+'<option value="">as they are now</option>'}
+const version=()=>{$("dp").textContent=$("dv").value?D.systems[$("dv").value]:D.base}
+$("ins").onclick=()=>{versions();const k=head(I)?.system;if(k&&D.systems[k])$("dv").value=k;version();$("dlg").showModal()};$("dv").onchange=version;$("dx").onclick=()=>$("dlg").close()
+// while it plays
+function now(){const s=D.status||{};$("now").innerHTML=!s.state?"":s.state=="asking"?`${who(s.seat)} ${esc(D.seats[s.seat])} is thinking: ${esc(s.kind)}${s.co?" "+esc(s.co):""}${s.tries?`, try ${s.tries+1}, after: ${esc(s.error)}`:""} <span class="dim">(${s.calls} calls this run, about $${(+s.usd||0).toFixed(2)}; ${Math.max(0,Math.round(Date.now()/1000-s.since))} s)</span>`:s.state=="playing"?"Playing":esc(s.state)}
+async function poll(){try{const r=await(await fetch("/new?"+D.steps.length)).json();D.status=r.status;D.systems=r.systems;if(r.problem&&!D.problem){D.problem=r.problem;warn()}if(r.steps.length){D.steps.push(...r.steps);take();drawChart();list();if(follow)go(N);else show()}now()}catch(e){$("now").textContent="The viewer has been stopped."}setTimeout(poll,1500)}
+function warn(){$("warn").innerHTML=[D.older?"This match was played before the latest change to the rules or the engine, and is replayed under today's.":"",D.problem||""].filter(Boolean).map(x=>`<div class="warn">${esc(x)}</div>`).join("")}
+$("title").textContent=D.name;document.title=D.name+" replay";$("fs").innerHTML='<option value="">all seats</option>'+D.seats.map((n,i)=>`<option value="${i}">seat ${i} ${esc(n)}</option>`).join("")
+const extra=[...D.goals.map((g,i)=>g?`<details><summary>${who(i)} character</summary><div class="q">${esc(g)}</div></details>`:""),...Object.entries(D.books).map(([k,t])=>`<details><summary>${who(+k)} notebook now</summary><div class="q">${esc(t)}</div></details>`)].join("");if(extra)$("books").innerHTML=extra;else $("books").remove()
+warn();take();drawChart();list();I=Math.max(0,Math.min(N,+location.hash.slice(1)||0));show()
+if(D.live){$("follow").hidden=false;setFollow(true);now();poll()}
+</script></body></html>

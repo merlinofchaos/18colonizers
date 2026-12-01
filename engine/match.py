@@ -9,7 +9,9 @@ A file called STOP in the match's folder pauses it before the next call.
 import argparse
 import hashlib
 import json
+import os
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -109,6 +111,20 @@ class Match:
             f.write(json.dumps(rec) + "\n")
             f.flush()
 
+    def _status(self, state, **kw):
+        """For whoever is watching. It is replaced whole, so they never read half of it."""
+        tmp = self.root / "status.tmp"
+        tmp.write_text(json.dumps({"state": state, "since": time.time(), "calls": self.calls, "usd": self.spent, **kw}))
+        os.replace(tmp, self.root / "status.json")
+
+    def _system(self, text):
+        """Keep the base text a call was sent, once for each version of it. Returns its mark."""
+        mark = hashlib.sha256(text.encode()).hexdigest()[:10]
+        f = self.root / f"system-{mark}.txt"
+        if not f.exists():
+            f.write_text(text)
+        return mark
+
     # ---- playing
     def automatic(self, q):
         """The only thing that can be done, if that is so: nobody is asked."""
@@ -154,12 +170,14 @@ class Match:
             while self.tries < TRIES:
                 if isinstance(seat, Claude):
                     self._may_call()
+                    self._status("asking", seat=q["seat"], kind=q["kind"], co=q.get("co"), tries=self.tries, error=error)
                 ans = seat.plan(g.clone(), q, {"news": g.log[self.marks[q["seat"]]:], "note": self.note[q["seat"]], "error": error})
                 done, error = (None, ans["bad"]) if ans.get("bad") else self.try_plan(ans["plan"], q)
                 if isinstance(seat, Claude):
                     self.calls += 1
                     self.spent += ans["usage"].get("usd") or 0
-                    self._append("calls.jsonl", {**rec, **ans["usage"], "ok": done is not None, "error": error, "plan": ans["plan"], "why": ans.get("why")})
+                    self._append("calls.jsonl", {**rec, "n": len(self.decisions), **ans["usage"], "ok": done is not None, "error": error, "plan": ans["plan"], "why": ans.get("why"),
+                                                 "system": self._system(ans["system"]), "prompt": ans["prompt"]})
                 if done is not None:
                     break
                 if not isinstance(seat, Human):
@@ -193,13 +211,18 @@ class Match:
     def run(self, budget=0, dollars=1.0):
         """Play until the game ends or something stops it. Says which."""
         self.budget, self.calls, self.dollars, self.spent = budget, 0, dollars, 0.0
+        out = "stopped by an error"
         try:
+            self._status("playing")
             while self.step():
                 pass
             self._review()
-            return "over"
+            out = "over"
         except Stop as e:
-            return f"paused: {e}"
+            out = f"paused: {e}"
+        finally:
+            self._status(out)
+        return out
 
     def _review(self):
         done = {d["seat"] for d in read_lines(self.root / "reviews.jsonl")}

@@ -329,6 +329,114 @@ def t_login():
         raise AssertionError("should have stopped")
 
 
+def t_replay():
+    """The viewer: the same states, every reason and every word that was sent, and it never touches the match."""
+    import replay as R
+    import urllib.error
+    import urllib.request
+    import threading
+    b = Brain(6, wrong=0.25)
+    m = new("seen", [{"model": "opus", "goal": "Be <b>bold</b> </script><script>alert(1)</script>"}, "greedy", {"model": "haiku"}, "greedy"], b, seed=6)
+    m.run(40, 99)
+    files = {f.name: f.read_bytes() for f in m.root.iterdir()}
+    r = R.Replay(m.root)
+    eq({f.name: f.read_bytes() for f in m.root.iterdir()}, files, "looking changes no file")
+    eq(state(r.g), state(m.g), "it ends where the match is")
+    eq(len(r.steps), len(m.g.actions), "a step for every action")
+    s = dict(r.first)
+    g = Game(4, 6)
+    for step, a in zip(r.steps, m.g.actions):
+        g.apply(a)
+        s.update(step["ch"])
+        eq(s, R.snapshot(g), "the state after every step, from the changes alone")
+    heads = [x for x in r.steps if "why" in x]
+    eq([x["d"] for x in heads], list(range(len(m.decisions))), "one head a decision")
+    cs = M.read_lines(m.root / "calls.jsonl")
+    eq(sum(len(x["tries"]) for x in heads), sum(not c["ok"] and c["n"] < len(m.decisions) for c in cs), "every rejected answer is shown, at its decision")
+    for seat in (0, 2):
+        eq([x["prompt"] for x in heads if x["seat"] == seat and x["prompt"]], [c["prompt"] for c in cs if c["seat"] == seat and c["ok"]], "with exactly what was sent")
+        eq([t["error"] for x in heads if x["seat"] == seat for t in x["tries"]], [c["error"] for c in cs if c["seat"] == seat and not c["ok"] and c["n"] < len(m.decisions)], "and why it was rejected")
+    sent = [x[1] for x in b.seen]
+    eq([c["prompt"] for c in cs], sent, "what is on record is what the model got")
+    eq(set(r.systems().values()), {x[0] for x in b.seen}, "the base text too")
+    assert S.INSTRUCTIONS.read_text() in b.seen[0][0] and r.base() == b.seen[0][0], "which begins with instructions.md"
+    eq({c["system"] for c in cs}, set(r.systems()), "each call says which")
+    for x in heads:  # each under its own decision, whatever pauses came between
+        eq([t["prompt"] for t in x["tries"]] + [x["prompt"]] * bool(x["prompt"]), [c["prompt"] for c in cs if c["n"] == x["d"]], "what was sent for it")
+    # the page is one file, and nothing in the match can break out of it
+    before = {f.name for f in m.root.iterdir()}
+    out, _ = R.write(m.root)
+    eq({f.name for f in m.root.iterdir()} - before, {"replay.html"}, "it adds only its page")
+    html = out.read_text()
+    eq(html.count("</script>"), 2, "no text ends the script")
+    assert "<b>bold" not in html, "nor is a tag"
+    body = html.split('<script id="data" type="application/json">')[1].split("</script>")[0]
+    eq(json.loads(body)["goals"][0], "Be <b>bold</b> </script><script>alert(1)</script>", "but it is all there")
+    for far in ("http://", "https://", "src=", "@import"):
+        assert far not in html.replace(body, ""), f"the page needs {far}"
+    # a half-written line, as the runner may be in the middle of one
+    f = m.root / "decisions.jsonl"
+    raw = f.read_bytes()
+    f.write_bytes(raw + b'{"seat": 2, "ki')
+    half = R.Replay(m.root)
+    eq((state(half.g), f.read_bytes()), (state(m.g), raw + b'{"seat": 2, "ki'), "isn't read, and above all isn't removed")
+    f.write_bytes(raw)
+    # watching
+    srv = R.server(m.root)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    eq(srv.server_address[0], "127.0.0.1", "only this computer")
+
+    def get(path, **h):
+        return urllib.request.urlopen(urllib.request.Request(url + path, headers=h), timeout=20).read().decode()
+    assert '"live":true' in get("/"), "the page knows it is live"
+    n = len(r.steps)
+    eq(json.loads(get(f"/new?{n}"))["steps"], [], "nothing new yet")
+    m.run(6, 99)
+    d = json.loads(get(f"/new?{n}"))
+    eq(len(d["steps"]), len(m.g.actions) - n, "and then what was played since")
+    eq(d["status"]["state"], "paused: 6 calls have been made", "and how it stands")
+    r.update()
+    eq(d["steps"], json.loads(json.dumps(r.steps[n:])), "the same as replaying it")
+    for path, h in (("/match.json", {}), ("/../match.py", {}), ("/new?x", {}), ("/", {"Host": "evil.example"})):
+        try:
+            get(path, **h)
+            raise AssertionError("served " + path)
+        except urllib.error.HTTPError as e:
+            assert e.code in (403, 404), e
+    srv.shutdown()
+    srv.server_close()
+    # while it is thinking
+    seen = []
+    real = m.seats[0].call
+    m.seats[0].call = m.seats[2].call = lambda *a: (seen.append(json.loads((m.root / "status.json").read_text())), real(*a))[1]
+    m.run(3, 99)
+    eq([(x["state"], x["seat"] in (0, 2), x["calls"]) for x in seen], [("asking", True, 0), ("asking", True, 1), ("asking", True, 2)], "who is being asked")
+    m.seats[0].call = m.seats[2].call = lambda *a: 1 / 0
+    try:
+        m.run(3, 99)
+        raise AssertionError("should have failed")
+    except ZeroDivisionError:
+        eq(json.loads((m.root / "status.json").read_text())["state"], "stopped by an error", "even a crash is told")
+    # a game that today's rules don't allow
+    ds = f.read_text().split("\n")
+    bad = json.loads(ds[5])
+    bad["actions"] = [{"do": "fly"}]
+    f.write_text("\n".join(ds[:5] + [json.dumps(bad)] + ds[6:]))
+    r = R.Replay(m.root)
+    assert "Decision 6 can't be replayed" in r.problem, r.problem
+    eq(max(x["d"] for x in r.steps), 4, "shown up to there")
+    # every kind of action of some strange games has its words
+    for seed in range(4):
+        g, ps = Game(4, seed), [Mixed(seed * 3 + k) for k in range(4)]
+        while not g.over and len(g.actions) < 2500:
+            q = g.question()
+            a = ps[q["seat"]].decide(g, q)
+            w = R.words(g, q["kind"], a)
+            assert w and "None" not in w and "{" not in w, (a, w)
+            g.apply(a)
+
+
 def t_the_view():
     """Every question of some strange games can be put into words, says what can be done, and changes nothing."""
     kinds = set()
