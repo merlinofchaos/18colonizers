@@ -465,6 +465,16 @@ Drift, introduced without the designer deciding. All answered on 2026-11-30:
 - No single company can bring the 2+1 in OR 1 if the others buy 2 or fewer. Four companies can if the others buy 3 each. Pushing needs help, partly because the limit of 4 is checked before rusting (playtest item 4). Changing that item would weaken the protection.
 - 40% of maps have no 2-hex coast corner that gives brick and lumber.
 
+### The rules engine's first findings
+
+`engine/`, 80 games of four simple bots each way. The bots make no deals of their own and invest poorly, so lengths and scores mean little; read the differences.
+
+- **OPEN: a rusted-out company can pay for a harvester and go bankrupt anyway.** With no harvester it can't harvest, and if it can't pay for a build either, its president is forced to buy a harvester in step 5 and the company fails as idle in step 7. All 3.4 idle failures a game were of this kind. If a company that starts its turn without a harvester can't be idle, there are none (switch `rusted_not_idle`).
+- **OPEN, not said in the draft:** may a player buy back a company they sold in the same stock round? (1830: no.) May a company with all four markers placed still build a village? May it trade after building? (The draft's order says no, the mod allows it.) What is a player over the certificate limit made to do? When are discards made: at once (engine) or on the company's turn (mod)?
+- **Mod bug:** nothing in the Lua ever sets BROKE, so the game doesn't end by itself when the bank breaks.
+- 3.7 companies start in OR 1. With 7 of each village good and everyone hoarding, 0.7 of them import; with 5 of each, 1.7.
+- Six 1s are gone in OR 1 in every version; eight 1s move phase 2 from OR 1.5 to OR 4.0.
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.
