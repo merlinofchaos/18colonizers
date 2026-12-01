@@ -154,6 +154,32 @@ def brute(b, hs, w, must):
     return go(0, frozenset())
 
 
+def t_where_to_live():
+    from board import growth, home_value, scarcity, site_value
+    import bots
+    eq([round(x, 2) for x in scarcity((0,) * 3 + (1,) * 4 + (2,) * 5 + (3,) * 4 + (4,) * 3)], [1.27, 0.95, 0.76, 0.95, 1.27], "brick and iron are rare, meat is common")
+    p = [R.receive[R.receive.index(x)] for x in R.start]
+    for seed in range(60):
+        g = started(seed=seed, home=False)
+        b = g.board
+        at = bots.Greedy(seed).pick_home(g, g.village_sites("TW"))
+        eq(len(R.geo.touch[at]), 2, "the bots settle on two hexes when they can")
+        c, d = R.geo.coast[0], next(x for x in R.geo.coast if len(R.geo.touch[x]) == 2)
+        for x in growth(b, d):
+            eq(x not in R.geo.adj[d] and any(x in R.geo.adj[y] for y in R.geo.adj[d]), True, "two roads away")
+        b.sites[growth(b, d)[0]] = [0, ["CC"]]
+        eq(growth(b, d)[0] in b.sites, False, "a taken corner is no room to grow")
+    b = Board(R.geo, [0, 1, 2, 3, 4] * 3 + [2] * 4)
+    two = [x for x in R.geo.coast if len(R.geo.touch[x]) == 2]
+    a, z = max(two, key=lambda x: site_value(b, x, p)), min(two, key=lambda x: site_value(b, x, p))
+    assert 2 not in b.goods_at(a), "rare, dear goods before common, cheap ones"
+    assert set(b.goods_at(z)) <= {2} or 2 in b.goods_at(z)
+    for x in two:
+        for y in R.geo.coast:
+            if len(R.geo.touch[y]) == 1 and set(b.goods_at(y)) <= set(b.goods_at(x)):
+                assert site_value(b, x, p) > site_value(b, y, p), "more hexes of the same goods are better"
+
+
 def t_auction():
     g = Game(4, 3, rules=R)
     a = g.auc["seat"]

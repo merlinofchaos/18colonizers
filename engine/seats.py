@@ -166,7 +166,8 @@ class Claude:
         prompt = (f"The game is over. You were seat {seat}. Results: " + ", ".join(f"seat {s} ${g.worth(s)}" for s in rank) + ".\n\n"
                   + "YOUR DECISIONS AND REASONS:\n" + history + "\n\nYOUR NOTEBOOK BEFORE THIS GAME:\n" + (old or "empty")
                   + f"\n\nRewrite your notebook for your next games, in at most {NOTEBOOK_WORDS} words: what works, what doesn't and why, and how sure you are. "
-                    "One game proves little, so say when something is a guess. Drop what turned out wrong.")
+                    "One game proves little, so say when something is a guess. Drop what turned out wrong. Check every line against the rules and the map above, "
+                    "and leave out anything they make impossible (a home, for one, is on the coast and touches at most 2 hexes).")
         ans, use = self.call(self.system(g), prompt, REVIEW, self.model, self.effort)
         text = ans.get("notebook") if isinstance(ans, dict) else None
         return (" ".join(text.split(" ")[:int(NOTEBOOK_WORDS * 1.5)]) if isinstance(text, str) else None), use

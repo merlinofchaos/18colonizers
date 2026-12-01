@@ -339,7 +339,7 @@ def t_the_view():
             before = state(g) if len(g.actions) % 40 == 0 else None
             if len(g.actions) % 4 == 0 or q["kind"] in ("consent", "forced", "discard", "privatepar"):
                 text = c.prompt(g, q, {"news": g.log[-5:], "note": "", "error": ""})
-                assert len(text) < 14000, len(text)
+                assert len(text) < 16000, len(text)
                 kinds.add((q["kind"], g.turn["step"] if g.turn and q["kind"] == "operate" else ""))
                 if q["kind"] == "stock":
                     for a in g.legal():
@@ -348,8 +348,31 @@ def t_the_view():
             if before:
                 eq(state(g), before, "looking changes nothing")
             g.apply(ps[q["seat"]].decide(g, q))
+    g = started(cash=2000)
+    g.turn["built"], g.left, g.phase = True, [0, 0, 0, 0, 1, 1, 12], 2
+    g.co["TW"].harvesters = [[2, 0], [3, 0]]
+    g.apply({"do": "pay"})
+    g.apply({"do": "harvester", "face": "3+2"})
+    text = S.Claude().prompt(g, g.question(), {"news": [], "note": "", "error": ""})
+    assert "Discard one: n=0 is a 2+1, n=1 is a 3+1" in text, text[-300:]
+    kinds.add((g.question()["kind"], ""))
     for k in (("auction", ""), ("stock", ""), ("privatepar", ""), ("consent", ""), ("forced", ""), ("discard", ""), ("operate", "trade"), ("operate", "sell"), ("operate", "buy")):
         assert k in kinds, f"never asked {k}"
+    # where a home goes: two hexes first, how much and what they give, and where next
+    g = started(home=False)
+    h = view.homes(g, "TW")
+    lines = [x for x in h.split("\n") if x.startswith("    c")]
+    eq(len(lines), 12, "every 2-hex corner has a line")
+    assert all("2 hexes, $" in x and "Two roads away: c" in x for x in lines), lines[0]
+    ones = h.split("With only one hex, half the goods: ")[1]
+    eq(ones.count("("), 18, "the others are named apart")
+    from board import home_value
+    vs = [home_value(g.board, x.split()[0], view.prices(g)) for x in lines]
+    eq(vs, sorted(vs, reverse=True), "best first")
+    assert "rarest first: brick 3, iron 3, lumber 4, bread 4, meat 5" in h, h[:700]
+    g.turn["built"] = True
+    g.turn["step"] = "buy"
+    assert "no more trading, building or harvesting" in view.ask(g, g.question()), "what is over"
     t = view.rules_text()
     for bad in ("[CHECK]", "[OPEN]", "designer", "playtest-sheet", "design-plan"):
         assert bad not in t, bad

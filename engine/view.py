@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from board import GOODS, LEVELS, edge, ends
+from board import GOODS, LEVELS, edge, ends, growth, home_value, scarcity, site_value
 
 DRAFT = Path(__file__).resolve().parent.parent / "rules-draft.md"
 
@@ -89,13 +89,49 @@ def island(g):
     return "\n".join(L)
 
 
+def prices(g):
+    return [g.sell_price(x) for x in range(5)]
+
+
+def best_sites(g, cs):
+    return sorted(cs, key=lambda c: -site_value(g.board, c, prices(g)))
+
+
+def site(g, c):
+    goods = g.board.goods_at(c)
+    return f"{at(g, c)}: {len(goods)} hex{'es' if len(goods) > 1 else ''}, ${sum(g.sell_price(x) for x in goods)} of goods a turn"
+
+
+def homes(g, cid):
+    """Home sites, best first, with what matters about each: how much, how valuable, how rare, and where next."""
+    b = g.board
+    tiles = ", ".join(f"{GOODS[x]} {b.tiles.count(x)}" for x in sorted(range(5), key=lambda x: b.tiles.count(x)))
+    L = [f"{cid} has no home. Where it goes decides what the company can earn for a long time:",
+         "  - A settlement gives one good from EACH hex it touches per OR, so a 2-hex home can earn twice what a 1-hex home can. "
+         "Working both hexes takes two 1s, or one 1+1.",
+         f"  - Valuable and rare goods are better. Hexes on the island, rarest first: {tiles}.",
+         "  - Different goods can be built with. brick+lumber is a road every turn.",
+         "  - Its next villages are two roads away. Corners with 3 hexes, and more than one of them, are room to grow; others will take them."]
+    cs = sorted(g.village_sites(cid), key=lambda c: -home_value(b, c, prices(g)))
+    two = [c for c in cs if len(g.rules.geo.touch[c]) > 1]
+    if two:
+        L.append("  Home sites, the most promising first (a rough ranking, not a rule):")
+    for c in two:
+        near = best_sites(g, growth(b, c))
+        L.append(f"    {site(g, c)}. Two roads away: {'; '.join(at(g, x) for x in near[:4]) or 'nothing'}{f' and {len(near) - 4} more' if len(near) > 4 else ''}")
+    one = [c for c in cs if c not in two]
+    if one:
+        L.append("  With only one hex, half the goods: " + ", ".join(at(g, c) for c in one))
+    return "\n".join(L)
+
+
 def network(g, cid):
     """Where a company can build now, whether or not it has the goods."""
     b, L = g.board, []
     if not g.has_home(cid):
-        L.append(f"{cid} has no home. Village sites: " + (", ".join(at(g, c) for c in g.village_sites(cid)) or "none"))
+        L.append(homes(g, cid))
     else:
-        L.append("Village sites: " + (", ".join(at(g, c) for c in g.village_sites(cid)) or "none"))
+        L.append("Village sites: " + ("; ".join(site(g, c) for c in best_sites(g, g.village_sites(cid))) or "none"))
         for e in b.road_spots(cid):
             x, y = ends(e)
             far = y if x in b.reach(cid) else x
@@ -103,7 +139,9 @@ def network(g, cid):
                     else "next to a settlement" if any(d in b.sites for d in g.rules.geo.adj[far]) else "open")
             L.append(f"  road {e} reaches {at(g, far)}: {what}")
     if g.slot_sites(cid):
-        L.append("Open slots it may take: " + ", ".join(f"{c} ${g.rules.fees[b.sites[c][0]]}" for c in g.slot_sites(cid)))
+        L.append("Open slots it may take (it can place a marker nowhere else): " + ", ".join(f"{c} ${g.rules.fees[b.sites[c][0]]}" for c in g.slot_sites(cid)))
+    else:
+        L.append("No open slot is connected to it.")
     if g.upgrade_sites(cid):
         L.append("It may upgrade: " + ", ".join(f"{c} to a {LEVELS[b.sites[c][0] + 1]}" for c in g.upgrade_sites(cid)))
     return "\n".join(L)
@@ -175,7 +213,7 @@ def ask(g, q):
     else:
         why = g.why_not_harvester(cid)
         h = R.harvesters[g.on_sale()]
-        L.append(f"The dividend is done. Next harvester: {'/'.join(h['faces'])} ${h['price']}" + (f" (not possible: {why})" if why else "")
+        L.append(f"The dividend is done: no more trading, building or harvesting this turn. Only harvesters, then end. Next harvester: {'/'.join(h['faces'])} ${h['price']}" + (f" (not possible: {why})" if why else "")
                  + ("" if c.harvesters else ". It has none and MUST get one: treasury, then its goods, then your own cash and shares.")
                  + (f" It holds {sum(c.goods)} goods and may keep {g.storage()}: give up the rest before ending." if sum(c.goods) > g.storage() else ""))
     return "\n".join(x for x in L if x)

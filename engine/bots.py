@@ -1,7 +1,7 @@
 """Players. A player has decide(game, question) -> action; game is a copy, so it may be tried on."""
 import random
 
-from board import GOODS, LEVELS
+from board import GOODS, LEVELS, home_value
 from game import PAR_VALUES, Illegal
 
 
@@ -181,14 +181,8 @@ class Greedy:
         return ("road", road) if road else None
 
     def pick_home(self, g, spots):
-        geo, b = g.rules.geo, g.board
-
-        def value(c):
-            goods = b.goods_at(c)
-            v = sum(g.sell_price(x) for x in goods) + (25 if {0, 1} <= set(goods) else 0)
-            room = sum(1 for d in geo.adj[c] for e in geo.adj[d] if e != c and g.board.free_corner(e))
-            return v + 3 * room + 8 * self.r.random()
-        return max(spots, key=value)
+        prices = [g.sell_price(x) for x in range(5)]
+        return max(spots, key=lambda c: home_value(g.board, c, prices) + 4 * self.r.random())
 
     def road_toward(self, g, cid):
         """The first road on the way to the best site within three roads."""

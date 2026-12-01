@@ -477,6 +477,15 @@ Drift, introduced without the designer deciding. All answered on 2026-11-30:
 
 - **DECIDED: there is no idle bankruptcy.** Companies fail only by not buying a harvester they must have, or by entering B. The rule went because with "build, harvest or buy", idleness is only by choice (designer's suspicion, checked). In 24,927 turns begun with a harvester and a marker (120 games), the company could always harvest, and one without a harvester must buy one or fail in step 5. Left over: a president who chooses not to. Bankruptcy by failing to buy (26 in 60 games of simple bots) or by entering B (3) still happens. The alternative, build or harvest, checked before buying: 192 idle failures in the same 60 games, and presidents pay for a harvester 162 times instead of 335.
 
+### The first Haiku game
+
+Haiku at low effort against three simple bots, 46 ORs, 118 decision calls, 104 legal at the first try. It came last.
+
+- A token dividend holds the share price: Cinder Cape paid about $20 a turn for 46 ORs, and 237 of all 287 company turns paid something without moving the price. **DECIDED (designer): paying $20 to stand still is fine.**
+- It built on a one-hex corner with ten 2-hex corners free, and never grew. **DECIDED (designer):** not a rule but missing input. Players are now shown the hexes, worth and rarity of each home site and where it can grow. Simple bots choosing homes that way beat the same bots choosing at random by about $765 a seat, one-hex homes by $647, and their old choice by $217 (standard errors about 100, 120 games each, old and new seats in the same games).
+- Phase 4 came at OR 41. Watch the stall, but with better players.
+- Nobody made a deal.
+
 ## Decision log
 
 - **1.1** President pays when a company can't afford a required harvester.

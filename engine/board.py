@@ -212,3 +212,30 @@ def _counts(x, y, hexes, level, must):
         return (None,)
     low = () if must or level == 0 else (0,)
     return (None,) + low + tuple(range(1, min(hexes, y + 1) + 1))
+
+
+def scarcity(tiles):
+    """How rare each good is on this island: 1 is average, more is rarer."""
+    n = [max(1, tiles.count(g)) for g in range(5)]
+    mean = sum(n) / 5
+    return [mean / x for x in n]
+
+
+def growth(board, corner):
+    """Village sites two roads from a corner, the most hexes first: where a company at home there could build next."""
+    geo = board.geo
+    far = {e for d in geo.adj[corner] if d not in board.sites for e in geo.adj[d] if e != corner and board.free_corner(e)}
+    return sorted(far, key=lambda c: (-len(geo.touch[c]), c))
+
+
+def site_value(board, corner, prices):
+    """What a village there is worth an OR: a good from every hex, at its price, more for a rare one."""
+    rare = scarcity(board.tiles)
+    return sum(prices[x] * rare[x] for x in board.goods_at(corner))
+
+
+def home_value(board, corner, prices):
+    """That, and the two best places to grow to. Goods of different kinds can be built with, two of a kind less often."""
+    goods = board.goods_at(corner)
+    next_ = sorted((site_value(board, c, prices) for c in growth(board, corner)), reverse=True)[:2]
+    return site_value(board, corner, prices) + (6 if len(set(goods)) > 1 else 0) + (12 if {0, 1} <= set(goods) else 0) + 0.25 * sum(next_)
