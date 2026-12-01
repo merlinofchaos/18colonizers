@@ -62,21 +62,16 @@ def words(g, kind, a):
     def give(b):
         return view.bag([b.get(x, 0) for x in GOODS])
     if kind == "auction":
-        if k == "buy":
-            i = g.cheapest()
-            return f"buys {g.rules.privates[i]['name']} for ${g.auc['price'][i]}"
+        i = g.auc["lot"]
+        name = g.rules.privates[i]["name"]
         if k != "bid":
-            return "drops out of the final bidding" if g.auc["war"] is not None else "passes"
-        i, name = a["private"], g.rules.privates[a["private"]]["name"]
-        mine, least = g.bid_of(i, g.auc["seat"]), g.min_bid(i)
-        how = "raises to" if mine else "opens with" if not g.auc["bids"][i] else "joins with"
-        where = ", final bidding" if g.auc["war"] is not None else ""
-        return f"{how} ${a['bid']} for {name}{where}" + (f" (${a['bid'] - least} over the least)" if a["bid"] > least else "")
+            return f"passes on {name}"
+        least = g.min_bid(i)
+        how = "opens with" if not g.auc["bids"][i] else "raises to" if any(s == g.auc["seat"] for s, _ in g.auc["bids"][i]) else "joins with"
+        return f"{how} ${a['bid']} for {name}" + (f" (${a['bid'] - least} over the least)" if a["bid"] > least else "")
     if kind == "stock":
         return {"buy": f"buys {a.get('co')} from the {a.get('from')}", "sell": f"sells {n * 10}% of {a.get('co')}",
                 "par": f"starts {a.get('co')} at ${a.get('par')}"}.get(k, "passes")
-    if kind == "privatepar":
-        return f"pars {g.question()['co']} at ${a['par']}"
     if kind == "forced":
         return f"sells {n * 10}% of {a['co']} to pay for {g.question()['co']}'s harvester"
     if kind == "discard":
@@ -100,12 +95,11 @@ def words(g, kind, a):
         return f"{co} buys a {a.get('face') or g.rules.harvesters[g.on_sale()]['faces'][0]}"
     if k == "buy_harvester":
         return f"{co} offers {a['with']} ${a['price']} for a {a['phase']}"
-    if k == "private":
-        return f"{co} offers ${a['price']} for {g.rules.privates[a['private']]['name']}"
-    if k == "import2":
-        return f"{co} takes {give(a['take'])} with the Importer"
-    simple = {"road": "lays a road at", "village": "builds a village at", "upgrade": "upgrades", "slot": "buys a slot at", "free_roads": "lays free roads at",
-              "free_town": "makes a free town at"}
+    if k == "use":
+        p, o = g.rules.privates[a["private"]], g.private_owner[a["private"]]
+        what = give(a["take"]) if "take" in a else a["good"] if "good" in a else a["at"] if isinstance(a.get("at"), str) else " and ".join(a.get("at", []))
+        return f"{co} uses {p['name']}" + ("" if o == g.co[co].president else f" of seat {o}") + f": {what}" + (f" for {a['to']}" if a.get("to", co) != co else "")
+    simple = {"road": "lays a road at", "village": "builds a village at", "upgrade": "upgrades", "slot": "buys a slot at"}
     if k in simple:
         return f"{co} {simple[k]} {a['at'] if isinstance(a['at'], str) else ' and '.join(a['at'])}"
     return {"give": f"{co} gives up {n} {a.get('good')}", "harvest": f"{co} harvests", "end": f"{co} ends its turn"}.get(k, json.dumps(a))
@@ -116,7 +110,7 @@ def set_off(g, a, stats, kind):
     out = []
     for i, e in enumerate(stats):
         k, co = e["kind"], e.get("co")
-        if k == "private" and not (a.get("do") == "buy" and kind == "auction" and i == 0):
+        if k == "private":
             out.append([e["seat"], f"gets {g.rules.privates[e['private']]['name']} for ${e['price']}"])
         elif k == "float":
             out.append([None, f"{co} floats with ${10 * e['par']}"])
@@ -125,7 +119,7 @@ def set_off(g, a, stats, kind):
         elif k == "phase":
             lost = ", ".join(f"{n} of {c}'s" if n > 1 else f"{c}'s" for c, n in e["rusted"].items())
             h = next(h for h in g.rules.harvesters if h["phase"] == e["number"])
-            out.append([None, f"phase {e['number']} begins" + (f"; the {h['rusts']}s rust: {lost or 'nobody had one'}" if h["rusts"] else "") + ("; the privates close" if h.get("closesPrivates") else "")])
+            out.append([None, f"phase {e['number']} begins" + (f"; the {h['rusts']}s rust: {lost or 'nobody had one'}" if h["rusts"] else "") + ("; the privates stop paying" if h.get("closesPrivates") else "")])
         elif k == "failed":
             out.append([None, f"{co} is bankrupt ({e['why']})"])
         elif k == "forced":
@@ -220,7 +214,7 @@ class Replay:
                 return
             now = snapshot(self.g)
             self.steps.append({"d": self.done, "seat": d["seat"], "kind": d["kind"], **(head if k == 0 else {}), "say": w, "also": set_off(self.g, a, self.g.stats[n:], d["kind"]), "log": self.g.log[self.logged:],
-                               "ch": diff(self.prev, now), "offer": a.get("say", "") if a.get("do") in ("deal", "private", "buy_harvester") else ""})
+                               "ch": diff(self.prev, now), "offer": a.get("say", "") if a.get("do") in ("deal", "use", "buy_harvester") else ""})
             self.prev, self.logged = now, len(self.g.log)
 
     def status(self):

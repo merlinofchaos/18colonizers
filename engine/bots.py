@@ -67,25 +67,9 @@ class Greedy:
 
     # ---- money matters
     def _auction(self, g, q):
-        s, i = q["seat"], g.cheapest()
-        spare = g.spendable(s, i) - 360  # enough to start something with a friend
-        w = g.auc["war"]
-        if w is not None:
-            n = g.min_bid(w)
-            p = g.rules.privates[w]
-            return {"do": "bid", "private": w, "bid": n} if n <= g.spendable(s, w) and n <= p["face"] * 1.15 and n <= spare + p["face"] else {"do": "pass"}
-        if g.auc["price"][i] <= g.spendable(s, i) and (spare >= g.auc["price"][i] or i < 2):
-            return {"do": "buy"}
-        for k in range(i + 1, len(g.auc["sold"])):
-            n = g.min_bid(k)
-            if n <= g.rules.privates[k]["face"] * 1.1 and g.spendable(s, k) - n >= 200 and not g.bid_of(k, s) and self.r.random() < 0.4:
-                return {"do": "bid", "private": k, "bid": n}
-        if g.auc["passes"] >= g.n - 1 and g.auc["sold"][0] and g.auc["price"][i] <= g.spendable(s, i):
-            return {"do": "buy"}
-        return {"do": "pass"}
-
-    def _privatepar(self, g, q):
-        return {"do": "par", "par": self.par or self.r.choice((65, 70, 75))}
+        s, i = q["seat"], g.auc["lot"]
+        n = g.min_bid(i)
+        return {"do": "bid", "bid": n} if n <= g.cash[s] - 200 and n <= g.rules.privates[i]["face"] * 2 else {"do": "pass"}
 
     def _stock(self, g, q):
         s, cash = q["seat"], g.cash[q["seat"]]
@@ -128,8 +112,8 @@ class Greedy:
         return best[1] if best else {"do": "pass"}
 
     def _consent(self, g, q):
-        if q["deal"] == "private":
-            return {"do": "accept" if q["price"] >= 1.5 * g.rules.privates[q["private"]]["face"] else "refuse"}
+        if q["deal"] == "use":  # free goods are taken; one's own private is lent to nobody, but for one's own shares
+            return {"do": "accept" if q["seat"] != q["owner"] or g.shares[q["co"]][q["seat"]] >= 3 else "refuse"}
         if q["deal"] == "harvester":
             h = next(h for h in g.rules.harvesters if h["phase"] == q["phase"])
             return {"do": "accept" if len(g.co[q["with"]].harvesters) > 1 and q["price"] >= 1.2 * h["price"] else "refuse"}

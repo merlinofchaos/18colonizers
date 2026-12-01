@@ -44,7 +44,7 @@ class Rules:
 
     def __init__(self, changes=None):
         ch = changes or {}
-        co, hv, pv, mk, gd, isl = (load(n) for n in ("companies", "harvesters", "privates", "market", "goods", "island"))
+        co, hv, pv, mk, gd, isl = (load(n) for n in ("companies", "harvesters", "privates-new", "market", "goods", "island"))
         self.companies = [c["id"] for c in co["companies"]]
         self.names = {c["id"]: c["name"] for c in co["companies"]}
         self.markers = co["markers"]
@@ -173,9 +173,9 @@ class Game:
         self.queue_done = False
         self.log, self.actions, self.stats = [], [], []
         self.mode = "auction"
-        self.auc = {"price": [p["face"] for p in self.rules.privates], "sold": [False] * len(self.rules.privates),
-                    "bids": [[] for _ in self.rules.privates], "passes": 0, "war": None, "seat": self.priority, "resume": self.priority,
-                    "last": None}
+        # 1880's: one private at a time, in order, the first bid going round the table
+        self.auc = {"lot": 0, "price": [p["face"] for p in self.rules.privates], "sold": [False] * len(self.rules.privates),
+                    "bids": [[] for _ in self.rules.privates], "out": [], "first": self.priority, "seat": self.priority}
 
     def clone(self):
         g = copy.copy(self)
@@ -248,7 +248,7 @@ class Game:
             self.event("bank_broke")
 
     def certs(self, seat):
-        n = sum(1 for i, o in self.private_owner.items() if o == seat and isinstance(o, int))
+        n = sum(1 for i, o in self.private_owner.items() if o == seat and isinstance(o, int)) if self.phase_number() < 5 else 0
         for cid, c in self.co.items():
             if c.cell is None or not self.rules.cells[c.cell][1]:
                 n += self.shares[cid][seat] - (c.president == seat)
@@ -336,110 +336,64 @@ class Game:
             raise Illegal(f"malformed {action['do']}: {type(e).__name__} {e}") from e
         self.actions.append(action)
 
-    # ------------------------------------------------------------ the auction (1830's)
-    def cheapest(self):
-        return next((i for i, s in enumerate(self.auc["sold"]) if not s), None)
-
-    def bid_of(self, i, seat):
-        return next((n for s, n in self.auc["bids"][i] if s == seat), 0)
-
-    def spendable(self, seat, i):
-        return self.cash[seat] - sum(self.bid_of(k, seat) for k in range(len(self.rules.privates)) if k != i)
-
+    # ------------------------------------------------------------ the auction (1880's)
     def min_bid(self, i):
         b = self.auc["bids"][i]
-        return (max(n for _, n in b) if b else self.auc["price"][i]) + 5
+        return b[-1][1] + 5 if b else self.auc["price"][i]
+
+    def opener(self, i):
+        return (self.auc["first"] + i) % self.n
 
     def _take_private(self, i, seat, n):
-        p = self.rules.privates[i]
-        self.auc["sold"][i], self.auc["bids"][i] = True, []
+        self.auc["sold"][i] = True
         self.from_bank(seat=seat, n=-n)
         self.private_owner[i] = seat
-        self.say(f"Seat {seat} gets {p['name']} for ${n}.")
+        self.say(f"Seat {seat} gets {self.rules.privates[i]['name']} for ${n}.")
         self.event("private", private=i, seat=seat, price=n)
-        if "share" in p:
-            self.shares[p["share"]][seat] += 1
-            self.co[p["share"]].ipo -= 1
-        if "president" in p:
-            self.pending.append({"seat": seat, "kind": "privatepar", "co": p["president"]})
-
-    def _lowest(self, i):
-        return min(self.auc["bids"][i], key=lambda b: b[1])[0]
-
-    def _resolve(self):
-        a = self.auc
-        a["war"], i = None, self.cheapest()
-        while i is not None and len(a["bids"][i]) == 1:
-            s, n = a["bids"][i][0]
-            self._take_private(i, s, n)
-            i = self.cheapest()
-        if i is None:
-            if a["last"] is not None:
-                self.priority = (a["last"] + 1) % self.n
+        self.auc["out"], self.auc["bids"][i] = [], []
+        self.auc["lot"] = i + 1
+        if i + 1 < len(self.rules.privates):
+            self.auc["seat"] = self.opener(i + 1)
+        else:
+            self.priority = self.opener(i + 1)
             self.mode = "sr"
             self._start_sr()
-        elif len(a["bids"][i]) > 1:
-            a["war"], a["seat"] = i, self._lowest(i)
-        else:
-            a["seat"] = a["resume"]
 
-    def _auction_buy(self, act, q):
-        a, s, i = self.auc, q["seat"], self.cheapest()
-        if a["war"] is not None:
-            raise Illegal("this private is being fought over: bid or pass")
-        if self.spendable(s, i) < a["price"][i]:
-            raise Illegal("not enough uncommitted cash")
-        a["passes"], a["resume"], a["last"] = 0, (s + 1) % self.n, s
-        self._take_private(i, s, a["price"][i])
-        self._resolve()
+    def _next_bidder(self, s):
+        a = self.auc
+        while True:
+            s = (s + 1) % self.n
+            if s not in a["out"]:
+                return s
 
     def _auction_bid(self, act, q):
-        a, s, i, n = self.auc, q["seat"], whole(act["private"]), whole(act["bid"])
-        if not 0 <= i < len(a["sold"]) or a["sold"][i]:
-            raise Illegal("that private isn't for sale")
-        if a["war"] is not None and i != a["war"]:
-            raise Illegal("only the private being fought over can be bid on")
-        if a["war"] is None and i == self.cheapest():
-            raise Illegal("the cheapest is bought, not bid on")
+        a, s, i, n = self.auc, q["seat"], self.auc["lot"], whole(act["bid"])
+        if whole(act.get("private", i)) != i:
+            raise Illegal(f"only {self.rules.privates[i]['name']} is being auctioned now")
         if n < self.min_bid(i):
             raise Illegal(f"the least bid is ${self.min_bid(i)}")
-        if n > self.spendable(s, i):
-            raise Illegal("not enough uncommitted cash")
-        a["bids"][i] = [b for b in a["bids"][i] if b[0] != s] + [(s, n)]
-        a["passes"] = 0
-        a["seat"] = self._lowest(i) if a["war"] is not None else (s + 1) % self.n
+        if n > self.cash[s]:
+            raise Illegal(f"you have ${self.cash[s]}")
+        a["bids"][i].append((s, n))
+        if len(a["out"]) == self.n - 1:
+            self._take_private(i, s, n)
+        else:
+            a["seat"] = self._next_bidder(s)
 
     def _auction_pass(self, act, q):
-        a, s = self.auc, q["seat"]
-        if a["war"] is not None:
-            w = a["war"]
-            a["bids"][w] = [b for b in a["bids"][w] if b[0] != s]
-            if len(a["bids"][w]) > 1:
-                a["seat"] = self._lowest(w)
-            else:
-                self._resolve()
+        a, s, i = self.auc, q["seat"], self.auc["lot"]
+        a["out"].append(s)
+        if a["bids"][i]:
+            if len(a["out"]) == self.n - 1:
+                self._take_private(i, *a["bids"][i][-1])
+                return
+        elif len(a["out"]) == self.n:  # nobody wants it: cheaper, and asked again in the same order
+            a["out"], a["seat"] = [], self.opener(i)
+            a["price"][i] -= 5
+            if a["price"][i] <= 0:
+                self._take_private(i, self.opener(i), 0)
             return
-        a["passes"] += 1
-        nxt = (s + 1) % self.n
-        if a["passes"] >= self.n:
-            a["passes"] = 0
-            if not a["sold"][0]:
-                a["price"][0] -= 5
-                if a["price"][0] <= 0:
-                    a["resume"], a["last"] = (nxt + 1) % self.n, nxt
-                    self._take_private(0, nxt, 0)
-                    self._resolve()
-                    return
-            else:
-                self._pay_privates()
-        a["seat"] = nxt
-
-    def _privatepar_par(self, act, q):
-        p = whole(act["par"])
-        if p not in PAR_VALUES:
-            raise Illegal(f"par is one of {PAR_VALUES}")
-        self.pending.pop(0)
-        self._start_company(q["co"], q["seat"], p)
+        a["seat"] = self._next_bidder(s)
 
     def _start_company(self, cid, seat, par):
         c = self.co[cid]
@@ -563,9 +517,6 @@ class Game:
             return "it has been started"
         if par not in PAR_VALUES:
             return f"par is one of {PAR_VALUES}"
-        p6 = next((i for i, p in enumerate(self.rules.privates) if p.get("president") == cid), None)
-        if p6 is not None and self.private_owner[p6] is None:
-            return "its president's certificate comes with a private"
         if self.cash[seat] < 2 * par:
             return f"it costs ${2 * par}"
         return self._may_hold(cid, seat, 2, 1)
@@ -608,11 +559,10 @@ class Game:
 
     # ------------------------------------------------------------ operating rounds
     def _pay_privates(self):
-        for i, o in self.private_owner.items():
-            if isinstance(o, int):
-                self.from_bank(seat=o, n=self.rules.privates[i]["pays"])
-            elif o in self.co:
-                self.from_bank(cid=o, n=self.rules.privates[i]["pays"])
+        if self.phase_number() < 5:
+            for i, o in self.private_owner.items():
+                if isinstance(o, int):
+                    self.from_bank(seat=o, n=self.rules.privates[i]["pays"])
 
     def _start_or(self):
         self.or_in_set += 1
@@ -758,24 +708,6 @@ class Game:
             raise Illegal(f"{c.id} couldn't pay for its home after that")
         self._offer(act, q, o.id, {"deal": "goods", "with": o.id, "give": give, "take": take, "pay": pay})
 
-    def _operate_private(self, act, q):
-        c, i, n = self.co[q["co"]], whole(act["private"]), whole(act["price"])
-        owner = self.private_owner.get(i)
-        if not isinstance(owner, int):
-            raise Illegal("no player owns that")
-        p = self.rules.privates[i]
-        if "president" in p:
-            raise Illegal("a company may not buy that one")
-        if not 2 <= self.phase_number() < 5:
-            raise Illegal("companies buy privates from phase 2 until phase 5")
-        if not p["face"] / 2 <= n <= 2 * p["face"]:
-            raise Illegal("the price is half to twice face")
-        if n > c.cash:
-            raise Illegal(f"{c.id} has ${c.cash}")
-        if self.strands(c.id, -n):
-            raise Illegal(f"{c.id} couldn't pay for its home after that")
-        self._offer(act, q, owner, {"deal": "private", "private": i, "price": n})
-
     def _operate_buy_harvester(self, act, q):
         """From another company."""
         self._step("buy")
@@ -799,12 +731,9 @@ class Game:
 
     def _carry_out(self, q):
         c = self.co[q["co"]]
-        if q["deal"] == "private":
-            self.from_bank(seat=self.private_owner[q["private"]], n=q["price"])
-            self.from_bank(cid=c.id, n=-q["price"])
-            self.private_owner[q["private"]] = c.id
-            c.privates.append(q["private"])
-            self.event("private_sold", co=c.id, private=q["private"], price=q["price"], seat=q["seat"])
+        if q["deal"] == "use":
+            self._do_use(q["co"], q["private"], q["act"])
+            return
         else:
             o = self.co[q["with"]]
             own = o.president == c.president
@@ -814,7 +743,6 @@ class Game:
                 c.harvesters.append(h)
                 c.cash -= q["price"]
                 o.cash += q["price"]
-                self._first_harvester(c.id)
                 self.event("harvester_deal", co=c.id, other=o.id, number=q["phase"], price=q["price"], own=own)
             else:
                 for g in range(5):
@@ -961,47 +889,82 @@ class Game:
         self.board.sites[at][1].append(cid)
         self._built(cid, "slot", at)
 
-    def _effect(self, cid, name):
-        i = next((i for i in self.co[cid].privates if self.rules.privates[i]["name"] == name), None)
-        if i is None:
-            raise Illegal(f"{cid} doesn't own {name}")
-        return i
-
     def _close(self, i):
-        o = self.private_owner[i]
-        if o in self.co:
-            self.co[o].privates.remove(i)
         self.private_owner[i] = "closed"
 
-    def _operate_free_roads(self, act, q):
-        """Beside the turn's build, before or after it: this isn't one."""
-        self._step("trade")
-        cid, i = q["co"], self._effect(q["co"], "Roads")
-        b, spots = self._laid(cid, act, 2)
-        self.board = b
-        self._close(i)
-        self.say(f"{cid} builds: free roads at {'+'.join(spots)}.")
-        self.event("build", co=cid, what="free roads", at="+".join(spots))
+    def why_not_use(self, i):
+        o = self.private_owner.get(i)
+        if not isinstance(o, int) or isinstance(o, bool):
+            return "no player owns that"
+        p = self.rules.privates[i]
+        if not p["from"] <= self.phase_number() <= p["until"]:
+            return f"{p['name']} can't be used in this phase"
 
-    def _operate_free_town(self, act, q):
-        self._build_ok()
-        cid, i, at = q["co"], self._effect(q["co"], "Builder"), act["at"]
-        if at not in self.upgrade_sites(cid, 0):
-            raise Illegal(f"{cid} can't upgrade {at} now")
-        home = not self.has_home(cid)
-        self.board.sites[at][0] = 1
-        self._place_free_marker(act, cid, at, home)
-        self._close(i)
-        self._built(cid, "free town", at)
+    def _operate_use(self, act, q):
+        """A private's ability, in the turn of the company it acts on, or in its owner's own for goods. Everyone concerned agrees."""
+        cid, i, seat = q["co"], whole(act["private"]), q["seat"]
+        why = self.why_not_use(i)
+        if why:
+            raise Illegal(why)
+        owner, to = self.private_owner[i], act.get("to", cid)
+        if to != cid:
+            if self.rules.privates[i]["effect"] not in ("windfall", "importer"):
+                raise Illegal(f"{self.rules.privates[i]['name']} is for the company whose turn it is")
+            if owner != seat:
+                raise Illegal("another player's private can be used only for the company whose turn it is")
+            self._partner(to, cid)
+        self.clone()._do_use(cid, i, act)  # all of it must be possible before anyone is asked
+        self._offer(act, q, owner if owner != seat else to, {"deal": "use", "private": i, "owner": owner, "to": to, "act": {k: v for k, v in act.items() if k != "say"}})
 
-    def _operate_import2(self, act, q):
-        cid, i, take = q["co"], self._effect(q["co"], "Importer"), basket(act["take"])
-        if sum(take) != 2:
-            raise Illegal("take exactly 2 goods")
-        for g in range(5):
-            self.co[cid].goods[g] += take[g]
+    def _do_use(self, cid, i, act):
+        p, c, to = self.rules.privates[i], self.co[cid], self.co[act.get("to", cid)]
+        what, owner = p["effect"], self.private_owner[i]
+        if what == "windfall":
+            g = good(act["good"])
+            if self.stock[g] < 1:
+                raise Illegal(f"there is no {GOODS[g]} in stock")
+            self.stock[g] -= 1
+            to.goods[g] += 1
+            said = f"1 {GOODS[g]} from the market for {to.id}"
+        elif what == "importer":
+            take = basket(act["take"])
+            if sum(take) != 2:
+                raise Illegal("take exactly 2 goods")
+            to.goods = [a + b for a, b in zip(to.goods, take)]
+            said = f"{bag_of(take)} for {to.id}"
+        elif what == "demand":
+            take = basket(act["take"])
+            if not 1 <= sum(take) <= 10:
+                raise Illegal("remove 1 to 10 goods")
+            if any(a > b for a, b in zip(take, self.stock)):
+                raise Illegal("there isn't that much in stock")
+            self.stock = [a - b for a, b in zip(self.stock, take)]
+            said = f"{bag_of(take)} removed from the market"
+        elif what == "highway":
+            self._step("trade")
+            self.board, spots = self._laid(cid, act, 2)
+            said = f"free roads at {'+'.join(spots)}"
+            self.event("build", co=cid, what="free roads", at="+".join(spots))
+        elif what == "settlers":
+            self._build_ok()
+            at, home = act["at"], not self.has_home(cid)
+            if at not in self.village_sites(cid):
+                raise Illegal(f"{cid} can't build a village at {at}")
+            self.board.sites[at] = [0, [cid]]
+            said = f"a free village at {at}"
+            self._built(cid, "free home" if home else "free village", at)
+        else:
+            self._build_ok()
+            at, level, home = act["at"], {"migration": 0, "explosion": 1}[what], not self.has_home(cid)
+            if at not in self.upgrade_sites(cid, level):
+                raise Illegal(f"{cid} can't upgrade {at} now")
+            self.board.sites[at][0] += 1
+            self._place_free_marker(act, cid, at, home)
+            said = f"a free {LEVELS[level + 1]} at {at}"
+            self._built(cid, f"free {LEVELS[level + 1]}", at)
         self._close(i)
-        self.say(f"{cid} takes 2 goods with the Importer.")
+        self.say(f"Seat {owner} closes {p['name']}, in {cid}'s turn: {said}.")
+        self.event("used", co=cid, private=i, seat=owner, to=to.id)
 
     # ---- harvest and dividend
     def _operate_harvest(self, act, q):
@@ -1064,11 +1027,6 @@ class Game:
         self._dividend(q["co"], True)
 
     # ---- harvesters
-    def _first_harvester(self, cid):
-        for i, p in enumerate(self.rules.privates):
-            if p.get("president") == cid and self.private_owner[i] != "closed":
-                self._close(i)
-
     def why_not_harvester(self, cid):
         c, i = self.co[cid], self.on_sale()
         n, limit = len(c.harvesters), self.limit()
@@ -1143,7 +1101,6 @@ class Game:
         c.harvesters.append([i, face])
         self.say(f"{cid} buys a {h['faces'][face]} for ${h['price']}.")
         self.event("harvester", co=cid, number=h["phase"], face=h["faces"][face])
-        self._first_harvester(cid)
         if i > self.phase:
             self._start_phase(i)
 
@@ -1158,8 +1115,8 @@ class Game:
             c.harvesters = keep
         self.event("phase", number=h["phase"], rusted=lost)
         if h.get("closesPrivates"):
-            for k, o in list(self.private_owner.items()):
-                if o != "closed":
+            for k, o in list(self.private_owner.items()):  # they stop paying; the ones that can still be used stay
+                if o != "closed" and self.rules.privates[k]["until"] < h["phase"]:
                     self._close(k)
         self._ask_discards()
 
@@ -1217,32 +1174,22 @@ class Game:
             for h in c.harvesters:
                 if not self.rules.harvesters[h[0]].get("unlimited"):
                     self.left[h[0]] += 1
-        for i in list(c.privates):
-            self._close(i)
         self.shares[cid] = [0] * self.n
         self.pending = [p for p in self.pending if p.get("co") != cid]
         c.reset()
 
     # ------------------------------------------------------------ what can be answered
     def legal(self):
-        """Answers to the question. Open ranges (bids, deals, private prices) are represented by samples."""
+        """Answers to the question. Open ranges (bids, deals) are represented by samples."""
         q = self.question()
         if q is None:
             return []
         return getattr(self, f"_legal_{q['kind']}")(q)
 
     def _legal_auction(self, q):
-        a, s, out = self.auc, q["seat"], [{"do": "pass"}]
-        i = self.cheapest()
-        if a["war"] is None and self.spendable(s, i) >= a["price"][i]:
-            out.append({"do": "buy"})
-        for k in ([a["war"]] if a["war"] is not None else range(i + 1, len(a["sold"]))):
-            if not a["sold"][k] and self.min_bid(k) <= self.spendable(s, k):
-                out.append({"do": "bid", "private": k, "bid": self.min_bid(k)})
-        return out
-
-    def _legal_privatepar(self, q):
-        return [{"do": "par", "par": p} for p in PAR_VALUES]
+        i = self.auc["lot"]
+        n = self.min_bid(i)
+        return [{"do": "pass"}] + ([{"do": "bid", "bid": n}] if n <= self.cash[q["seat"]] else [])
 
     def _legal_stock(self, q):
         s, out = q["seat"], [] if self.must_sell(q["seat"]) else [{"do": "pass"}]
@@ -1274,10 +1221,6 @@ class Game:
                     out.append({"do": "buy", "good": GOODS[g], "n": 1})
                     if c.goods[g]:
                         out.append({"do": "sell", "good": GOODS[g], "n": 1})
-                for i, o in self.private_owner.items():
-                    if isinstance(o, int) and "president" not in self.rules.privates[i] and 2 <= self.phase_number() < 5:
-                        f = self.rules.privates[i]["face"]
-                        out += [{"do": "private", "private": i, "price": p} for p in (f, 2 * f)]
             if not t["built"]:
                 r = self.rules.recipes
                 enough = {k: all(a >= b for a, b in zip(c.goods, v)) for k, v in r.items()}
@@ -1289,14 +1232,7 @@ class Game:
                         out += [{"do": "road", "at": [x, y]} for x, y in self.road_pairs(c.id)]
                 out += [{"do": "upgrade", "at": x} for x in self.upgrade_sites(c.id) if enough[LEVELS[self.board.sites[x][0] + 1]]]
                 out += [{"do": "slot", "at": x} for x in self.slot_sites(c.id) if c.cash >= self.rules.fees[self.board.sites[x][0]]]
-                names = {self.rules.privates[i]["name"] for i in c.privates}
-                if "Builder" in names:
-                    out += [{"do": "free_town", "at": x} for x in self.upgrade_sites(c.id, 0)]
-            if any(self.rules.privates[i]["name"] == "Roads" for i in c.privates) and self.has_home(c.id):
-                out += [{"do": "free_roads", "at": [x]} for x in self.board.road_spots(c.id)]
-                out += [{"do": "free_roads", "at": [x, y]} for x, y in self.road_pairs(c.id)]
-            if any(self.rules.privates[i]["name"] == "Importer" for i in c.privates):
-                out += [{"do": "import2", "take": {GOODS[g]: 2}} for g in range(5)]
+            out += self._legal_use(c.id)
             if not home:
                 if c.harvesters and self.has_home(c.id):
                     out.append({"do": "harvest"})
@@ -1319,7 +1255,28 @@ class Game:
             elif c.harvesters:
                 out.append({"do": "end"})
         # the ones with a money condition, or tied to the home, are tried rather than worked out twice
-        return [a for a in out if a["do"] not in ("buy", "sell", "private", "buy_harvester") or self.allowed(a)]
+        return [a for a in out if a["do"] not in ("buy", "sell", "buy_harvester") or self.allowed(a)]
+
+    def _legal_use(self, cid):
+        t, out = self.turn, []
+        if t["offers"] >= MAX_OFFERS:
+            return out
+        for i, p in enumerate(self.rules.privates):
+            if self.why_not_use(i):
+                continue
+            u, e = {"do": "use", "private": i}, p["effect"]
+            if e == "windfall":
+                out += [{**u, "good": GOODS[g]} for g in range(5) if self.stock[g]]
+            elif e == "importer":
+                out += [{**u, "take": {GOODS[g]: 2}} for g in range(5)]
+            elif e == "demand":
+                out += [{**u, "take": {GOODS[g]: min(10, n)}} for g, n in enumerate(self.stock) if n]
+            elif e == "highway":
+                if self.has_home(cid):
+                    out += [{**u, "at": [x]} for x in self.board.road_spots(cid)] + [{**u, "at": [x, y]} for x, y in self.road_pairs(cid)]
+            elif not t["built"]:
+                out += [{**u, "at": x} for x in (self.village_sites(cid) if e == "settlers" else self.upgrade_sites(cid, {"migration": 0, "explosion": 1}[e]))]
+        return out
 
     def allowed(self, action):
         g = self.clone()
@@ -1365,6 +1322,10 @@ def good(x):
     if x not in GOODS:
         raise Illegal(f"{x!r} isn't a good")
     return GOODS.index(x)
+
+
+def bag_of(b):
+    return ", ".join(f"{n} {GOODS[g]}" for g, n in enumerate(b) if n)
 
 
 def basket(d):

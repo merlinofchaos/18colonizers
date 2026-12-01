@@ -211,21 +211,15 @@ def ask(g, q):
     """The question, and what can be answered."""
     s, k, R = q["seat"], q["kind"], g.rules
     if k == "auction":
-        a = g.auc
-        L = ["AUCTION. Privates, in order:"]
-        for i, p in enumerate(R.privates):
-            bids = ", ".join(f"seat {x} ${n}" for x, n in a["bids"][i])
-            L.append(f"  {i}: {p['name']} ${a['price'][i]}, pays ${p['pays']}. {p['text']} " + ("SOLD" if a["sold"][i] else f"Bids: {bids or 'none'}."))
-        L.append("You are " + (f"bidding for {R.privates[a['war']]['name']} against the others who bid: raise or pass." if a["war"] is not None
-                               else "to buy the cheapest unsold, bid on a later one, or pass."))
-        if a["sold"][0]:
-            pays = [sum(R.privates[i]["pays"] for i, o in g.private_owner.items() if o == x and isinstance(o, int)) for x in range(g.n)]
-            L.append(f"If all {g.n} pass in succession, the privates pay: " + ", ".join(f"seat {x} ${n}" for x, n in enumerate(pays)) + f". Passes in a row so far: {a['passes']}.")
-        else:
-            L.append(f"If all {g.n} pass in succession, {R.privates[0]['name']} gets $5 cheaper. Passes in a row so far: {a['passes']}.")
-        return "\n".join(L) + "\nAnswers: " + show(g.legal()) + "\nA bid may be any whole amount from the one shown up to your uncommitted cash."
-    if k == "privatepar":
-        return f"You got the president's certificate (20%) of {q['co']} with the private: it is already paid for. Set its par, which is what its other shares will cost and a tenth of its treasury when it floats.\nAnswers: " + show(g.legal())
+        a, i = g.auc, g.auc["lot"]
+        L = ["AUCTION. The privates are sold one at a time, in this order:"]
+        for j, p in enumerate(R.privates):
+            o = g.private_owner[j]
+            L.append(f"  {j}: {p['name']} ${a['price'][j]}, pays ${p['pays']}. {p['text']} " + (f"SOLD to seat {o}." if a["sold"][j] else "NOW." if j == i else f"First bid: seat {g.opener(j)}."))
+        b = a["bids"][i]
+        L.append(f"{R.privates[i]['name']}: " + (f"the highest bid is ${b[-1][1]}, by seat {b[-1][0]}." if b else f"no bid yet. If nobody bids it gets $5 cheaper; at $0 seat {g.opener(i)} must take it.")
+                 + f" Out of it: {', '.join(f'seat {x}' for x in a['out']) or 'nobody'}. You are not, and may bid or pass; a pass puts you out of this one only.")
+        return "\n".join(L) + "\nAnswers: " + show(g.legal()) + "\nA bid may be any whole amount from the one shown up to your cash."
     if k == "stock":
         L = ["YOUR STOCK ROUND TURN. Sell any shares first, then buy one or start one company, which ends your turn. pass ends it too."]
         if g.must_sell(s):
@@ -243,7 +237,11 @@ def ask(g, q):
                     + (f'They say: "{q["say"]}" ' if q["say"] else "") + '\nAnswers: {"do":"accept"} or {"do":"refuse","say":"..."}')
         if q["deal"] == "harvester":
             return f"{by}: {q['co']} buys a {q['phase']}-harvester from {q['with']} for ${q['price']}. \"{q['say']}\"\nAnswers: " + '{"do":"accept"} or {"do":"refuse"}'
-        return f"{by}: {q['co']} buys {R.privates[q['private']]['name']} from you for ${q['price']}. \"{q['say']}\"\nAnswers: " + '{"do":"accept"} or {"do":"refuse"}'
+        p, a = R.privates[q["private"]], q["act"]
+        what = ", ".join(f"{k}: {v}" for k, v in a.items() if k in ("good", "take", "at", "marker"))
+        who = (f"Seat {q['by']}, president of {q['co']}, asks to use YOUR private {p['name']} for {q['co']}, which closes it" if s == q["owner"]
+               else f"Seat {q['by']} offers to use their {p['name']} for your company {q['to']}")
+        return f"{who} ({what}). {p['text']} \"{q['say']}\"\nAnswers: " + '{"do":"accept"} or {"do":"refuse"}'
     if k == "discard":
         hs = g.co[q["co"]].harvesters
         return f"{q['co']} is over its limit of {g.limit()}. Discard one: " + ", ".join(f"n={i} is a {faces(g, [h])}" for i, h in enumerate(hs)) + '\nAnswers: {"do":"discard","n":0}'
@@ -258,9 +256,6 @@ def ask(g, q):
         L.append(("It hasn't built yet." if not t["built"] else "It has built; trading is over.") + (" It MUST build its home now." if g.must_build_home(cid) else ""))
         if not t["built"]:
             L.append(network(g, cid))
-        if g.has_home(cid) and any(g.rules.privates[i]["name"] == "Roads" for i in c.privates):
-            L.append("It owns Roads: 2 free roads, any time before the harvest, which do NOT use its build. So it can lay them and then build, "
-                     "a village they reach, or 2 more roads.")
         L.append(harvest_hint(g, cid))
         L.append(price_moves(g, cid))
         L.append("Next: buy/sell/deal, then build (one), then harvest and sell some of it, then pay or withhold ({\"do\":\"pay\"} also when there was no harvest), then harvesters, then end. One plan can hold all of it.")
@@ -273,7 +268,7 @@ def ask(g, q):
         L.append(f"The dividend is done: no more trading, building or harvesting this turn. Only harvesters, then end. Next harvester: {'/'.join(h['faces'])} ${h['price']}" + (f" (not possible: {why})" if why else "")
                  + ("" if c.harvesters else ". It has none and MUST get one: treasury, then its goods, then your own cash and shares.")
                  + (f" It holds {sum(c.goods)} goods and may keep {g.storage()}: give up the rest before ending." if sum(c.goods) > g.storage() else ""))
-    L.append(buy_in(g, cid, s))
+    L.append(usable(g, cid, s))
     return "\n".join(x for x in L if x)
 
 
@@ -303,15 +298,17 @@ def price_moves(g, cid):
             f"${up(p)} or more moves it right to {to(1)}; ${up(2 * p)} or more, twice, to {to(2)}.")
 
 
-def buy_in(g, cid, seat):
-    """The privates this company could buy, now or once green has been broken."""
-    R, ph = g.rules, g.phase_number()
-    can = [(i, o) for i, o in g.private_owner.items() if isinstance(o, int) and not isinstance(o, bool) and "president" not in R.privates[i]]
-    if not can or ph >= 5:
+def usable(g, cid, seat):
+    """The privates whose abilities could be used now, whose they are and what they do."""
+    said = []
+    for i, p in enumerate(g.rules.privates):
+        o = g.private_owner[i]
+        if isinstance(o, int) and not isinstance(o, bool):
+            now = "" if g.why_not_use(i) is None else f" (not in this phase: phases {p['from']} to {p['until']})"
+            said.append(f"private {i} {p['name']}, {'yours' if o == seat else f'of seat {o}, who must agree'}{now}: {p['text']}")
+    if not said:
         return ""
-    said = "; ".join(f"private {i} ({R.privates[i]['name']}) from {'you' if o == seat else f'seat {o}'}, ${-(-R.privates[i]['face'] // 2)} to ${2 * R.privates[i]['face']}"
-                     for i, o in can)
-    return (f"Privates {cid} may buy, at any point of its turn: " if ph >= 2 else f"Privates {cid} could buy from phase 2, also later in the turn that starts it: ") + said + "."
+    return "PRIVATES still unused (" + ("each pays until phase 5" if g.phase_number() < 5 else "none pays any more") + "): " + " ".join(said)
 
 
 def show(acts):
