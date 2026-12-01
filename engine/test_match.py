@@ -500,6 +500,14 @@ def t_the_view():
     assert "private 4" not in say(), "sold"
     g.phase = 4
     eq("may buy, at any" in say(), False, "nor once they have closed")
+    g = started()
+    eq(view.paid_lately(g, "TW"), "Hasn't operated yet.", "nothing yet")
+    for sold, hold in ((0, False), (40, False), (57, False), (60, True), (80, False), (90, False)):
+        g._dividend("TW", False) if not sold else (g.turn.update(sold=sold), g._dividend("TW", hold))
+    eq(view.paid_lately(g, "TW"), "Paid a share, in its last 5 turns: $4, $5, $0 (withheld), $8, $9.", "what it has paid, the latest last")
+    assert "in its last 5 turns: $4, $5" in view.table(g, 0), "and everyone sees it"
+    g._fail("TW", "test")
+    eq(view.paid_lately(g, "TW"), "Hasn't operated yet.", "a company started again starts afresh")
     # what each payout does to the share price, checked against doing it
     for par in (60, 75, 80, 100):
         g = started((("TW", par),))

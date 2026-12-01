@@ -53,7 +53,7 @@ def table(g, seat):
             homes = "; ".join(f"{LEVELS[g.board.sites[m][0]]} {at(g, m)}" for m in ms) or "NO MARKER ON THE BOARD"
             L.append(f"      treasury ${c.cash}. Goods: {bag(c.goods)}. Harvesters: {faces(g, c.harvesters)}. {len(ms)} of {R.markers} markers: {homes}."
                      + (f" Privates: {', '.join(R.privates[i]['name'] for i in c.privates)}." if c.privates else "")
-                     + f" Last dividend ${c.last_paid} a share.")
+                     + f" {paid_lately(g, c.id)}")
     rest = [c.id for c in g.co.values() if c.par is None]
     if rest:
         L.append("  Not started: " + ", ".join(f"{x} ({R.names[x]})" for x in rest) + ".")
@@ -78,6 +78,17 @@ def table(g, seat):
             L.append(f"  {LEVELS[lv]} at {at(g, c)}: {', '.join(ms) or 'no markers'}" + (f", {free} open slot{'s' if free > 1 else ''}" if free else ", full"))
         L.append("  roads: " + (", ".join(sorted(b.roads)) or "none"))
     return "\n".join(L)
+
+
+def paid_lately(g, cid, n=5):
+    """Its dividends a share, the latest last. A company that failed and was started again starts afresh."""
+    out = []
+    for s in g.stats:
+        if s.get("co") == cid and s["kind"] == "failed":
+            out = []
+        elif s.get("co") == cid and s["kind"] == "dividend":
+            out.append(f"${s['paid'] // 10}" + (" (withheld)" if s["withheld"] else ""))
+    return "Hasn't operated yet." if not out else f"Paid a share, in its last {len(out[-n:])} turns: " + ", ".join(out[-n:]) + "."
 
 
 def island(g):
