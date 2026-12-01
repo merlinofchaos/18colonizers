@@ -35,7 +35,7 @@ def table(g, seat):
     where = {"auction": "The auction of the privates", "sr": f"Stock round {g.sr}",
              "or": f"Operating round {g.or_in_set} of {g.set_ors} in this set (the {g.ors_played}th of the game)"}[g.mode]
     L.append(f"{where}. Phase {g.phase_number()}, {g.color()}. Harvester limit {g.limit()}, storage {g.storage()}. "
-             f"Bank ${g.bank}{' (BROKEN: this set is the last)' if g.broke else ''}. Priority: seat {g.priority}.")
+             f"Bank ${g.bank}{' (BROKEN: this set is the last)' if g.broke else ''}. {ending(g)}Priority: seat {g.priority}.")
     L.append("\nPLAYERS (certificate limit " + str(g.cert_limit) + ")")
     for s in range(g.n):
         own = "; ".join(f"{c} {n * 10}%{' president' if g.co[c].president == s else ''}" for c in g.co for n in [g.shares[c][s]] if n)
@@ -73,7 +73,7 @@ def table(g, seat):
     b = g.board
     left = [f"{g.pieces_left(k)} {name}" for k, name in ((1, "towns"), (2, "cities")) if g.pieces_left(k) is not None]
     if left:
-        L.append("\nLEFT TO BUILD, for everyone: " + ", ".join(left) + ". A town that becomes a city goes back.")
+        L.append("\nLEFT TO BUILD, for everyone: " + ", ".join(left) + ". A town that becomes a city goes back. The end of the game is set off when both are 0.")
     if b.sites or b.roads:
         L.append("\nON THE ISLAND")
         for c in sorted(b.sites):
@@ -82,6 +82,17 @@ def table(g, seat):
             L.append(f"  {LEVELS[lv]} at {at(g, c)}: {', '.join(ms) or 'no markers'}" + (f", {free} open slot{'s' if free > 1 else ''}" if free else ", full"))
         L.append("  roads: " + (", ".join(sorted(b.roads)) or "none"))
     return "\n".join(L)
+
+
+def ending(g):
+    """How near the end is."""
+    if g.colonized == "last":
+        return "FULLY COLONIZED: " + ("after this stock round comes the LAST set. " if g.mode == "sr" else "this is the LAST set. ")
+    if g.colonized == "set":
+        return "FULLY COLONIZED: after this set there is one more stock round and one last set. "
+    if g.pieces_left(1) is None or g.pieces_left(2) is None:
+        return ""
+    return f"The end comes when every town and city is on the island: {g.pieces_left(1)} towns and {g.pieces_left(2)} cities to go. "
 
 
 def paid_lately(g, cid, n=5):

@@ -303,6 +303,23 @@ do
   newGame(firstSeats(3)); settleTable(); eq(OVER, false, "a new game starts over"); eq(BROKE, false, "with a whole bank"); drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); endRound(); settleTable(); said = {}; addMoney(DATA.seats[1].counter, bankValue()); settleTable(); assert(heard("this set of operating rounds"), "in an operating round"); SET_ORS = 1; endRound(); settleTable(); eq(OVER, true, "ends with its set")
   newGame(firstSeats(3)); settleTable()
 end
+-- fully colonized: the set is finished, then one stock round and one last set
+do
+  local made = 0
+  local function piece(name, at) made = made + 1; local o = spawn({ GUID = "pc" .. made, Name = "Custom_Model", Nickname = name, Tags = { "site" }, Transform = { posX = 0, posY = 2, posZ = 3, rotX = 0, rotY = 0, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 } }); o.pos = { x = at.x, y = 1, z = at.z }; onObjectDrop("Red", o); settleTable(); return o end
+  local function corner(k) local s = DATA.spots[k]; local d = math.sqrt((DATA.spots[1].x - DATA.spots[2].x) ^ 2 + (DATA.spots[1].z - DATA.spots[2].z) ^ 2) / math.sqrt(3); return { x = s.x, z = s.z + d } end
+  newGame(firstSeats(3)); settleTable(); beginTurns(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 1000) end; drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); for _ = 1, 4 do buy(1, 1) end; endRound(); settleTable(); SET_ORS = 2; eq(COLONY, nil, "not yet")
+  said = {}; local last; for k = 1, 6 do last = piece("Town", corner(k)) end; for k = 7, 8 do piece("City", corner(k)) end; eq(onIsland("Town"), 6, "six towns"); eq(COLONY, nil, "a city short"); local lying = piece("City", { x = 15, z = 2 }); eq(COLONY, nil, "one lying beside the island doesn't count"); piece("Village", corner(10)); eq(COLONY, nil, "nor a village")
+  local third = piece("City", corner(9)); eq(COLONY, "set", "the third city"); assert(heard("fully colonized"), "announced"); said = {}; piece("Town", corner(11)); eq(#said, 0, "once")
+  third.pos = { x = 15, y = 1, z = 4 }; onObjectDrop("Red", third); settleTable(); eq(COLONY, nil, "taken back: it was a mistake"); assert(heard("no longer"), "said"); third.pos = { x = corner(9).x, y = 1, z = corner(9).z }; onObjectDrop("Red", third); settleTable(); eq(COLONY, "set", "and again")
+  local off = {}; for _, o in ipairs(getObjectsWithTag("site")) do if o.getName() == "Town" and #off < 2 and o.getGUID():find("^pc") then off[#off + 1] = { o = o, x = o.pos.x, z = o.pos.z } end end
+  for _, q in ipairs(off) do q.o.pos = { x = 15, y = 1, z = 6 }; onObjectDrop("Red", q.o); settleTable() end; eq(onIsland("Town"), 5, "a town short"); eq(COLONY, nil, "with all the cities it still isn't"); for _, q in ipairs(off) do q.o.pos = { x = q.x, y = 1, z = q.z }; onObjectDrop("Red", q.o); settleTable() end; eq(COLONY, "set", "and back")
+  endRound(); settleTable(); eq(roundIndex(), 3, "the set goes on"); eq(OVER, false, "to its end"); local _, label = nextRound(); assert(label:find("stock round"), label); said = {}; endRound(); settleTable(); eq(roundIndex(), 1, "then a stock round"); eq(COLONY, "last", "the last"); assert(heard("The last stock round"), "said")
+  third.pos = { x = 15, y = 1, z = 4 }; onObjectDrop("Red", third); settleTable(); eq(COLONY, "last", "now it can't be taken back")
+  local kept; local oE, oD = JSON.encode, JSON.decode; JSON.encode = function(x) kept = x; return "x" end; onSave(); JSON.encode = oE; eq(kept.colony, "last", "saved"); COLONY = nil; JSON.decode = function() return { money = kept.money, par = { ["1"] = 80 }, floated = { ["1"] = true }, players = 3, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank, active = kept.active, turn = 1, colony = kept.colony } end; onLoad("x"); settleTable(); JSON.decode = oD; eq(COLONY, "last", "loaded")
+  endRound(); settleTable(); SET_ORS = 3; eq(roundIndex(), 2, "and a set"); endRound(); settleTable(); endRound(); settleTable(); eq(roundIndex(), 4, "of three"); eq(OVER, false, "all of them"); _, label = nextRound(); assert(label:find("the game ends"), label); said = {}; endRound(); settleTable(); eq(OVER, true, "and it is over"); assert(heard("fully colonized and the last set is finished"), "why")
+  newGame(firstSeats(3)); settleTable(); eq(COLONY, nil, "a new game starts over"); for _, o in ipairs(getObjectsWithTag("site")) do if o.getGUID():find("^pc") then objs[o.getGUID()] = nil end end
+end
 -- a company sold in a stock round can't be bought back in it: by the seller, in that round
 do
   NO_REBUY = true; newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end; beginTurns()

@@ -183,4 +183,6 @@ Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 
 
 ## 12. End of game
 
-When the $12,000 bank breaks, finish the current set of operating rounds. If it breaks in a stock round, play the whole set that follows. A stock market ceiling is not used. Review after playtesting.
+The game ends when the island is **fully colonized**: when all **6 towns and 3 cities** are on it at once. Finish the set of operating rounds in progress, then play **one more stock round and one full set of 3 operating rounds**, and the game is over. Once set off this can't be undone.
+
+As a backstop, if the $12,000 bank breaks first, finish the current set of operating rounds (if it breaks in a stock round, play the whole set that follows) and the game is over. If both happen, whichever ends sooner counts. A stock market ceiling is not used.

@@ -37,7 +37,7 @@ def snapshot(g):
     q, t = g.question(), g.turn
     return {
         "mode": g.mode, "or": g.ors_played, "sr": g.sr, "in": g.or_in_set, "set": g.set_ors, "phase": g.phase_number(), "color": g.color(),
-        "limit": g.limit(), "storage": g.storage(), "bank": g.bank, "broke": g.broke, "over": g.over, "priority": g.priority,
+        "limit": g.limit(), "storage": g.storage(), "bank": g.bank, "broke": g.broke, "colony": g.colonized, "over": g.over, "priority": g.priority,
         "cash": list(g.cash), "worth": [g.worth(s) for s in range(g.n)], "certs": [g.certs(s) for s in range(g.n)],
         "stock": list(g.stock), "recv": [g.sell_price(i) for i in range(5)], "pay": [g.rules.pay[r] for r in g.rung], "left": list(g.left),
         "sites": {c: [v[0], list(v[1])] for c, v in sorted(g.board.sites.items())}, "roads": sorted(g.board.roads),

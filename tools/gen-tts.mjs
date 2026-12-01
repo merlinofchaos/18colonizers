@@ -208,7 +208,7 @@ const data = {
   plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
+  bank: market.bank, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
   goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, share: p.share, president: p.president, effect: p.effect })),
   harvesters: harvesters.map((h, i) => ({ phase: h.phase, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, x: -23 + (i % 4) * 3.6, z: 8.6 - Math.floor(i / 4) * 2.2 })),
   fullCard: CARD_SCALE, smallCard: SMALL, tinyCard: TINY, harvSlots: HARV_SLOTS, privSlots: PRIV_SLOTS,

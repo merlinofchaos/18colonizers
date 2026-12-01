@@ -582,6 +582,15 @@ def t_the_view():
     assert "LEFT TO BUILD, for everyone: 6 towns, 3 cities." in view.table(g, 0), "the supply is shown"
     g.board.sites[g.board.markers("TW")[0]][0] = 1
     assert "5 towns, 3 cities" in view.table(g, 0), "as it goes down"
+    g = started()
+    for c, lv, want in ((None, 0, "every town and city is on the island: 6 towns and 3 cities to go"), ("set", 1, "FULLY COLONIZED: after this set there is one more stock round"),
+                        ("last", 1, "this is the LAST set")):
+        g.colonized = c
+        assert want in view.table(g, 0), want
+    g.mode = "sr"
+    assert "after this stock round comes the LAST set" in view.table(g, 0), "in the last stock round"
+    eq(R_pieces := g.rules.pieces, [None, 6, 3], "six and three")
+    assert "all 6 towns and all 3 cities" in S.INSTRUCTIONS.read_text() and "**6 towns and 3 cities**" in view.rules_text(), "as they are told"
     # privates can be bought in: said when it is possible, and before
     g = started((("TW", 80), ("CC", 70)))
     for i, o in ((2, 1), (4, 0), (5, 0)):

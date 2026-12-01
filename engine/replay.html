@@ -81,6 +81,7 @@ const head=i=>{if(!i)return null;let k=i-1;while(k>0&&D.steps[k].why===undefined
 function show(){const s=at(I),b=I?at(I-1):s,st=I?D.steps[I-1]:null,ch=f=>JSON.stringify(f(s))!=JSON.stringify(f(b))?" chg":"",hd=head(I)
  $("slider").value=I;$("where").textContent=`step ${I} of ${N}`;$("state").textContent=`${label(s)}, phase ${s.phase} (${s.color}), limit ${s.limit}, storage ${s.storage}`
  $("bank").textContent=s.broke?`The bank has BROKEN: the game ends after this set`:`Bank $${s.bank} of $${D.bank}`
+ if(s.colony)$("bank").textContent+=s.colony=="last"?`. Fully colonized: the last ${s.mode=="sr"?"stock round, then the last set":"set"}`:`. Fully colonized: after this set, one stock round and one last set`
  $("what").innerHTML=st?`${who(st.seat)} ${esc(st.say)}`:"The start"
  $("detail").innerHTML=st?[`<div class="dim">${esc(D.seats[st.seat])}${hd.auto?", the only possible move":""}${hd.ms?`, ${(hd.ms/1000).toFixed(0)} s and ${hd.out} tokens`:""}${s.next?`. Next: seat ${s.next.seat}, ${s.next.kind}${s.next.co?" "+s.next.co:""}`:""}</div>`,
   hd.why?`<div class="q">${esc(hd.why)}</div>`:"",st.offer?`<div class="q">says: ${esc(st.offer)}</div>`:"",hd.fallback?`<div class="bad">A bot decided this one, after: ${esc(hd.fallback)}</div>`:"",
@@ -100,7 +101,7 @@ function show(){const s=at(I),b=I?at(I-1):s,st=I?D.steps[I-1]:null,ch=f=>JSON.st
  drawMap(s,b);drawStock(s);$("cur").setAttribute("x1",cx(I));$("cur").setAttribute("x2",cx(I))
  document.querySelectorAll(".row.on").forEach(e=>e.classList.remove("on"));const r=document.querySelector(`.row[data-i="${I}"]`);if(r){r.classList.add("on");const L=$("list"),a=L.getBoundingClientRect(),z=r.getBoundingClientRect();if(z.top<a.top||z.bottom>a.bottom)L.scrollTop+=z.top-a.top-a.height/2}
  try{history.replaceState(null,"","#"+I)}catch(e){}}
-const OPEN={},BIG=/bankrupt|Phase|floats|becomes president|towards|The bank has broken|gets Private/
+const OPEN={},BIG=/bankrupt|fully colonized|Phase|floats|becomes president|towards|The bank has broken|gets Private/
 function list(){const fs=$("fs").value,fk=$("fk").value,ft=$("ft").value.toLowerCase(),out=[];let last=""
  D.steps.forEach((s,k)=>{if(fs!==""&&s.seat!=fs)return;if(fk=="why"&&!s.why)return;if(["auction","stock","operate"].includes(fk)&&s.kind!=fk)return;if(fk=="deal"&&!(/ offers /.test(s.say)||s.kind=="consent"))return;if(fk=="bad"&&!(s.tries?.length||s.fallback))return;if(fk=="big"&&!s.log.some(x=>BIG.test(x)))return
   if(ft&&!(s.say+" "+(s.why||"")+" "+(s.note||"")+" "+s.log.join(" ")).toLowerCase().includes(ft))return

@@ -30,6 +30,8 @@ For every answer:
 - A company of your own is where your privates can be bought in, and where you decide what is built, bought and paid. What would the same money do there, if you can float it, alone or with help?
 - In your own company, paying out, building, and saving for a harvester compete too. Whoever else holds its shares gains or loses with you.
 
+**When it ends.** When all 6 towns and all 3 cities are on the island at once, the set in progress is finished, then there is one more stock round and one full set, and the game is over. Any company can build the last one. So watch how many are left: would you rather it ended soon or late, and who would rather the opposite? (The bank breaking would end it too, but that is unlikely to come first.)
+
 # 3. Advice for each kind of decision
 
 ## The auction

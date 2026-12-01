@@ -40,7 +40,8 @@ Gaps that were filled without a decision. The game does the left column now.
 | Markers | 4 a company | nobody can run a 4+ |
 | Towns, cities | 6 and 3 in all; a town that becomes a city goes back | the map is empty, or nobody can grow |
 | Slot fees | $40 / $60 / $100 | nobody buys one, or nobody builds |
-| Bank | $12,000 | the game is too long |
+| Bank | $12,000, only a backstop | it ever breaks first |
+| End | when all 6 towns and 3 cities are out: that set, a stock round, one more set | it comes too soon, or nobody will build the last one |
 
 ## Watch for
 

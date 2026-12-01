@@ -481,6 +481,74 @@ def t_pieces():
     eq(g.pieces_left(1), None, "or without a limit")
 
 
+def t_colonized():
+    def nearly(**kw):
+        """One town short: six towns less one, three cities, and a village to make the last."""
+        g = started(cash=2000, **kw)
+        g.board.roads, g.phase = set(R.geo.edges), 4
+        spots = [x for x in R.geo.corners if g.board.free_corner(x) and (g.board.sites.__setitem__(x, [0, []]) or True)]
+        for x in spots[:3]:
+            g.board.sites[x][0] = 2
+        for x in spots[3:8]:
+            g.board.sites[x][0] = 1
+        g.co["TW"].harvesters, g.co["TW"].goods, g.set_ors, g.or_in_set = [[4, 0]], [9] * 5, 3, 2
+        return g, spots
+    g, spots = nearly()
+    eq((g.pieces_left(1), g.pieces_left(2), g.colonized), (1, 0, None), "one town short")
+    do(g, {"do": "upgrade", "at": spots[8], "marker": False})
+    eq(g.colonized, "set", "the last one is built")
+    eq([s["co"] for s in g.stats if s["kind"] == "colonized"], ["TW"], "by whom")
+    def finish(g, ors):
+        for _ in range(ors):
+            o = g.ors_played
+            while g.ors_played == o and g.mode == "or" and not g.over:
+                q = g.question()
+                if g.turn["step"] == "trade":
+                    g.co["TW"].goods = [0] * 5
+                    do(g, PAY)
+                elif not g.co["TW"].harvesters:
+                    do(g, {"do": "harvester", "face": R.harvesters[g.on_sale()]["faces"][0]})
+                else:
+                    do(g, END)
+                g.co["TW"].cell = R.par_cell[80] if g.co["TW"].par else None
+    finish(g, 2)
+    eq((g.mode, g.over, g.colonized), ("sr", False, "last"), "its set is finished, all of it, and there is a stock round")
+    do(g, PASS, PASS, PASS, PASS)
+    eq((g.mode, g.or_in_set, g.set_ors), ("or", 1, 3), "then a set of three")
+    finish(g, 2)
+    eq((g.over, g.or_in_set), (False, 3), "all three are played")
+    finish(g, 1)
+    eq((g.over, g.stopped, g.broke), (True, False, False), "and the game is over")
+    # with a town to spare, or a city, it isn't
+    for lv, k in ((1, 3), (2, 0)):
+        g, spots = nearly()
+        g.board.sites[spots[k]][0] = 0
+        do(g, {"do": "upgrade", "at": spots[8], "marker": False})
+        eq(g.colonized, None, "all of both, not one of them")
+    # a town that becomes a city goes back, so the sixth town and third city must stand together
+    g, spots = nearly()
+    g.board.sites[spots[0]][0] = 0
+    g.board.sites[spots[8]][0] = 1
+    eq((g.pieces_left(1), g.pieces_left(2)), (0, 1), "a city short")
+    do(g, {"do": "upgrade", "at": spots[3], "marker": False})
+    eq((g.colonized, g.pieces_left(1)), (None, 1), "its town has gone back")
+    # the Builder's town counts, and it can't be undone by a failure
+    g, spots = nearly()
+    own(g, 3, "TW")
+    do(g, {"do": "free_town", "at": spots[8]})
+    eq(g.colonized, "set", "by the Builder")
+    g.turn["built"] = False
+    do(g, {"do": "pay"} )
+    g._fail("TW", "test")
+    eq(g.colonized, "set", "it stays so")
+    # the bank is a backstop: whichever comes first
+    g, spots = nearly()
+    do(g, {"do": "upgrade", "at": spots[8], "marker": False})
+    g.broke = True
+    finish(g, 2)
+    eq(g.over, True, "a broken bank ends it with the set, as ever")
+
+
 def t_harvesters():
     g = started(cash=2000)
     c = g.co["TW"]

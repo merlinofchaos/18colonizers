@@ -138,6 +138,7 @@ class Game:
         self.phase = 0  # index into harvesters
         self.ors_played = self.or_in_set = self.set_ors = self.sr = 0
         self.broke = self.over = self.stopped = False
+        self.colonized = None  # "set": every town and city is out, and this set is being finished; "last": the stock round and set after it
         self.next_rank = 1
         self.priority = rng.randrange(players)
         self.pending = []  # questions that interrupt: discard, consent, forced, privatepar
@@ -608,9 +609,11 @@ class Game:
             self.over = self.stopped = True
         elif self.or_in_set < self.set_ors:
             self._start_or()
-        elif self.broke:
+        elif self.broke or self.colonized == "last":
             self.over = True
         else:
+            if self.colonized == "set":
+                self.colonized = "last"
             self.mode = "sr"
             self._start_sr()
 
@@ -810,6 +813,10 @@ class Game:
         self.turn["built"] = True
         self.say(f"{cid} builds: {kind} at {at}.")
         self.event("build", co=cid, what=kind, at=at)
+        if self.colonized is None and self.pieces_left(1) == 0 and self.pieces_left(2) == 0:
+            self.colonized = "set"
+            self.say("The island is fully colonized: this set is finished, then one more stock round and one last set.")
+            self.event("colonized", co=cid)
 
     def free_marker(self, cid):
         return len(self.board.markers(cid)) < self.rules.markers

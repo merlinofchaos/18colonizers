@@ -296,6 +296,10 @@ function onObjectDrop(color, o)
     Wait.frames(function() seatPriority(o) end, 2)
     return
   end
+  if o.hasTag("site") then
+    Wait.time(checkColony, 1) -- when it has come to rest
+    return
+  end
   if not (isPriceToken(o) or o.hasTag("par")) then return end
   local guid = o.getGUID()
   -- wait for the hand to let go, and let a box-selected group land one at a time
@@ -372,6 +376,35 @@ end
 SET_ORS = nil
 BROKE = false
 OVER = false -- the game has ended
+COLONY = nil -- "set" when every town and city is on the island, until that set is over; then "last": one stock round and one set
+
+-- how many of a piece stand on the island: by a hex's corner or nearer. Ones lying elsewhere on the table don't count
+function onIsland(name)
+  local a, b, n = DATA.spots[1], DATA.spots[2], 0
+  local near = ((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) * 0.45 -- a corner is at 1/3 of the square of the distance between two hexes
+  for _, o in ipairs(getObjectsWithTag("site")) do
+    if o.getName() == name then
+      local p = o.getPosition()
+      for _, s in ipairs(DATA.spots) do
+        if (p.x - s.x) ^ 2 + (p.z - s.z) ^ 2 < near then n = n + 1; break end
+      end
+    end
+  end
+  return n
+end
+
+-- Fully colonized? It can still be taken back (a piece put down by mistake) until the set is over.
+function checkColony()
+  if COLONY == "last" or OVER then return end
+  local all = onIsland("Town") >= DATA.pieces.town and onIsland("City") >= DATA.pieces.city
+  if all and COLONY == nil then
+    COLONY = "set"
+    broadcastToAll("The island is fully colonized. After this set there is one more stock round and one last set.", { 1, 0.6, 0.5 })
+  elseif not all and COLONY == "set" then
+    COLONY = nil
+    broadcastToAll("The island is no longer fully colonized.", { 1, 0.8, 0.5 })
+  end
+end
 
 function nearest(guid, spots)
   local o = getObjectFromGUID(guid)
@@ -399,7 +432,7 @@ function nextRound()
   if r == 1 then return 2, "End of SR: start OR 1 of " .. phaseORs() end
   local n = r - 1
   local last = n >= (SET_ORS or phaseORs())
-  if last then return 1, "End of OR " .. n .. (BROKE and ": the game ends" or ": stock round") end
+  if last then return 1, "End of OR " .. n .. ((BROKE or COLONY == "last") and ": the game ends" or ": stock round") end
   return r + 1, "End of OR " .. n .. ": start OR " .. (n + 1) .. " of " .. (SET_ORS or phaseORs())
 end
 
@@ -423,9 +456,16 @@ function endRound()
     broadcastToAll("End of OR " .. (from - 1) .. ": exports and prices.", { 1, 1, 1 })
     closeMarket()
   end
-  if from > 1 and to == 1 and BROKE then
-    gameOver()
-    return
+  if from > 1 and to == 1 then
+    checkColony()
+    if BROKE or COLONY == "last" then
+      gameOver()
+      return
+    end
+    if COLONY == "set" then
+      COLONY = "last"
+      broadcastToAll("The last stock round, and after it the last set of operating rounds.", { 1, 0.6, 0.5 })
+    end
   end
   if to == 1 then SET_ORS = nil end
   place(DATA.roundMarker, DATA.roundSpots[to])
@@ -494,7 +534,7 @@ function homes()
 end
 
 function onSave()
-  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, over = OVER, op = OP, ops = turnsTaken(), home = homes(), goods = GOODS, stock = STOCK,
+  return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, over = OVER, colony = COLONY, op = OP, ops = turnsTaken(), home = homes(), goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
     active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, soldBy = soldList(), firstSR = FIRST_SR, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
 end
@@ -504,7 +544,7 @@ function onLoad(saved)
   if saved ~= nil and saved ~= "" then
     local st = JSON.decode(saved)
     if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
-    if st ~= nil then SET_ORS, BROKE, OVER = st.setORs, st.broke == true, st.over == true end
+    if st ~= nil then SET_ORS, BROKE, OVER, COLONY = st.setORs, st.broke == true, st.over == true, st.colony end
     if st ~= nil and st.stock ~= nil then STOCK = st.stock end
     if st ~= nil and st.money ~= nil then
       MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
@@ -640,7 +680,7 @@ function newGame(seats)
     dealIsland()
     resetMarket()
     resetMoney(seats)
-    SET_ORS, BROKE, OVER, roundLabel, FIRST_SR = nil, false, false, nil, true
+    SET_ORS, BROKE, OVER, COLONY, roundLabel, FIRST_SR = nil, false, false, nil, nil, true
     buildMarketControls()
     buildCharterButtons()
     buildStockButtons()

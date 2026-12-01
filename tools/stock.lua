@@ -44,7 +44,7 @@ function gameOver()
   local list = {}
   for _, s in ipairs(ACTIVE) do list[#list + 1] = { s = s, n = worth(s) } end
   table.sort(list, function(a, b) return a.n > b.n end)
-  broadcastToAll("The bank has broken and the set is finished: the game is over.", { 1, 0.6, 0.5 })
+  broadcastToAll((COLONY == "last" and "The island is fully colonized and the last set is finished" or "The bank has broken and the set is finished") .. ": the game is over.", { 1, 0.6, 0.5 })
   for _, x in ipairs(list) do broadcastToAll(playerName(DATA.seats[x.s].color) .. ": $" .. x.n, { 1, 0.95, 0.7 }) end
   UI.setAttribute("op", "active", "false")
   OP = nil
