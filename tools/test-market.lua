@@ -178,7 +178,7 @@ do
   end
   local G = DATA.goods[1]
   for _, g in ipairs(DATA.goods) do setup(g, 5, 20) end
-  case(1, G, 5, 20, 5, 20, "yellow, $20 is over the ceiling")
+  case(1, G, 5, 25, 5, 25, "yellow, $25 is over the ceiling"); case(1, G, 5, 20, 4, 20, "yellow exports 1 at $20")
   case(1, G, 5, 10, 3, 10, "yellow exports 2 at $10")
   case(1, G, 3, 15, 2, 20, "yellow exports 1 at $15, then short: up")
   case(2, G, 10, 20, 7, 20, "green exports 3 at $20; 7 left is not a glut")
@@ -187,7 +187,7 @@ do
   case(5, G, 4, 25, 0, 30, "brown exports what there is")
   case(7, G, 18, 10, 3, 10, "brown exports 15 at $10")
   case(1, G, 0, 40, 0, 40, "cannot rise past the top"); case(1, G, 20, 10, 18, 10, "cannot fall past the bottom")
-  local other = DATA.goods[2]; setup(other, 5, 20); case(1, G, 5, 10, 3, 10, "one good's exports"); eq(STOCK[2], 5, "leave the others alone")
+  local other = DATA.goods[2]; setup(other, 5, 25); case(1, G, 5, 10, 3, 10, "one good's exports"); eq(STOCK[2], 5, "leave the others alone")
   lines = {}; rm.pos = { x = DATA.roundSpots[1].x, y = 1, z = DATA.roundSpots[1].z }; go(); eq(#lines, 0, "starting the first OR doesn't move the market")
   phase(2); lines = {}; SET_ORS = 2; go(); eq(#lines, 5, "ending OR 1 moves it, before OR 2")
   lines = {}; go(); eq(#lines, 5, "and so does ending the last OR, before the stock round")

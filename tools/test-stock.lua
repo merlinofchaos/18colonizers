@@ -138,6 +138,7 @@ eq(spawned, 15, "only decks are respawned: 8 of certificates, 7 of harvesters");
 eq(#getObjects(), count, "same number of pieces"); everything()
 for s = 1, 4 do eq(cash(s), 600, "starting cash") end; eq(cash(5), 0, "nobody in seat 5"); eq(bankValue(), 9600, "bank")
 for gi = 1, 5 do eq(STOCK[gi], 5, "stock") end
+for gi, want in ipairs({ 25, 20, 15, 20, 25 }) do local g = DATA.goods[gi]; eq(g.steps[nearest(g.marker, g.steps)].price, want, g.name .. " starts by rarity") end
 local TWc = getObjectFromGUID(DATA.companies[1].charter); assert(TWc and #TWc.buttons == 7, "charter buttons: " .. (TWc and #TWc.buttons or "no charter"))
 
 -- money: only ever transfers

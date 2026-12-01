@@ -72,7 +72,7 @@ At the end of each operating round:
 
    | Phase | Budget per good | Ceiling |
    |---|---|---|
-   | Yellow | $20 | $15 |
+   | Yellow | $20 | $20 |
    | Green | $60 | $20 |
    | Brown | $150 **[OPEN]** | $25 |
 3. **Price changes.** For each good with fewer than 3 in stock, up one step. With more than 7, down one step **[OPEN]**.
@@ -171,7 +171,7 @@ Auctioned before the first stock round, by 1830's rules. A player chosen at rand
 
 ## 11. Market prices
 
-Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Every good starts at $20 with 5 in stock.
+Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Goods start with 5 of each in stock, priced by rarity: **iron and brick $25, lumber and bread $20, meat $15** (what companies receive).
 
 ## 12. End of game
 

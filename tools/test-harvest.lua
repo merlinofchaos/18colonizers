@@ -21,7 +21,7 @@ local function found(ci, s, par) setCounter("pl:" .. DATA.seats[s].color, 3000);
 local function toOR() endRound(); settleTable() end
 local function pay() opClick({}, "-1", "op_pay"); settleTable() end
 local function drain(i) for _, o in ipairs(getObjects()) do if isHarvester(o) and math.abs(o.pos.x - DATA.harvesters[i].x) < 1 and math.abs(o.pos.z - DATA.harvesters[i].z) < 0.8 then objs[o.guid] = nil end end end
-local function fresh(n) newGame(firstSeats(n or 3)); settleTable(); givePriority(1); settleTable(); beginTurns(); said = {} end
+local function fresh(n) newGame(firstSeats(n or 3)); settleTable(); givePriority(1); settleTable(); beginTurns(); said = {}; for _, g in ipairs(DATA.goods) do place(g.marker, g.steps[3]) end end -- goods at $20 each, so the sums here are simple
 local function phase() return DATA.phaseNumbers[phaseNow()] end
 
 -- buying: only in operating rounds, by floated companies, in order, for cash

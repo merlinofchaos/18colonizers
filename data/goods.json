@@ -1,10 +1,10 @@
 {
   "goods": [
-    {"id": "brick",  "name": "Brick",  "color": "#a8452f", "tiles": 3},
-    {"id": "lumber", "name": "Lumber", "color": "#2f6b3a", "tiles": 4},
-    {"id": "meat",   "name": "Meat",   "color": "#d98c9a", "tiles": 5},
-    {"id": "bread",  "name": "Bread",  "color": "#d9a441", "tiles": 4},
-    {"id": "iron",   "name": "Iron",   "color": "#5d6670", "tiles": 3}
+    {"id": "brick",  "name": "Brick",  "color": "#a8452f", "tiles": 3, "start": 25},
+    {"id": "lumber", "name": "Lumber", "color": "#2f6b3a", "tiles": 4, "start": 20},
+    {"id": "meat",   "name": "Meat",   "color": "#d98c9a", "tiles": 5, "start": 15},
+    {"id": "bread",  "name": "Bread",  "color": "#d9a441", "tiles": 4, "start": 20},
+    {"id": "iron",   "name": "Iron",   "color": "#5d6670", "tiles": 3, "start": 25}
   ],
   "recipes": {
     "road":    {"brick": 1, "lumber": 1},

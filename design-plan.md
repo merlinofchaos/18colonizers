@@ -450,7 +450,11 @@ Drift, introduced without the designer deciding. All answered on 2026-11-30:
 - All at $15 delays green to OR 3.4. Prices by rarity don't.
 - A yellow ceiling of $20 exports 2.7 goods a game by rarity (5.3 with everything at $20), for about one more import. It's a small change either way: yellow lasts one or two ORs of exports.
 
-PROPOSED: iron and brick $25, lumber and bread $20, meat $15, and a yellow ceiling of $20 with the $20 budget. OPEN.
+**DECIDED:** iron and brick $25, lumber and bread $20, meat $15, and a yellow ceiling of $20 with the $20 budget.
+
+### Hoarding village goods in OR 1 (designer)
+
+`model/hoard.py`. With 5 of each and storage 3, two companies can make the last of four import its whole village ($180 instead of $79). One can cost it $40. It isn't only spite: a set of iron, bread and meat bought for $79 in OR 1 sells for $105 at OR 4, or saves $59 on a second village then. So expect it in most games. It costs the victim about one sixth of its treasury, and the answer is to operate earlier by parring higher. The dial is the opening stock: the number of hoarders needed against the last of four companies is the stock less 3 (5: two, 6: three, 7: not possible). Kept at 5, to watch.
 
 ## Decision log
 
@@ -529,3 +533,4 @@ PROPOSED: iron and brick $25, lumber and bread $20, meat $15, and a yellow ceili
 - **Home:** required as a new company's first build, before it may harvest or pay. **Dividend sales** to other companies at any price: built. OPEN: whether a company without a home may be dealt with, and whether the price of a good sold for the dividend is capped. Stripping a new company before its first turn returns its president all of their money at once (`model/strip.py`, 60% of both companies: 480 in, 480 back, and two spaces on the other company), and it survives if the goods it was sold make a village.
 - **Home:** a company without a marker on the board can't be dealt with and makes no deals, and may not spend what its home needs. The price of a good sold for the dividend isn't capped.
 - **3.4** Roster confirmed as built, including 2+1 alone, 3+2 / 2+3 and the 4+4.
+- **2.2 / 2.4** Starting prices by rarity (iron, brick 25; lumber, bread 20; meat 15). Yellow exports up to $20. Opening stock stays 5: hoarding in OR 1 is expected and accepted for now.

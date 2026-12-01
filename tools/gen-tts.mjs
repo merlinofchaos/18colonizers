@@ -118,7 +118,8 @@ bag("bag:road", { x: tray.x + 1.8, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4
   block("piece:road", { x: 0, y: 0, z: 0 }, { x: ROAD.len, y: ROAD.h, z: ROAD.wid }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
 const goodsOut = goods.map((g, i) => {
   const col = L.goods.cols[i];
-  const step = col.steps.find((s) => s.price === market.goods.start);
+  if (!market.goods.receive.includes(g.start)) throw new Error(`${g.name} starts at $${g.start}, which isn't a price`);
+  const step = col.steps.find((s) => s.price === g.start);
   const at = onMat(goodsMat, step.fx, step.fy);
   for (const s of col.steps) snap(onMat(goodsMat, s.fx, s.fy), "price-marker");
   const m = put(block(`price:${g.id}`, { x: at.x, y: MAT_Y + 0.15, z: at.z }, { x: 0.5, y: 0.25, z: 0.5 }, { name: `${g.name} price`, color: rgb(g.color), tags: ["price-marker"] }));

@@ -31,7 +31,8 @@ Gaps that were filled without a decision. The game does the left column now.
 |---|---|---|
 | Opening stock | 5 of each | the opening corner (below) decides games |
 | Price moves | below 3 up, above 7 down | prices sit at $40 or $10 for several ORs |
-| Export budget, ceiling | $20 to $15, $60 to $20, $150 to $25 | the same |
+| Starting prices | iron, brick $25; lumber, bread $20; meat $15 | nobody cares which corner their home is on |
+| Export budget, ceiling | $20 to $20, $60 to $20, $150 to $25 | the same |
 | Import | $60 | nobody ever imports, or everybody always does |
 | Storage | 3 / 5 / 7 | it never matters, or it forces every sale |
 | Tiles | meat 5, lumber 4, bread 4, brick 3, iron 3 | one good is never or always short |
@@ -42,7 +43,8 @@ Gaps that were filled without a decision. The game does the left column now.
 
 ## Watch for
 
-1. **The opening corner.** Did the first company buy out iron, bread or meat? What did the others pay for their villages ($78 untouched, up to $180)? Did anyone sell them goods instead? Was it worth $100 par? Manipulation is wanted: the question is whether it could be *answered*.
+1. **Hoarding in OR 1.** Two companies keeping 3 goods each can make the fourth import all of its village ($180, not $79). Keeping a set is also plain good sense: it saves about $59 on a second village in OR 4. Did everyone do it? Did players bid up par to avoid operating last? If it decides games, open with 6 of each (three hoarders needed) or 7 (it can't be done).
+   **The opening corner.** Did the first company buy out iron, bread or meat? What did the others pay for their villages ($78 untouched, up to $180)? Did anyone sell them goods instead? Was it worth $100 par? Manipulation is wanted: the question is whether it could be *answered*.
 2. **Corners by harvesting.** Did anyone hold one good to shut others out? Did storage stop it, or help it along?
 3. **Selling one and keeping the rest.** Did anyone do it round after round? Did the share price punish it?
 4. **Being boxed in.** In yellow a village can't be upgraded. Was anyone shut in?
