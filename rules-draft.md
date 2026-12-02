@@ -33,7 +33,7 @@ Stock market: 1889's with two more rows on top (to $450), with a bankruptcy zone
 | Price | Needs |
 |---|---|
 | $110 | a town |
-| $140 | a city and a town |
+| $140 | two towns |
 | $200 | a city and two towns |
 | $350 | two cities, a town, and one more settlement of any kind |
 

@@ -172,10 +172,10 @@ eq(marketSteps(0, 80), -1, "nothing"); eq(marketSteps(1, 80), 0, "some"); eq(mar
 eq(marketMove(cell(0, 14), 1), cell(0, 14), "top right stays"); eq(marketMove(cell(4, 11), 1), cell(3, 11), "right edge goes up"); eq(marketMove(cell(4, 11), 2), cell(3, 12), "and then right")
 eq(marketMove(cell(0, 0), -1), cell(1, 0), "left edge goes down"); assert(DATA.cells[marketMove(cell(7, 0), -1)].bankrupt, "left of $50 is bankrupt")
 -- price caps: what a company's markers let it enter
-for _, x in ipairs({ { {}, 110 }, { { 0, 0, 0, 0 }, 110 }, { { 1 }, 140 }, { { 1, 1, 1, 1 }, 140 }, { { 2, 0 }, 140 }, { { 2, 1 }, 200 }, { { 2, 2 }, 200 }, { { 2, 1, 1 }, 350 }, { { 2, 2, 2 }, 350 }, { { 2, 2, 0, 0 }, 200 }, { { 2, 2, 1, 0 } } }) do
+for _, x in ipairs({ { {}, 110 }, { { 0, 0, 0, 0 }, 110 }, { { 1 }, 140 }, { { 1, 1, 1, 1 }, 200 }, { { 1, 1 }, 200 }, { { 2, 0 }, 140 }, { { 2, 1 }, 200 }, { { 2, 2 }, 200 }, { { 2, 1, 1 }, 350 }, { { 2, 2, 2 }, 350 }, { { 2, 2, 0, 0 }, 200 }, { { 2, 2, 1, 0 } } }) do
   local c = capFor(x[1]); eq(c and c.from, x[2], "the cap with " .. table.concat(x[1], ","))
 end
-eq(capNeeds(DATA.ceilings[1]), "a town", "words"); eq(capNeeds(DATA.ceilings[2]), "a city and a town", "words"); eq(capNeeds(DATA.ceilings[3]), "a city and 2 towns", "words"); eq(capNeeds(DATA.ceilings[4]), "2 cities and a town and another settlement", "words")
+eq(capNeeds(DATA.ceilings[1]), "a town", "words"); eq(capNeeds(DATA.ceilings[2]), "2 towns", "words"); eq(capNeeds(DATA.ceilings[3]), "a city and 2 towns", "words"); eq(capNeeds(DATA.ceilings[4]), "2 cities and a town and another settlement", "words")
 do
   local real, lv = markerLevels, {}; markerLevels = function() return lv end
   local function go(at, n) return DATA.cells[marketMove(at, n, 1)].value end

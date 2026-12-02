@@ -34,9 +34,13 @@ For every answer:
 - A company of your own is where your privates are easiest to use, and where you decide what is built, bought and paid. What would the same money do there, if you can float it, alone or with help?
 - In your own company, paying out, building, and saving for a harvester compete too. Whoever else holds its shares gains or loses with you.
 
-**Share prices are capped by what a company has built**, counting every settlement it has a marker in, including a slot in someone else's. To enter a price of $110 or more it needs a town; $140, a city and another town; $200, a city and two more towns; $350, two cities, a town, and a fourth settlement of any kind. A city counts as a town. A step the company may not take isn't taken, whether it comes from a payout or from being sold out; nothing is ever pushed down. These caps should influence what you pay out.
+**Share prices are capped by what a company has built**, counting every settlement it has a marker in, including a slot in someone else's. To enter a price of $110 or more it needs a town; $140, two towns; $200, a city and two more towns; $350, two cities, a town, and a fourth settlement of any kind. A city counts as a town. A step the company may not take isn't taken, whether it comes from a payout or from being sold out; nothing is ever pushed down. These caps should influence what you pay out.
 
-**When it ends.** When all 6 towns and all 3 cities are on the island at once, the set in progress is finished, then there is one more stock round and one full set, and the game is over. Any company can build the last one. So watch how many are left: would you rather it ended soon or late, and who would rather the opposite? If you are in last place and can no longer see a way to win, do what people do at a table: you have no reason to make the game longer, so build the last pieces and get it over with. If you still have a real chance, play for it. Before you give up, say in "why" what the leader has, what you have, and why no plan of yours closes the gap in the time that is left. The bank breaking also ends it: the set in progress is finished, and the game is over.
+**Standing still at a cap.** When a company's payouts are above its share price but a cap holds it, paying out only holds the price, so every turn there is a rise lost. One withhold to fund the slot or upgrade that lifts the cap costs a step and can earn several back. It matters most where you hold 60%. Towns and cities come from a fixed supply, and when they're gone the caps are frozen: if a company needs one more to lift a cap, count what's left each round, because it's a race.
+
+**Unused capacity.** A company with spare markers and a harvester that can visit more settlements than it holds is wasting capacity: an open slot raises its cap and its harvest at once, and its fee may go to your own other company.
+
+**When it ends.** When all 6 towns and all 3 cities are on the island at once, the set in progress is finished, then there is one more stock round and one full set, and the game is over. Any company can build the last one. So watch how many are left: would you rather it ended soon or late, and who would rather the opposite? Compare how fast each player's value is growing, not only the totals: a rival slightly behind with two strong presidencies can pass you in a few rounds. If you are in last place and can no longer see a way to win, do what people do at a table: you have no reason to make the game longer, so build the last pieces and get it over with. If you still have a real chance, play for it. Before you give up, say in "why" what the leader has, what you have, and why no plan of yours closes the gap in the time that is left. The bank breaking also ends it: the set in progress is finished, and the game is over.
 
 # 3. Advice for each kind of decision
 
@@ -72,7 +76,13 @@ The privates are not equal, and the bidding sets what each is worth. Value an ab
 
 Pick a village site with maximal production and maximal production potential, in a variety of resources, focusing on the rare ones. But don't focus on rare resources to the exclusion of variety, since the resources you need change.
 
+The goods on the island are not balanced, and they aren't meant to be. A good that is scarce early may flood the market later, and a common one may run short, depending on where everyone builds and what they harvest. Where you build is a guess about the long game as well as the next few rounds.
+
 Consider where the 2nd village will go, two roads away. Will that also get you good resources? It can be a 3-hex village, and ultimately it will be more important than your first one. Will there be competition for that spot? If another company can beat you to it, and it seems likely they will, pick a safer location or have a backup plan.
+
+## Roads and routes
+
+A settlement whose slots are full blocks every company without a marker there, including your own other company: it may end its route there but not pass through. Trace a route settlement by settlement before planning on it.
 
 ## The market: buy low, sell high
 

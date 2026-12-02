@@ -13,7 +13,7 @@
     "note": "1889's market, without its 60 par, with a bankruptcy column and two more rows on top. p = par, y = yellow zone. ceilings: to enter a space of this price or more a company needs markers at this many cities, towns or better, and settlements in all.",
     "ceilings": [
       {"from": 110, "cities": 0, "towns": 1, "all": 1},
-      {"from": 140, "cities": 1, "towns": 2, "all": 2},
+      {"from": 140, "cities": 0, "towns": 2, "all": 2},
       {"from": 200, "cities": 1, "towns": 3, "all": 3},
       {"from": 350, "cities": 2, "towns": 3, "all": 4}
     ],
