@@ -50,6 +50,7 @@ def snapshot(g):
         "priv": {str(i): o for i, o in g.private_owner.items()},
         "auc": {"price": list(g.auc["price"]), "bids": [[list(b) for b in x] for x in g.auc["bids"]]} if g.mode == "auction" else None,
         "turn": {"co": t["co"], "step": t["step"], "built": t["built"], "got": list(t["got"]), "sold": t["sold"]} if t else None,
+        "robber": g.board.robber, "bribes": [[b[0], b[1]] for b in g.bribes],
         "next": {"seat": q["seat"], "kind": q["kind"], "co": q.get("co")} if q else None,
     }
 
