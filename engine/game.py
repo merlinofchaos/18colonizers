@@ -1317,7 +1317,7 @@ class Game:
                 out += [{"do": "slot", "at": x} for x in self.slot_sites(c.id) if c.cash >= self.rules.fees[self.board.sites[x][0]]]
             out += self._legal_use(c.id)
             if not home:
-                if c.harvesters and self.has_home(c.id):
+                if c.harvesters and self.has_home(c.id) and self.board.best_harvest(c.id, self.harv_xy(c.id), [1] * 5, self.opt["visit_must_harvest"]):
                     out.append({"do": "harvest"})
                 out.append({"do": "pay"})
         elif t["step"] == "sell":

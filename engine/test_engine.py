@@ -828,7 +828,17 @@ def t_robber():
     far = next(x for x in range(len(R.geo.hexes)) if not g.robbed(x))
     refuse(g, {"do": "move", "hex": far, "co": "TW", "good": "bread"}, "nothing is taken")
     do(g, {"do": "move", "hex": far})
-    assert all(g.allowed(a) or True for a in g.legal())
+    # a company whose only hex is under the bandit has nothing to harvest, and isn't offered it
+    h2 = started((("TW", 80),), robber=True)
+    h2.co["TW"].harvesters = [[0, 0]]
+    old = h2.board.markers("TW")[0]
+    one = next(c for c in R.geo.coast if len(R.geo.touch[c]) == 1 and h2.board.free_corner(c))
+    del h2.board.sites[old]
+    h2.board.sites[one] = [0, ["TW"]]
+    assert {"do": "harvest"} in h2.legal(), "offered"
+    h2.board.robber = R.geo.touch[one][0]
+    eq({"do": "harvest"} in h2.legal(), False, "not with its only hex robbed")
+    refuse(h2, {"do": "harvest"}, "nothing it can harvest")
     g2 = started()
     do_turns(g2)
     refuse(g2, {"do": "bribe", "total": 10}, "isn't used in this game")
