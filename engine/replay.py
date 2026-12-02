@@ -34,14 +34,14 @@ def corner_spots(geo):
 
 
 def bandit_log(g):
-    """Every time the bandit was won: [stock round, seat, price, hex, its good, company robbed, good taken]."""
+    """Every time the bandit was won: [stock round, seat, price, hex, its good, company robbed, good taken, company given it]."""
     out = []
     for e in g.stats:
         if e["kind"] == "robber_won":
-            out.append([e["sr"], e["seat"], e["price"], "?", None, None, None])
+            out.append([e["sr"], e["seat"], e["price"], "?", None, None, None, None])
         elif e["kind"] == "robber" and out:
             h = e["hex"]
-            out[-1][3:] = [h, GOODS[g.board.tiles[h]] if h is not None else None, e.get("co"), e.get("good")]
+            out[-1][3:] = [h, GOODS[g.board.tiles[h]] if h is not None else None, e.get("co"), e.get("good"), e.get("to")]
     return out
 
 
@@ -88,7 +88,7 @@ def words(g, kind, a):
     if kind == "robber":
         h, was = a.get("hex"), g.board.robber
         name = lambda x: f"hex {x} ({GOODS[g.board.tiles[x]]})" if x is not None else "off the island"
-        took = f" and removes 1 {a['good']} from {a['co']}" if a.get("co") else ""
+        took = (f" and takes 1 {a['good']} from {a['co']}" + (f", giving it to {a['to']}" if a.get("to") else "")) if a.get("co") else ""
         if h == was:
             return f"leaves the bandit {'on ' if h is not None else ''}{name(h)}" + took
         return (f"moves the bandit from {name(was)} to {name(h)}" if was is not None else f"puts the bandit on {name(h)}") + took

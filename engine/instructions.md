@@ -165,6 +165,7 @@ Privates, in a company's turn. Yours, or another player's if they agree (you ask
 
 Bandit     {"do":"bribe","total":40}                   a variant: only when the table says the bandit is used; in a stock round, before your last action
            {"do":"move","hex":7}  {"do":"move","hex":7,"co":"HH","good":"iron"}  {"do":"move","hex":null}   when you have won the bandit
+           (if the table says the good is given: add "to":"TW", the started company that receives it)
 
 Others     {"do":"accept"}  {"do":"refuse","say":"..."}     an offer made to you
            {"do":"discard","n":0}                     a harvester over the limit

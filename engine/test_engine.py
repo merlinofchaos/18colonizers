@@ -842,6 +842,20 @@ def t_robber():
     g2 = started()
     do_turns(g2)
     refuse(g2, {"do": "bribe", "total": 10}, "isn't used in this game")
+    # the option being tested: the good taken goes to a started company of the winner's choice
+    gv = started((("TW", 80), ("CC", 70)), robber=True, robber_gives=True)
+    hv = R.geo.touch[gv.board.markers("TW")[0]][0]
+    gv.pending.append({"seat": 1, "kind": "robber"})
+    gv.co["TW"].goods, gv.co["CC"].goods = [0, 0, 0, 0, 2], [0, 0, 0, 0, 0]
+    refuse(gv, {"do": "move", "hex": hv, "co": "TW", "good": "iron"}, "give the good to one of CC")
+    refuse(gv, {"do": "move", "hex": hv, "co": "TW", "good": "iron", "to": "TW"}, "give the good to one of CC")
+    refuse(gv, {"do": "move", "hex": hv, "co": "TW", "good": "iron", "to": "HH"}, "give the good to one of CC")
+    assert {"do": "move", "hex": hv, "co": "TW", "good": "iron", "to": "CC"} in gv.legal(), "offered"
+    do(gv, {"do": "move", "hex": hv, "co": "TW", "good": "iron", "to": "CC"})
+    eq((gv.co["TW"].goods[4], gv.co["CC"].goods[4]), (1, 1), "moved from the robbed company to the chosen one")
+    g.pending.append({"seat": 1, "kind": "robber"})
+    g.co["TW"].goods = [0, 0, 0, 0, 1]
+    refuse(g, {"do": "move", "hex": h, "co": "TW", "good": "iron", "to": "TW"}, "removed, not given")
 
 
 def t_slot_fees():

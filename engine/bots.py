@@ -136,7 +136,11 @@ class Greedy:
         if not victims:
             return {"do": "move", "hex": h}
         c = victims[0]
-        return {"do": "move", "hex": h, "co": c, "good": GOODS[max((x for x in range(5) if g.co[c].goods[x]), key=g.sell_price)]}
+        act = {"do": "move", "hex": h, "co": c, "good": GOODS[max((x for x in range(5) if g.co[c].goods[x]), key=g.sell_price)]}
+        if g.opt["robber_gives"]:
+            takers = g.bandit_takers(c)
+            act["to"] = min(takers, key=lambda t: (not mine(t), sum(g.co[t].goods)))
+        return act
 
     def _discard(self, g, q):
         hs = g.co[q["co"]].harvesters

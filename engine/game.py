@@ -24,6 +24,7 @@ OPTIONS = {
     "failed_to_bank": False,     # a failed company's harvesters go back on sale
     "trade_after_build": False,  # True: trading stays open until the harvest
     "robber": False,             # the robber variant: bribes in stock rounds, a hex that produces nothing
+    "robber_gives": False,       # with it: the good the bandit takes goes to a company of the winner's choice
     "rebuy_same_round": False,   # True: a player may buy back a company they sold this stock round
     "must_sell_down": True,      # a player over the certificate limit must sell before passing or buying
     "roads_per_build": 2,        # roads in one build, for one brick and one lumber together
@@ -600,16 +601,28 @@ class Game:
             g = good(act.get("good"))
             if not self.co[cid].goods[g]:
                 raise Illegal(f"{cid} holds no {GOODS[g]}")
+            to = act.get("to")
+            if self.opt["robber_gives"]:
+                if to not in self.bandit_takers(cid):
+                    raise Illegal("give the good to one of " + ", ".join(self.bandit_takers(cid)) + " (to)")
+            elif to is not None:
+                raise Illegal("the good is removed, not given (no to)")
         elif cid is not None:
             raise Illegal("no company there holds goods: nothing is taken")
         self.pending.pop(0)
         self.board.robber = h
-        took = ""
+        took, to = "", act.get("to") if victims else None
         if victims:
             self.co[cid].goods[g] -= 1
-            took = f" and removes 1 {GOODS[g]} from {cid}"
+            took = f" and takes 1 {GOODS[g]} from {cid}" + (f", giving it to {to}" if to else "")
+            if to:
+                self.co[to].goods[g] += 1
         self.say(f"Seat {q['seat']} puts the robber " + (f"on hex {h} ({GOODS[self.board.tiles[h]]})" if h is not None else "off the island") + took + ".")
-        self.event("robber", seat=q["seat"], hex=h, co=cid if victims else None, good=GOODS[g] if victims else None)
+        self.event("robber", seat=q["seat"], hex=h, co=cid if victims else None, good=GOODS[g] if victims else None, to=to)
+
+    def bandit_takers(self, victim):
+        """Companies that may be given the good the bandit takes: any started company but the one robbed."""
+        return [c for c, x in self.co.items() if x.floated and c != victim]
 
     def _end_sr(self):
         self._settle_bribes()
@@ -1269,7 +1282,10 @@ class Game:
             if not victims:
                 out.append({"do": "move", "hex": h})
             for cid in victims:
-                out += [{"do": "move", "hex": h, "co": cid, "good": GOODS[x]} for x in range(5) if self.co[cid].goods[x]]
+                takes = [{"do": "move", "hex": h, "co": cid, "good": GOODS[x]} for x in range(5) if self.co[cid].goods[x]]
+                if self.opt["robber_gives"]:
+                    takes = [dict(t, to=to) for t in takes for to in self.bandit_takers(cid)]
+                out += takes
         return out
 
     def _legal_stock(self, q):

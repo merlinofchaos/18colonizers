@@ -256,7 +256,9 @@ def robber(g):
     bids = ", ".join(f"seat {s} ${n}" for s, n, _ in sorted(g.bribes, key=lambda b: (-b[1], b[2]))) or "none yet"
     return (f"BANDIT (a variant used in this game): it stands {where}. In every stock round but the first, on your turn, you may bribe it, or raise your bribe, "
             f"to any higher total; the money is set aside. At the end of the round the highest bribe is paid and the rest returned (a tie goes to whoever reached it first), "
-            f"and the winner moves the bandit to any hex, or leaves it, and then removes one good of their choice from a company with a marker in a settlement touching that hex, if any of them holds goods. Bribes this round: {bids}.")
+            f"and the winner moves the bandit to any hex, or leaves it, and then takes one good of their choice from a company with a marker in a settlement touching that hex, if any of them holds goods"
+            + (", and gives it to any started company of their choice (their own, or anyone's but the one robbed)" if g.opt["robber_gives"] else "; it is removed from the game")
+            + f". Bribes this round: {bids}.")
 
 
 def ask(g, q):
@@ -284,8 +286,10 @@ def ask(g, q):
         hold = "; ".join(f"hex {h}: {', '.join(f'{c} ({bag(g.co[c].goods)})' for c in g.robbed(h))}" for h in range(len(g.board.tiles)) if g.robbed(h))
         return ("You won the bandit. Put it on any hex, which then produces nothing for every company, or leave it where it is, or take it off the island. Hexes: "
                 + "; ".join(f"hex {h} {GOODS[x]}" for h, x in enumerate(g.board.tiles)) + ". Wherever it ends, if a company with a marker in a settlement touching that hex holds goods, "
-                "you must also pick one such company and one good it holds, which is removed. Companies that could lose a good: " + (hold or "none") + "."
-                + '\nAnswers: {"do":"move","hex":7}  {"do":"move","hex":7,"co":"HH","good":"iron"}  {"do":"move","hex":null}')
+                "you must also pick one such company and one good it holds, " + ("and a started company to give it to (to): " + ", ".join(c for c, x in g.co.items() if x.floated) + ". " if g.opt["robber_gives"] else "which is removed. ")
+                + "Companies that could lose a good: " + (hold or "none") + "."
+                + ('\nAnswers: {"do":"move","hex":7}  {"do":"move","hex":7,"co":"HH","good":"iron","to":"TW"}  {"do":"move","hex":null}' if g.opt["robber_gives"]
+                   else '\nAnswers: {"do":"move","hex":7}  {"do":"move","hex":7,"co":"HH","good":"iron"}  {"do":"move","hex":null}'))
     if k == "consent":
         by = f"Seat {q['by']}, president of {q['co']}, offers you"
         if q["deal"] == "goods":
