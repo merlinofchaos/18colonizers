@@ -784,7 +784,7 @@ def t_order():
 
 def t_robber():
     """The variant: bribes set aside, the highest paid at the round's end, and a hex that produces nothing."""
-    g = started(robber=True)
+    g = started(robber=True, robber_gives=False)   # the old form: the good leaves the game
     do_turns(g)
     eq(g.sr, 2, "the second stock round")
     s = g.question()["seat"]

@@ -209,7 +209,6 @@ Used only when the players agree to it before the game. The bandit is a piece th
 
 - In every stock round but the first, on your turn, after you buy, sell or pass, you may bribe the bandit, or raise your bribe, to any higher total. The money is set aside and can't be spent meanwhile.
 - At the end of the stock round the highest bribe is paid to the bank, and every other bribe goes back to its player. On a tie, whoever reached that amount first wins. The winner moves the bandit to any hex, or leaves it where it is.
-- Wherever the bandit ends, moved or left, if any company with a marker in a settlement touching that hex holds goods, the winner picks one of those companies and one good it holds, which is removed from the game (it doesn't go to the market). If none of them holds goods, nothing is taken.
-- **Option, being tested: the good is given.** Instead of leaving the game, the good taken goes to any started company the winner chooses (their own, or anyone's but the company robbed).
+- Wherever the bandit ends, moved or left, if any company with a marker in a settlement touching that hex holds goods, the winner takes one good of their choice from one of those companies and gives it to any started company they choose: their own, or anyone's but the company robbed. If none of them holds goods, nothing is taken.
 - **The hex under the bandit produces nothing**, for every company. A town's or city's bonus good must still be one produced there, so it can't be that hex's good unless another hex there gives it.
 - Bribes don't affect priority.

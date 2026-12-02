@@ -79,7 +79,7 @@ function settleBribes()
   end
   BRIBES, BRIBE_PICK = {}, 0
   broadcastToAll(seatName(win.s) .. " wins the bandit for $" .. win.n .. (#back > 0 and ("; " .. table.concat(back, " and ") .. " come back") or ", unopposed")
-    .. ". " .. seatName(win.s) .. ": move the bandit to any hex, or leave it; then take one good of your choice from a company with a marker in a settlement touching that hex, if any holds goods (it is removed: use that charter's goods buttons).", { 0.85, 0.85, 0.95 })
+    .. ". " .. seatName(win.s) .. ": move the bandit to any hex, or leave it; then take one good of your choice from a company with a marker in a settlement touching that hex, if any holds goods, and give it to any started company: your own, or anyone's but the one robbed (use the two charters' goods buttons).", { 0.85, 0.85, 0.95 })
   refreshRobber()
 end
 

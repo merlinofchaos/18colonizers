@@ -24,7 +24,7 @@ OPTIONS = {
     "failed_to_bank": False,     # a failed company's harvesters go back on sale
     "trade_after_build": False,  # True: trading stays open until the harvest
     "robber": False,             # the robber variant: bribes in stock rounds, a hex that produces nothing
-    "robber_gives": False,       # with it: the good the bandit takes goes to a company of the winner's choice
+    "robber_gives": True,        # the good the bandit takes goes to a company of the winner's choice (False: it leaves the game, as before opus21)
     "rebuy_same_round": False,   # True: a player may buy back a company they sold this stock round
     "must_sell_down": True,      # a player over the certificate limit must sell before passing or buying
     "roads_per_build": 2,        # roads in one build, for one brick and one lumber together
