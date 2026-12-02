@@ -149,7 +149,7 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 
 | Phase | Harvester | Price | Copies | Color | Limit | ORs per set | When the phase starts |
 |---|---|---|---|---|---|---|---|
-| 1 | 1 | $40 | 10 | Yellow | 4 | 1 | |
+| 1 | 1 | $40 | 8 | Yellow | 4 | 1 | |
 | 2 | 2 / 1+1 | $150 | 4 | Yellow | 4 | 1 | |
 | 3 | 2+1 | $250 | 3 | Green | 4 | 2 | towns; homes in open slots or by upgrade; 1s rust |
 | 4 | 3+1 / 2+2 | $330 | 2 | Green | 3 | 2 | 2s rust |

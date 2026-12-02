@@ -25,6 +25,8 @@ For every answer:
 
 **IMPORTANT RULE: if no one is buying harvesters, whoever is paying the highest dividend is winning and everyone else is losing.** Whoever is losing might have to make a non-optimal play, breaking the next rank of harvesters, to change the balance.
 
+**Your shares are already your reserve.** A harvester a company must buy is paid from its treasury, then from its president's cash, then by selling the president's shares in other companies. So don't also hoard cash for it. When nobody is starting companies or buying harvesters, the phases stall, and that favors whoever is ahead. If you are behind, starting a company, even by selling other shares to float it, is often how you change the game.
+
 **There are often several competing priorities, and no one rule here outranks the others in every position.** Share count, running a company of your own, using your privates, denying an opponent, keeping cash for a harvester: money spent on one isn't there for the others. When they pull in different directions, don't just follow the first rule that fits. Name the priorities that compete, work out roughly what each choice is worth over the next few rounds, and choose. For example:
 - A share only pays if its company pays, and **its president decides that, not you**. Before buying into someone else's company, ask what it has paid, and whether its president has reason to pay or to keep the money.
 - A company of your own is where your privates are easiest to use, and where you decide what is built, bought and paid. What would the same money do there, if you can float it, alone or with help?
