@@ -24,15 +24,15 @@ Counts are for 3 to 5 players.
 | Towns | 6 | A stadium round two marker wells, with a peg. The rules fix 6. | designed (shape); to make |
 | Cities | 3 | A rounded triangle round three marker wells, with a peg. The rules fix 3. | designed (shape); to make |
 | Roads | 30 | Generic, about 25 × 6 mm, to sit along an edge between the settlement pieces. The rules don't limit roads; playtests never used more than 24. | to design |
-| Company markers | 32, 4 per company | 10 mm discs in company colour, with symbol and ID | to make (stickers, or printed discs) |
+| Company markers | 32, 4 per company | 10 mm discs in company colour, with symbol and ID | designed (Tokens); to make (stickers, or printed discs) |
 | Bandit | 1 | Pawn, for the variant | to make (the mod has a shape) |
 
 ## Markers for the boards
 
 | Piece | Count | Spec | Status |
 |---|---|---|---|
-| Share price markers | 8 | One per company, stackable (a tie goes to the top of the stack). 10 to 12 mm disc in company colour, **double-sided**: flipped once the company has operated this OR, and flipped back at the start of the next. Stickers on the model of the 1889 sticker set. | to make |
-| Par record | | **Open: a par chart is needed.** The candidates: (a) a par chart on the board, with 8 par markers; (b) discs printed with the par values, put next to the IPO (compact and clear, but it takes many discs); (c) a strip of the six par values along each IPO space, with one plain marker per company. | decision needed |
+| Share price markers | 8 | One per company, stackable (a tie goes to the top of the stack). 12 mm disc (larger than the 10 mm company markers, so they never mix) in company colour, **double-sided**: flipped once the company has operated this OR, and flipped back at the start of the next. Stickers on the model of the 1889 sticker set. | to make |
+| Par discs | 24: eight each of 65\|70, 75\|80, 90\|100 | 12 mm discs, double-sided, one par on each face ("PAR" over the value). A company's disc sits on the par spot beside its IPO space, flipped to its par, so the IPO price is shown where shares are bought. Eight of a pair covers every company choosing it. | designed |
 | Round marker | 1 | 15 mm disc or cylinder. The track counts down: OR 3 → OR 2 → OR 1 → SR. | designed (track) |
 | Phase marker | 1 | Marks the row of the phase chart | to make |
 | Priority marker | 1 | Shows who has priority in the stock round | to design |
@@ -60,7 +60,7 @@ The rules' parts list (section 2) says "Goods are counted, not pieces". That dat
 
 | Item | Count | Size | Status |
 |---|---|---|---|
-| Stock market | 1 | Tabloid, 11 × 17 in. Grid with cap bands, yellow zone and par spaces. Under the staircase: the phase chart, round track, key, price moves, and cash and certificate limits. On the right: eight IPO spaces at card size and the bank pool. | designed |
+| Stock market | 1 | Tabloid, 11 × 17 in. Grid with cap bands, yellow zone and par spaces. Under the staircase: the phase chart, round track, key, price moves, and cash and certificate limits. On the right: eight IPO spaces at card size, each with a par disc spot, and the bank pool. | designed |
 | Resource market | 1 | Letter. Price tracks, stock bins, import price, exports by phase, price moves. | designed |
 | Charters | 8 | Half letter. Treasury, harvester limit, 7 storage spaces by phase, markers, slot fees, build costs. Harvesters lie above the charter. | designed |
 | Rules | 1 | | rules-draft.md; layout to do |
