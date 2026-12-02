@@ -37,6 +37,8 @@ def table(g, seat):
     L.append(f"{where}. Phase {g.phase_number()}, {g.color()}. Harvester limit {g.limit()}, storage {g.storage()}. "
              f"Bank ${g.bank}{' (BROKEN: this set is the last)' if g.broke else ''}. {ending(g)}Priority: seat {g.priority}.")
     L.append("(OR X (Y.Z) is the Xth operating round of the game, the Zth since stock round Y. Write them that way.)")
+    if g.opt["robber"]:
+        L.append(robber(g))
     L.append("\nPLAYERS (certificate limit " + str(g.cert_limit) + ")")
     for s in range(g.n):
         own = "; ".join(f"{c} {n * 10}%{' president' if g.co[c].president == s else ''}" for c in g.co for n in [g.shares[c][s]] if n)
@@ -247,6 +249,16 @@ def harvest_hint(g, cid):
     return "\n".join(L)
 
 
+def robber(g):
+    """The robber variant, as it stands."""
+    h = g.board.robber
+    where = f"on hex {h} ({GOODS[g.board.tiles[h]]}), which produces nothing" if h is not None else "off the island"
+    bids = ", ".join(f"seat {s} ${n}" for s, n, _ in sorted(g.bribes, key=lambda b: (-b[1], b[2]))) or "none yet"
+    return (f"ROBBER (a variant used in this game): it stands {where}. In every stock round but the first, on your turn, you may bribe it, or raise your bribe, "
+            f"to any higher total; the money is set aside. At the end of the round the highest bribe is paid and the rest returned (a tie goes to whoever reached it first), "
+            f"and the winner moves the robber to any hex, or leaves it. Bribes this round: {bids}.")
+
+
 def ask(g, q):
     """The question, and what can be answered."""
     s, k, R = q["seat"], q["kind"], g.rules
@@ -265,7 +277,12 @@ def ask(g, q):
         if g.must_sell(s):
             L.append("You are over the certificate limit and must sell.")
         L.append("You may: " + short_stock(g, s))
+        if g.opt["robber"] and g.sr >= 2:
+            L.append(f'You may also bribe the robber before your last action: {{"do":"bribe","total":N}}, a total above your ${g.bribe_of(s)}, from your ${g.cash[s]}.')
         return "\n".join(L)
+    if k == "robber":
+        return ("You won the robber. Put it on any hex, which then produces nothing for every company, or leave it off the island: "
+                + "; ".join(f"hex {h} {GOODS[x]}" for h, x in enumerate(g.board.tiles)) + '.\nAnswers: {"do":"move","hex":7}  or  {"do":"move","hex":null} to take it off')
     if k == "consent":
         by = f"Seat {q['by']}, president of {q['co']}, offers you"
         if q["deal"] == "goods":

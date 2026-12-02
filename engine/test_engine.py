@@ -782,6 +782,43 @@ def t_order():
     eq([x.split(",")[0] for x in g.log if x.startswith("OR ")], ["OR 1 (1.1)", "OR 2 (2.1)", "OR 3 (2.2)"], "each by its number, its stock round and its place in the set")
 
 
+def t_robber():
+    """The variant: bribes set aside, the highest paid at the round's end, and a hex that produces nothing."""
+    g = started(robber=True)
+    do_turns(g)
+    eq(g.sr, 2, "the second stock round")
+    s = g.question()["seat"]
+    cash = list(g.cash)
+    refuse(g, {"do": "bribe", "total": 0}, "at least $1")
+    refuse(g, {"do": "bribe", "total": cash[s] + 1}, f"you have ${cash[s]}")
+    do(g, {"do": "bribe", "total": 30})
+    eq((g.cash[s], g.question()["seat"], g.worth(s)), (cash[s] - 30, s, g.worth(s)), "set aside, still your turn, still yours")
+    refuse(g, {"do": "bribe", "total": 30}, "raised above your $30")
+    do(g, {"do": "bribe", "total": 40}, PASS)
+    eq(g.cash[s], cash[s] - 40, "a raise adds only the difference")
+    t = g.question()["seat"]
+    do(g, {"do": "bribe", "total": 40}, PASS)
+    g.check()
+    while g.mode == "sr" and g.question()["kind"] == "stock":
+        do(g, PASS)
+    q = g.question()
+    eq((q["kind"], q["seat"]), ("robber", s), "a tie goes to whoever reached it first")
+    eq((g.cash[s], g.cash[t]), (cash[s] - 40, cash[t]), "the winner pays, the other is paid back")
+    g.check()
+    home = g.board.markers("TW")[0]
+    h = R.geo.touch[home][0]
+    assert len(R.geo.touch[home]) == 2, "a two-hex home"
+    before = sum(g.board.check_harvest("TW", [(1, 1)], g.board.best_harvest("TW", [(1, 1)], [20] * 5))[1])
+    do(g, {"do": "move", "hex": h})
+    eq(g.board.robber, h, "on the hex")
+    after = sum(g.board.check_harvest("TW", [(1, 1)], g.board.best_harvest("TW", [(1, 1)], [20] * 5))[1])
+    eq(after, before - 1, "which produces nothing")
+    eq(g.board.check_harvest("TW", [(2, 0)], [[0, home, [h], []]])[0], f"hex {h} is under the robber and produces nothing", "and can't be taken")
+    g2 = started()
+    do_turns(g2)
+    refuse(g2, {"do": "bribe", "total": 10}, "isn't used in this game")
+
+
 def t_slot_fees():
     """A slot is paid to the companies already there, split equally; with nobody there, to the bank."""
     for level, there, want in ((1, ["CC"], {"CC": 100}), (2, ["CC"], {"CC": 200}), (2, ["CC", "HH"], {"CC": 100, "HH": 100}), (1, [], {}), (0, [], {}), (2, ["FH"], {"FH": 200})):

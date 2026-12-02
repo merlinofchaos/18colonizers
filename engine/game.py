@@ -23,6 +23,7 @@ OPTIONS = {
     "discards_to_bank": False,   # discarded harvesters go back on sale
     "failed_to_bank": False,     # a failed company's harvesters go back on sale
     "trade_after_build": False,  # True: trading stays open until the harvest
+    "robber": False,             # the robber variant: bribes in stock rounds, a hex that produces nothing
     "rebuy_same_round": False,   # True: a player may buy back a company they sold this stock round
     "must_sell_down": True,      # a player over the certificate limit must sell before passing or buying
     "roads_per_build": 2,        # roads in one build, for one brick and one lumber together
@@ -168,7 +169,8 @@ class Game:
         self.colonized = None  # "set": every town and city is out, and this set is being finished; "last": the stock round and set after it
         self.next_rank = 1
         self.priority = rng.randrange(players)
-        self.pending = []  # questions that interrupt: discard, consent, forced, privatepar
+        self.pending = []  # questions that interrupt: discard, consent, forced, robber
+        self.bribes = []   # this stock round's bribes for the robber: [seat, total, when it reached that], the money set aside
         self.turn = None   # the operating company's turn
         self.queue_done = False
         self.log, self.actions, self.stats = [], [], []
@@ -190,6 +192,7 @@ class Game:
         g.shares = {k: list(v) for k, v in self.shares.items()}
         g.private_owner = dict(self.private_owner)
         g.pending, g.turn, g.auc = copy.deepcopy(self.pending), copy.deepcopy(self.turn), copy.deepcopy(self.auc)
+        g.bribes = [list(b) for b in self.bribes]
         g.log, g.actions, g.stats = list(self.log), list(self.actions), list(self.stats)
         if hasattr(self, "srs"):
             g.srs = copy.deepcopy(self.srs)
@@ -254,8 +257,11 @@ class Game:
                 n += self.shares[cid][seat] - (c.president == seat)
         return n
 
+    def bribe_of(self, seat):
+        return next((b[1] for b in self.bribes if b[0] == seat), 0)
+
     def worth(self, seat):
-        return self.cash[seat] + sum(self.shares[c][seat] * self.price(c) for c in self.co if self.co[c].cell is not None)
+        return self.cash[seat] + self.bribe_of(seat) + sum(self.shares[c][seat] * self.price(c) for c in self.co if self.co[c].cell is not None)
 
     def harv_xy(self, cid):
         return [self.rules.harvesters[i]["xy"][f] for i, f in self.co[cid].harvesters]
@@ -545,7 +551,49 @@ class Game:
             self.say(f"{cid} floats with ${10 * c.par}.")
             self.event("float", co=cid, par=c.par)
 
+    def _stock_bribe(self, act, q):
+        """The robber: set your bribe to a higher total; the money waits until the round ends."""
+        if not self.opt["robber"]:
+            raise Illegal("the robber isn't used in this game")
+        if self.sr < 2:
+            raise Illegal("there is no bribing in the first stock round")
+        s, total = q["seat"], whole(act["total"])
+        mine = self.bribe_of(s)
+        if total <= mine:
+            raise Illegal(f"a bribe must be raised above your ${mine}" if mine else "a bribe is at least $1")
+        if total - mine > self.cash[s]:
+            raise Illegal(f"you have ${self.cash[s]}")
+        self.cash[s] -= total - mine
+        self.bribes = [b for b in self.bribes if b[0] != s] + [[s, total, len(self.actions)]]
+        self.say(f"Seat {s} bribes the robber: ${total} in all.")
+        self.event("bribe", seat=s, total=total)
+
+    def _settle_bribes(self):
+        if not self.bribes:
+            return
+        win = max(self.bribes, key=lambda b: (b[1], -b[2]))
+        for s, n, _ in self.bribes:
+            if s != win[0]:
+                self.cash[s] += n
+        self.bank += win[1]
+        self.bribes = []
+        self.say(f"Seat {win[0]} wins the robber for ${win[1]}.")
+        self.event("robber_won", seat=win[0], price=win[1])
+        self.pending.append({"seat": win[0], "kind": "robber"})
+
+    def _robber_move(self, act, q):
+        h = act.get("hex")
+        if h is not None:
+            h = whole(h)
+            if not 0 <= h < len(self.board.tiles):
+                raise Illegal("there is no such hex")
+        self.pending.pop(0)
+        self.board.robber = h
+        self.say(f"Seat {q['seat']} puts the robber " + (f"on hex {h} ({GOODS[self.board.tiles[h]]})." if h is not None else "off the island."))
+        self.event("robber", seat=q["seat"], hex=h)
+
     def _end_sr(self):
+        self._settle_bribes()
         up = [c for c in self.co.values() if c.cell is not None and c.ipo == 0 and c.pool == 0]
         for c in sorted(up, key=lambda c: (-self.price(c.id), -c.cell[1], c.rank)):
             to = (c.cell[0] - 1, c.cell[1])
@@ -1195,8 +1243,13 @@ class Game:
         n = self.min_bid(i)
         return [{"do": "pass"}] + ([{"do": "bid", "bid": n}] if n <= self.cash[q["seat"]] else [])
 
+    def _legal_robber(self, q):
+        return [{"do": "move", "hex": h} for h in range(len(self.board.tiles))] + [{"do": "move", "hex": None}]
+
     def _legal_stock(self, q):
         s, out = q["seat"], [] if self.must_sell(q["seat"]) else [{"do": "pass"}]
+        if self.opt["robber"] and self.sr >= 2 and self.cash[s] > 0:
+            out.append({"do": "bribe", "total": self.bribe_of(s) + min(self.cash[s], 10)})
         for cid in self.co:
             for src in ("ipo", "pool"):
                 if self.why_not_buy(cid, s, src) is None:
@@ -1292,7 +1345,7 @@ class Game:
 
     # ------------------------------------------------------------ must always be true
     def check(self):
-        money = self.bank + sum(self.cash) + sum(c.cash for c in self.co.values())
+        money = self.bank + sum(self.cash) + sum(c.cash for c in self.co.values()) + sum(b[1] for b in self.bribes)
         assert money == self.rules.bank, ("money", money)
         assert all(x >= 0 for x in self.cash), ("player cash", self.cash)
         for c in self.co.values():

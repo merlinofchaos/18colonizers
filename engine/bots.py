@@ -122,6 +122,16 @@ class Greedy:
         room = sum(o.goods) + sum(q["give"]) - sum(q["take"]) <= g.storage()
         return {"do": "accept" if gain >= 5 and room and o.cash + min(0, q["pay"]) >= 100 else "refuse"}
 
+    def _robber(self, g, q):
+        """On the hex the others harvest most, by a plain count of their settlements on it."""
+        n = [0] * len(g.board.tiles)
+        for c, (lv, ms) in g.board.sites.items():
+            for co in ms:
+                if g.co[co].president != q["seat"]:
+                    for h in g.rules.geo.touch[c]:
+                        n[h] += 1 + lv
+        return {"do": "move", "hex": max(range(len(n)), key=lambda h: n[h])}
+
     def _discard(self, g, q):
         hs = g.co[q["co"]].harvesters
         return {"do": "discard", "n": min(range(len(hs)), key=lambda k: g.rules.harvesters[hs[k][0]]["price"])}
@@ -142,14 +152,15 @@ class Greedy:
         """What to build next: (kind, place) or None. Roads only lead to a village site or an open slot."""
         b, geo = g.board, g.rules.geo
         worth = lambda c: sum(g.sell_price(x) for x in b.goods_at(c))
+        afford = lambda c: g.rules.fees[b.sites[c][0]] <= g.co[cid].cash
         if not g.has_home(cid):
-            slots = g.slot_sites(cid)
+            slots = [c for c in g.slot_sites(cid) if afford(c)]
             if slots:
                 return "slot", max(slots, key=lambda c: (b.sites[c][0], worth(c)))
             spots = g.village_sites(cid)
             return ("village", self.pick_home(g, spots)) if spots else None
         if g.free_marker(cid):
-            spots, slots = g.village_sites(cid), g.slot_sites(cid)
+            spots, slots = g.village_sites(cid), [c for c in g.slot_sites(cid) if afford(c)]
             if slots and (not spots or g.color() != "yellow"):
                 return "slot", max(slots, key=lambda c: (b.sites[c][0], worth(c)))
             if spots:

@@ -152,6 +152,9 @@ Privates, in a company's turn. Yours, or another player's if they agree (you ask
            {"do":"use","private":6,"at":"c12","marker":true}                Population Explosion: it is the build
    Windfall, Importer and Unexpected Demand can be used at any point of the turn.
 
+Robber     {"do":"bribe","total":40}                   a variant: only when the table says the robber is used; in a stock round, before your last action
+           {"do":"move","hex":7}  {"do":"move","hex":null}   when you have won the robber
+
 Others     {"do":"accept"}  {"do":"refuse","say":"..."}     an offer made to you
            {"do":"discard","n":0}                     a harvester over the limit
            {"do":"sell","co":"TW","n":1}              shares, when you must pay for a harvester

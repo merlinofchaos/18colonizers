@@ -711,6 +711,10 @@ def t_the_view():
     assert "may take a slot first" in view.open_homes(g), "who chooses first is said"
     g.phase = 0
     eq(view.open_homes(g), "", "none in yellow")
+    # the robber, when used
+    g = started(robber=True)
+    assert "ROBBER (a variant used in this game): it stands off the island" in view.table(g, 0), "said when used"
+    assert "ROBBER" not in view.table(started(), 0), "and not otherwise"
     # the auction, as it is shown
     g = Game(4, 3)
     a, text = g.auc["seat"], lambda: view.ask(g, g.question())
@@ -724,10 +728,10 @@ def t_the_view():
     while (at := text.find('{"do"', at)) >= 0:
         a, n = json.JSONDecoder().raw_decode(text[at:])
         seen.append(a["do"])
-        kinds_ = [k for k in ("auction", "stock", "operate", "consent", "discard", "forced") if hasattr(Game, f"_{k}_{a['do']}")]
+        kinds_ = [k for k in ("auction", "stock", "operate", "consent", "discard", "forced", "robber") if hasattr(Game, f"_{k}_{a['do']}")]
         assert kinds_, a
         at += n
-    known = {n.split("_", 2)[2] for n in dir(Game) for k in ("auction", "stock", "operate", "consent", "discard", "forced") if n.startswith(f"_{k}_")}
+    known = {n.split("_", 2)[2] for n in dir(Game) for k in ("auction", "stock", "operate", "consent", "discard", "forced", "robber") if n.startswith(f"_{k}_")}
     eq(set(seen), known, "every action has an example")
     R = g.rules
     for fact in ("three times what it pays", "until phase 5", "($130 to $200)", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[2]['storage']} or {R.harvesters[4]['storage']}",

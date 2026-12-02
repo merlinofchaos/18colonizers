@@ -43,12 +43,18 @@ class Board:
     def __init__(self, geo, tiles):
         self.geo, self.tiles = geo, tuple(tiles)  # tiles[hex] = index of its good
         self.sites, self.roads = {}, set()
+        self.robber = None  # the hex the robber stands on, or None: off the island
 
     def clone(self):
         b = Board(self.geo, self.tiles)
         b.sites = {k: [v[0], list(v[1])] for k, v in self.sites.items()}
         b.roads = set(self.roads)
+        b.robber = self.robber
         return b
+
+    def hexes_at(self, corner):
+        """The hexes a settlement here can work: all it touches, but the robber's."""
+        return tuple(h for h in self.geo.touch[corner] if h != self.robber)
 
     def goods_at(self, corner):
         return tuple(self.tiles[h] for h in self.geo.touch[corner])
@@ -120,7 +126,7 @@ class Board:
     def _component(self, comp, mine, harvesters, weights, must):
         info = []
         for c in comp:
-            hexes = sorted(self.geo.touch[c], key=lambda h: -weights[self.tiles[h]])
+            hexes = sorted(self.hexes_at(c), key=lambda h: -weights[self.tiles[h]])
             info.append((c, hexes, self.sites[c][0]))
         n = len(mine)
 
@@ -188,13 +194,15 @@ class Board:
             for x in hexes:
                 if x not in self.geo.touch[c]:
                     return f"hex {x} isn't at {c}", None
+                if x == self.robber:
+                    return f"hex {x} is under the robber and produces nothing", None
                 if (c, x) in worked:
                     return f"hex {x} is worked twice from {c}", None
                 worked.add((c, x))
                 out[self.tiles[x]] += 1
             xs[h] = xs.get(h, 0) + 1
             ys[h] = ys.get(h, 0) + max(0, len(hexes) - 1)
-            made = {self.tiles[x] for x in (hexes or self.geo.touch[c])}
+            made = {self.tiles[x] for x in (hexes or self.hexes_at(c))}
             if len(bonus) > self.sites[c][0] or any(g not in made for g in bonus):
                 return f"the bonus at {c} is wrong", None
             for g in bonus:

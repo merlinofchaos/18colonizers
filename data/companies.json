@@ -7,9 +7,7 @@
     {"id": "AS", "name": "Amber Shoals Company",  "color": "#ee7f1a", "ink": "#1c1a17", "symbol": "fish"},
     {"id": "SV", "name": "Stargazer Venture",     "color": "#7b3fa0", "ink": "#ffffff", "symbol": "star"},
     {"id": "RC", "name": "Ravensport Charter",    "color": "#26262b", "ink": "#ffffff", "symbol": "raven"},
-    {"id": "LP", "name": "Lantern Point Company", "color": "#f4f1e8", "ink": "#1c1a17", "symbol": "lantern"},
-    {"id": "MB", "name": "Mistral Bay Company",   "color": "#13868c", "ink": "#ffffff", "symbol": "anchor"},
-    {"id": "CH", "name": "Copperhill Guild",      "color": "#c2185b", "ink": "#ffffff", "symbol": "pick"}
+    {"id": "LP", "name": "Lantern Point Company", "color": "#f4f1e8", "ink": "#1c1a17", "symbol": "lantern"}
   ],
   "shares": {"president": 20, "regular": 10, "regularCount": 8},
   "floatPercent": 60, "capitalization": "full", "markers": 4

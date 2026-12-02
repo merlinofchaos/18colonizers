@@ -71,7 +71,10 @@ def words(g, kind, a):
         return f"{how} ${a['bid']} for {name}" + (f" (${a['bid'] - least} over the least)" if a["bid"] > least else "")
     if kind == "stock":
         return {"buy": f"buys {a.get('co')} from the {a.get('from')}", "sell": f"sells {n * 10}% of {a.get('co')}",
-                "par": f"starts {a.get('co')} at ${a.get('par')}"}.get(k, "passes")
+                "par": f"starts {a.get('co')} at ${a.get('par')}", "bribe": f"bribes the robber, ${a.get('total')} in all"}.get(k, "passes")
+    if kind == "robber":
+        h = a.get("hex")
+        return f"puts the robber on hex {h} ({GOODS[g.board.tiles[h]]})" if h is not None else "takes the robber off the island"
     if kind == "forced":
         return f"sells {n * 10}% of {a['co']} to pay for {g.question()['co']}'s harvester"
     if kind == "discard":
