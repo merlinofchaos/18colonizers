@@ -170,8 +170,10 @@ const CW = 110, CH = 95, PAD = 20, HEAD = 90;
 const cols = Math.max(...stockCells.map((c) => c.col)) + 2, rowsN = market.stock.rows.length;
 const GRIDW = PAD * 2 + cols * CW, GRIDH = PAD * 2 + HEAD + rowsN * CH;
 // IPO and bank pool columns down the right (one row per company), a par chart along the bottom
-const IPO = { w: 290, h: 198, gap: 6 }, SW = GRIDW + 2 * IPO.w + 2 * PAD, SH = PAD * 2 + companies.length * (IPO.h + IPO.gap);
-const ipoXY = (i, col = 0) => ({ x: GRIDW + col * (IPO.w + PAD), y: PAD + i * (IPO.h + IPO.gap) });
+// the IPO and bank pool boxes: in pairs of columns, as many companies down each as eight used to take
+const PER = Math.ceil(companies.length / Math.ceil(companies.length / 8)), PAIRS = Math.ceil(companies.length / PER), SH = PAD * 2 + 8 * (198 + 6);
+const IPO = { w: 290, h: Math.floor((SH - 2 * PAD) / PER) - 6, gap: 6 }, SW = GRIDW + 2 * PAIRS * (IPO.w + PAD);
+const ipoXY = (i, col = 0) => ({ x: GRIDW + (2 * Math.floor(i / PER) + col) * (IPO.w + PAD), y: PAD + (i % PER) * (IPO.h + IPO.gap) });
 const PARS = [...new Set(stockCells.filter((c) => c.par).map((c) => c.value))].sort((a, b) => a - b);
 const PARX = PAD + 100, PARY = GRIDH + 10, PARW = (GRIDW - PARX - PAD) / PARS.length, PARH = SH - PARY - PAD;
 const cellXY = (c) => ({ x: PAD + (c.col + 1) * CW, y: PAD + HEAD + c.row * CH });
@@ -184,7 +186,7 @@ const PY = RY + RH + 10, PH = 43, PCOL = [0, 100, 260, 345, 420, 530];
 const phaseText = (h) => [h.color === "green" && harvesters[harvesters.indexOf(h) - 1].color === "yellow" ? "Towns" : "", h.phase === 5 ? "Cities, privates stop paying" : "", h.rusts ? `${h.rusts}s rust` : ""].filter(Boolean).join(". ");
 const phaseRow = (cells, y, bg, bold) => `<div style="position:absolute;left:${RX}px;top:${y}px;width:${RW}px;height:${PH}px;background:${bg};border:1px solid #4a443b;font-size:${bold ? 25 : 24}px;font-weight:${bold ? 800 : 500}">${cells.map((c, i) => `<span style="position:absolute;left:${PCOL[i] + (i ? 0 : 12)}px;top:6px;white-space:nowrap">${c}</span>`).join("")}</div>`;
 const phasesHtml = phaseRow(["Phase", "Harvester", "Limit", "ORs", "Store", ""], PY, "#efe7d3", true) +
-  harvesters.map((h, i) => phaseRow([h.phase, h.faces.join(" / "), h.limit, h.ors, h.storage, `<span style="font-size:19px">${phaseText(h)}</span>`], PY + (i + 1) * PH, PHASE[h.color])).join("");
+  harvesters.map((h, i) => phaseRow([h.phase, h.faces.join(" / "), h.limit, h.ors, h.storage, `<span style="font-size:17px">${phaseText(h)}</span>`], PY + (i + 1) * PH, PHASE[h.color])).join("");
 shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:#efe7d3"><div style="position:absolute;left:${PAD}px;top:12px;font-size:56px;font-weight:800">Stock market</div>
  ${roundsHtml}${phasesHtml}
  ${["IPO", "Bank pool"].flatMap((label, col) => companies.map((c, i) => { const p = ipoXY(i, col); return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${IPO.w}px;height:${IPO.h}px;border:5px solid ${c.color === "#f4f1e8" ? "#8a8270" : c.color};background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:700;color:#8a8270;${col ? "background:#f3ecdb;border-style:dashed" : ""}">${label}<br>${c.name}</div>`; })).join("")}
@@ -216,7 +218,7 @@ const goodsLayout = goods.map((g, i) => ({
 const SPX = 60;
 for (const [n, c] of SEATS) {
   const w = Math.round(SEAT.w * SPX), h = Math.round(SEAT.d * SPX);
-  shoot(`seat-${n}`, w, h, `<div style="width:${w}px;height:${h}px;background:#4b7386;border:10px solid ${c};color:#fff;font-size:30px;font-weight:700"><div style="position:absolute;left:28px;top:${h * 0.09}px">Companies</div><div style="position:absolute;right:26px;top:${h * 0.09}px">Certificates</div><div style="position:absolute;left:${w * 0.548}px;top:${h * 0.09}px;bottom:20px;border-left:3px dashed #ffffff88"></div></div>`);
+  shoot(`seat-${n}`, w, h, `<div style="width:${w}px;height:${h}px;background:#4b7386;border:10px solid ${c};color:#fff;font-size:30px;font-weight:700"><div style="position:absolute;left:28px;top:${h * 0.065}px">Companies</div><div style="position:absolute;right:26px;top:${h * 0.065}px">Certificates</div><div style="position:absolute;left:${w * 0.548}px;top:${h * 0.065}px;bottom:20px;border-left:3px dashed #ffffff88"></div></div>`);
 }
 shoot("felt", 1024, 1024, `<div style="width:1024px;height:1024px;background:radial-gradient(#4b7386,#2f4c5b)"></div>`);
 

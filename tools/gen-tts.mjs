@@ -130,7 +130,7 @@ const goodsOut = goods.map((g, i) => {
 });
 
 // ---------------------------------------------------------------- cards
-const CARD_SCALE = 0.55, CERT_SCALE = 0.49; // two certificates fit side by side next to a charter
+const CARD_SCALE = 0.55, CERT_SCALE = 0.42; // two certificates fit side by side next to a charter
 const deckDef = (id, face, backImg, unique) => ({ [id]: { FaceURL: url(face), BackURL: url(backImg), NumWidth: 0, NumHeight: 0, BackIsHidden: true, UniqueBack: unique, Type: 0 } });
 const DECKS = {
   certs: { id: 1, s: L.sheets.certs, back: "card-back.png", unique: false },
@@ -161,10 +161,10 @@ privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pay
 const priceTokens = [], parTokens = [];
 // Unstarted companies wait on a shelf behind the table. The charter is sticky: dragging it carries its
 // markers and treasury along to a player's area.
-const SHELF = { x: 0, z: 34, w: 25, d: 9.4 };
+const SHELF = { x: 0, z: 34, w: 31, d: 9.4 };
 put(block("shelf", { x: SHELF.x, y: 0.75, z: SHELF.z }, { x: SHELF.w, y: 0.4, z: SHELF.d }, { name: "Companies not yet started", color: { r: 0.36, g: 0.25, b: 0.15 }, locked: true, snap: false }));
 companies.forEach((c, i) => {
-  const x = SHELF.x + ((i % 4) - 1.5) * 6, z = SHELF.z + (i < 4 ? 2.2 : -2.2);
+  const x = SHELF.x + ((i % 5) - 2) * 6, z = SHELF.z + (i < 5 ? 2.2 : -2.2);
   const charter = { x, z, w: CH_W, d: CH_D, y: MAT_Y };
   put(tile(`charter:${c.id}`, `charter-${c.id}.png`, { x, y: 1, z }, CH_D, { name: c.name, locked: true, sticky: true }));
   // the four marker circles, measured from the charter art
@@ -212,7 +212,7 @@ const data = {
   goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, effect: p.effect, from: p.from, upto: p.until, text: p.text })),
   harvesters: harvesters.map((h, i) => ({ phase: h.phase, color: h.color, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, x: -23 + (i % 4) * 3.6, z: 8.6 - Math.floor(i / 4) * 2.2 })),
   fullCard: CARD_SCALE, smallCard: SMALL, tinyCard: TINY, harvSlots: HARV_SLOTS, privSlots: PRIV_SLOTS,
-  charterW: CH_W, charterD: CH_D, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
+  charterW: CH_W, charterD: CH_D, certRow: 1.45, certD: 1.63 * (CERT_SCALE / CARD_SCALE), certW: CERT_W, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
   fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
   seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, priority: prioritySpots[i], plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
@@ -294,7 +294,7 @@ for (const [k, s, spots] of [["harvester", SMALL, HARV_SLOTS], ["private", TINY,
     for (const b of spots.slice(i + 1)) if (Math.abs(a.x - b.x) < w && Math.abs(a.z - b.z) < d) problems.push(`${k}s overlap on a charter`);
   });
 }
-ipoSpots.forEach((p, i) => { if (i && ipoSpots[i - 1].z - p.z < CARD_D + 0.1) problems.push("IPO certificates overlap"); });
+for (const spots of [ipoSpots, poolSpots, [...ipoSpots, ...poolSpots]]) spots.forEach((p, i) => spots.slice(i + 1).forEach((q) => { if (Math.abs(p.z - q.z) < CARD_D + 0.1 && Math.abs(p.x - q.x) < CARD_W + 0.1) problems.push("IPO or pool certificates overlap"); }));
 if (problems.length) { console.error(`NOT WRITTEN. ${problems.length} problem(s):\n  ${problems.slice(0, 25).join("\n  ")}`); process.exit(1); }
 
 rmSync(LIVE, { recursive: true, force: true });

@@ -205,7 +205,7 @@ end
 -- shares piled on the right, so that either can be picked up and the president can be seen.
 function certHome(s, ci, pres)
   local seat = DATA.seats[s]
-  return { x = seat.x + (pres and DATA.presX or DATA.shareX), z = seat.z + 0.5 * seat.d - 3 - (ci - 1) * 2.05 }
+  return { x = seat.x + (pres and DATA.presX or DATA.shareX), z = seat.z + 0.5 * seat.d - 2.8 - (ci - 1) * DATA.certRow }
 end
 
 -- put a certificate onto the pile at a spot, or start the pile

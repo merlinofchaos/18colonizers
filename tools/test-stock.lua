@@ -141,7 +141,7 @@ local function noneLocked() for _, o in ipairs(getObjects()) do if o.type == "Ca
 -- New Game: everything comes back, once
 local count = #getObjects()
 newGame(firstSeats(4)); settleTable()
-eq(spawned, 15, "only decks are respawned: 8 of certificates, 7 of harvesters"); local took = tonumber(said[#said]:match("Ready in ([%d.]+)")); assert(took and took < 0.6, "setup should follow the last piece, took " .. tostring(took))
+eq(spawned, #DATA.companies + #DATA.harvesters, "only decks are respawned: one of certificates per company, and of harvesters"); local took = tonumber(said[#said]:match("Ready in ([%d.]+)")); assert(took and took < 0.6, "setup should follow the last piece, took " .. tostring(took))
 eq(#getObjects(), count, "same number of pieces"); everything()
 for s = 1, 4 do eq(cash(s), 600, "starting cash") end; eq(cash(5), 0, "nobody in seat 5"); eq(bankValue(), 9600, "bank")
 for gi, want in ipairs({ 5, 5, 7, 7, 7 }) do eq(STOCK[gi], want, "opening stock") end
@@ -243,9 +243,13 @@ drag(DATA.companies[4].ipo, seatPoint(3)); for k = 1, #DATA.parBoxes do eq(ui["s
 newGame(firstSeats(4)); settleTable(); for _, k in ipairs({ 1, 2, 3, 4 }) do setCounter("pl:Red", 600); drag(DATA.companies[k].ipo, seatPoint(1)); choose(1) end
 for a = 1, 4 do for b = a + 1, 4 do
   local p, q = objs[DATA.companies[a].charter].pos, objs[DATA.companies[b].charter].pos; assert(math.abs(p.x - q.x) >= DATA.charterW or math.abs(p.z - q.z) >= DATA.charterD, "charters overlap")
-  local r, t = homeP(1, a), homeP(1, b); assert(math.abs(r.z - t.z) > 1.63, "certificate piles overlap") end
-  local p = objs[DATA.companies[a].charter].pos; assert(homeP(1, a).x - 1.09 > p.x + DATA.charterW / 2, "a certificate lies on a charter"); assert(home(1, a).x - homeP(1, a).x > 2.18, "president and shares overlap"); eq(placeAt(home(1, a)).s, 1, "shares are inside the area") end
+  local r, t = homeP(1, a), homeP(1, b); assert(math.abs(r.z - t.z) > DATA.certD + 0.1, "certificate piles overlap") end
+  local p = objs[DATA.companies[a].charter].pos; assert(homeP(1, a).x - DATA.certW / 2 > p.x + DATA.charterW / 2, "a certificate lies on a charter"); assert(home(1, a).x - homeP(1, a).x > DATA.certW, "president and shares overlap"); eq(placeAt(home(1, a)).s, 1, "shares are inside the area") end
 eq(#STACKS[(stackOf(DATA.companies[1].token))], 4, "four tokens share the $60 space"); eq(STACKS[(stackOf(DATA.companies[1].token))][1], DATA.companies[1].token, "first parred is on top")
+-- every company's piles fit in a player's area, above the row of private cards
+for s = 1, #DATA.seats do local seat, low = DATA.seats[s], DATA.seats[s].z - 0.5 * DATA.seats[s].d + 0.95 + 1.75 + 1.63 / 2
+  for ci = 1, #DATA.companies do for _, p in ipairs({ home(s, ci), homeP(s, ci) }) do
+    assert(p.z - DATA.certD / 2 > low, "company " .. ci .. "'s pile lies on the privates"); assert(p.z + DATA.certD / 2 < seat.z + 0.5 * seat.d - 1.6, "or on the cash plate"); assert(math.abs(p.x - seat.x) + DATA.certW / 2 < 0.5 * seat.w, "or out of the area") end end end
 -- yellow-zone companies don't count towards the limit; privates do
 local n = certCount(1); eq(n, 4, "four certificates"); local y; for i, c in ipairs(DATA.cells) do if c.yellow then y = i end end
 STACKS[(stackOf(DATA.companies[1].token))][1] = DATA.companies[1].token; removeFromStack(DATA.companies[1].token); STACKS[tostring(y)] = { DATA.companies[1].token }; eq(certCount(1), 3, "yellow is free")
@@ -261,7 +265,7 @@ do
   local mark = getObjectsWithTag("marker")[1]; mark.pos = { x = 1, y = 2, z = 3 }; mark.rot = { x = 0, y = 40, z = 180 }; local lost = getObjectsWithTag("marker")[2]; objs[lost.guid] = nil
   local pr = {}; for _, q in ipairs(getObjects()) do if q.name:find("pays $", 1, true) then pr[#pr + 1] = q end end; pr[1].putObject(pr[2])
   spawned = 0; newGame(firstSeats(5)); settleTable()
-  eq(spawned, 18, "15 decks, the lost marker and two privates"); eq(#getObjects(), count, "piece for piece"); eq(objs.town01, nil, "settlement removed")
+  eq(spawned, #DATA.companies + #DATA.harvesters + 3, "the decks, the lost marker and two privates"); eq(#getObjects(), count, "piece for piece"); eq(objs.town01, nil, "settlement removed")
   for g, s in pairs(want) do local q = assert(objs[g], "missing " .. g); assert(g == DATA.priority or math.abs(q.pos.x - s.x) + math.abs(q.pos.z - s.z) < 0.01 and q.rot.z == 0, "not home: " .. q.name); eq(q.locked, s.lock, "lock of " .. q.name) end
   for _, g in ipairs(DATA.priceTokens) do eq(objs[g].menu, 3, "menu items don't pile up") end
   everything(); for k = 1, 5 do eq(cash(k), 480, "five players") end
