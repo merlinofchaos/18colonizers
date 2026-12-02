@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
-import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD, MARKER } from "./lib.mjs";
+import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD, MARKER, CARD, SMALL, TINY, HARV_SLOTS, PRIV_SLOTS, CHARTER, GOODS_ART } from "./lib.mjs";
 
 import { panelXml } from "./panel.mjs";
 
@@ -79,7 +79,7 @@ const snap = (p, tag, rot) => snaps.push({ Position: { x: p.x, y: p.y, z: p.z },
 
 // ---------------------------------------------------------------- the island
 const IS = { x: 0, z: 3 };
-const CH_D = 3.6, CH_W = (CH_D * L.charter.w) / L.charter.h; // charter size
+const CH_D = CHARTER.d, CH_W = (CH_D * L.charter.w) / L.charter.h; // charter size
 const spot = (p) => ({ x: IS.x + p.x * EDGE, z: IS.z + p.y * EDGE });
 const spots = hexes.map(spot);
 const goodsList = goods.flatMap((g) => Array(g.tiles).fill(g));
@@ -122,15 +122,15 @@ const goodsOut = goods.map((g, i) => {
   const step = col.steps.find((s) => s.price === g.start);
   const at = onMat(goodsMat, step.fx, step.fy);
   for (const s of col.steps) snap(onMat(goodsMat, s.fx, s.fy), "price-marker");
-  const m = put(block(`price:${g.id}`, { x: at.x, y: MAT_Y + 0.15, z: at.z }, { x: 0.5, y: 0.25, z: 0.5 }, { name: `${g.name} price`, color: rgb(g.color), tags: ["price-marker"] }));
+  const m = put(block(`price:${g.id}`, { x: at.x, y: MAT_Y + 0.15, z: at.z }, { x: 0.5, y: 0.25, z: 0.5 }, { name: `${g.name} price`, color: rgb(GOODS_ART[g.id].color), tags: ["price-marker"] }));
   const bx = onMat(goodsMat, col.stock.box.fx, col.stock.box.fy);
   const steps = col.steps.map((s) => { const q = onMat(goodsMat, s.fx, s.fy); return { price: s.price, x: q.x, z: q.z }; });
   if (!Number.isInteger(g.stock)) throw new Error(`${g.name} has no opening stock`);
-  return { id: g.id, name: g.name, startStock: g.stock, steps, color: rgb(g.color), slotX: ((676 + 110 * i) / 1200 - 0.5) * CH_W, slotZ: (0.5 - 290 / 800) * CH_D, boxX: bx.x - goodsMat.x, boxZ: bx.z - goodsMat.z - 0.2, marker: m.GUID, start: { x: at.x, z: at.z } };
+  return { id: g.id, name: g.name, startStock: g.stock, steps, color: rgb(GOODS_ART[g.id].color), slotX: ((CHARTER.goods.x0 + CHARTER.goods.dx * i) / CHARTER.w - 0.5) * CH_W, slotZ: (0.5 - CHARTER.goods.y / CHARTER.h) * CH_D, boxX: bx.x - goodsMat.x, boxZ: bx.z - goodsMat.z - 0.2, marker: m.GUID, start: { x: at.x, z: at.z } };
 });
 
 // ---------------------------------------------------------------- cards
-const CARD_SCALE = 0.55, CERT_SCALE = 0.42; // two certificates fit side by side next to a charter
+const CARD_SCALE = CARD.scale, CERT_SCALE = 0.42; // two certificates fit side by side next to a charter
 const deckDef = (id, face, backImg, unique) => ({ [id]: { FaceURL: url(face), BackURL: url(backImg), NumWidth: 0, NumHeight: 0, BackIsHidden: true, UniqueBack: unique, Type: 0 } });
 const DECKS = {
   certs: { id: 1, s: L.sheets.certs, back: "card-back.png", unique: false },
@@ -169,12 +169,12 @@ companies.forEach((c, i) => {
   put(tile(`charter:${c.id}`, `charter-${c.id}.png`, { x, y: 1, z }, CH_D, { name: c.name, locked: true, sticky: true }));
   // the four marker circles, measured from the charter art
   for (let m = 0; m < 4; m++) {
-    const p = onMat(charter, (627 + 50 + m * 134) / 1200, 505 / 800);
+    const p = onMat(charter, (CHARTER.markers.x0 + m * CHARTER.markers.dx) / CHARTER.w, CHARTER.markers.y / CHARTER.h);
     put(model(`marker:${c.id}:${m}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: MARKER, y: 0.16, z: MARKER }, { name: `${c.name} marker`, tags: ["marker"] }));
   }
-  const tok = (kind, name, fx) => { const p = onMat(charter, fx, 0.68); const flips = kind === "price"; return put(model(`${kind}:${c.id}`, flips ? "token.obj" : "disc.obj", `${flips ? "token" : "par"}-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} ${name}`, tags: [kind] })); };
-  priceTokens.push(tok("price", "share price (stock market)", 0.1).GUID);
-  parTokens.push(tok("par", "par (par chart)", 0.23).GUID);
+  const tok = (kind, name, fx) => { const p = onMat(charter, fx, CHARTER.tokens.fy); const flips = kind === "price"; return put(model(`${kind}:${c.id}`, flips ? "token.obj" : "disc.obj", `${flips ? "token" : "par"}-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} ${name}`, tags: [kind] })); };
+  priceTokens.push(tok("price", "share price (stock market)", CHARTER.tokens.price).GUID);
+  parTokens.push(tok("par", "par (par chart)", CHARTER.tokens.par).GUID);
   // certificates: the IPO column on the stock market
   pile(`deck:certs:${c.id}`, "certs", [...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` })), { i: 2 * i, n: `${c.name} 20% president` }],
     { x: ipoSpots[i].x, y: 1.25, z: ipoSpots[i].z });
@@ -201,11 +201,8 @@ const plate = put(block("new game plate", { x: 22.2, y: 1.05, z: 4.9 }, { x: 2.6
 // what New Game leaves alone. Everything else (charters too, though they are locked) is laid out afresh.
 const isFixed = (o) => (o.Locked || o.Name === "HandTrigger") && !o.GMNotes.startsWith("charter:");
 // harvesters and privates on a charter are drawn small: measured from the charter's centre
-const SMALL = 0.27, TINY = 0.19;
-const HARV_SLOTS = [[-1.98, -0.12], [-0.72, -0.12], [-1.98, -0.97], [-0.72, -0.97]].map(([x, z]) => ({ x, z }));
-const PRIV_SLOTS = [0.46, 1.33, 2.2].map((x) => ({ x, z: -1.1 }));
 // a player's area, across: a charter, then the president's certificate, then the other shares
-const CERT_W = 2.45 * (CERT_SCALE / CARD_SCALE), GAP = 0.1;
+const CERT_W = CARD.w * (CERT_SCALE / CARD_SCALE), GAP = 0.1;
 const PRES_X = -SEAT.w / 2 + 0.15 + CH_W + GAP + CERT_W / 2, SHARE_X = PRES_X + CERT_W + GAP;
 if (SHARE_X + CERT_W / 2 > SEAT.w / 2) throw new Error("certificates don't fit in a player's area");
 const data = {
@@ -266,7 +263,7 @@ unlinkSync(tmp);
 for (const o of objects.filter((o) => o.GMNotes.startsWith("deck:certs:")))
   if (!o.ContainedObjects.at(-1).Nickname.includes("president")) problems.push(`president is not on top: ${o.GMNotes}`);
 // flat things must not overlap each other, and must sit on the felt (measured half-width 26.25)
-const CARD_W = 2.45, CARD_D = 1.63; // measured in game at CARD_SCALE, against the stock market cells
+const CARD_W = CARD.w, CARD_D = CARD.d; // measured in game at CARD_SCALE, against the stock market cells
 const foot = objects.flatMap((o) => {
   const t = o.Transform, s = (w, d) => [{ k: o.GMNotes, x0: t.posX - w / 2, x1: t.posX + w / 2, z0: t.posZ - d / 2, z1: t.posZ + d / 2 }];
   if (o.GMNotes.startsWith("charter:")) return s(CH_W, CH_D);

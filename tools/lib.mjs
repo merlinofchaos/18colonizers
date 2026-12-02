@@ -25,6 +25,20 @@ export const ROAD = { len: 0.78, wid: 0.3, h: 0.1 };
 export const SEATS = [["Red", "#da1917"], ["Blue", "#1e87ff"], ["Green", "#31b32b"], ["Yellow", "#e6e42b"], ["Purple", "#a020f0"]];
 export const SEAT = { w: 10.2, d: 20.4 }; // one player's area, in table units
 
+// ---- cards and charters: shared by gen-art (which draws the spaces) and gen-tts (which places things on them) ----
+export const CARD = { scale: 0.55, w: 2.45, d: 1.63 };         // a full-size card in table units, measured in game
+export const SMALL = 0.27, TINY = 0.19;                        // card scales for harvesters and privates on a charter
+// on a charter, measured from its centre in table units (+z is up the art)
+export const HARV_SLOTS = [[-1.98, -0.12], [-0.72, -0.12], [-1.98, -0.97], [-0.72, -0.97]].map(([x, z]) => ({ x, z }));
+export const PRIV_SLOTS = [0.46, 1.33, 2.2].map((x) => ({ x, z: -1.1 }));
+// the charter art in pixels: marker circles, goods counters (their buttons), and the start tokens (fractions)
+export const CHARTER = { w: 1200, h: 800, d: 3.6, markers: { x0: 677, dx: 134, y: 505 }, goods: { x0: 676, dx: 110, y: 290 }, tokens: { price: 0.1, par: 0.23, fy: 0.68 } };
+// the print design's goods colours (they match the wooden cubes); data/goods.json keeps the engine's own
+export const GOODS_ART = {
+  brick: { color: "#A8452F", ink: "#FFFFFF" }, lumber: { color: "#2F6B3A", ink: "#FFFFFF" }, meat: { color: "#D98C9A", ink: "#3F1520" },
+  bread: { color: "#D9A441", ink: "#33240A" }, iron: { color: "#3D4249", ink: "#FFFFFF" },
+};
+
 // ---- island geometry, in hex-edge units, pointy-top, origin at the centre, +y up the table ----
 const S3 = Math.sqrt(3);
 export const hexes = [];
