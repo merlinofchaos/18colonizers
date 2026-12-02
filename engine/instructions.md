@@ -42,7 +42,9 @@ The privates are sold one at a time, in order. A different seat has the first bi
 
 Each private costs three times what it pays, so it earns back its face price in three operating rounds, and pays until phase 5. On top of that **it can be closed, once, for its ability**, even after it has stopped paying, as long as its phases allow. Companies can't buy privates: you hold it, and you use it for a company.
 
-**What is one worth to you?** Work out three things: what it will pay until you use it or phase 5 comes, what its ability saves or earns at the prices there will be then, and whether you will have a company that can use it in time. Green can be short. An ability can also be worth something for what it does to the market, to a company's price cap, or to a rival. Then ask what it is worth to each of the others, and how much money each will need afterwards to start a company. Everyone bids on everything, so none is a gift unless you let it be one; but every dollar spent here is missing in the stock round.
+**What is one worth to you?** Work out three things: what it will pay until you use it or phase 5 comes, what its ability saves or earns at the prices there will be then, and whether you will have a company that can use it in time. Phases can pass quickly. An ability can also be worth something for what it does to the market, to a company's price cap, or to a rival. Then ask what it is worth to each of the others, and how much money each will need afterwards to start a company. Everyone bids on everything, so none is a gift unless you let it be one; but every dollar spent here is missing in the stock round.
+
+The privates are not equal, and they aren't meant to be: the bidding sets what each is worth. **Don't value an ability only by the goods it saves.** A free town or city also lifts a company's price cap, and that can be worth far more than the goods. **Population Explosion** is the clearest case. Its city is a company's key to $140 and $200, it comes in brown when companies pay the most, and it pays $30 a round until then. In one game it sold for little more than its price and its owner won with it. Work out what each one is worth to you, and to the others, before you decide where your limit is.
 
 ## Stock rounds: buying, selling, and starting companies
 
@@ -68,7 +70,7 @@ Trading doesn't move a good's price. Prices move only at the end of each operati
 
 ## Harvesters, and breaking green
 
-When green breaks (the first 2/1+1 is bought), towns can be built, 1s come nearer to rusting, and the abilities that need green can be used, also by the company that broke it, if the ability doesn't need the steps of its turn that are over. The abilities marked green only are lost when phase 5 starts, and phases can pass quickly. So consider who can break the next phase, when, and whose abilities and whose harvesters that helps or ends.
+When green breaks (the first 2+1 is bought; the 2/1+1s are still yellow), towns can be built, 1s rust, and the abilities that need green can be used, also by the company that broke it, if the ability doesn't need the steps of its turn that are over. So consider who can break the next phase, when, and whose abilities and whose harvesters that helps or ends.
 
 # 4. How to answer
 

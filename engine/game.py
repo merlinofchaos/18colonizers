@@ -811,7 +811,7 @@ class Game:
         if not self.free_marker(cid):
             return []
         home = self.has_home(cid)
-        if not home and self.phase_number() < 2:
+        if not home and self.color() == "yellow":
             return []
         near = self.board.reach(cid) if home else self.board.sites
         return sorted(c for c in self.board.sites if c in near and self.board.open_slot(c) and cid not in self.board.sites[c][1])

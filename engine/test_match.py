@@ -633,10 +633,12 @@ def t_the_view():
     g = started((("TW", 80), ("CC", 70)))
     own(g, 1, 1), own(g, 3, 0)
     say = lambda: view.ask(g, g.question())
-    assert "PRIVATES still unused (each pays until phase 5): private 1 Importer, of seat 1, who must agree (not in this phase: phases 2 to 4)" in say(), say()
+    assert "PRIVATES still unused (each pays until phase 5): private 1 Importer, of seat 1, who must agree (not in this phase: phases 3 to 8)" in say(), say()
     assert "private 3 Highway Team, yours: Close it to lay 2 roads" in say(), say()
     g.phase = 1
-    assert "who must agree: Green only" in say(), say()
+    assert "(not in this phase" in say(), "the 2s are yellow"
+    g.phase = 2
+    assert "who must agree: Green or later" in say(), say()
     g.phase = 4
     assert "(none pays any more)" in say(), say()
     g.private_owner[1] = g.private_owner[3] = "closed"
@@ -707,7 +709,7 @@ def t_the_view():
     known = {n.split("_", 2)[2] for n in dir(Game) for k in ("auction", "stock", "operate", "consent", "discard", "forced") if n.startswith(f"_{k}_")}
     eq(set(seen), known, "every action has an example")
     R = g.rules
-    for fact in ("three times what it pays", "until phase 5", "($130 to $200)", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[1]['storage']} or {R.harvesters[4]['storage']}",
+    for fact in ("three times what it pays", "until phase 5", "($130 to $200)", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[2]['storage']} or {R.harvesters[4]['storage']}",
                  f"fewer than {R.rise}, up one", "none, up two steps", f"more than {R.fall}, down one", f"{R.fall2} or more, down two", "3+2/2+3, 4+2/3+3, 4+4"):
         assert fact in text, fact
     draft = view.rules_text()

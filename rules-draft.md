@@ -150,8 +150,8 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 | Phase | Harvester | Price | Copies | Color | Limit | ORs per set | When the phase starts |
 |---|---|---|---|---|---|---|---|
 | 1 | 1 | $40 | 10 | Yellow | 4 | 1 | |
-| 2 | 2 / 1+1 | $150 | 4 | Green | 4 | 2 | towns; homes in open slots or by upgrade |
-| 3 | 2+1 | $250 | 3 | Green | 4 | 2 | 1s rust |
+| 2 | 2 / 1+1 | $150 | 4 | Yellow | 4 | 1 | |
+| 3 | 2+1 | $250 | 3 | Green | 4 | 2 | towns; homes in open slots or by upgrade; 1s rust |
 | 4 | 3+1 / 2+2 | $330 | 2 | Green | 3 | 2 | 2s rust |
 | 5 | 3+2 / 2+3 | $550 | 3 | Brown | 2 | 3 | cities; privates stop paying |
 | 6 | 4+2 / 3+3 | $650 | 2 | Brown | 2 | 3 | 3s rust |
@@ -178,14 +178,14 @@ Auctioned before the first stock round, one at a time, in order. A player chosen
 | # | Private | Price | Pays | When | Close it to... |
 |---|---|---|---|---|---|
 | 0 | Windfall | $15 | $5 | any time | take 1 good from the resource market's stock and give it to a company |
-| 1 | Importer | $30 | $10 | green only | give a company any 2 goods, from outside the market |
+| 1 | Importer | $30 | $10 | green or later | give a company any 2 goods, from outside the market |
 | 2 | Unexpected Demand | $30 | $10 | green or later | remove up to 10 goods, of any mix, from the resource market's stock |
 | 3 | Highway Team | $45 | $15 | any time | lay 2 roads for free, **beside** the company's build |
 | 4 | Settlers | $60 | $20 | any time | build a village for free, as the company's build |
-| 5 | Migration | $75 | $25 | green only | upgrade a village to a town for free, as the company's build |
+| 5 | Migration | $75 | $25 | green or later | upgrade a village to a town for free, as the company's build |
 | 6 | Population Explosion | $90 | $30 | brown only | upgrade a town to a city for free, as the company's build |
 
-- Each pays its owner at the start of each operating round, until phase 5 starts. From then on none pays and none counts to the certificate limit, but those whose time hasn't passed can still be used. Green only: phases 2 to 4. Brown only: from phase 5.
+- Each pays its owner at the start of each operating round, until phase 5 starts. From then on none pays and none counts to the certificate limit, but those whose time hasn't passed can still be used. Green or later: from phase 3. Brown: from phase 5.
 - **Companies can't own or buy privates.** A player keeps a private and closes it for its ability, once.
 - It is used in a company's operating turn. The company's president uses their own, or another player's if that player agrees. Windfall and Importer may also be used by their owner, in the turn of a company they run, for any other company with a marker on the board, if its president agrees.
 - Goods and building rules apply as usual. Highway Team needs the company's home, and is used before the harvest, before or after the build: the roads are placed one after the other, so the second may extend the first. Settlers may build the home. The free village, town or city places a marker as usual, and the piece must be in the supply. Goods removed by Unexpected Demand leave for nothing.

@@ -150,7 +150,7 @@ class Greedy:
             return ("village", self.pick_home(g, spots)) if spots else None
         if g.free_marker(cid):
             spots, slots = g.village_sites(cid), g.slot_sites(cid)
-            if slots and (not spots or g.phase_number() >= 2):
+            if slots and (not spots or g.color() != "yellow"):
                 return "slot", max(slots, key=lambda c: (b.sites[c][0], worth(c)))
             if spots:
                 return "village", max(spots, key=worth)

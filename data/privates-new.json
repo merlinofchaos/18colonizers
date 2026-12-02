@@ -1,12 +1,12 @@
 {
-  "note": "Branch new-privates. Read by the engine only: the mod still uses privates.json. from, until: the phases in which the ability can be used.",
+  "note": "Branch new-privates. Read by the engine only: the mod still uses privates.json. from, until: the phases in which the ability can be used. Green begins with phase 3, brown with phase 5.",
   "privates": [
     {"id": "V1", "name": "Windfall",             "effect": "windfall",  "face": 15, "pays": 5,  "from": 1, "until": 8, "text": "Close it to take 1 good from the resource market's stock and give it to a company."},
-    {"id": "V2", "name": "Importer",             "effect": "importer",  "face": 30, "pays": 10, "from": 2, "until": 4, "text": "Green only. Close it to give a company any 2 goods, from outside the market."},
-    {"id": "V3", "name": "Unexpected Demand",    "effect": "demand",    "face": 30, "pays": 10, "from": 2, "until": 8, "text": "Green or later. Close it to remove up to 10 goods, of any mix, from the resource market's stock."},
+    {"id": "V2", "name": "Importer",             "effect": "importer",  "face": 30, "pays": 10, "from": 3, "until": 8, "text": "Green or later. Close it to give a company any 2 goods, from outside the market."},
+    {"id": "V3", "name": "Unexpected Demand",    "effect": "demand",    "face": 30, "pays": 10, "from": 3, "until": 8, "text": "Green or later. Close it to remove up to 10 goods, of any mix, from the resource market's stock."},
     {"id": "V4", "name": "Highway Team",         "effect": "highway",   "face": 45, "pays": 15, "from": 1, "until": 8, "text": "Close it to lay 2 roads for free, beside the company's build."},
     {"id": "V5", "name": "Settlers",             "effect": "settlers",  "face": 60, "pays": 20, "from": 1, "until": 8, "text": "Close it to build a village for free, as the company's build."},
-    {"id": "V6", "name": "Migration",            "effect": "migration", "face": 75, "pays": 25, "from": 2, "until": 4, "text": "Green only. Close it to upgrade a village to a town for free, as the company's build."},
+    {"id": "V6", "name": "Migration",            "effect": "migration", "face": 75, "pays": 25, "from": 3, "until": 8, "text": "Green or later. Close it to upgrade a village to a town for free, as the company's build."},
     {"id": "V7", "name": "Population Explosion", "effect": "explosion", "face": 90, "pays": 30, "from": 5, "until": 8, "text": "Brown only. Close it to upgrade a town to a city for free, as the company's build."}
   ]
 }

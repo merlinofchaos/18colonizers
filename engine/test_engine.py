@@ -146,7 +146,7 @@ def t_stock_market():
 
 def t_exports():
     # (phase number, stock, price) -> (stock, price), from test-market.lua
-    for ph, n, p, n2, p2 in ((1, 5, 25, 5, 25), (1, 5, 20, 4, 20), (1, 5, 10, 3, 10), (1, 3, 15, 2, 20), (2, 10, 20, 7, 20), (2, 11, 20, 8, 15),
+    for ph, n, p, n2, p2 in ((1, 5, 25, 5, 25), (1, 5, 20, 4, 20), (1, 5, 10, 3, 10), (1, 3, 15, 2, 20), (3, 10, 20, 7, 20), (3, 11, 20, 8, 15), (2, 10, 20, 9, 15),
                              (4, 9, 25, 9, 20), (5, 4, 25, 0, 35), (8, 18, 10, 0, 20), (8, 30, 10, 5, 10), (5, 18, 20, 6, 20), (5, 40, 30, 40, 20), (1, 0, 40, 0, 40), (1, 20, 10, 18, 10),
                              (1, 0, 25, 0, 35), (1, 1, 25, 1, 30), (1, 2, 25, 2, 30), (1, 3, 25, 3, 25), (1, 7, 25, 7, 25), (1, 8, 25, 8, 20), (1, 14, 25, 14, 20), (1, 15, 25, 15, 15),
                              (1, 15, 30, 15, 20), (1, 0, 35, 0, 40), (4, 30, 25, 30, 15), (1, 40, 25, 40, 15)):
@@ -476,7 +476,7 @@ def t_building():
     do(h, {"do": "road", "at": far})
     eq(h.village_sites("TW") != [], True, "two roads reach a village site at once")
     g.turn["built"] = False
-    g.phase = 1
+    g.phase = 2
     cash = c.cash
     do(g, {"do": "slot", "at": f})
     eq((c.cash, b.sites[f]), (cash - 60, [1, ["CC", "TW"]]), "a slot in a town")
@@ -498,7 +498,7 @@ def t_pieces():
         if g.board.free_corner(x):
             g.board.sites[x] = [0, []]
             spots.append(x)
-    g.phase, c.goods = 1, [9] * 5
+    g.phase, c.goods = 2, [9] * 5
     for x in spots[:6]:
         eq(g.pieces_left(1), 6 - spots.index(x), "towns left")
         do(g, {"do": "upgrade", "at": x, "marker": False})
@@ -507,7 +507,7 @@ def t_pieces():
     eq((g.pieces_left(1), g.upgrade_sites("TW")), (0, []), "the last town is gone")
     refuse(g, {"do": "upgrade", "at": spots[6]}, "no town left in the supply")
     own(g, 5, 0)
-    g.phase = 1
+    g.phase = 2
     refuse(g, {"do": "use", "private": 5, "at": spots[6]}, "can't upgrade")
     g.phase = 4
     eq(c.goods, [9] * 5, "refused before anything is paid")
@@ -579,7 +579,7 @@ def t_colonized():
     # a free town counts, and it can't be undone by a failure
     g, spots = nearly()
     own(g, 5, 0)
-    g.phase = 1
+    g.phase = 2
     do(g, {"do": "use", "private": 5, "at": spots[8], "marker": False})
     eq(g.colonized, "set", "by Migration")
     g.turn["built"] = False
@@ -772,7 +772,7 @@ def t_order():
         g.co["CC"].cell, g.co["TW"].cell = above[0]
         eq(ids().index("CC") < ids().index("TW"), True, "then higher")
     g = started()
-    g.phase = 1
+    g.phase = 2
     do_turns(g)
     do(g, *[PASS] * 4)
     eq(g.set_ors, 2, "two ORs in green")
@@ -792,7 +792,7 @@ def t_privates():
         g._start_or()
         eq(g.cash[2] - red, paid, f"paid in phase {g.phase_number()}")
     # when: the phases in which each can be used
-    for i, phases in enumerate(([1, 2, 3, 4, 5, 6, 8], [2, 3, 4], [2, 3, 4, 5, 6, 8], [1, 2, 3, 4, 5, 6, 8], [1, 2, 3, 4, 5, 6, 8], [2, 3, 4], [5, 6, 8])):
+    for i, phases in enumerate(([1, 2, 3, 4, 5, 6, 8], [3, 4, 5, 6, 8], [3, 4, 5, 6, 8], [1, 2, 3, 4, 5, 6, 8], [1, 2, 3, 4, 5, 6, 8], [3, 4, 5, 6, 8], [5, 6, 8])):
         ok = []
         for k in range(7):
             g = started()
@@ -841,7 +841,7 @@ def t_privates():
     # the Importer
     g = started()
     own(g, 1, 0)
-    g.phase, g.stock = 1, [0] * 5
+    g.phase, g.stock = 2, [0] * 5
     for bad in ({"iron": 1}, {"iron": 3}, {}):
         refuse(g, use(1, take=bad), "exactly 2")
     do(g, use(1, take={"iron": 1, "brick": 1}))
@@ -849,7 +849,7 @@ def t_privates():
     # Unexpected Demand
     g = started()
     own(g, 2, 0)
-    g.phase, g.stock = 1, [12, 4, 0, 0, 0]
+    g.phase, g.stock = 2, [12, 4, 0, 0, 0]
     for bad, why in (({}, "1 to 10"), ({"brick": 11}, "1 to 10"), ({"brick": 7, "lumber": 5}, "1 to 10"), ({"lumber": 5}, "that much in stock")):
         refuse(g, use(2, take=bad), why)
     do(g, use(2, take={"brick": 7, "lumber": 3}))
@@ -858,7 +858,7 @@ def t_privates():
     g = started(cash=2000)
     for i in (0, 2, 3, 4):
         own(g, i, 0)
-    g.phase = 1
+    g.phase = 2
     g.turn["built"] = True
     refuse(g, use(4, at=g.village_sites("TW")[0] if g.village_sites("TW") else "c01"), "has built this turn")
     do(g, PAY, use(0, good="iron"), use(2, take={"meat": 1}))
@@ -907,7 +907,7 @@ def t_privates():
     eq((len(g.board.markers("TW")), g.turn["built"], g.co["TW"].goods), (2, True, [0] * 5), "or the second, for no goods")
     refuse(g, {"do": "road", "at": pair}, "has built")
     # Migration and Population Explosion
-    for i, level, phase in ((5, 0, 1), (6, 1, 4)):
+    for i, level, phase in ((5, 0, 2), (5, 0, 4), (6, 1, 4)):
         for at_level in (0, 1, 2):
             g = started()
             own(g, i, 0)
@@ -932,14 +932,14 @@ def t_privates():
         own(g, i, 1)
     g.turn["built"], g.left = True, [0, 0, 0, 0, 1, 1, 12]
     do(g, PAY, {"do": "harvester", "face": "3+2"})
-    eq([g.private_owner[i] for i in range(7)], [1, "closed", 1, 1, 1, "closed", 1], "the ones whose time has passed close")
+    eq([g.private_owner[i] for i in range(7)], [1] * 7, "none closes: each stops paying and can still be used")
     # what may be used is offered, and all of it can be done
     g = started()
     for i in range(7):
         own(g, i, 0)
     for p in pair:
         g.board.roads.add(p)
-    for phase, want in ((0, {0, 3, 4}), (1, {0, 1, 2, 3, 4, 5}), (4, {0, 2, 3, 4})):
+    for phase, want in ((0, {0, 3, 4}), (1, {0, 3, 4}), (2, {0, 1, 2, 3, 4, 5}), (4, {0, 1, 2, 3, 4, 5})):
         g.phase = phase
         acts = [a for a in g.legal() if a["do"] == "use"]
         eq({a["private"] for a in acts}, want, f"offered in phase {g.phase_number()}")
@@ -952,7 +952,7 @@ def t_more_operating():
     spot = next(c for c in R.geo.coast if len(R.geo.touch[c]) == 2)
     g.board.sites[spot] = [0, []]
     refuse(g, {"do": "slot", "at": spot}, "can't place")  # a home in an open slot, but only from green
-    g.phase = 1
+    g.phase = 2
     do(g, {"do": "slot", "at": spot})
     eq(g.has_home("TW"), True, "a slot is a home")
     g = started(cash=39)
@@ -1002,7 +1002,7 @@ def t_more_operating():
         if len(b.markers("TW")) < 4 and b.free_corner(x):
             b.sites[x] = [0, ["TW"]]
     eq(g.village_sites("TW"), [], "with four markers placed, no village")
-    g.phase = 1
+    g.phase = 2
     eq(len(g.upgrade_sites("TW")) >= 4, True, "but upgrades")
     # going bankrupt: the marker comes off, the settlement stays
     g = started()
