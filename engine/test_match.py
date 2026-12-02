@@ -708,6 +708,7 @@ def t_the_view():
     bare.board.sites[far] = [1, ["CC"]]
     eq(view.gain(bare, "TW", far), "its cap $110 to $140", "no harvesters: only the cap")
     assert f"town {far}" in view.open_homes(g) and "$100 to CC" in view.open_homes(g), view.open_homes(g)
+    assert "may take a slot first" in view.open_homes(g), "who chooses first is said"
     g.phase = 0
     eq(view.open_homes(g), "", "none in yellow")
     # the auction, as it is shown

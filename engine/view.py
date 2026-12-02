@@ -162,7 +162,9 @@ def open_homes(g):
     if not L:
         return ""
     return ("A company started now could take its home in an open slot (one bonus good from a town, two from a city, for each harvester that visits; "
-            "it also counts toward the price caps): " + "; ".join(L) + ".")
+            "it also counts toward the price caps): " + "; ".join(L) + ". But companies operate from the highest share price down, and at the same price the one "
+            "there first goes first: any company that operates before a new one, including one started this round at a higher par or earlier at the same par, "
+            "may take a slot first.")
 
 
 def homes(g, cid):
