@@ -303,6 +303,11 @@ function onObjectDrop(color, o)
     Wait.time(checkColony, 1) -- when it has come to rest
     return
   end
+  if o.hasTag("marker") then
+    local guid = o.getGUID()
+    Wait.time(function() local m = getObjectFromGUID(guid); if m ~= nil then slotMarkerPlaced(m) end end, 0.5)
+    return
+  end
   if not (isPriceToken(o) or o.hasTag("par")) then return end
   local guid = o.getGUID()
   -- wait for the hand to let go, and let a box-selected group land one at a time
@@ -394,6 +399,39 @@ function onIsland(name)
     end
   end
   return n
+end
+
+-- the settlement piece a marker stands on, on the island: the piece and its level (0 village, 1 town, 2 city), or nil
+local LEVEL = { Village = 0, Town = 1, City = 2 }
+local function spread() local a, b = DATA.spots[1], DATA.spots[2]; return (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 end
+function siteUnder(p)
+  local d, island = spread(), false
+  for _, s in ipairs(DATA.spots) do if (p.x - s.x) ^ 2 + (p.z - s.z) ^ 2 < d * 0.5 then island = true break end end
+  if not island then return nil end
+  local best, level = nil, nil
+  for _, o in ipairs(getObjectsWithTag("site")) do
+    local q, l = o.getPosition(), LEVEL[o.getName()]
+    if l ~= nil and (p.x - q.x) ^ 2 + (p.z - q.z) ^ 2 < d * 0.08 and (level == nil or l > level) then best, level = o, l end
+  end
+  return best, level
+end
+
+-- the companies with a marker on this piece, but this one
+function companiesOn(site, but)
+  local d, q, out = spread(), site.getPosition(), {}
+  for _, m in ipairs(getObjectsWithTag("marker")) do
+    local p = m.getPosition()
+    if (p.x - q.x) ^ 2 + (p.z - q.z) ^ 2 < d * 0.08 then
+      for i, c in ipairs(DATA.companies) do
+        if i ~= but and m.getName():sub(1, #c.name) == c.name then
+          local seen = false
+          for _, k in ipairs(out) do if k == i then seen = true end end
+          if not seen then out[#out + 1] = i end
+        end
+      end
+    end
+  end
+  return out
 end
 
 -- The level of each settlement a company has a marker in: 0 village, 1 town, 2 city. A marker belongs to the piece it stands on

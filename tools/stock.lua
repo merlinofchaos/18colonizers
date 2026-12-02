@@ -555,7 +555,6 @@ end
 function sdClick(player, value, id)
   local p = PEND
   if p == nil then return end
-  if p.kind == "slot" then slotAnswer(p, id) return end
   local o = getObjectFromGUID(p.o)
   if p.kind == "freepar" and id == "sd_cancel" then return end -- it must be answered
   if (id == "sd_cancel" or o == nil) and cardCancelled(p, o) then

@@ -440,7 +440,7 @@ function refreshOperate()
     txt("op_need_" .. k, OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and (k == "town" and "from green" or "from phase 5") or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
   end
   for _, k in ipairs({ "village", "town", "city" }) do
-    btn("op_slot_" .. k, "Slot in " .. k .. " $" .. DATA.slotFee[k], cash >= DATA.slotFee[k] and not over and not OP.built and not BUSY)
+    btn("op_slot_" .. k, OP.slotWait == k and ("Placing... (click: cancel)") or ("Slot in " .. k .. " $" .. DATA.slotFee[k]), cash >= DATA.slotFee[k] and not over and not OP.built and not BUSY)
   end
   local d = dividendSplit(c, OP.sold)
   local lines = {}
@@ -542,53 +542,37 @@ function opClick(player, value, id)
     if cash < fee then return end
     if arg == "village" then
       act("buys a slot in a village for $" .. fee .. " (place the marker)", {}, -fee, nil, nil, "slot")
+    elseif OP.slotWait == arg then
+      OP.slotWait = nil -- clicked again: not after all
+      say(c.name .. " doesn't buy the slot after all.")
     else
-      askSlotOwners(arg, {})
-      return
+      OP.slotWait = arg
+      say(c.name .. ": put its marker on the " .. arg .. ". The $" .. fee .. " is paid then, to the companies already there.")
     end
   end
   refreshPanels()
 end
 
 -- ---------------------------------------------------------------- a slot's fee goes to the companies already there
--- The mod can't see where the marker will go, so it asks: one company, then (in a city) perhaps another.
-function askSlotOwners(level, chosen)
-  local options = {}
-  for i, c in ipairs(DATA.companies) do
-    local picked = false
-    for _, k in ipairs(chosen) do if k == i then picked = true end end
-    if i ~= OP.c and HOME[i] and not picked then options[#options + 1] = { label = c.name, ci = i } end
-  end
-  if #chosen == 0 then
-    if #options < 7 then options[#options + 1] = { label = "Nobody: it's empty (to the bank)", ci = 0 } end
-  elseif #options < 7 then
-    options[#options + 1] = { label = "No one else", ci = 0 }
-  end
-  while #options > 7 do table.remove(options) end
-  local fee = DATA.slotFee[level]
-  ask({ kind = "slot", level = level, chosen = chosen, ci = OP.c }, company(OP.c).name .. " buys a slot in a " .. level .. ", $" .. fee,
-    #chosen == 0 and ("Whose " .. level .. " is it? The fee is paid to the companies with markers there, split equally.")
-    or ("And another company there? " .. company(chosen[1]).name .. " is one."), options)
-end
-
-function slotAnswer(p, id)
-  if id == "sd_cancel" then closeAsk() return end
-  local op = p.options[tonumber(id:match("^sd_opt_(%d)$"))]
-  if op == nil or OP == nil then return end
-  local chosen = p.chosen
-  if op.ci ~= 0 then chosen[#chosen + 1] = op.ci end
-  if op.ci ~= 0 and p.level == "city" and #chosen == 1 then
-    closeAsk()
-    askSlotOwners(p.level, chosen)
-    return
-  end
-  closeAsk()
-  local fee, paid, names = DATA.slotFee[p.level], {}, {}
-  for _, k in ipairs(chosen) do
-    paid[#paid + 1] = { counter = company(k).counter, n = math.floor(fee / #chosen) }
+-- A town's or city's slot is paid when the company's marker is put on it: then the mod sees whose markers are there.
+function slotMarkerPlaced(m)
+  if OP == nil or OP.slotWait == nil or BUSY then return end
+  local c = company(OP.c)
+  if m.getName():sub(1, #c.name) ~= c.name then return end
+  local site, level = siteUnder(m.getPosition())
+  if site == nil then return end
+  local want = OP.slotWait
+  local name = ({ [0] = "village", [1] = "town", [2] = "city" })[level]
+  if name ~= want then say("That marker is on a " .. name .. "; the slot was bought in a " .. want .. ".", { 1, 0.7, 0.6 }) return end
+  local there, fee = companiesOn(site, OP.c), DATA.slotFee[want]
+  if counterValue(c.counter) < fee then say(c.name .. " can't pay the $" .. fee .. ".", { 1, 0.7, 0.6 }) return end
+  local paid, names = {}, {}
+  for _, k in ipairs(there) do
+    paid[#paid + 1] = { counter = company(k).counter, n = math.floor(fee / #there) }
     names[#names + 1] = company(k).name
   end
-  act("buys a slot in a " .. p.level .. " for $" .. fee .. (#names > 0 and (", paid to " .. table.concat(names, " and ")) or ", to the bank") .. " (place the marker)", {}, -fee, nil, nil, "slot", paid)
+  OP.slotWait = nil
+  act("buys a slot in a " .. want .. " for $" .. fee .. (#names > 0 and (", paid to " .. table.concat(names, " and ")) or ", to the bank"), {}, -fee, nil, nil, "slot", paid)
   refreshPanels()
 end
 
