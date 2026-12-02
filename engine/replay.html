@@ -103,7 +103,7 @@ function show(){const s=at(I),b=I?at(I-1):s,st=I?D.steps[I-1]:null,ch=f=>JSON.st
  drawMap(s,b);drawStock(s);$("cur").setAttribute("x1",cx(I));$("cur").setAttribute("x2",cx(I))
  document.querySelectorAll(".row.on").forEach(e=>e.classList.remove("on"));const r=document.querySelector(`.row[data-i="${I}"]`);if(r){r.classList.add("on");const L=$("list"),a=L.getBoundingClientRect(),z=r.getBoundingClientRect();if(z.top<a.top||z.bottom>a.bottom)L.scrollTop+=z.top-a.top-a.height/2}
  try{history.replaceState(null,"","#"+I)}catch(e){}}
-const OPEN={},BIG=/bankrupt|fully colonized|phase|floats|becomes president|towards|bank has broken|^gets /
+const OPEN={},BIG=/bankrupt|fully colonized|phase|floats|becomes president|towards|bank has broken|^gets |robber/
 function list(){const fs=$("fs").value,fk=$("fk").value,ft=$("ft").value.toLowerCase(),out=[];let last=""
  D.steps.forEach((s,k)=>{if(fs!==""&&s.seat!=fs)return;if(fk=="why"&&!s.why)return;if(["auction","stock","operate"].includes(fk)&&s.kind!=fk)return;if(fk=="deal"&&!(/ offers /.test(s.say)||s.kind=="consent"))return;if(fk=="bad"&&!(s.tries?.length||s.fallback))return;if(fk=="big"&&!(s.also||[]).some(x=>BIG.test(x[1])))return
   if(ft&&!(s.say+" "+(s.why||"")+" "+(s.note||"")+" "+s.log.join(" ")+" "+(s.also||[]).map(x=>x[1]).join(" ")).toLowerCase().includes(ft))return

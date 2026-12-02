@@ -12,7 +12,8 @@ import seats as S
 import view
 from bots import Greedy, Mixed, play
 from game import Game
-from test_engine import eq, own, started, state
+from test_engine import do_turns, eq, own, started, state
+from board import GOODS
 
 T = Path(tempfile.mkdtemp(prefix="match-"))
 USE = {"input": 10, "cache_write": 1, "cache_read": 5, "output": 20, "ms": 1000, "models": ["stand-in"]}
@@ -711,6 +712,26 @@ def t_the_view():
     assert "may take a slot first" in view.open_homes(g), "who chooses first is said"
     g.phase = 0
     eq(view.open_homes(g), "", "none in yellow")
+    # the robber, in the viewer: opening, raising, winning, moving
+    import replay as RP
+    g = started(robber=True)
+    do_turns(g)
+    said = []
+    for act in ({"do": "bribe", "total": 20}, {"do": "pass"}, {"do": "bribe", "total": 30}, {"do": "pass"}):
+        said.append(RP.words(g, "stock", act))
+        g.apply(act)
+    while g.question()["kind"] == "stock":
+        n, pre, k = len(g.stats), [list(b) for b in g.bribes], g.question()["kind"]
+        g.apply({"do": "pass"})
+        off = RP.set_off(g, {"do": "pass"}, g.stats[n:], k, pre)
+    eq(said[0], "opens the bidding for the robber at $20", "an opening bid")
+    assert said[2].startswith("bids $30 for the robber (highest of the others: seat ") and said[2].endswith(", $20)"), said[2]
+    assert any(x[1].startswith("wins the robber for $30, paid to the bank; seat ") and x[1].endswith("$20 comes back") for x in off), off
+    q = g.question()
+    eq(RP.words(g, "robber", {"do": "move", "hex": 4}), f"puts the robber on hex 4 ({GOODS[g.board.tiles[4]]})", "the first time")
+    g.apply({"do": "move", "hex": 4})
+    eq(RP.words(g, "robber", {"do": "move", "hex": 4}), f"leaves the robber on hex 4 ({GOODS[g.board.tiles[4]]})", "or leaves it")
+    eq(RP.words(g, "robber", {"do": "move", "hex": 5}), f"moves the robber from hex 4 ({GOODS[g.board.tiles[4]]}) to hex 5 ({GOODS[g.board.tiles[5]]})", "or moves it")
     # the robber, when used
     g = started(robber=True)
     assert "ROBBER (a variant used in this game): it stands off the island" in view.table(g, 0), "said when used"

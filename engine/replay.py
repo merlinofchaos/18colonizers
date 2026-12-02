@@ -72,10 +72,13 @@ def words(g, kind, a):
         return f"{how} ${a['bid']} for {name}" + (f" (${a['bid'] - least} over the least)" if a["bid"] > least else "")
     if kind == "stock":
         return {"buy": f"buys {a.get('co')} from the {a.get('from')}", "sell": f"sells {n * 10}% of {a.get('co')}",
-                "par": f"starts {a.get('co')} at ${a.get('par')}", "bribe": f"bribes the robber, ${a.get('total')} in all"}.get(k, "passes")
+                "par": f"starts {a.get('co')} at ${a.get('par')}", "bribe": bribe_words(g, a)}.get(k, "passes")
     if kind == "robber":
-        h = a.get("hex")
-        return f"puts the robber on hex {h} ({GOODS[g.board.tiles[h]]})" if h is not None else "takes the robber off the island"
+        h, was = a.get("hex"), g.board.robber
+        name = lambda x: f"hex {x} ({GOODS[g.board.tiles[x]]})" if x is not None else "off the island"
+        if h == was:
+            return f"leaves the robber {'on ' if h is not None else ''}{name(h)}"
+        return f"moves the robber from {name(was)} to {name(h)}" if was is not None else f"puts the robber on {name(h)}"
     if kind == "forced":
         return f"sells {n * 10}% of {a['co']} to pay for {g.question()['co']}'s harvester"
     if kind == "discard":
@@ -109,7 +112,22 @@ def words(g, kind, a):
     return {"give": f"{co} gives up {n} {a.get('good')}", "harvest": f"{co} harvests", "end": f"{co} ends its turn"}.get(k, json.dumps(a))
 
 
-def set_off(g, a, stats, kind):
+def bribe_words(g, a):
+    """Opening, joining or raising the bidding for the robber, and against what."""
+    s, total = g.question()["seat"], a.get("total")
+    mine = g.bribe_of(s)
+    rivals = [(n, x) for x, n, _ in g.bribes if x != s]
+    top = max(rivals, default=None)
+    if mine:
+        what = f"raises the bribe for the robber from ${mine} to ${total}"
+    elif not g.bribes:
+        what = f"opens the bidding for the robber at ${total}"
+    else:
+        what = f"bids ${total} for the robber"
+    return what + (f" (highest of the others: seat {top[1]}, ${top[0]})" if top else "")
+
+
+def set_off(g, a, stats, kind, bribes=()):
     """What an action brought about besides itself: [seat or None, words], in the order it happened."""
     out = []
     for i, e in enumerate(stats):
@@ -128,6 +146,9 @@ def set_off(g, a, stats, kind):
             out.append([None, f"{co} is bankrupt ({e['why']})"])
         elif k == "forced":
             out.append([e["seat"], f"pays ${e['paid']} towards {co}'s harvester"])
+        elif k == "robber_won":
+            back = [f"seat {s}'s ${n}" for s, n, _ in bribes if s != e["seat"]]
+            out.append([e["seat"], f"wins the robber for ${e['price']}, paid to the bank" + (f"; {' and '.join(back)} come{'s' if len(back) == 1 else ''} back" if back else ", unopposed")])
         elif k == "colonized":
             out.append([None, "the island is fully colonized"])
         elif k == "bank_broke":
@@ -211,13 +232,13 @@ class Replay:
                 "prompt": (final or {}).get("prompt", ""), "system": (final or {}).get("system", ""), "out": (final or {}).get("output"), "ms": (final or {}).get("ms")}
         for k, a in enumerate(d["actions"]):
             try:
-                w, n = words(self.g, d["kind"], a), len(self.g.stats)
+                w, n, pre = words(self.g, d["kind"], a), len(self.g.stats), [list(b) for b in self.g.bribes]
                 self.g.apply(a)
             except (Illegal, KeyError, ValueError, TypeError, AttributeError, IndexError) as e:
                 self.problem = f"Decision {self.done + 1} can't be replayed under today's rules: {json.dumps(a)}: {e}"
                 return
             now = snapshot(self.g)
-            self.steps.append({"d": self.done, "seat": d["seat"], "kind": d["kind"], **(head if k == 0 else {}), "say": w, "also": set_off(self.g, a, self.g.stats[n:], d["kind"]), "log": self.g.log[self.logged:],
+            self.steps.append({"d": self.done, "seat": d["seat"], "kind": d["kind"], **(head if k == 0 else {}), "say": w, "also": set_off(self.g, a, self.g.stats[n:], d["kind"], pre), "log": self.g.log[self.logged:],
                                "ch": diff(self.prev, now), "offer": a.get("say", "") if a.get("do") in ("deal", "use", "buy_harvester") else ""})
             self.prev, self.logged = now, len(self.g.log)
 
