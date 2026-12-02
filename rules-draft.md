@@ -32,12 +32,12 @@ Stock market: 1889's with two more rows on top (to $450), with a bankruptcy zone
 
 | Price | Needs |
 |---|---|
-| $110 | a town |
-| $140 | two towns |
-| $200 | a city and two towns |
-| $350 | two cities, a town, and one more settlement of any kind |
+| $110 | one town or city |
+| $140 | two towns or cities |
+| $200 | three towns or cities, at least one of them a city |
+| $350 | four settlements: at least three of them towns or cities, and two of them cities |
 
-A city counts as a town. Each step is checked by itself: one that isn't allowed isn't taken, and the rest of that move is lost. A cap never moves a price down.
+Each settlement counts once: a city is one of the towns or cities, not two. Each step is checked by itself: one that isn't allowed isn't taken, and the rest of that move is lost. A cap never moves a price down.
 
 Certificate limit: 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
 
@@ -201,11 +201,12 @@ The game ends when the island is **fully colonized**: when all **6 towns and 3 c
 
 As a backstop, if the $12,000 bank breaks first, finish the current set of operating rounds (if it breaks in a stock round, play the whole set that follows) and the game is over. If both happen, whichever ends sooner counts. Reaching the top of the stock market does not end the game.
 
-## 13. Variant: the robber (optional)
+## 13. Variant: the bandit (optional)
 
-Used only when the players agree to it before the game. The robber is a piece that stands on one hex, or off the island, where it starts.
+Used only when the players agree to it before the game. The bandit is a piece that stands on one hex, or off the island, where it starts.
 
-- In every stock round but the first, on your turn, after you buy, sell or pass, you may bribe the robber, or raise your bribe, to any higher total. The money is set aside and can't be spent meanwhile.
-- At the end of the stock round the highest bribe is paid to the bank, and every other bribe goes back to its player. On a tie, whoever reached that amount first wins. The winner moves the robber to any hex, or leaves it where it is.
-- **The hex under the robber produces nothing**, for every company. A town's or city's bonus good must still be one produced there, so it can't be that hex's good unless another hex there gives it.
+- In every stock round but the first, on your turn, after you buy, sell or pass, you may bribe the bandit, or raise your bribe, to any higher total. The money is set aside and can't be spent meanwhile.
+- At the end of the stock round the highest bribe is paid to the bank, and every other bribe goes back to its player. On a tie, whoever reached that amount first wins. The winner moves the bandit to any hex, or leaves it where it is.
+- Wherever the bandit ends, moved or left, if any company with a marker in a settlement touching that hex holds goods, the winner picks one of those companies and one good it holds, which is removed from the game (it doesn't go to the market). If none of them holds goods, nothing is taken.
+- **The hex under the bandit produces nothing**, for every company. A town's or city's bonus good must still be one produced there, so it can't be that hex's good unless another hex there gives it.
 - Bribes don't affect priority.

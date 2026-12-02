@@ -1,5 +1,5 @@
--- The robber, a variant (rules section 13). Included into the save after harvest.lua.
---   On a player's stock round turn (not the first stock round) they may bribe the robber, or raise their bribe,
+-- The bandit, a variant (rules section 13). Included into the save after harvest.lua.
+--   On a player's stock round turn (not the first stock round) they may bribe the bandit, or raise their bribe,
 --   to any higher total; the money is set aside with the bank. At the end of the stock round the highest bribe
 --   is spent, the others are paid back (a tie goes to whoever reached it first), and the winner moves the piece by
 --   hand. The hex under it produces nothing: harvesting is by hand, so the panels only say which hex that is.
@@ -26,7 +26,7 @@ function bribingOpen()
   return ROBBER_ON and AUC == nil and not OVER and TURN ~= nil and roundIndex() == 1 and not FIRST_SR
 end
 
--- the hex the robber stands on: its index in the deal, and its good; nil when it is off the island
+-- the hex the bandit stands on: its index in the deal, and its good; nil when it is off the island
 function robberHex()
   local r = getObjectFromGUID(DATA.robber)
   if r == nil then return nil end
@@ -45,7 +45,7 @@ end
 function robberNote()
   if not ROBBER_ON then return "" end
   local i, name = robberHex()
-  return i ~= nil and ("The robber is on a " .. name:lower() .. " hex: it produces nothing.") or ""
+  return i ~= nil and ("The bandit is on a " .. name:lower() .. " hex: it produces nothing.") or ""
 end
 
 function bribe()
@@ -61,7 +61,7 @@ function bribe()
   for _, b in ipairs(BRIBES) do if b.s ~= s then kept[#kept + 1] = b end end
   kept[#kept + 1] = { s = s, n = total, t = ORDER }
   BRIBES, BRIBE_PICK = kept, 0
-  say(seatName(s) .. (mine > 0 and (" raises their bribe for the robber from $" .. mine .. " to $") or " bribes the robber: $") .. total .. ".", { 0.85, 0.85, 0.95 })
+  say(seatName(s) .. (mine > 0 and (" raises their bribe for the bandit from $" .. mine .. " to $") or " bribes the bandit: $") .. total .. ".", { 0.85, 0.85, 0.95 })
   refreshRobber()
   refreshMoney()
 end
@@ -78,8 +78,8 @@ function settleBribes()
     end
   end
   BRIBES, BRIBE_PICK = {}, 0
-  broadcastToAll(seatName(win.s) .. " wins the robber for $" .. win.n .. (#back > 0 and ("; " .. table.concat(back, " and ") .. " come back") or ", unopposed")
-    .. ". " .. seatName(win.s) .. ": move the robber to any hex, or leave it.", { 0.85, 0.85, 0.95 })
+  broadcastToAll(seatName(win.s) .. " wins the bandit for $" .. win.n .. (#back > 0 and ("; " .. table.concat(back, " and ") .. " come back") or ", unopposed")
+    .. ". " .. seatName(win.s) .. ": move the bandit to any hex, or leave it; then take one good of your choice from a company with a marker in a settlement touching that hex, if any holds goods (it is removed: use that charter's goods buttons).", { 0.85, 0.85, 0.95 })
   refreshRobber()
 end
 
@@ -95,7 +95,7 @@ function refreshRobber()
   BRIBE_PICK = BRIBE_PICK - BRIBE_PICK % 5
   local list = {}
   for _, b in ipairs(BRIBES) do list[#list + 1] = shortName(DATA.seats[b.s].color) .. " $" .. b.n end
-  txt("rb_text", "Robber: " .. (#list > 0 and table.concat(list, ", ") or "no bribe yet") .. (robberNote() ~= "" and ("   " .. robberNote()) or ""))
+  txt("rb_text", "Bandit: " .. (#list > 0 and table.concat(list, ", ") or "no bribe yet") .. (robberNote() ~= "" and ("   " .. robberNote()) or ""))
   btn("rb_go", (mine > 0 and "Raise to $" or "Bribe $") .. (least + BRIBE_PICK), least + BRIBE_PICK <= room)
   btn("rb_up", "+5", least + BRIBE_PICK + 5 <= room)
   btn("rb_dn", "-5", BRIBE_PICK > 0)
@@ -116,7 +116,7 @@ function toggleRobber()
     BRIBES = {}
   end
   placeRobber()
-  broadcastToAll("The robber variant is " .. (ROBBER_ON and "on" or "off") .. ".", { 0.85, 0.85, 0.95 })
+  broadcastToAll("The bandit variant is " .. (ROBBER_ON and "on" or "off") .. ".", { 0.85, 0.85, 0.95 })
   buildButtons()
   refreshRobber()
 end

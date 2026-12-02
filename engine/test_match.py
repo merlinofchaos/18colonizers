@@ -679,14 +679,14 @@ def t_the_view():
     # caps, in the table and in what a payout would do
     g = started((("TW", 100),))
     site = g.board.markers("TW")[0]
-    for level, words in ((0, "can't enter $110 or more without markers in 1 town or better."), (1, "can't enter $140 or more without markers in 2 towns or better.")):
+    for level, words in ((0, "can't enter $110 or more without markers in 1 town or city."), (1, "can't enter $140 or more without markers in 2 towns or cities.")):
         g.board.sites[site][0] = level
         assert words in view.table(g, 0), words
         eq("held by its cap" in view.price_moves(g, "TW"), level == 0, "and the payout says so")
         import replay
         g.turn["step"], g.turn["sold"] = "sell", 100
         assert replay.words(g, "operate", {"do": "pay"}).endswith("price stays $100" if level == 0 else "price $100 to $110"), "and the viewer's line"
-    for c_, words in zip(g.rules.ceilings, ("1 town or better", "2 towns or better", "1 city and 2 towns or better", "2 cities and 1 town or better and 1 more settlement of any kind")):
+    for c_, words in zip(g.rules.ceilings, ("1 town or city", "2 towns or cities", "3 towns or cities, at least 1 of them a city", "4 settlements, at least 3 of them towns or cities and 2 of them cities")):
         eq(view.needs(c_), words, "in words")
     told = Path(view.__file__).with_name("instructions.md").read_text()
     for c_ in g.rules.ceilings:
@@ -712,7 +712,7 @@ def t_the_view():
     assert "may take a slot first" in view.open_homes(g), "who chooses first is said"
     g.phase = 0
     eq(view.open_homes(g), "", "none in yellow")
-    # the robber, in the viewer: opening, raising, winning, moving
+    # the bandit, in the viewer: opening, raising, winning, moving
     import replay as RP
     g = started(robber=True)
     do_turns(g)
@@ -724,18 +724,18 @@ def t_the_view():
         n, pre, k = len(g.stats), [list(b) for b in g.bribes], g.question()["kind"]
         g.apply({"do": "pass"})
         off = RP.set_off(g, {"do": "pass"}, g.stats[n:], k, pre)
-    eq(said[0], "opens the bidding for the robber at $20", "an opening bid")
-    assert said[2].startswith("bids $30 for the robber (highest of the others: seat ") and said[2].endswith(", $20)"), said[2]
-    assert any(x[1].startswith("wins the robber for $30, paid to the bank; seat ") and x[1].endswith("$20 comes back") for x in off), off
+    eq(said[0], "opens the bidding for the bandit at $20", "an opening bid")
+    assert said[2].startswith("bids $30 for the bandit (highest of the others: seat ") and said[2].endswith(", $20)"), said[2]
+    assert any(x[1].startswith("wins the bandit for $30, paid to the bank; seat ") and x[1].endswith("$20 comes back") for x in off), off
     q = g.question()
-    eq(RP.words(g, "robber", {"do": "move", "hex": 4}), f"puts the robber on hex 4 ({GOODS[g.board.tiles[4]]})", "the first time")
+    eq(RP.words(g, "robber", {"do": "move", "hex": 4}), f"puts the bandit on hex 4 ({GOODS[g.board.tiles[4]]})", "the first time")
     g.apply({"do": "move", "hex": 4})
-    eq(RP.words(g, "robber", {"do": "move", "hex": 4}), f"leaves the robber on hex 4 ({GOODS[g.board.tiles[4]]})", "or leaves it")
-    eq(RP.words(g, "robber", {"do": "move", "hex": 5}), f"moves the robber from hex 4 ({GOODS[g.board.tiles[4]]}) to hex 5 ({GOODS[g.board.tiles[5]]})", "or moves it")
-    # the robber, when used
+    eq(RP.words(g, "robber", {"do": "move", "hex": 4}), f"leaves the bandit on hex 4 ({GOODS[g.board.tiles[4]]})", "or leaves it")
+    eq(RP.words(g, "robber", {"do": "move", "hex": 5}), f"moves the bandit from hex 4 ({GOODS[g.board.tiles[4]]}) to hex 5 ({GOODS[g.board.tiles[5]]})", "or moves it")
+    # the bandit, when used
     g = started(robber=True)
-    assert "ROBBER (a variant used in this game): it stands off the island" in view.table(g, 0), "said when used"
-    assert "ROBBER" not in view.table(started(), 0), "and not otherwise"
+    assert "BANDIT (a variant used in this game): it stands off the island" in view.table(g, 0), "said when used"
+    assert "BANDIT" not in view.table(started(), 0), "and not otherwise"
     # the auction, as it is shown
     g = Game(4, 3)
     a, text = g.auc["seat"], lambda: view.ask(g, g.question())

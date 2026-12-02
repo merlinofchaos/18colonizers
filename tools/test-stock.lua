@@ -544,7 +544,7 @@ do -- saved and loaded in the middle of it
   AUC, TURN = nil, nil; ui["au.active"] = "false"; onLoad("x"); settleTable(); eq(AUC.high.n, 15, "the bid loaded"); eq(AUC.out[1], 2, "who is out"); eq(TURN, 3, "turn loaded"); eq(ui["au.active"], "true", "panel back"); JSON.decode, JSON.encode = oldD, oldE
   pass(); eq(owner(1), 1, "and it goes on")
 end
--- the robber variant: off by default; bribes set aside, the highest spent at the end of the stock round, the rest returned
+-- the bandit variant: off by default; bribes set aside, the highest spent at the end of the stock round, the rest returned
 do
   local function rb(id) rbClick({ color = "Red" }, "-1", id); settleTable() end
   newGame(firstSeats(3)); settleTable(); AUC = nil; UI.setAttribute("au", "active", "false")
@@ -559,10 +559,10 @@ do
   setTurn(3); refreshRobber(); rb("rb_go"); eq(bribeOf(3), 35, "Green $35")
   local bank = bankValue(); said = {}; endRound(); settleTable()
   eq(cash(3), 465, "the highest is spent"); eq(cash(1), 500, "Red's comes back"); eq(cash(2), 500, "Blue's too"); eq(bankValue(), bank - 30 - 25, "the bank pays back only the others")
-  assert(heard("wins the robber for $35"), "announced"); eq(#BRIBES, 0, "and cleared")
+  assert(heard("wins the bandit for $35"), "announced"); eq(#BRIBES, 0, "and cleared")
   -- a tie goes to whoever reached it first
   place(DATA.roundMarker, DATA.roundSpots[1]); FIRST_SR = false; setTurn(1); BRIBE_PICK = 0; rb("rb_go"); setTurn(2); refreshRobber()
-  BRIBES[#BRIBES + 1] = { s = 2, n = 5, t = 999 }; transfer(DATA.seats[2].counter, "bank", 5); said = {}; endRound(); settleTable(); assert(heard(seatName(1) .. " wins the robber for $5"), "the first to reach it")
+  BRIBES[#BRIBES + 1] = { s = 2, n = 5, t = 999 }; transfer(DATA.seats[2].counter, "bank", 5); said = {}; endRound(); settleTable(); assert(heard(seatName(1) .. " wins the bandit for $5"), "the first to reach it")
   -- the hex it stands on produces nothing: said in the operating panel
   local h = objs[DATA.hexes[3]]; r.pos = { x = h.pos.x, y = 1.4, z = h.pos.z }; local i, name = robberHex(); eq(i, 3, "found on its hex"); eq(name, h.name, "with its good")
   assert(robberNote():find(h.name:lower(), 1, true), robberNote()); r.pos = { x = DATA.robberHome.x, y = 1.4, z = DATA.robberHome.z }; eq(robberHex(), nil, "beside the island: on no hex")

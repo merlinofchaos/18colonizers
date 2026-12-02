@@ -180,9 +180,9 @@ companies.forEach((c, i) => {
     { x: ipoSpots[i].x, y: 1.25, z: ipoSpots[i].z });
 });
 
-// ---------------------------------------------------------------- the robber (a variant): beside the island when in use, on the shelf when not
+// ---------------------------------------------------------------- the bandit (a variant; "robber" in the code): beside the island when in use, on the shelf when not
 const ROBBER_HOME = { x: -9.6, y: 1.4, z: 8.6 }, ROBBER_AWAY = { x: 13.5, y: 1.5, z: 34 };
-const robberPiece = put(model("robber", "pawn.obj", "robber.png", ROBBER_AWAY, { x: 1.1, y: 1.1, z: 1.1 }, { name: "Robber (variant)", tags: ["robber"] }));
+const robberPiece = put(model("robber", "pawn.obj", "robber.png", ROBBER_AWAY, { x: 1.1, y: 1.1, z: 1.1 }, { name: "Bandit (variant)", tags: ["robber"] }));
 
 // ---------------------------------------------------------------- money, round marker, plate
 const seatPlates = SEATS.map(([n, c], i) => put(block(`cash plate:${n}`, { x: seatMats[i].x, y: 1.12, z: seatMats[i].z + SEAT.d / 2 - 0.95 }, { x: 2.6, y: 0.08, z: 1 }, { name: `${n} player's cash`, color: rgb(c), locked: true })));

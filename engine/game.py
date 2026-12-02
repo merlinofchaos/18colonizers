@@ -581,16 +581,35 @@ class Game:
         self.event("robber_won", seat=win[0], price=win[1])
         self.pending.append({"seat": win[0], "kind": "robber"})
 
+    def robbed(self, h):
+        """The companies a robber on hex h could take a good from: a marker in a settlement touching it, and goods held."""
+        if h is None:
+            return []
+        return [cid for cid, c in self.co.items() if sum(c.goods) and any(h in self.rules.geo.touch[m] for m in self.board.markers(cid))]
+
     def _robber_move(self, act, q):
         h = act.get("hex")
         if h is not None:
             h = whole(h)
             if not 0 <= h < len(self.board.tiles):
                 raise Illegal("there is no such hex")
+        victims, cid = self.robbed(h), act.get("co")
+        if victims:
+            if cid not in victims:
+                raise Illegal("name one of " + ", ".join(victims) + ", which have markers there and hold goods, and a good it holds")
+            g = good(act.get("good"))
+            if not self.co[cid].goods[g]:
+                raise Illegal(f"{cid} holds no {GOODS[g]}")
+        elif cid is not None:
+            raise Illegal("no company there holds goods: nothing is taken")
         self.pending.pop(0)
         self.board.robber = h
-        self.say(f"Seat {q['seat']} puts the robber " + (f"on hex {h} ({GOODS[self.board.tiles[h]]})." if h is not None else "off the island."))
-        self.event("robber", seat=q["seat"], hex=h)
+        took = ""
+        if victims:
+            self.co[cid].goods[g] -= 1
+            took = f" and removes 1 {GOODS[g]} from {cid}"
+        self.say(f"Seat {q['seat']} puts the robber " + (f"on hex {h} ({GOODS[self.board.tiles[h]]})" if h is not None else "off the island") + took + ".")
+        self.event("robber", seat=q["seat"], hex=h, co=cid if victims else None, good=GOODS[g] if victims else None)
 
     def _end_sr(self):
         self._settle_bribes()
@@ -1244,7 +1263,14 @@ class Game:
         return [{"do": "pass"}] + ([{"do": "bid", "bid": n}] if n <= self.cash[q["seat"]] else [])
 
     def _legal_robber(self, q):
-        return [{"do": "move", "hex": h} for h in range(len(self.board.tiles))] + [{"do": "move", "hex": None}]
+        out = [{"do": "move", "hex": None}]
+        for h in range(len(self.board.tiles)):
+            victims = self.robbed(h)
+            if not victims:
+                out.append({"do": "move", "hex": h})
+            for cid in victims:
+                out += [{"do": "move", "hex": h, "co": cid, "good": GOODS[x]} for x in range(5) if self.co[cid].goods[x]]
+        return out
 
     def _legal_stock(self, q):
         s, out = q["seat"], [] if self.must_sell(q["seat"]) else [{"do": "pass"}]

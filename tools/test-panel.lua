@@ -175,7 +175,7 @@ eq(marketMove(cell(0, 0), -1), cell(1, 0), "left edge goes down"); assert(DATA.c
 for _, x in ipairs({ { {}, 110 }, { { 0, 0, 0, 0 }, 110 }, { { 1 }, 140 }, { { 1, 1, 1, 1 }, 200 }, { { 1, 1 }, 200 }, { { 2, 0 }, 140 }, { { 2, 1 }, 200 }, { { 2, 2 }, 200 }, { { 2, 1, 1 }, 350 }, { { 2, 2, 2 }, 350 }, { { 2, 2, 0, 0 }, 200 }, { { 2, 2, 1, 0 } } }) do
   local c = capFor(x[1]); eq(c and c.from, x[2], "the cap with " .. table.concat(x[1], ","))
 end
-eq(capNeeds(DATA.ceilings[1]), "a town", "words"); eq(capNeeds(DATA.ceilings[2]), "2 towns", "words"); eq(capNeeds(DATA.ceilings[3]), "a city and 2 towns", "words"); eq(capNeeds(DATA.ceilings[4]), "2 cities and a town and another settlement", "words")
+eq(capNeeds(DATA.ceilings[1]), "a town or city", "words"); eq(capNeeds(DATA.ceilings[2]), "2 towns or cities", "words"); eq(capNeeds(DATA.ceilings[3]), "3 towns or cities, a city among them", "words"); eq(capNeeds(DATA.ceilings[4]), "4 settlements, 3 of them towns or cities and 2 of them cities", "words")
 do
   local real, lv = markerLevels, {}; markerLevels = function() return lv end
   local function go(at, n) return DATA.cells[marketMove(at, n, 1)].value end
@@ -203,7 +203,7 @@ do
   local real, lv, asked = markerLevels, {}, nil; markerLevels = function(i) asked = i return lv end
   local was, m, s1, s2 = stackOf(B.token), counterValue(B.counter), counterValue(DATA.seats[1].counter), counterValue(DATA.seats[2].counter)
   local function at(c) local k = stackOf(B.token); removeFromStack(B.token); tidy(k); STACKS[tostring(c)] = STACKS[tostring(c)] or {}; table.insert(STACKS[tostring(c)], 1, B.token); tidy(tostring(c)) end
-  for _, x in ipairs({ { {}, 100, "stays $100 (capped: it needs a town)" }, { { 1 }, 110, "$100 to $110" } }) do
+  for _, x in ipairs({ { {}, 100, "stays $100 (capped: it needs a town or city)" }, { { 1 }, 110, "$100 to $110" } }) do
     lv = x[1]; at(cell(2, 3)); setFace(objs[B.token], false); OPS = {}; OP = nil; openOperate(2); OP.harvested, OP.sold = 1, 100; refreshPanels()
     assert(ui["op_div"]:find("Share price: " .. x[3], 1, true), "the preview: " .. ui["op_div"]); click("op_pay", blue); eq(asked, 2, "its own markers"); eq(DATA.cells[tonumber((stackOf(B.token)))].value, x[2], "the board")
   end

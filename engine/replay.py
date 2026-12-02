@@ -76,9 +76,10 @@ def words(g, kind, a):
     if kind == "robber":
         h, was = a.get("hex"), g.board.robber
         name = lambda x: f"hex {x} ({GOODS[g.board.tiles[x]]})" if x is not None else "off the island"
+        took = f" and removes 1 {a['good']} from {a['co']}" if a.get("co") else ""
         if h == was:
-            return f"leaves the robber {'on ' if h is not None else ''}{name(h)}"
-        return f"moves the robber from {name(was)} to {name(h)}" if was is not None else f"puts the robber on {name(h)}"
+            return f"leaves the bandit {'on ' if h is not None else ''}{name(h)}" + took
+        return (f"moves the bandit from {name(was)} to {name(h)}" if was is not None else f"puts the bandit on {name(h)}") + took
     if kind == "forced":
         return f"sells {n * 10}% of {a['co']} to pay for {g.question()['co']}'s harvester"
     if kind == "discard":
@@ -113,17 +114,17 @@ def words(g, kind, a):
 
 
 def bribe_words(g, a):
-    """Opening, joining or raising the bidding for the robber, and against what."""
+    """Opening, joining or raising the bidding for the bandit, and against what."""
     s, total = g.question()["seat"], a.get("total")
     mine = g.bribe_of(s)
     rivals = [(n, x) for x, n, _ in g.bribes if x != s]
     top = max(rivals, default=None)
     if mine:
-        what = f"raises the bribe for the robber from ${mine} to ${total}"
+        what = f"raises the bribe for the bandit from ${mine} to ${total}"
     elif not g.bribes:
-        what = f"opens the bidding for the robber at ${total}"
+        what = f"opens the bidding for the bandit at ${total}"
     else:
-        what = f"bids ${total} for the robber"
+        what = f"bids ${total} for the bandit"
     return what + (f" (highest of the others: seat {top[1]}, ${top[0]})" if top else "")
 
 
@@ -148,7 +149,7 @@ def set_off(g, a, stats, kind, bribes=()):
             out.append([e["seat"], f"pays ${e['paid']} towards {co}'s harvester"])
         elif k == "robber_won":
             back = [f"seat {s}'s ${n}" for s, n, _ in bribes if s != e["seat"]]
-            out.append([e["seat"], f"wins the robber for ${e['price']}, paid to the bank" + (f"; {' and '.join(back)} come{'s' if len(back) == 1 else ''} back" if back else ", unopposed")])
+            out.append([e["seat"], f"wins the bandit for ${e['price']}, paid to the bank" + (f"; {' and '.join(back)} come{'s' if len(back) == 1 else ''} back" if back else ", unopposed")])
         elif k == "colonized":
             out.append([None, "the island is fully colonized"])
         elif k == "bank_broke":

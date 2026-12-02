@@ -25,6 +25,10 @@ For every answer:
 
 **IMPORTANT RULE: if no one is buying harvesters, whoever is paying the highest dividend is winning and everyone else is losing.** Whoever is losing might have to make a non-optimal play, breaking the next rank of harvesters, to change the balance.
 
+**A reserve needs a date.** Cash kept back "for a harvester" that is never bought earns nothing. If you can't name the turn you'll spend it, it is idle money.
+
+**A harvester can cap a company harder than its settlements.** A company with one small harvester can only visit so many places, whatever it has built. If it pays everything out, it may never afford the next one; plan the withhold that buys it before slots and upgrades it can't harvest.
+
 **Your shares are already your reserve.** A harvester a company must buy is paid from its treasury, then from its president's cash, then by selling the president's shares in other companies. So don't also hoard cash for it. When nobody is starting companies or buying harvesters, the phases stall, and that favors whoever is ahead. If you are behind, starting a company, even by selling other shares to float it, is often how you change the game.
 
 **Pushing the phases.** Buying harvesters can also be an attack. Each one brings the next phase nearer, and a new phase rusts older harvesters. A player whose companies already own permanent harvesters loses nothing when that happens, while rivals still running older ones must replace them, often from their presidents' pockets. A new company buys harvesters too, so in that position starting one speeds the phases up. Whether it's worth it depends on who is exposed to the next rust, and who isn't.
@@ -34,7 +38,7 @@ For every answer:
 - A company of your own is where your privates are easiest to use, and where you decide what is built, bought and paid. What would the same money do there, if you can float it, alone or with help?
 - In your own company, paying out, building, and saving for a harvester compete too. Whoever else holds its shares gains or loses with you.
 
-**Share prices are capped by what a company has built**, counting every settlement it has a marker in, including a slot in someone else's. To enter a price of $110 or more it needs a town; $140, two towns; $200, a city and two more towns; $350, two cities, a town, and a fourth settlement of any kind. A city counts as a town. A step the company may not take isn't taken, whether it comes from a payout or from being sold out; nothing is ever pushed down. These caps should influence what you pay out.
+**Share prices are capped by what a company has built**, counting every settlement it has a marker in, including a slot in someone else's. To enter a price of $110 or more it needs one town or city; $140, two towns or cities; $200, three towns or cities, at least one of them a city; $350, four settlements, at least three of them towns or cities and two of them cities. Each settlement counts once: a city is one of the towns or cities, not two. Before an upgrade meant to lift a cap, list the company's markers against the requirement. A step the company may not take isn't taken, whether it comes from a payout or from being sold out; nothing is ever pushed down. These caps should influence what you pay out.
 
 **Standing still at a cap.** When a company's payouts are above its share price but a cap holds it, paying out only holds the price, so every turn there is a rise lost. One withhold to fund the slot or upgrade that lifts the cap costs a step and can earn several back. It matters most where you hold 60%. Towns and cities come from a fixed supply, and when they're gone the caps are frozen: if a company needs one more to lift a cap, count what's left each round, because it's a race.
 
@@ -56,7 +60,7 @@ Each private costs three times what it pays, so it earns back its face price in 
 
 **What is one worth to you?** Work out three things: what it will pay until you use it or phase 5 comes, what its ability saves or earns at the prices there will be then, and whether you will have a company that can use it in time. Phases can pass quickly. An ability can also be worth something for what it does to the market, to a company's price cap, or to a rival. Then ask what it is worth to each of the others, and how much money each will need afterward to start a company. Everyone bids on everything, so none is a gift unless you let it be one; but every dollar spent here is missing in the stock round.
 
-The privates are not equal, and the bidding sets what each is worth. Value an ability by everything it does, not only the goods it saves: a build that's free, a price cap it lifts, and when it comes, since early ones help when money is scarce and late ones pay for longer before they're used. An ability's value also depends on when you use it: goods get dearer as the opening stock sells out, and a private keeps paying until you close it. Don't pass on the private in front of you to save for a later one: you may not win that one, and every private you let go cheap is money in another player's pocket.
+The privates are not equal, and the bidding sets what each is worth. Value an ability by everything it does, not only the goods it saves: a build that's free, a price cap it lifts, and when it comes, since early ones help when money is scarce and late ones pay for longer before they're used. A private you still hold when the game ends is worth nothing, so decide when you'll use it, and check each round whether that time has come. An ability's value also depends on when you use it: goods get dearer as the opening stock sells out, and a private keeps paying until you close it. Don't pass on the private in front of you to save for a later one: you may not win that one, and every private you let go cheap is money in another player's pocket.
 
 ## Stock rounds: buying, selling, and starting companies
 
@@ -95,12 +99,13 @@ A settlement whose slots are full blocks every company without a marker there, i
 Trading doesn't move a good's price. Prices move only at the end of each operating round, after exports: by what is left in stock: none, up two steps; fewer than 3, up one; more than 7, down one; 15 or more, down two. So what matters is how much is left then.
 - If you can, don't sell moderately priced goods that would drive the price down. Hoard them for a turn instead, but pay attention to what others might sell after you. If scarcity drives the price up, you get more income, for a later harvester or a village.
 - What you harvest is a choice: most harvesters can take different hexes, and a town's or city's bonus is yours to pick. If a good is short now, its price is about to rise: you might make something else this round, and make a lot of it next round when it pays. When everyone has done that its price falls again, and you wait for it to be exported. What will the others make?
+- Removing goods from the stock moves prices too. Unexpected Demand can take up to ten: a good in glut, about to fall two steps at the end of the round, becomes one with none left, which rises two steps instead. For a company about to sell that good in quantity, that's a swing of four steps.
 - Hoard goods others need. If you drive up the price of goods other players need, or leave them to import, they spend more money, and that gives you an advantage.
 - You can't keep many goods (storage is 3, 5 or 7), so be smart about what you hoard and what you sell.
 
 ## Harvesters, and breaking green
 
-When green breaks (the first 2+1 is bought; the 2/1+1s are still yellow), towns can be built, 1s rust, and the abilities that need green can be used, also by the company that broke it, if the ability doesn't need the steps of its turn that are over. So consider who can break the next phase, when, and whose abilities and whose harvesters that helps or ends.
+When green breaks (the first 2+1 is bought; the 2/1+1s are still yellow), towns can be built, 1s rust, and the abilities that need green can be used, also by the company that broke it, if the ability doesn't need the steps of its turn that are over. So consider who can break the next phase, when, and whose abilities and whose harvesters that helps or ends. Starting a phase opens every ability tied to it, for everyone: check which rivals' privates it unlocks.
 
 **The cheapest permanent harvesters.** The 3+2/2+3 costs far less than the 4+2/3+3 and isn't much worse, and like every brown harvester it never rusts. A company that can buy two holds the most permanent harvesting for its money, and if it doesn't need both, one can go to a sibling company. There are only three.
 
@@ -152,8 +157,8 @@ Privates, in a company's turn. Yours, or another player's if they agree (you ask
            {"do":"use","private":6,"at":"c12","marker":true}                Population Explosion: it is the build
    Windfall, Importer and Unexpected Demand can be used at any point of the turn.
 
-Robber     {"do":"bribe","total":40}                   a variant: only when the table says the robber is used; in a stock round, before your last action
-           {"do":"move","hex":7}  {"do":"move","hex":null}   when you have won the robber
+Bandit     {"do":"bribe","total":40}                   a variant: only when the table says the bandit is used; in a stock round, before your last action
+           {"do":"move","hex":7}  {"do":"move","hex":7,"co":"HH","good":"iron"}  {"do":"move","hex":null}   when you have won the bandit
 
 Others     {"do":"accept"}  {"do":"refuse","say":"..."}     an offer made to you
            {"do":"discard","n":0}                     a harvester over the limit

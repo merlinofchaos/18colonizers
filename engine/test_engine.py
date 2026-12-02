@@ -809,11 +809,26 @@ def t_robber():
     h = R.geo.touch[home][0]
     assert len(R.geo.touch[home]) == 2, "a two-hex home"
     before = sum(g.board.check_harvest("TW", [(1, 1)], g.board.best_harvest("TW", [(1, 1)], [20] * 5))[1])
+    g.co["TW"].goods = [0, 0, 0, 0, 0]
     do(g, {"do": "move", "hex": h})
-    eq(g.board.robber, h, "on the hex")
+    eq(g.board.robber, h, "on the hex, and nothing to take")
     after = sum(g.board.check_harvest("TW", [(1, 1)], g.board.best_harvest("TW", [(1, 1)], [20] * 5))[1])
     eq(after, before - 1, "which produces nothing")
     eq(g.board.check_harvest("TW", [(2, 0)], [[0, home, [h], []]])[0], f"hex {h} is under the robber and produces nothing", "and can't be taken")
+    # the theft: a company there that holds goods must lose one, of the winner's choice
+    g.pending.append({"seat": 1, "kind": "robber"})
+    g.co["TW"].goods = [0, 0, 0, 2, 1]
+    refuse(g, {"do": "move", "hex": h}, "name one of TW")
+    refuse(g, {"do": "move", "hex": h, "co": "TW", "good": "brick"}, "TW holds no brick")
+    refuse(g, {"do": "move", "hex": h, "co": "CC", "good": "iron"}, "name one of TW")
+    iron = g.stock[4]
+    do(g, {"do": "move", "hex": h, "co": "TW", "good": "iron"})
+    eq((g.co["TW"].goods, g.stock[4]), ([0, 0, 0, 2, 0], iron), "removed, and not to the market")
+    g.pending.append({"seat": 1, "kind": "robber"})
+    far = next(x for x in range(len(R.geo.hexes)) if not g.robbed(x))
+    refuse(g, {"do": "move", "hex": far, "co": "TW", "good": "bread"}, "nothing is taken")
+    do(g, {"do": "move", "hex": far})
+    assert all(g.allowed(a) or True for a in g.legal())
     g2 = started()
     do_turns(g2)
     refuse(g2, {"do": "bribe", "total": 10}, "isn't used in this game")

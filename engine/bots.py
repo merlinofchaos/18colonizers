@@ -130,7 +130,13 @@ class Greedy:
                 if g.co[co].president != q["seat"]:
                     for h in g.rules.geo.touch[c]:
                         n[h] += 1 + lv
-        return {"do": "move", "hex": max(range(len(n)), key=lambda h: n[h])}
+        h = max(range(len(n)), key=lambda h: n[h])
+        mine = lambda c: g.co[c].president == q["seat"]
+        victims = sorted(g.robbed(h), key=lambda c: (mine(c), -sum(g.co[c].goods)))
+        if not victims:
+            return {"do": "move", "hex": h}
+        c = victims[0]
+        return {"do": "move", "hex": h, "co": c, "good": GOODS[max((x for x in range(5) if g.co[c].goods[x]), key=g.sell_price)]}
 
     def _discard(self, g, q):
         hs = g.co[q["co"]].harvesters

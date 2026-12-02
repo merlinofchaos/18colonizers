@@ -250,13 +250,13 @@ def harvest_hint(g, cid):
 
 
 def robber(g):
-    """The robber variant, as it stands."""
+    """The bandit variant, as it stands."""
     h = g.board.robber
     where = f"on hex {h} ({GOODS[g.board.tiles[h]]}), which produces nothing" if h is not None else "off the island"
     bids = ", ".join(f"seat {s} ${n}" for s, n, _ in sorted(g.bribes, key=lambda b: (-b[1], b[2]))) or "none yet"
-    return (f"ROBBER (a variant used in this game): it stands {where}. In every stock round but the first, on your turn, you may bribe it, or raise your bribe, "
+    return (f"BANDIT (a variant used in this game): it stands {where}. In every stock round but the first, on your turn, you may bribe it, or raise your bribe, "
             f"to any higher total; the money is set aside. At the end of the round the highest bribe is paid and the rest returned (a tie goes to whoever reached it first), "
-            f"and the winner moves the robber to any hex, or leaves it. Bribes this round: {bids}.")
+            f"and the winner moves the bandit to any hex, or leaves it, and then removes one good of their choice from a company with a marker in a settlement touching that hex, if any of them holds goods. Bribes this round: {bids}.")
 
 
 def ask(g, q):
@@ -278,11 +278,14 @@ def ask(g, q):
             L.append("You are over the certificate limit and must sell.")
         L.append("You may: " + short_stock(g, s))
         if g.opt["robber"] and g.sr >= 2:
-            L.append(f'You may also bribe the robber before your last action: {{"do":"bribe","total":N}}, a total above your ${g.bribe_of(s)}, from your ${g.cash[s]}.')
+            L.append(f'You may also bribe the bandit before your last action: {{"do":"bribe","total":N}}, a total above your ${g.bribe_of(s)}, from your ${g.cash[s]}.')
         return "\n".join(L)
     if k == "robber":
-        return ("You won the robber. Put it on any hex, which then produces nothing for every company, or leave it off the island: "
-                + "; ".join(f"hex {h} {GOODS[x]}" for h, x in enumerate(g.board.tiles)) + '.\nAnswers: {"do":"move","hex":7}  or  {"do":"move","hex":null} to take it off')
+        hold = "; ".join(f"hex {h}: {', '.join(f'{c} ({bag(g.co[c].goods)})' for c in g.robbed(h))}" for h in range(len(g.board.tiles)) if g.robbed(h))
+        return ("You won the bandit. Put it on any hex, which then produces nothing for every company, or leave it where it is, or take it off the island. Hexes: "
+                + "; ".join(f"hex {h} {GOODS[x]}" for h, x in enumerate(g.board.tiles)) + ". Wherever it ends, if a company with a marker in a settlement touching that hex holds goods, "
+                "you must also pick one such company and one good it holds, which is removed. Companies that could lose a good: " + (hold or "none") + "."
+                + '\nAnswers: {"do":"move","hex":7}  {"do":"move","hex":7,"co":"HH","good":"iron"}  {"do":"move","hex":null}')
     if k == "consent":
         by = f"Seat {q['by']}, president of {q['co']}, offers you"
         if q["deal"] == "goods":
@@ -330,11 +333,13 @@ def ask(g, q):
 
 
 def needs(c):
-    """A cap in words."""
-    n = lambda k, w, p: f"{k} {w if k == 1 else p}"
-    town, rest = c["towns"] - c["cities"], c["all"] - c["towns"]
-    return " and ".join(x for x in (n(c["cities"], "city", "cities") if c["cities"] else "", n(town, "town or better", "towns or better") if town else "",
-                                    n(rest, "more settlement of any kind", "more settlements of any kind") if rest else "") if x)
+    """A cap in words: each settlement counts once."""
+    t, k, a = c["towns"], c["cities"], c["all"]
+    tc = f"{t} town{'' if t == 1 else 's'} or cit{'y' if t == 1 else 'ies'}"
+    city = f"{k} {'city' if k == 1 else 'cities'}"
+    if a > t:
+        return f"{a} settlements, at least {t} of them towns or cities" + (f" and {k} of them cities" if k else "")
+    return tc + (f", at least {k} of them {'a city' if k == 1 else 'cities'}" if k else "")
 
 
 def cap(g, cid):

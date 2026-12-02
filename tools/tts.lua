@@ -468,12 +468,11 @@ function capFor(levels)
 end
 function priceCap(ci) return capFor(markerLevels(ci)) end
 
-function capNeeds(c)
-  local out, town, rest = {}, c.towns - c.cities, c.all - c.towns
-  if c.cities > 0 then out[#out + 1] = c.cities == 1 and "a city" or c.cities .. " cities" end
-  if town > 0 then out[#out + 1] = town == 1 and "a town" or town .. " towns" end
-  if rest > 0 then out[#out + 1] = "another settlement" end
-  return table.concat(out, " and ")
+function capNeeds(c) -- each settlement counts once
+  local tc = c.towns == 1 and "a town or city" or (c.towns .. " towns or cities")
+  local city = c.cities == 1 and "a city" or (c.cities .. " cities")
+  if c.all > c.towns then return c.all .. " settlements, " .. c.towns .. " of them towns or cities and " .. c.cities .. " of them cities" end
+  return tc .. (c.cities > 0 and (", " .. city .. " among them") or "")
 end
 
 -- Fully colonized? It can still be taken back (a piece put down by mistake) until the set is over.
@@ -691,7 +690,7 @@ function buildButtons()
   end
   add(0, "newGameSeated", "New game: everyone seated", { 0.75, 0.95, 0.75 })
   for i, n in ipairs({ 3, 4, 5 }) do add(i, "newGame" .. n, "Test: first " .. n .. " seats", { 0.95, 0.9, 0.75 }) end
-  add(4, "toggleRobber", "Robber variant: " .. (ROBBER_ON and "ON" or "off"), ROBBER_ON and { 0.75, 0.8, 0.95 } or { 0.8, 0.8, 0.8 })
+  add(4, "toggleRobber", "Bandit variant: " .. (ROBBER_ON and "ON" or "off"), ROBBER_ON and { 0.75, 0.8, 0.95 } or { 0.8, 0.8, 0.8 })
 end
 
 -- a real game: the players at the table, in seat order
