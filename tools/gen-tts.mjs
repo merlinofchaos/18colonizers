@@ -99,9 +99,10 @@ const roundSpots = L.stock.rounds.map((r) => onMat(stockMat, r.fx, r.fy));
 const phaseSpots = L.stock.phases.map((p) => onMat(stockMat, p.fx, p.fy));
 roundSpots.forEach((p) => snap(p, "round"));
 phaseSpots.forEach((p) => snap(p, "phase"));
-// no snap points on the par chart either: the script seats tokens in its places
+// a par disc spot beside each company's IPO space; the script puts the disc there, a snap point catches a hand-placed one
 const at2 = (f) => { const p = onMat(stockMat, f.fx, f.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4) }; };
-const parBoxes = L.stock.pars.map((p) => ({ value: p.value, ...at2(p.box), w: p.box.fw * stockMat.w, d: p.box.fh * stockMat.d, spots: p.spots.map(at2) }));
+const parSpots = L.stock.parSpots.map(at2);
+parSpots.forEach((p) => snap({ ...p, y: MAT_Y }, "par"));
 const ipoSpots = L.stock.ipo.map((s) => onMat(stockMat, s.fx, s.fy));
 const poolSpots = L.stock.pool.map((s) => onMat(stockMat, s.fx, s.fy)); // certificates are seated by the script
 const seatMats = SEATS.map(([n], i) => mat(`seat:${n}`, `seat-${n}.png`, (i - 2) * 10.4, -15, SEAT.d, { w: SEAT.w, h: SEAT.d }));
@@ -158,7 +159,7 @@ harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Arr
 privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { ...[[10.4, 7.8], [14, 7.8], [17.6, 7.8], [21.2, 7.8], [10.4, 5.2], [14, 5.2], [24.8, 7.8], [14, 2.6]].map(([x, z]) => ({ x, z }))[i], y: 1.2 })));
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
-const priceTokens = [], parTokens = [];
+const priceTokens = [];
 // Unstarted companies wait on a shelf behind the table. The charter is sticky: dragging it carries its
 // markers and treasury along to a player's area.
 const SHELF = { x: 0, z: 34, w: 31, d: 9.4 };
@@ -172,13 +173,20 @@ companies.forEach((c, i) => {
     const p = onMat(charter, (CHARTER.markers.x0 + m * CHARTER.markers.dx) / CHARTER.w, CHARTER.markers.y / CHARTER.h);
     put(model(`marker:${c.id}:${m}`, "disc.obj", `marker-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: MARKER, y: 0.16, z: MARKER }, { name: `${c.name} marker`, tags: ["marker"] }));
   }
-  const tok = (kind, name, fx) => { const p = onMat(charter, fx, CHARTER.tokens.fy); const flips = kind === "price"; return put(model(`${kind}:${c.id}`, flips ? "token.obj" : "disc.obj", `${flips ? "token" : "par"}-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} ${name}`, tags: [kind] })); };
-  priceTokens.push(tok("price", "share price (stock market)", CHARTER.tokens.price).GUID);
-  parTokens.push(tok("par", "par (par chart)", CHARTER.tokens.par).GUID);
+  const p = onMat(charter, CHARTER.tokens.price, CHARTER.tokens.fy);
+  priceTokens.push(put(model(`price:${c.id}`, "token.obj", `token-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} share price (stock market)`, tags: ["price"] })).GUID);
   // certificates: the IPO column on the stock market
   pile(`deck:certs:${c.id}`, "certs", [...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` })), { i: 2 * i, n: `${c.name} 20% president` }],
     { x: ipoSpots[i].x, y: 1.25, z: ipoSpots[i].z });
 });
+
+// ---------------------------------------------------------------- par discs: eight of each pair, stacked in the supply
+// The same size as the share price token, so bigger than a marker. Face up shows the lower par, flipped the higher.
+const PARDISC = { x: 19.6, dx: 0.8, z: 2.2, n: 8 };
+const parDiscs = L.stock.parPairs.map((values, k) => ({ values, guids: Array.from({ length: PARDISC.n }, (_, j) =>
+  put(model(`pardisc:${values.join("-")}:${j}`, "token.obj", `pardisc-${values.join("-")}.png`, { x: PARDISC.x + k * PARDISC.dx, y: 1.2 + j * (TOKEN_H + 0.02), z: PARDISC.z }, { x: 0.5, y: TOKEN_H, z: 0.5 },
+    { name: `Par disc ${values.join(" | ")}`, tags: ["par"] })).GUID) }));
+for (const v of L.stock.pars) if (!parDiscs.some((d) => d.values.includes(v))) throw new Error(`no par disc shows ${v}`);
 
 // ---------------------------------------------------------------- the bandit (a variant; "robber" in the code): beside the island when in use, on the shelf when not
 const ROBBER_HOME = { x: -9.6, y: 1.4, z: 8.6 }, ROBBER_AWAY = { x: 13.5, y: 1.5, z: 34 };
@@ -209,7 +217,7 @@ const data = {
   plate: plate.GUID, robber: robberPiece.GUID, robberHome: ROBBER_HOME, robberAway: ROBBER_AWAY, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
+  bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, pars: L.stock.pars.map((value) => ({ value })), parDiscs, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
   goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, effect: p.effect, from: p.from, upto: p.until, text: p.text })),
   harvesters: harvesters.map((h, i) => ({ phase: h.phase, color: h.color, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, x: -23 + (i % 4) * 3.6, z: 8.6 - Math.floor(i / 4) * 2.2 })),
   fullCard: CARD_SCALE, smallCard: SMALL, tinyCard: TINY, harvSlots: HARV_SLOTS, privSlots: PRIV_SLOTS,
@@ -218,7 +226,7 @@ const data = {
   seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, priority: prioritySpots[i], plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
   phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit), phaseStorage: harvesters.map((h) => h.storage),
-  companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parToken: parTokens[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
+  companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parSpot: parSpots[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove, riseTwoAt: market.goods.riseTwoAt, fallTwoFrom: market.goods.fallTwoFrom,
 };
 const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/auction.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/harvest.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/robber.lua"), "utf8")

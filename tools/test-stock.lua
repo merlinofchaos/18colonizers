@@ -124,7 +124,7 @@ end
 local PARS = { 60, 65, 70, 75, 80, 90, 100 }
 local function choose(k)
   if PEND ~= nil and (PEND.kind == "par" or PEND.kind == "freepar") then
-    for i, b in ipairs(DATA.parBoxes) do if b.value == PARS[k] then k = i; break end end
+    for i, b in ipairs(DATA.pars) do if b.value == PARS[k] then k = i; break end end
   end
   sdClick({ color = "Red" }, "-1", "sd_opt_" .. k); settleTable()
 end
@@ -158,12 +158,23 @@ eq(getObjectFromGUID(DATA.seats[1].plate).buttons[1].label, "Red\n$600", "shown 
 
 -- par: the charter and everything on it goes to the area, tokens to their places
 local riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "four markers on the charter")
-drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(#DATA.parBoxes, 6, "six pars"); eq(ui["sd_opt_1.text"], "$65", "from 65"); eq(ui["sd_opt_6.text"], "$100", "to 100"); eq(ui["sd_opt_6.interactable"], "true", "can afford 100")
+drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(#DATA.pars, 6, "six pars"); eq(ui["sd_opt_1.text"], "$65", "from 65"); eq(ui["sd_opt_6.text"], "$100", "to 100"); eq(ui["sd_opt_6.interactable"], "true", "can afford 100")
 local held = PEND.o; assert(objs[held].locked, "held in the air while the question is open")
 cancel(); eq(where(1, "ipo"), 10, "cancelled: back in the IPO"); eq(cash(1), 600, "nothing paid"); eq(PAR[1], nil, "not parred"); assert(not open(), "closed"); noneLocked()
 drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); eq(PAR[1], 80, "par 80"); eq(cash(1), 440, "paid twice par"); eq(sh(1, 1), 2, "has 20%"); everything(); noneLocked()
 eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value, 80, "token on the market"); assert(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].par, "on the par space")
-local pt, in80 = objs[DATA.companies[1].parToken], false; for _, b in ipairs(DATA.parBoxes) do if b.value == 80 and math.abs(pt.pos.x - b.x) < b.w / 2 and math.abs(pt.pos.z - b.z) < b.d / 2 then in80 = true end end; assert(in80, "par token in the $80 box")
+-- the par disc: a 75|80 disc, flipped to 80, on Tidewater's par spot
+local pd = parDiscAt(1); assert(pd, "a par disc on the par spot"); eq(parShown(pd), 80, "it shows 80"); assert(isFlipped(pd), "80 is the back of 75|80")
+do local in75 = false; for _, d in ipairs(DATA.parDiscs) do for _, g in ipairs(d.guids) do if g == pd.getGUID() then in75 = d.values[1] == 75 end end end; assert(in75, "from the 75|80 discs") end
+eq(math.abs(pd.pos.x - DATA.companies[1].parSpot.x) < 0.01 and math.abs(pd.pos.z - DATA.companies[1].parSpot.z) < 0.01, true, "centred on the spot")
+do -- another company at 80 takes another disc; re-placing one company's par swaps its disc and sends the old one home
+  local a = placeParDisc(2, 80); assert(a and a ~= pd, "a second disc"); eq(parShown(a), 80, "also 80"); eq(parDiscAt(1), pd, "Tidewater's disc stays")
+  local b = placeParDisc(2, 65); eq(parShown(b), 65, "now 65"); assert(not isFlipped(b), "65 is face up"); eq(parDiscAt(2), b, "on its spot")
+  if a ~= b then assert(math.abs(a.pos.x - DATA.companies[2].parSpot.x) > 0.5, "the 80 went home") end
+  homeParDisc(b); eq(parDiscAt(2), nil, "home again")
+  local used = {}; for k = 3, #DATA.companies do local o = placeParDisc(k, 100); assert(o and not used[o], "eight 90|100 discs go round"); used[o] = true; eq(parShown(o), 100, "100") end
+  for k = 3, #DATA.companies do homeParDisc(parDiscAt(k)) end
+end
 TWc = objs[DATA.companies[1].charter]; local s1 = DATA.seats[1]; assert(math.abs(TWc.pos.x - s1.x) < s1.w / 2 and math.abs(TWc.pos.z - s1.z) < s1.d / 2 and TWc.locked, "charter in Red's area, locked")
 riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "its markers came too")
 eq(co(1), 0, "not floated yet"); eq(FLOATED[1], nil, "not floated")
@@ -238,7 +249,7 @@ drag(homeP(1, 3), { x = seatPoint(1).x + 1, z = seatPoint(1).z - 2 }); assert(no
 drag(DATA.companies[3].ipo, seatPoint(2)); assert(open(), "asked"); local waiting = PEND.o; drag(DATA.companies[3].ipo, seatPoint(3)); eq(PEND.o, waiting, "the first question stands"); eq(sh(3, 3), 0, "the second was sent back"); choose(1); eq(sh(2, 3), 1, "and the first goes through"); everything(); noneLocked()
 -- can't afford it
 setCounter("pl:Green", 30); drag(DATA.companies[3].ipo, seatPoint(3)); eq(ui["sd_opt_1.interactable"], "false", "can't afford"); choose(1); eq(sh(3, 3), 1, "it is only lying there, held"); cancel(); eq(sh(3, 3), 0, "sent back"); eq(cash(3), 30, "not charged")
-drag(DATA.companies[4].ipo, seatPoint(3)); for k = 1, #DATA.parBoxes do eq(ui["sd_opt_" .. k .. ".interactable"], "false", "no par is affordable") end; choose(1); eq(PAR[4], nil, "refused"); cancel(); everything(); noneLocked()
+drag(DATA.companies[4].ipo, seatPoint(3)); for k = 1, #DATA.pars do eq(ui["sd_opt_" .. k .. ".interactable"], "false", "no par is affordable") end; choose(1); eq(PAR[4], nil, "refused"); cancel(); everything(); noneLocked()
 -- several companies in one area keep clear of each other; certificates too
 newGame(firstSeats(4)); settleTable(); for _, k in ipairs({ 1, 2, 3, 4 }) do setCounter("pl:Red", 600); drag(DATA.companies[k].ipo, seatPoint(1)); choose(1) end
 for a = 1, 4 do for b = a + 1, 4 do

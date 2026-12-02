@@ -69,16 +69,6 @@ flipStack(nil, nil, objs[T[5]]); eq(order(30), "6,5,7", "and it comes out first"
 objs[T[6]].pos = { x = 0, y = 1, z = -20 }; onObjectDrop("Red", objs[T[6]])
 eq(order(30), "5,7", "dropped off the market"); eq(objs[T[7]].pos.y, DATA.tokenY, "stack closed up")
 objs[T[5]] = nil; tidy("30"); eq(order(30), "7", "deleted token forgotten")
--- par chart: nine drops on one box fill its eight places without doubling up
-local b, places = DATA.parBoxes[3], {}
-for i = 1, 8 do
-  local o = { pos = { x = b.x, y = 3, z = b.z }, rot = { x = 0, y = 0, z = 0 } }
-  o.getGUID = function() return "par" .. i end; o.hasTag = function(t) return t == "par" end
-  o.getPosition = function() return o.pos end; o.setRotation = function() end
-  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end
-  objs["par" .. i] = o; onObjectDrop("Red", o)
-  local k = o.pos.x .. "," .. o.pos.z; assert(not places[k], "two par tokens in one place"); places[k] = true
-end
 -- every cell claims its own centre, and no point is claimed by a cell it is not over
 for i, c in ipairs(DATA.cells) do eq(cellAt({ x = c.x, z = c.z }), i, "cell centre") end
 printToAll = function() end
@@ -202,4 +192,4 @@ do
   phase(2); lines = {}; SET_ORS = 2; go(); eq(#lines, 5, "ending OR 1 moves it, before OR 2")
   lines = {}; go(); eq(#lines, 5, "and so does ending the last OR, before the stock round")
 end
-print("market tokens ok: " .. #DATA.cells .. " cells, stacking, order, flipping, par chart, rounds, certificates, sold-out moves, presidents, exports and prices")
+print("market tokens ok: " .. #DATA.cells .. " cells, stacking, order, flipping, rounds, certificates, sold-out moves, presidents, exports and prices")

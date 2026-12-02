@@ -161,8 +161,13 @@ for (const g of goods) {
 const disc = (c, size = 120, id = 52) => `<div class="ctr" style="width:256px;height:256px;background:${c.color};flex-direction:column;color:${c.ink}">
   ${icon(c.symbol, c.ink, `${size}px`)}<div class="sc" style="font-size:${id}px;line-height:1.05;letter-spacing:.06em">${c.id}</div></div>`;
 for (const c of companies) shoot(`marker-${c.id}`, 256, 256, disc(c));
-for (const c of companies) // par token: a card-face centre, so it can't be mistaken for the share price token
-  shoot(`par-${c.id}`, 256, 256, `<div class="ctr" style="width:256px;height:256px;background:${c.color}"><div class="ctr sc" style="width:196px;height:196px;border-radius:50%;background:${K.face};border:5px solid ${K.ink};flex-direction:column;line-height:1"><div style="font-size:62px;letter-spacing:.06em">${c.id}</div><div class="cap" style="font-size:40px;margin-top:10px;color:${K.quiet}">Par</div></div></div>`);
+// par discs: double-sided like the price token (token.obj: front in the top half, back in the bottom), one par a face,
+// "PAR" over the value on card face with an ink ring. One texture per pair: 65|70, 75|80, 90|100.
+const PARS = [...new Set(stockCells.filter((c) => c.par).map((c) => c.value))].sort((a, b) => a - b);
+const PAR_PAIRS = Array.from({ length: Math.ceil(PARS.length / 2) }, (_, k) => PARS.slice(2 * k, 2 * k + 2));
+const parFace = (v) => `<div class="ctr" style="width:256px;height:256px;background:${K.ink}"><div class="ctr sc" style="width:244px;height:244px;border-radius:50%;background:${K.face};border:6px solid ${K.ink};flex-direction:column;line-height:1">
+  <div class="cap" style="font-size:34px;letter-spacing:.14em;color:${K.quiet}">Par</div><div style="font-size:104px;margin-top:4px">${v}</div></div></div>`;
+for (const pair of PAR_PAIRS) shoot(`pardisc-${pair.join("-")}`, 256, 512, parFace(pair[0]) + parFace(pair[1] ?? pair[0]));
 for (const c of companies) { // front: ready to operate. back: pale, crossed out, has operated
   const ink = EDGE(c);
   shoot(`token-${c.id}`, 256, 512, `<div style="height:256px">${disc(c)}</div>
@@ -266,31 +271,31 @@ for (const c of companies) {
 }
 
 // ---------------------------------------------------------------- stock market mat
-const CW = 110, CH = 95, PAD = 20, HEAD = 90;
+const CW = 110, CH = 112, PAD = 20, HEAD = 90; // the cells took the room the par chart had
 const cols = Math.max(...stockCells.map((c) => c.col)) + 2, rowsN = market.stock.rows.length;
 const GRIDW = PAD * 2 + cols * CW, GRIDH = PAD * 2 + HEAD + rowsN * CH;
 // IPO and bank pool columns down the right (one row per company), a par chart along the bottom
 // the IPO and bank pool boxes: in pairs of columns, as many companies down each as eight used to take
-const PER = Math.ceil(companies.length / Math.ceil(companies.length / 8)), PAIRS = Math.ceil(companies.length / PER), SH = PAD * 2 + 8 * (198 + 6);
-const IPO = { w: 290, h: Math.floor((SH - 2 * PAD) / PER) - 6, gap: 6 }, SW = GRIDW + 2 * PAIRS * (IPO.w + PAD);
-const ipoXY = (i, col = 0) => ({ x: GRIDW + (2 * Math.floor(i / PER) + col) * (IPO.w + PAD), y: PAD + (i % PER) * (IPO.h + IPO.gap) });
-const PARS = [...new Set(stockCells.filter((c) => c.par).map((c) => c.value))].sort((a, b) => a - b);
-const PARX = PAD + 100, PARY = GRIDH + 10, PARW = (GRIDW - PARX - PAD) / PARS.length, PARH = SH - PARY - PAD;
-const parSpot = (i, k) => ({ x: PARX + (i + (k % 4) * 0.23 + 0.155) * PARW, y: PARY + PARH * (k < 4 ? 0.47 : 0.8) });
+const IPO_W = 290, PER = Math.ceil(companies.length / Math.ceil(companies.length / 8)), PAIRS = Math.ceil(companies.length / PER), SH = PAD * 2 + 8 * (198 + 6);
+// each company: its par disc spot, to the left of its IPO space and centred on it, then the IPO space, then its bank pool space
+const SPOTW = 84, PAIRW = SPOTW + 2 * (IPO_W + PAD);
+const IPO = { w: IPO_W, h: Math.floor((SH - 2 * PAD) / PER) - 6, gap: 6 }, SW = GRIDW + PAIRS * PAIRW;
+const ipoXY = (i, col = 0) => ({ x: GRIDW + Math.floor(i / PER) * PAIRW + SPOTW + col * (IPO.w + PAD), y: PAD + (i % PER) * (IPO.h + IPO.gap) });
+const parSpotXY = (i) => { const p = ipoXY(i); return { x: p.x - SPOTW / 2 - 4, y: p.y + IPO.h / 2 }; };
 const cellXY = (c) => ({ x: PAD + (c.col + 1) * CW, y: PAD + HEAD + c.row * CH });
 const TINT = [K.face, "#E3ECF1", "#C9DBE6", "#AFC8D8", "#8EB1C6"], YELLOW_ZONE = "#F7E3A0";
 const tintOf = (v) => TINT[market.stock.ceilings.filter((x) => v >= x.from).length];
 // the empty corner holds the round tracker and the phase chart
 const RX = PAD + 9 * CW, RW = GRIDW - RX - PAD, RY = PAD + HEAD + 6 * CH + 14, RH = 92;
-// The tracker counts down, as printed: OR 3 (brown), OR 2 (green), OR 1 (yellow), then SR, each set starting on the
-// last OR its phase allows. layout.rounds stays indexed SR, OR 1, OR 2, OR 3 (roundIndex in tts.lua); only where each is drawn changes.
+// The tracker counts down, right to left as printed: SR <- OR 1 <- OR 2 <- OR 3 (brown, green, yellow, plain), each set
+// starting on the last OR its phase allows. layout.rounds is indexed SR, OR 1, OR 2, OR 3 (roundIndex in tts.lua).
 const ROUNDS = ["SR", "OR 1", "OR 2", "OR 3"], ROUND_BG = [[K.face, K.ink], [PHASE.yellow, K.ink], [PHASE.green, K.ink], [PHASE.brown, "#FFFFFF"]];
-const RSW = RW / 4, RBW = 150, roundBox = (i) => ({ x: RX + (3 - i) * RSW + (RSW - RBW) / 2, y: RY });
+const RSW = RW / 4, RBW = 150, roundBox = (i) => ({ x: RX + i * RSW + (RSW - RBW) / 2, y: RY });
 const roundSpot = (i) => { const b = roundBox(i); return { x: b.x + RBW - 46, y: b.y + RH / 2 }; };
 const roundsHtml = ROUNDS.map((t, i) => { const b = roundBox(i), s = roundSpot(i), [bg, ink] = ROUND_BG[i]; return `<div class="abs" style="left:${b.x}px;top:${b.y}px;width:${RBW}px;height:${RH}px;border:2px solid ${K.ink};border-radius:8px;background:${bg};color:${ink}">
    <div class="sc abs" style="left:12px;top:0;height:${RH - 4}px;display:flex;align-items:center;font-size:30px;line-height:.95;width:60px">${t.replace(" ", "<br>")}</div></div>
    <div class="abs" style="left:${s.x - 34}px;top:${s.y - 34}px;width:68px;height:68px;border-radius:50%;border:3px dashed ${ink}"></div>`; }).join("") +
-  [0, 1, 2].map((k) => `<svg class="abs" style="left:${RX + (k + 1) * RSW - 17}px;top:${RY + RH / 2 - 12}px" width="34" height="24" viewBox="0 0 22 16"><path d="M1 8H17M12 2L19 8L12 14" fill="none" stroke="${K.ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`).join("");
+  [0, 1, 2].map((k) => `<svg class="abs" style="left:${RX + (k + 1) * RSW - 17}px;top:${RY + RH / 2 - 12}px" width="34" height="24" viewBox="0 0 22 16"><path d="M21 8H5M10 2L3 8L10 14" fill="none" stroke="${K.ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`).join("");
 // the phase chart: a marker spot in each row
 const PY = RY + RH + 12, PH = 43, PSPOT = 72;
 const PCOLS = [["", 0, 44, "center"], ["", 44, 56, "center"], ["Harvester", 108, 130, "left"], ["Cost", 238, 64, "right"], ["Count", 302, 70, "right"], ["Limit", 372, 66, "right"], ["Store", 438, 70, "right"], ["ORs", 508, 58, "right"], ["Rusts", 584, 186, "left"]];
@@ -319,10 +324,10 @@ shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:${K.
  ${companies.map((c, i) => { const p = ipoXY(i), q = ipoXY(i, 1), e = EDGE(c); return `<div class="abs ctr" style="left:${p.x}px;top:${p.y}px;width:${IPO.w}px;height:${IPO.h}px;border:4px dashed ${e};border-radius:14px;color:${e};gap:16px">
     <div class="abs sc cap" style="left:14px;top:8px;font-size:18px;color:${K.quiet}">IPO</div><div style="opacity:.45">${icon(c.symbol, e, "76px")}</div><div class="sc" style="font-size:48px;opacity:.6;letter-spacing:.06em">${c.id}</div></div>
    <div class="abs ctr" style="left:${q.x}px;top:${q.y}px;width:${IPO.w}px;height:${IPO.h}px;border:3px solid ${K.rule};border-radius:14px;background:${K.face};color:${e};gap:12px">
-    <div class="abs sc cap" style="left:14px;top:8px;font-size:18px;color:${K.quiet}">Bank pool</div><div style="opacity:.25">${icon(c.symbol, e, "60px")}</div><div class="sc" style="font-size:36px;opacity:.35;letter-spacing:.06em">${c.id}</div></div>`; }).join("")}
- <div class="abs cas" style="left:${PAD + 2}px;top:${PARY + 6}px;font-size:60px;line-height:1">Par</div>
- ${PARS.map((v, i) => `<div class="abs" style="left:${PARX + i * PARW + 4}px;top:${PARY}px;width:${PARW - 8}px;height:${PARH}px;border:5px solid ${K.ink};border-radius:10px;background:${K.face}"><div class="sc" style="font-size:46px;line-height:1;padding:10px 14px">$${v}</div></div>` +
-   Array.from({ length: 8 }, (_, k) => { const s = parSpot(i, k); return `<div class="abs" style="left:${s.x - 27}px;top:${s.y - 27}px;width:54px;height:54px;border-radius:50%;border:2px dashed ${K.rule}"></div>`; }).join("")).join("")}
+    <div class="abs sc cap" style="left:14px;top:8px;font-size:18px;color:${K.quiet}">Bank pool</div><div style="opacity:.25">${icon(c.symbol, e, "60px")}</div><div class="sc" style="font-size:36px;opacity:.35;letter-spacing:.06em">${c.id}</div>
+    <div class="abs" style="left:12px;right:12px;bottom:8px;text-align:center;font-size:16px;line-height:1.15;color:${K.quiet}">Market shares pay dividends to the company.</div></div>`; }).join("")}
+ ${companies.map((c, i) => { const s = parSpotXY(i), e = EDGE(c); return `<div class="abs" style="left:${s.x - 34}px;top:${s.y - 34}px;width:68px;height:68px;border-radius:50%;border:3px dashed ${e}"></div>
+   <div class="abs sc cap" style="left:${s.x - 40}px;top:${s.y + 40}px;width:80px;text-align:center;font-size:16px;color:${K.quiet}">Par</div>`; }).join("")}
  ${stockCells.map((c) => { const p = cellXY(c); return `<div class="abs" style="left:${p.x + 2}px;top:${p.y + 2}px;width:${CW - 4}px;height:${CH - 4}px;border-radius:6px;border:${c.par ? `6px solid ${K.ink}` : `2px solid ${c.bankrupt ? K.ink : K.rule}`};background:${c.bankrupt ? K.ink : c.yellow ? YELLOW_ZONE : tintOf(c.value)};color:${c.bankrupt ? K.face : K.ink};padding:${c.par ? 4 : 8}px ${c.par ? 8 : 12}px;display:flex;flex-direction:column">
    <span class="sc" style="font-size:40px;line-height:1">${c.bankrupt ? "" : c.value}</span><span class="sc cap" style="font-weight:600;font-size:15px;letter-spacing:.08em;line-height:1.4">${c.bankrupt ? "closes" : c.par ? "par" : ""}</span></div>`; }).join("")}</div>`);
 const stockLayout = stockCells.map((c) => { const p = cellXY(c); return { ...c, fx: (p.x + CW / 2) / SW, fy: (p.y + CH * 0.6) / SH }; });
@@ -367,7 +372,8 @@ writeFileSync(resolve(ART, "layout.json"), JSON.stringify({
   sheets, wells: WELLS, stock: { w: SW, h: SH, cells: stockLayout,
     ipo: companies.map((c, i) => { const p = ipoXY(i); return { id: c.id, fx: (p.x + IPO.w / 2) / SW, fy: (p.y + IPO.h / 2) / SH }; }),
     pool: companies.map((c, i) => { const p = ipoXY(i, 1); return { id: c.id, fx: (p.x + IPO.w / 2) / SW, fy: (p.y + IPO.h / 2) / SH }; }),
-    pars: PARS.map((v, i) => ({ value: v, box: { fx: (PARX + (i + 0.5) * PARW) / SW, fy: (PARY + PARH / 2) / SH, fw: PARW / SW, fh: PARH / SH }, spots: Array.from({ length: 8 }, (_, k) => { const s = parSpot(i, k); return { fx: s.x / SW, fy: s.y / SH }; }) })),
+    pars: PARS, parPairs: PAR_PAIRS,
+    parSpots: companies.map((c, i) => { const s = parSpotXY(i); return { id: c.id, fx: s.x / SW, fy: s.y / SH }; }),
     rounds: ROUNDS.map((_, i) => { const s = roundSpot(i); return { fx: s.x / SW, fy: s.y / SH }; }),
     phases: harvesters.map((h, i) => ({ phase: h.phase, fx: (RX + PSPOT) / SW, fy: (PY + (i + 1.5) * PH) / SH })) }, goods: { w: MW, h: MH, cols: goodsLayout },
   charter: { w: CHARTER.w, h: CHARTER.h }, card: { w: W, h: H },

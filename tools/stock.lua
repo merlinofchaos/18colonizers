@@ -402,10 +402,66 @@ function ask(p, title, body, options)
   end
 end
 
+-- ---------------------------------------------------------------- par discs
+-- Par is kept in PAR; the disc on a company's par spot shows it. Each disc carries two pars, one a face
+-- (face up the first of its pair, flipped the second), so placing one means picking a free disc of the right pair and turning it.
+local function nearSpot(p, s) return math.abs(p.x - s.x) < 0.3 and math.abs(p.z - s.z) < 0.3 end
+
+function parDiscAt(ci)
+  local s = company(ci).parSpot
+  for _, o in ipairs(getObjectsWithTag("par")) do if nearSpot(o.getPosition(), s) then return o end end
+  return nil
+end
+
+local function onAParSpot(o)
+  for _, c in ipairs(DATA.companies) do if nearSpot(o.getPosition(), c.parSpot) then return true end end
+  return false
+end
+
+-- the par a disc shows, read from which pair it is and which face is up
+function parShown(o)
+  local g = o.getGUID()
+  for _, d in ipairs(DATA.parDiscs) do
+    for _, x in ipairs(d.guids) do
+      if x == g then return d.values[isFlipped(o) and 2 or 1] or d.values[1] end
+    end
+  end
+  return nil
+end
+
+-- back to where New Game would put it: its pair's stack in the supply
+function homeParDisc(o)
+  local g = o.getGUID()
+  for _, s in ipairs(START) do
+    if s.guid == g then o.setRotation({ 0, s.ry, 0 }); o.setPosition({ s.x, s.y, s.z }) return end
+  end
+end
+
+function placeParDisc(ci, value)
+  local old = parDiscAt(ci)
+  if old ~= nil then homeParDisc(old) end
+  local s = company(ci).parSpot
+  for _, d in ipairs(DATA.parDiscs) do
+    for face, v in ipairs(d.values) do
+      if v == value then
+        for _, g in ipairs(d.guids) do
+          local o = getObjectFromGUID(g)
+          if o ~= nil and not onAParSpot(o) then
+            o.setPosition({ s.x, DATA.tokenY + 0.2, s.z })
+            setFace(o, face == 2)
+            return o
+          end
+        end
+      end
+    end
+  end
+  return nil
+end
+
 -- a private brought the president's certificate: its par is chosen now, and costs nothing
 function askFreePar(o, ci, s)
   local options = {}
-  for _, b in ipairs(DATA.parBoxes) do options[#options + 1] = { label = "$" .. b.value, par = b } end
+  for _, b in ipairs(DATA.pars) do options[#options + 1] = { label = "$" .. b.value, par = b } end
   local p = o.getPosition()
   o.setPosition({ DATA.seats[s].x, p.y + 1, DATA.seats[s].z })
   ask({ kind = "freepar", o = o.getGUID(), from = { kind = "ipo", c = ci }, ci = ci, s = s }, seatName(s) .. " is president of " .. company(ci).name,
@@ -448,7 +504,7 @@ function handleCert(o, from)
     end
     if info.pres and from.kind == "ipo" and PAR[ci] == nil then
       local options = {}
-      for _, b in ipairs(DATA.parBoxes) do options[#options + 1] = { label = "$" .. b.value, par = b, ok = cash >= 2 * b.value } end
+      for _, b in ipairs(DATA.pars) do options[#options + 1] = { label = "$" .. b.value, par = b, ok = cash >= 2 * b.value } end
       ask({ kind = "par", o = o.getGUID(), from = from, ci = ci, s = to.s }, playerName(seat.color) .. " starts " .. c.name,
         "Choose its par price. The president's certificate is 20% and costs twice par. " .. playerName(seat.color) .. " has $" .. cash .. ".", options)
       return
@@ -583,11 +639,8 @@ function sdClick(player, value, id)
     transfer(seat.counter, "bank", cost)
     putCert(o, certHome(p.s, ci, true))
     teleportCharter(ci, charterSlot(p.s)) -- first, so the tokens leave from wherever it lands
-    local par, price = getObjectFromGUID(c.parToken), getObjectFromGUID(c.token)
-    if par ~= nil then
-      par.setPosition({ op.par.x, DATA.tokenY + 0.2, op.par.z })
-      seatOnPar(par)
-    end
+    local price = getObjectFromGUID(c.token)
+    placeParDisc(ci, PAR[ci])
     for i, cell in ipairs(DATA.cells) do
       if cell.par and cell.value == PAR[ci] then
         local k = tostring(i)

@@ -358,6 +358,8 @@ function failCompany(ci)
   removeFromStack(c.token)
   if key ~= nil then tidy(key) end
   RANK[c.token], PAR[ci], FLOATED[ci], HOME[ci] = nil, nil, nil, nil
+  local disc = parDiscAt(ci)
+  if disc ~= nil then homeParDisc(disc) end
   for _, o in ipairs(getObjects()) do
     if o.type == "Card" and (isHarvester(o) or o.hasTag("private")) and onCharter(c, o.getPosition()) then destroyObject(o) end
     if o.type == "Deck" and isHarvester(o) and onCharter(c, o.getPosition()) then destroyObject(o) end
@@ -367,7 +369,7 @@ function failCompany(ci)
     end
   end
   for _, s in ipairs(START) do
-    if s.key == "charter:" .. c.id or s.key == "price:" .. c.id or s.key == "par:" .. c.id or s.key:sub(1, #("marker:" .. c.id .. ":")) == "marker:" .. c.id .. ":" then
+    if s.key == "charter:" .. c.id or s.key == "price:" .. c.id or s.key:sub(1, #("marker:" .. c.id .. ":")) == "marker:" .. c.id .. ":" then
       local o = getObjectFromGUID(s.guid)
       if o ~= nil then
         o.setLock(s.lock)

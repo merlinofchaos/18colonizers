@@ -89,37 +89,6 @@ function seatToken(o)
   if from ~= nil and from ~= key then tidy(from) end
 end
 
--- ---------------------------------------------------------------- the par chart: first free place in the box
-function seatOnPar(o)
-  local p = o.getPosition()
-  for _, box in ipairs(DATA.parBoxes) do
-    if math.abs(p.x - box.x) <= box.w / 2 and math.abs(p.z - box.z) <= box.d / 2 then
-      local used = {}
-      for _, tag in ipairs({ "par", "price" }) do
-        for _, t in ipairs(getObjectsWithTag(tag)) do
-          if t ~= o then
-            local q = t.getPosition()
-            for i, s in ipairs(box.spots) do
-              if math.abs(q.x - s.x) < 0.2 and math.abs(q.z - s.z) < 0.2 then used[i] = true end
-            end
-          end
-        end
-      end
-      local best, bestD = nil, nil
-      for i, s in ipairs(box.spots) do
-        local d = (p.x - s.x) ^ 2 + (p.z - s.z) ^ 2
-        if not used[i] and (bestD == nil or d < bestD) then best, bestD = s, d end
-      end
-      if best ~= nil then
-        o.setRotation({ 0, 0, 0 })
-        o.setPositionSmooth({ best.x, DATA.tokenY, best.z }, false, true)
-      end
-      return true
-    end
-  end
-  return false
-end
-
 -- ---------------------------------------------------------------- certificates: IPO and bank pool places
 function isCertCard(o)
   return o ~= nil and (o.type == "Card" or o.type == "Deck") and o.hasTag("cert")
@@ -308,13 +277,12 @@ function onObjectDrop(color, o)
     Wait.time(function() local m = getObjectFromGUID(guid); if m ~= nil then slotMarkerPlaced(m) end end, 0.5)
     return
   end
-  if not (isPriceToken(o) or o.hasTag("par")) then return end
+  if not isPriceToken(o) then return end
   local guid = o.getGUID()
   -- wait for the hand to let go, and let a box-selected group land one at a time
   Wait.frames(function()
     if getObjectFromGUID(guid) == nil then return end
-    if isPriceToken(o) then seatToken(o) end
-    seatOnPar(o)
+    seatToken(o)
   end, 2)
 end
 
