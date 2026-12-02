@@ -86,6 +86,8 @@ Trading doesn't move a good's price. Prices move only at the end of each operati
 
 When green breaks (the first 2+1 is bought; the 2/1+1s are still yellow), towns can be built, 1s rust, and the abilities that need green can be used, also by the company that broke it, if the ability doesn't need the steps of its turn that are over. So consider who can break the next phase, when, and whose abilities and whose harvesters that helps or ends.
 
+**The cheapest permanent harvesters.** The 3+2/2+3 costs far less than the 4+2/3+3 and isn't much worse, and like every brown harvester it never rusts. A company that can buy two holds the most permanent harvesting for its money, and if it doesn't need both, one can go to a sibling company. There are only three.
+
 # 4. How to answer
 
 Answer with JSON:
