@@ -249,7 +249,7 @@ eq(#STACKS[(stackOf(DATA.companies[1].token))], 4, "four tokens share the $60 sp
 -- yellow-zone companies don't count towards the limit; privates do
 local n = certCount(1); eq(n, 4, "four certificates"); local y; for i, c in ipairs(DATA.cells) do if c.yellow then y = i end end
 STACKS[(stackOf(DATA.companies[1].token))][1] = DATA.companies[1].token; removeFromStack(DATA.companies[1].token); STACKS[tostring(y)] = { DATA.companies[1].token }; eq(certCount(1), 3, "yellow is free")
-for _, q in ipairs(getObjects()) do if q.type == "Card" and q.name:find("^Importer") then q.pos = { x = seatPoint(1).x, y = 1, z = seatPoint(1).z }; break end end; eq(certCount(1), 4, "a private counts")
+for _, q in ipairs(getObjects()) do if q.type == "Card" and q.name:find("^Importer") then q.pos = { x = seatPoint(1).x, y = 1, z = seatPoint(1).z }; break end end; eq(certCount(1), 4, "a private counts"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[5].x, y = 1, z = DATA.phaseSpots[5].z }; eq(certCount(1), 3, "until phase 5"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }
 -- saved and loaded
 local kept; JSON.encode = function(x) kept = x; return "x" end; onSave(); local par = {}; for k, x in pairs(kept.par) do par[tostring(k)] = x end
 local was = cash(1); JSON.decode = function() return { money = kept.money, par = par, floated = {}, players = 4, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank } end
@@ -493,71 +493,52 @@ local function go(i) au("au_go_" .. i) end
 local function pass() au("au_pass") end
 local function start(n, first) newGame(firstSeats(n)); settleTable(); givePriority(first); settleTable(); beginAuction(first); settleTable() end
 local function owner(i) local nm = DATA.privates[i].name .. ","; for _, o in ipairs(getObjects()) do if o.name:sub(1, #nm) == nm then for s, q in ipairs(DATA.seats) do if inSeat(q)(o.pos) then return s end end end end end
-local function bids(i) local r = {}; for _, b in ipairs(AUC.bids[i]) do r[#r + 1] = b.s .. ":" .. b.n end table.sort(r); return table.concat(r, " ") end
 do -- New Game starts it, with the priority holder
   newGame(firstSeats(4)); settleTable(); assert(AUC, "auction"); eq(TURN, holder(), "priority holder first"); eq(ui["au.active"], "true", "panel up"); assert(bar():find("Auction"), bar())
   said = {}; drag(DATA.companies[3].ipo, seatPoint(1)); assert(heard("when the auction is over"), "no shares yet"); eq(where(3, "ipo"), 10, "sent back"); noneLocked()
   endRound(); settleTable(); eq(roundIndex(), 1, "the round can't be ended during it")
 end
-do -- buying the cheapest, bids, a lone bid follows
-  start(4, 1); eq(ui["au_go_1.text"], "Buy $20", "cheapest at face"); eq(ui["au_go_2.text"], "Bid $45", "others at least $5 over"); eq(ui["au_up_1.interactable"], "false", "no raising a purchase")
-  go(2); eq(bids(2), "1:45", "Red bids"); eq(TURN, 2, "Blue"); eq(spendable(1, 0), 555, "committed"); eq(cash(1), 600, "but not yet paid")
-  eq(ui["au_go_2.text"], "Bid $50", "next bid $5 more"); au("au_up_3"); au("au_up_3"); eq(ui["au_go_3.text"], "Bid $85", "raised"); au("au_dn_3"); go(3); eq(bids(3), "2:80", "Blue bids 80 on the Roads")
-  go(1); eq(cash(3), 580, "Green buys the first"); eq(owner(1), 3, "and has the card"); eq(owner(2), 1, "Red's lone bid is accepted at once"); eq(cash(1), 555, "for its bid"); eq(owner(3), 2, "and Blue's"); eq(cash(2), 520, "for its bid")
-  eq(ui["au_go_4.text"], "Buy $110", "the fourth is now the cheapest"); eq(TURN, 4, "play goes on after Green, who bought"); everything()
-  -- passing: everyone in a row, with the first already sold, pays privates
-  for _ = 1, 4 do pass() end; eq(cash(3), 585, "Green's private pays"); eq(cash(1), 565, "Red's"); eq(cash(2), 535, "Blue's"); eq(TURN, 4, "round to Yellow again"); everything()
-  -- passing isn't out: and a purchase clears the passes
-  pass(); pass(); pass(); eq(AUC.passes, 3, "three"); go(4); eq(AUC.passes, 0, "cleared"); eq(owner(4), 3, "Green buys the Builder at face"); eq(cash(3), 475, "pays")
-  -- the 10% share comes with the fifth, the president's certificate with the sixth, which asks for a par
-  go(5); eq(owner(5), 4, "Yellow has the fifth"); eq(sh(4, 1), 1, "and 10% of Tidewater"); eq(where(1, "ipo"), 9, "from the IPO"); eq(cash(4), 440, "for the price of the private alone"); assert(not isPresident(pileAt(home(4, 1)).name), "an ordinary share"); noneLocked()
-  local before = cash(1); go(6); assert(open(), "asks for a par"); assert(ui["sd_body"]:find("costs nothing"), "free"); eq(ui["au_pass.interactable"], "false", "the auction waits"); cancel(); assert(open(), "can't be put off"); pass(); tbClick(); settleTable(); assert(AUC, "still waiting"); choose(7)
-  eq(cash(1), before - 220, "only the private is paid for"); eq(PAR[2], 100, "parred"); eq(sh(1, 2), 2, "with the president's certificate"); eq(presidentOf(DATA.companies[2]), "Red", "president"); assert(stackOf(DATA.companies[2].token), "on the market"); noneLocked(); everything()
-  eq(AUC, nil, "over"); eq(ui["au.active"], "false", "panel closed"); eq(holder(), 2, "priority: after Red, the last to buy outright"); eq(TURN, 2, "who starts the stock round"); eq(PASSES, 0, "fresh")
-  -- and the companies carry on normally: 10% came without a par, so floating still needs one
-  eq(FLOATED[1], nil, "not floated"); buy(2, 2); eq(cash(2), 435, "IPO shares of a freely parred company cost par")
+do -- one private at a time: bidding goes round, a pass is out of this one, the last left pays its bid
+  start(4, 1); eq(ui["au_go_1.text"], "Bid $15", "at its price"); eq(ui["au_go_2.interactable"], "false", "the others wait"); eq(ui["au_go_2.text"], "later", "and say so")
+  eq(ui["au_bids_1"], "no bid yet", "nobody yet"); eq(ui["au_bids_2"], "first bid: " .. shortName("Blue"), "each opener is named")
+  go(1); eq(AUC.high.n, 15, "Red bids"); eq(TURN, 2, "Blue"); eq(ui["au_go_1.text"], "Bid $20", "at least $5 more"); au("au_up_1"); eq(ui["au_go_1.text"], "Bid $25", "raised"); go(1); eq(AUC.high.s, 2, "Blue bids $25")
+  pass(); pass(); eq(TURN, 1, "Green and Yellow are out"); eq(cash(1), 600, "no money moves until it is sold"); go(1); eq(TURN, 2, "Red raises: Blue"); go(1); eq(TURN, 1, "Blue raises: Green and Yellow are skipped"); pass(); eq(cash(2), 565, "Blue wins at $35"); setCounter("pl:Blue", 575); settleTable()
+  eq(owner(1), 2, "Blue, the last one left, gets it"); eq(AUC.lot, 2, "the next"); eq(TURN, 2, "Blue opens the second"); eq(#AUC.out, 0, "everyone is back in"); everything()
+  -- nobody bids: $5 cheaper, from the same opener; at $0 the opener takes it
+  for _ = 1, 4 do pass() end; eq(AUC.price[2], 25, "$25"); eq(TURN, 2, "Blue again"); assert(heard("now costs $25"), "said")
+  for _ = 1, 20 do pass() end; eq(owner(2), 2, "at $0 its opener takes it"); eq(cash(2), 575, "for nothing"); eq(TURN, 3, "Green opens the third")
+  -- the rest: each opener bids and the others pass
+  for k = 3, 7 do local o = TURN; go(k); pass(); pass(); pass(); eq(owner(k), o, DATA.privates[k].name .. " to its opener") end
+  eq(AUC, nil, "over"); eq(ui["au.active"], "false", "panel closed"); eq(holder(), 4, "priority: whoever would open the next one"); eq(TURN, 4, "who starts the stock round"); everything(); noneLocked()
 end
-do -- a contest: lowest bidder acts next, a raise, dropping out, and who is next
-  start(4, 1); go(2); go(2); go(2); eq(bids(2), "1:45 2:50 3:55", "three bidders"); eq(TURN, 4, "Yellow"); go(1); eq(owner(1), 4, "Yellow buys the first"); eq(AUC.war, 2, "contest for the Importer"); eq(TURN, 1, "lowest bidder"); assert(heard("goes to its bidders"), "announced")
-  eq(ui["au_go_2.text"], "Bid $60", "must beat the highest"); eq(ui["au_go_3.interactable"], "false", "nothing else can be bid on"); local n = cash(1); go(3); eq(bids(3), "", "refused")
-  go(2); eq(TURN, 2, "now Blue is lowest"); pass(); eq(bids(2), "1:60 3:55", "Blue is out"); eq(spendable(2, 0), 600, "and has its money back"); eq(TURN, 3, "Green is lowest"); pass(); eq(owner(2), 1, "Red wins"); eq(cash(1), 540, "for the winning bid"); eq(TURN, 1, "play goes on after Yellow, whose purchase started it"); eq(LAST_SEAT, 4, "winning a contest isn't buying outright")
-  everything()
+do -- a bid needs the money; the last one in may take it alone
+  start(3, 1); setCounter("pl:Red", 10); settleTable(); refreshAuction(); eq(ui["au_go_1.interactable"], "false", "Red can't pay $15"); go(1); eq(AUC.high, nil, "refused"); pass(); pass()
+  eq(TURN, 3, "Green, the last one in"); go(1); eq(owner(1), 3, "takes it at once, alone"); eq(cash(3), 785, "for $15")
 end
-do -- two contests in a row, and money committed elsewhere can't be bid twice
-  start(3, 1); setCounter("pl:Red", 130); settleTable(); go(2); go(2); pass(); go(3); eq(spendable(1, 0), 10, "Red has committed 45 and 75"); go(3); eq(bids(3), "1:75 2:80", "both have two bidders"); local t = TURN; eq(t, 3, "Green"); go(1)
-  eq(AUC.war, 2, "first contest"); eq(TURN, 1, "Red lowest"); eq(ui["au_go_2.text"], "Bid $55", "needs 55"); eq(spendable(1, 2), 55, "has exactly that, less the other bid"); go(2); eq(bids(2), "1:55 2:50", "raised"); pass(); eq(owner(2), 1, "Red wins the Importer"); eq(AUC.war, 3, "straight into the second"); eq(TURN, 1, "Red lowest there")
-  eq(ui["au_go_3.interactable"], "false", "can't afford 85"); go(3); eq(bids(3), "1:75 2:80", "refused"); pass(); eq(owner(3), 2, "Blue gets the Roads"); eq(cash(1), 75, "Red paid only for the one it won"); everything()
+do -- the turn bar's Pass does the same, and skipping
+  start(3, 1); tbClick(); settleTable(); eq(TURN, 2, "passed"); eq(AUC.out[1], 1, "and out")
+  au("au_skip"); eq(AUC, nil, "skipped"); eq(roundIndex(), 1, "stock round"); eq(TURN, holder(), "priority holder"); for i = 1, #DATA.privates do eq(owner(i), nil, "nothing sold") end
 end
-do -- nobody wants the first: cheaper by $5 each time, then given away to the next player
-  start(3, 2); for _ = 1, 3 do pass() end; eq(AUC.price[1], 15, "$15"); eq(ui["au_go_1.text"], "Buy $15", "shown"); eq(TURN, 2, "Blue again"); for _ = 1, 6 do pass() end; eq(AUC.price[1], 5, "$5"); go(2); pass(); pass(); pass(); eq(owner(1), 3, "Blue passed last, so it goes to Green"); eq(cash(3), 800, "for nothing"); eq(owner(2), 2, "and Blue's standing bid is accepted"); eq(cash(2), 755, "at its price")
-end
-do -- a bid clears the passes, and the cheapest can only be bought
-  start(3, 1); pass(); pass(); go(2); eq(AUC.passes, 0, "cleared by a bid"); pass(); pass(); eq(AUC.price[1], 20, "so not everyone has passed"); auctionBid(1); settleTable(); eq(bids(1), "", "no bidding on the cheapest"); eq(TURN, 3, "and the turn stays")
-end
-do -- the turn bar's Pass does the same, and TTS's turns stay in step
-  start(3, 1); tbClick(); settleTable(); eq(TURN, 2, "passed"); eq(AUC.passes, 1, "counted")
-  au("au_skip"); eq(AUC, nil, "skipped"); eq(roundIndex(), 1, "stock round"); eq(TURN, holder(), "priority holder"); for i = 1, 6 do eq(owner(i), nil, "nothing sold") end
-end
-do -- both special privates can be won by standing bids, in the same breath
+do -- privates pay their owners at the start of an operating round, until phase 5; companies can't take them
   start(3, 1); for _, c in ipairs({ "pl:Red", "pl:Blue", "pl:Green" }) do setCounter(c, 2000) end
-  go(6); go(5); go(4); go(3); go(2); go(1); eq(owner(1), 3, "Green buys"); eq(owner(2), 2, ""); eq(owner(3), 1, ""); eq(owner(4), 3, ""); eq(owner(5), 2, ""); eq(owner(6), 1, "all six follow at once"); assert(open() and AUC, "waiting only for the par"); choose(3); eq(AUC, nil, "over"); eq(sh(2, 1), 1, "share"); eq(sh(1, 2), 2, "president"); eq(holder(), 1, "priority after Green"); everything(); noneLocked()
-  -- privates pay at the start of an operating round, until phase 5
-  local a, b, c = cash(1), cash(2), cash(3); endRound(); settleTable(); eq(roundIndex(), 2, "OR 1"); eq(cash(1) - a, 15 + 30, "Red's pay"); eq(cash(2) - b, 10 + 25, "Blue's"); eq(cash(3) - c, 5 + 20, "Green's")
-  for _, o in ipairs(getObjects()) do if o.name:find("^Roads,") then local p = charterPoint(DATA.companies[2], 0, 0, 0.3); o.pos = { x = p[1], y = p[2], z = p[3] } end end
-  endRound(); settleTable(); a = cash(1); local k = co(2); endRound(); settleTable(); eq(cash(1) - a, 30, "one sold to a company pays Red no longer"); eq(co(2) - k, 15, "but pays the company")
-  endRound(); settleTable(); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[5].x, y = 1, z = DATA.phaseSpots[5].z }; a = cash(1); endRound(); settleTable(); eq(cash(1), a, "closed from phase 5"); everything()
+  for k = 1, 7 do go(k); pass(); pass() end
+  local a, b, c = cash(1), cash(2), cash(3); endRound(); settleTable(); eq(roundIndex(), 2, "OR 1")
+  eq(cash(1) - a, 5 + 15 + 30, "Red's pay"); eq(cash(2) - b, 10 + 20, "Blue's"); eq(cash(3) - c, 10 + 25, "Green's")
+  objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[4].x, y = 1, z = DATA.phaseSpots[4].z }; a = cash(1); payPrivates(); eq(cash(1) - a, 5 + 15 + 30, "still in phase 4")
+  objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[5].x, y = 1, z = DATA.phaseSpots[5].z }; a = cash(1); payPrivates(); eq(cash(1), a, "none from phase 5"); assert(privateCard(1), "but the cards stay")
 end
-do -- no two privates on the same spot, or off the area, or under a charter
-  start(3, 1); setCounter("pl:Red", 3000); for i = 1, 5 do AUC.sold[i] = false end
-  while AUC do if TURN == 1 then local i; for k = 1, 6 do if not AUC.sold[k] then i = k break end end; go(i); if open() then choose(1) end else pass() end end
-  local ps = {}; for _, o in ipairs(getObjects()) do if o.name:find(", pays %$") then ps[#ps + 1] = o.pos end end; eq(#ps, 6, "six")
-  for a = 1, 6 do assert(inSeat(DATA.seats[1])(ps[a]), "outside the area"); for b = a + 1, 6 do assert(math.abs(ps[a].x - ps[b].x) > 2.44 or math.abs(ps[a].z - ps[b].z) > 1.62, "privates overlap") end end
+do -- no two privates on the same spot, or off the area
+  start(3, 1); setCounter("pl:Red", 3000)
+  while AUC do if TURN == 1 then go(AUC.lot) else pass() end end
+  local ps = {}; for _, o in ipairs(getObjects()) do if o.name:find(", pays %$") then ps[#ps + 1] = o.pos end end; eq(#ps, 7, "seven")
+  for a = 1, 7 do assert(inSeat(DATA.seats[1])(ps[a]), "outside the area"); for b = a + 1, 7 do assert(math.abs(ps[a].x - ps[b].x) > 2.44 or math.abs(ps[a].z - ps[b].z) > 1.62, "privates overlap") end end
   local s = DATA.seats[1]; for _, p in ipairs(ps) do assert(p.x - 1.23 > s.x - s.w / 2 and p.x + 1.23 < s.x + s.w / 2, "sticks out of the area") end
 end
 do -- saved and loaded in the middle of it
-  start(3, 1); go(2); go(3); local kept; local oldD, oldE = JSON.decode, JSON.encode; JSON.encode = function(x) kept = x; return "x" end; onSave(); local a = kept.auction
+  start(3, 1); go(1); pass(); local kept; local oldD, oldE = JSON.decode, JSON.encode; JSON.encode = function(x) kept = x; return "x" end; onSave(); local a = kept.auction
   JSON.decode = function() return { money = kept.money, par = {}, floated = {}, players = 3, stock = kept.stock, goods = {}, stacks = {}, rank = {}, nextRank = 1, active = kept.active, turn = kept.turn, passes = 0, auction = a } end
-  AUC, TURN = nil, nil; ui["au.active"] = "false"; onLoad("x"); settleTable(); eq(bids(2), "1:45", "bids loaded"); eq(TURN, 3, "turn loaded"); eq(ui["au.active"], "true", "panel back"); JSON.decode, JSON.encode = oldD, oldE
+  AUC, TURN = nil, nil; ui["au.active"] = "false"; onLoad("x"); settleTable(); eq(AUC.high.n, 15, "the bid loaded"); eq(AUC.out[1], 2, "who is out"); eq(TURN, 3, "turn loaded"); eq(ui["au.active"], "true", "panel back"); JSON.decode, JSON.encode = oldD, oldE
+  pass(); eq(owner(1), 1, "and it goes on")
 end
 -- names: people are called by their names everywhere, and colours are only for telling apart
 do
@@ -566,7 +547,7 @@ do
   seated = { "Red", "Blue", "Green", "Yellow", "White" }; newGameSeated(); settleTable(); givePriority(1); settleTable(); beginAuction(1); settleTable()
   eq(playerName("Red"), "Merlin", "by name"); eq(playerName("Blue"), "Blue", "two Sams go by colour"); eq(playerName("Green"), "Green", "both of them"); eq(playerName("Purple"), "Purple", "an empty seat"); eq(shortName("Yellow"), "Bartholomew.", "shortened"); eq(NAMES.White, nil, "spectators don't count")
   eq(plate(1), "Merlin\n$600", "on the plate"); eq(plate(5), "Purple\n$0", "empty seat's plate"); assert(bar():find("Merlin's turn"), bar()); assert(ui["au_title"]:find("^Merlin:"), ui["au_title"]); assert(ui["au_cash"]:find("Merlin $600", 1, true) and ui["au_cash"]:find("Bartholomew. $600", 1, true), ui["au_cash"])
-  said = {}; go(2); assert(heard("Merlin bids $45"), "bids"); eq(ui["au_bids_2"], "Merlin $45", "in the panel"); go(1); assert(heard("Merlin gets Importer") and heard("Blue gets Private 1"), "sales"); pass(); assert(heard("Green passes"), "passes")
+  said = {}; go(1); assert(heard("Merlin bids $15"), "bids"); eq(ui["au_bids_1"], "Merlin $15", "in the panel"); pass(); assert(heard("Blue passes on Windfall"), "passes"); pass(); pass(); pass(); assert(heard("Merlin gets Windfall"), "sales")
   au("au_skip"); givePriority(4); settleTable(); beginTurns(); drag(DATA.companies[1].ipo, seatPoint(4)); assert(ui["sd_title"]:find("^Bartholomew the Great starts"), ui["sd_title"]); choose(1); assert(heard("Bartholomew the Great starts Tidewater"), "par")
   drag(DATA.companies[1].ipo, seatPoint(1)); assert(ui["sd_title"]:find("^Merlin buys"), ui["sd_title"]); said = {}; choose(1); assert(heard("Merlin buys"), "buy"); assert(heard("it is Bartholomew the Great's turn"), "out of turn")
   openMoney("pl:Red"); assert(ui["mp_title"]:find("from Merlin"), ui["mp_title"]); eq(ui["mp_to_5.text"], "Bartholomew.", "on the buttons"); mp("mp_step_p10"); said = {}; mp("mp_to_5"); assert(heard("Merlin gives $10 to Bartholomew the Great"), "transfer")

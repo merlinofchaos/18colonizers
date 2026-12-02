@@ -425,15 +425,17 @@ function refreshOperate()
     btn("op_buy_" .. gi, (stock > 0 and "Buy $" or "Import $") .. price, cash >= price and not over and not BUSY and not strandsHome(OP.c, -price, { g = gi, n = 1, fromStock = stock > 0 }))
     if OP.paid and excess > 0 then btn("op_sell_" .. gi, "Give up 1", have > 0 and not BUSY)
     else btn("op_sell_" .. gi, "Sell $" .. g.steps[i].price, have > 0 and not over and not BUSY and not strandsHome(OP.c, g.steps[i].price, { g = gi, n = -1, fromStock = true })) end
-    btn("op_harv_" .. gi, (OP.free or 0) > 0 and "Take 1" or "Harvest +1", not OP.paid and not BUSY)
+    local m = OP.mode
+    if m ~= nil then btn("op_harv_" .. gi, m.k == "demand" and "Remove 1" or m.k == "windfall" and "From stock" or "Take 1", not BUSY and (m.k == "importer" or stock > 0))
+    else btn("op_harv_" .. gi, "Harvest +1", not OP.paid and not BUSY) end
     btn("op_div_" .. gi, "Sell 1 $" .. g.steps[i].price, have > 0 and OP.got[gi] > 0 and not OP.paid and not BUSY)
   end
   local ph = DATA.phaseNumbers[phaseNow()]
   for _, k in ipairs({ "road", "village", "town", "city" }) do
     local short = missing(DATA.recipes[k])
-    local early = (k == "town" and ph < 2) or (k == "city" and ph < 5)
+    local early = (k == "town" and DATA.harvesters[phaseNow()].color == "yellow") or (k == "city" and ph < 5)
     btn("op_build_" .. k, k == "road" and "Roads (1 or 2)" or k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not OP.built and not (k == "road" and needsHome(OP.c)) and not BUSY)
-    txt("op_need_" .. k, OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and ("from phase " .. (k == "town" and 2 or 5)) or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
+    txt("op_need_" .. k, OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and (k == "town" and "from green" or "from phase 5") or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
   end
   for _, k in ipairs({ "village", "town", "city" }) do
     btn("op_slot_" .. k, "Slot in " .. k .. " $" .. DATA.slotFee[k], cash >= DATA.slotFee[k] and not over and not OP.built and not BUSY)
@@ -490,11 +492,11 @@ function opClick(player, value, id)
   if over and (kind == "buy" or kind == "build" or kind == "slot") then return end
   if OP.built and (kind == "build" or kind == "slot") then return end
   if kind == "build" and arg == "road" and needsHome(OP.c) then return end
-  if kind == "harv" and (OP.free or 0) == 0 and not OP.paid and mustBuildHome(OP.c) then
+  if kind == "harv" and OP.mode == nil and not OP.paid and mustBuildHome(OP.c) then
     say(c.name .. " must build its home first: a village on the edge, or a marker in an open slot.", { 1, 0.7, 0.6 })
     return
   end
-  if OP.paid and (kind == "harv" or kind == "div") then return end
+  if OP.paid and ((kind == "harv" and OP.mode == nil) or kind == "div") then return end
   if kind == "sell" and over then -- after the dividend, only what it may not keep, and for nothing
     if OP.paid and goodsTotal(OP.c) > storageNow() and goodsOf(OP.c, gi) > 0 then
       act("gives up 1 " .. g.name:lower() .. " to the market", { { g = gi, from = OP.c, to = "stock" } }, 0)
@@ -517,10 +519,8 @@ function opClick(player, value, id)
     elseif goodsOf(OP.c, gi) > 0 then act("sells 1 " .. g.name:lower() .. " for $" .. price, { { g = gi, from = OP.c, to = "stock" } }, price) end
   elseif kind == "eff" then
     useEffect(gi)
-  elseif kind == "harv" and (OP.free or 0) > 0 then
-    OP.free = OP.free - 1 -- the Importer's goods aren't harvested, so they can't be sold for the dividend
-    addGoods(OP.c, gi, 1)
-    say(c.name .. ": takes 1 " .. g.name:lower() .. " with the Importer.")
+  elseif kind == "harv" and OP.mode ~= nil then
+    abilityGood(gi) -- a private's goods aren't harvested, so they can't be sold for the dividend
   elseif kind == "harv" then
     act("harvests 1 " .. g.name:lower(), { { g = gi, from = "supply", to = OP.c } }, 0, { g = gi, n = 1 })
   elseif kind == "div" then

@@ -270,7 +270,7 @@ end
 -- ---------------------------------------------------------------- what a player holds
 local function sharesOf(s, ci) return (sharesWhere(company(ci), inSeat(DATA.seats[s]))) end
 
--- certificates counted against the limit: yellow-zone companies are free, privates count
+-- certificates counted against the limit: yellow-zone companies are free, privates count until phase 5
 function certCount(s)
   local n = 0
   for _, o in ipairs(getObjects()) do
@@ -282,7 +282,7 @@ function certCount(s)
             if key == nil or not DATA.cells[tonumber(key)].yellow then n = n + 1 end
           end
         end
-        if k.name:find(", pays $", 1, true) then n = n + 1 end
+        if k.name:find(", pays $", 1, true) and DATA.phaseNumbers[phaseNow()] < 5 then n = n + 1 end
       end
     end
   end

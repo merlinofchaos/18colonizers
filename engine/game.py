@@ -44,7 +44,7 @@ class Rules:
 
     def __init__(self, changes=None):
         ch = changes or {}
-        co, hv, pv, mk, gd, isl = (load(n) for n in ("companies", "harvesters", "privates-new", "market", "goods", "island"))
+        co, hv, pv, mk, gd, isl = (load(n) for n in ("companies", "harvesters", "privates", "market", "goods", "island"))
         self.companies = [c["id"] for c in co["companies"]]
         self.names = {c["id"]: c["name"] for c in co["companies"]}
         self.markers = co["markers"]
