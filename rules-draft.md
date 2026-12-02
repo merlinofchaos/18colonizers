@@ -150,11 +150,11 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 | Phase | Harvester | Price | Copies | Color | Limit | ORs per set | When the phase starts |
 |---|---|---|---|---|---|---|---|
 | 1 | 1 | $40 | 8 | Yellow | 4 | 1 | |
-| 2 | 2 / 1+1 | $100 | 4 | Yellow | 4 | 1 | |
-| 3 | 2+1 | $180 | 4 | Green | 4 | 2 | towns; homes in open slots or by upgrade; 1s rust |
-| 4 | 3+1 / 2+2 | $300 | 3 | Green | 3 | 2 | 2s rust |
-| 5 | 3+2 / 2+3 | $500 | 3 | Brown | 2 | 3 | cities; privates stop paying |
-| 6 | 4+2 / 3+3 | $600 | 2 | Brown | 2 | 3 | 3s rust |
+| 2 | 2 / 1+1 | $80 | 4 | Yellow | 4 | 1 | |
+| 3 | 2+1 | $120 | 4 | Green | 4 | 2 | towns; homes in open slots or by upgrade; 1s rust |
+| 4 | 3+1 / 2+2 | $200 | 3 | Green | 3 | 2 | 2s rust |
+| 5 | 3+2 / 2+3 | $350 | 3 | Brown | 2 | 3 | cities; privates stop paying |
+| 6 | 4+2 / 3+3 | $500 | 2 | Brown | 2 | 3 | 3s rust |
 | 8 | 4+4 | $800 | unlimited | Brown | 2 | 3 | 4s rust |
 
 - There is no phase 7. 5s, 6s and 8s never rust.
