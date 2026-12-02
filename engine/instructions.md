@@ -40,6 +40,10 @@ For every answer:
 
 **Unused capacity.** A company with spare markers and a harvester that can visit more settlements than it holds is wasting capacity: an open slot raises its cap and its harvest at once, and its fee may go to your own other company.
 
+**Places are limited too.** Good village sites and open slots are few, and the other companies are looking at the same ones. A place you can reach in one build may be gone in a round, and the sites left after it may be worse. When you weigh waiting against going now, count what your next-best site would give.
+
+**Holding back part of a harvest.** Goods a company doesn't sell stay with it, and in its next turn it can sell them in the trade step into its treasury, before it builds. At a cap, a smaller payout costs nothing in price as long as something is paid. So a company that pays out more than it needs can fund a build by keeping back part of its harvest, without withholding.
+
 **When it ends.** When all 6 towns and all 3 cities are on the island at once, the set in progress is finished, then there is one more stock round and one full set, and the game is over. Any company can build the last one. So watch how many are left: would you rather it ended soon or late, and who would rather the opposite? Compare how fast each player's value is growing, not only the totals: a rival slightly behind with two strong presidencies can pass you in a few rounds. If you are in last place and can no longer see a way to win, do what people do at a table: you have no reason to make the game longer, so build the last pieces and get it over with. If you still have a real chance, play for it. Before you give up, say in "why" what the leader has, what you have, and why no plan of yours closes the gap in the time that is left. The bank breaking also ends it: the set in progress is finished, and the game is over.
 
 # 3. Advice for each kind of decision
@@ -67,6 +71,8 @@ The privates are not equal, and the bidding sets what each is worth. Value an ab
 **The certificate limit.** A company whose share price is in the yellow zone ($50 or less) doesn't count toward your certificate limit, and you may hold more than 60% of it. So when the limit is an issue, additional certificates can be held by keeping a company in the yellow zone. This is valuable if you're in a position to buy up extra certificates and hold onto them. It can require long-term planning to pull off.
 
 **Shares as a weapon.** Your shares in a rival's company are an investment, and also a weapon. Sold together, they're all paid at the price before the sale, and each one sold drops the price a row, so the loss falls on whoever still holds the company, most of all its president. Selling them can raise money for a company of your own and hurt a rival in the same move. You can also buy a rival's shares and sell them later only to lower the price; that has opportunity costs, since the money, the turns and perhaps priority could do something else. Selling shares of your own companies is different: there the drop is your loss.
+
+**IPO shares below market.** When a company's IPO shares are still on sale at par and its market price is well above par, buying one gains you the difference at once. Selling it in a later turn drops the price a row, which costs whoever still holds the company, most of all its president. It also gives up that share's dividends and any rise to come, so it pays best against a company whose growth you don't expect to share. It can also be used to generate a little extra cash right now, to float a company or buy a better share.
 
 **When every share on the table is held,** money can only go into new companies. Selling a share of your own to start one costs the drop on the shares you keep, and perhaps a sold-out rise; weigh that against what a new company of yours could earn over the rest of the game.
 

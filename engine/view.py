@@ -129,6 +129,42 @@ def site(g, c):
     return f"{at(g, c)}: {len(goods)} hex{'es' if len(goods) > 1 else ''}, ${sum(g.sell_price(x) for x in goods)} of goods a turn"
 
 
+def gain(g, cid, c, roads=()):
+    """What a marker at c would add for this company: its own harvest before and after, and its price cap."""
+    b = g.board.clone()
+    b.roads |= set(roads)
+    level = b.sites[c][0] if c in b.sites else 0
+    if c in b.sites:
+        b.sites[c] = [level, b.sites[c][1] + [cid]]
+    else:
+        b.sites[c] = [0, [cid]]
+    out, hs, p = [], g.harv_xy(cid), prices(g)
+    if hs:
+        def crop(board):
+            got = board.check_harvest(cid, hs, board.best_harvest(cid, hs, p), g.opt["visit_must_harvest"])[1]
+            return sum(got), sum(n * p[x] for x, n in enumerate(got))
+        (n0, v0), (n1, v1) = crop(g.board), crop(b)
+        out.append(f"{cid}'s harvest {n0} to {n1} goods (${v0} to ${v1} a turn)")
+    before, after = g.rules.ceiling(g.levels(cid)), g.rules.ceiling(g.levels(cid) + [level])
+    if before != after:
+        out.append(f"its cap {'$' + str(before['from']) if before else 'none'} to {'$' + str(after['from']) if after else 'none'}")
+    return ", ".join(out)
+
+
+def open_homes(g):
+    """Open slots in towns and cities that a new company could take as its home."""
+    if g.color() == "yellow":
+        return ""
+    b, L = g.board, []
+    for c, (lv, ms) in sorted(b.sites.items(), key=lambda v: -v[1][0]):
+        if lv >= 1 and b.open_slot(c):
+            L.append(f"{LEVELS[lv]} {at(g, c)}, ${g.rules.fees[lv]} to {' and '.join(ms) or 'the bank'}")
+    if not L:
+        return ""
+    return ("A company started now could take its home in an open slot (one bonus good from a town, two from a city, for each harvester that visits; "
+            "it also counts toward the price caps): " + "; ".join(L) + ".")
+
+
 def homes(g, cid):
     """Home sites, best first, with what matters about each: how much, how valuable, how rare, and where next."""
     b = g.board
@@ -158,7 +194,7 @@ def network(g, cid):
     if not g.has_home(cid):
         L.append(homes(g, cid))
     else:
-        L.append("Village sites: " + ("; ".join(site(g, c) for c in best_sites(g, g.village_sites(cid))) or "none"))
+        L.append("Village sites: " + ("; ".join(site(g, c) + (f" ({x})" if (x := gain(g, cid, c)) else "") for c in best_sites(g, g.village_sites(cid))[:6]) or "none"))
         for e in b.road_spots(cid):
             x, y = ends(e)
             far = y if x in b.reach(cid) else x
@@ -169,7 +205,8 @@ def network(g, cid):
         L.append(f"One road build lays up to {g.opt['roads_per_build']} of them, for one brick and one lumber together.")
         L.append(two_roads(g, cid))
     if g.slot_sites(cid):
-        L.append("Open slots it may take (it can place a marker nowhere else): " + ", ".join(f"{c} ${g.rules.fees[b.sites[c][0]]}" + (f" to {' and '.join(b.sites[c][1])}" if b.sites[c][1] else " to the bank") for c in g.slot_sites(cid)))
+        L.append("Open slots it may take (it can place a marker nowhere else): " + ", ".join(f"{c} ${g.rules.fees[b.sites[c][0]]}" + (f" to {' and '.join(b.sites[c][1])}" if b.sites[c][1] else " to the bank")
+                                                                                       + (f" ({x})" if (x := gain(g, cid, c)) else "") for c in g.slot_sites(cid)))
     else:
         L.append("No open slot is connected to it.")
     if g.upgrade_sites(cid):
@@ -190,7 +227,8 @@ def two_roads(g, cid):
     if not best:
         return ""
     return "Two roads together reach: " + "; ".join(
-        f"{x}+{y} to {site(g, c)}" + ("" if b.free_corner(c) else f" (open slot in a {LEVELS[b.sites[c][0]]})") for c, (x, y) in
+        f"{x}+{y} to {site(g, c)}" + ("" if b.free_corner(c) else f" (open slot in a {LEVELS[b.sites[c][0]]}, ${g.rules.fees[b.sites[c][0]]})")
+        + (f" ({z})" if (z := gain(g, cid, c, (x, y))) else "") for c, (x, y) in
         sorted(best.items(), key=lambda v: -site_value(b, v[0], prices(g)))[:8])
 
 
@@ -330,4 +368,6 @@ def short_stock(g, s):
     pars = [p for p in PAR_VALUES if new and g.why_not_par(new[0], s, p) is None]
     if new:
         L.append(f'{{"do":"par","co":"{new[0]}","par":{pars[0]}}} for {"/".join(new)}, par {"/".join(map(str, pars))} (costs twice par)')
+        if open_homes(g):
+            L.append(open_homes(g))
     return "; ".join(L)

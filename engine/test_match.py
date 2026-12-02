@@ -1,6 +1,7 @@
 """The runner, with stand-ins for claude: no model is called. python3 engine/test_match.py"""
 import json
 import os
+import re
 import random
 import stat
 import tempfile
@@ -690,6 +691,25 @@ def t_the_view():
     for c_ in g.rules.ceilings:
         assert f"${c_['from']}" in told, "the instructions know every cap"
     assert "caps should influence what you pay out" in told
+    # what a place adds for the company itself, and homes in open slots
+    g = started((("TW", 80), ("CC", 70)), cash=1000)
+    g.co["TW"].harvesters = [[2, 0], [3, 0]]
+    home = g.board.markers("TW")[0]
+    geo = g.rules.geo
+    g.board.roads |= set(geo.edges)
+    far = next(c for c in geo.corners if g.board.free_corner(c) and len(geo.touch[c]) == 3 and c not in geo.adj[home])
+    g.board.sites[far] = [1, ["CC"]]
+    g.phase = 2
+    line = view.gain(g, "TW", far)
+    n0, n1 = (int(x) for x in re.findall(r"harvest (\d+) to (\d+) goods", line)[0])
+    assert n1 > n0 and "its cap $110 to $140" in line, line
+    assert f"{far} $100 to CC (TW's harvest" in view.network(g, "TW"), view.network(g, "TW")
+    bare = started()
+    bare.board.sites[far] = [1, ["CC"]]
+    eq(view.gain(bare, "TW", far), "its cap $110 to $140", "no harvesters: only the cap")
+    assert f"town {far}" in view.open_homes(g) and "$100 to CC" in view.open_homes(g), view.open_homes(g)
+    g.phase = 0
+    eq(view.open_homes(g), "", "none in yellow")
     # the auction, as it is shown
     g = Game(4, 3)
     a, text = g.auc["seat"], lambda: view.ask(g, g.question())
