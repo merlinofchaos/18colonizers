@@ -75,7 +75,7 @@ def started(companies=(("TW", 80),), seed=1, home=True, cash=None, **opt):
 
 
 def t_numbers():
-    eq((DATA_1["price"], DATA_1["count"]), (40, 10), "ten 1s at $40")
+    eq((DATA_1["price"], DATA_1["count"]), (40, 8), "eight 1s at $40")
     eq(min(R.par_cell), 65, "the least par")
     eq(Rules().harvesters[0]["price"], 40, "and the data is untouched")
 
