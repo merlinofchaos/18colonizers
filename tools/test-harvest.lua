@@ -27,16 +27,16 @@ local function fresh(n) newGame(firstSeats(n or 3)); settleTable(); givePriority
 local function phase() return DATA.phaseNumbers[phaseNow()] end
 
 -- buying: only in operating rounds, by floated companies, in order, for cash
-fresh(); eq(supplyCount(1), 8, "eight 1s"); eq(supply(), "6,4,3,2,3,2,12", "supply (less two)"); found(1, 1); found(2, 2, 7); noneLocked()
-tryBuy(1, 1); sentBack("bought in operating rounds"); eq(supply(), "6,4,3,2,3,2,12", "back on its pile")
+fresh(); eq(supplyCount(1), 8, "eight 1s"); eq(supply(), "6,4,4,3,3,2,12", "supply (less two)"); found(1, 1); found(2, 2, 7); noneLocked()
+tryBuy(1, 1); sentBack("bought in operating rounds"); eq(supply(), "6,4,4,3,3,2,12", "back on its pile")
 toOR(); eq(NOW, 2, "Cinder Cape at $100 operates first"); tryBuy(1, 3); sentBack("hasn't floated")
-tryBuy(2, 2); sentBack("bought in order: the 1 comes first"); eq(supply(), "6,4,3,2,3,2,12", "all back")
-tryBuy(1, 2); assert(open(), "asked"); assert(ui["sd_title"]:find("$80", 1, true), ui["sd_title"]); cancel(); eq(hs(2), "", "cancelled"); eq(co(2), 1000, "free"); eq(supply(), "6,4,3,2,3,2,12", "back"); noneLocked()
-buyH(1, 2); eq(hs(2), "1", "has it"); eq(co(2), 920, "paid"); eq(supply(), "5,4,3,2,3,2,12", "taken"); eq(phase(), 1, "still phase 1"); everything(); noneLocked()
+tryBuy(2, 2); sentBack("bought in order: the 1 comes first"); eq(supply(), "6,4,4,3,3,2,12", "all back")
+tryBuy(1, 2); assert(open(), "asked"); assert(ui["sd_title"]:find("$80", 1, true), ui["sd_title"]); cancel(); eq(hs(2), "", "cancelled"); eq(co(2), 1000, "free"); eq(supply(), "6,4,4,3,3,2,12", "back"); noneLocked()
+buyH(1, 2); eq(hs(2), "1", "has it"); eq(co(2), 920, "paid"); eq(supply(), "5,4,4,3,3,2,12", "taken"); eq(phase(), 1, "still phase 1"); everything(); noneLocked()
 -- only on its own turn, after its dividend; the turn can't end without a harvester
 tryBuy(1, 1, true); sentBack("on its own turn: it is Cinder Cape Company's"); setFace(objs[DATA.companies[2].token], false); tryBuy(1, 2, true); sentBack("after paying its dividend"); openOperate(2); pay(); tryBuy(1, 2, true); assert(open(), "now it may"); cancel()
 pay(); endTurnNow(); eq(NOW, 1, "next"); pay(); said = {}; endTurnNow(); eq(NOW, 1, "not without a harvester"); sentBack("must buy a harvester: drag the 1 ($80)")
-buyH(1, 1); buyH(1, 1); buyH(1, 1); buyH(1, 1); eq(hs(1), "1,1,1,1", "four"); tryBuy(1, 1); sentBack("at its limit of 4"); eq(supply(), "1,4,3,2,3,2,12", "back")
+buyH(1, 1); buyH(1, 1); buyH(1, 1); buyH(1, 1); eq(hs(1), "1,1,1,1", "four"); tryBuy(1, 1); sentBack("at its limit of 4"); eq(supply(), "1,4,4,3,3,2,12", "back")
 -- too many goods also holds the turn up, by the limit in force when it ends
 addGoods(1, 2, 4); said = {}; endTurnNow(); eq(NOW, 1, "over its storage"); sentBack("may keep 3 goods and has 4: give up 1"); openOperate(1); opClick({}, "-1", "op_sell_2"); settleTable(); eq(goodsOf(1, 2), 3, "gave one up"); eq(turnProblem(1), nil, "now it may end"); addGoods(1, 2, 2); assert(turnProblem(1), "five is too many in yellow"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[2].z; assert(turnProblem(1), "nor in phase 2, which is yellow"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[3].z; eq(turnProblem(1), nil, "but not if its purchase began green"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[1].z
 addGoods(1, 2, -5); addGoods(2, 3, 9); eq(turnProblem(1), nil, "another company's goods don't matter on this turn"); addGoods(2, 3, -9)
@@ -48,20 +48,20 @@ endTurnNow(); eq(roundIndex(), 1, "stock round")
 
 -- two-sided: the side chosen; the first 2 starts phase 2
 toOR(); eq(NOW, 2, "Cinder Cape"); drain(1); local oldco = co(2); tryBuy(2, 2); assert(ui["sd_body"]:find("starts phase 2"), ui["sd_body"]); eq(ui["sd_opt_1.text"], "2", "one side"); eq(ui["sd_opt_2.text"], "1+1", "the other"); said = {}; choose(2)
-eq(co(2), oldco - 150, "paid"); eq(phase(), 2, "phase 2"); assert(heard("Phase 2 begins: limit 4, 1 OR a set"), "announced"); assert(not heard("towns may be built"), "the 2s are yellow"); local two; for _, o in ipairs(cardsOn(2)) do if o.name:find("^2:") then two = o end end; eq(two.rot.z, 180, "1+1 side up"); eq(SET_ORS, 1, "this set still has one OR")
+eq(co(2), oldco - DATA.harvesters[2].price, "paid"); eq(phase(), 2, "phase 2"); assert(heard("Phase 2 begins: limit 4, 1 OR a set"), "announced"); assert(not heard("towns may be built"), "the 2s are yellow"); local two; for _, o in ipairs(cardsOn(2)) do if o.name:find("^2:") then two = o end end; eq(two.rot.z, 180, "1+1 side up"); eq(SET_ORS, 1, "this set still has one OR")
 buyH(2, 2, 1); local up = 0; for _, o in ipairs(cardsOn(2)) do if o.name:find("^2:") and o.rot.z == 0 then up = up + 1 end end; eq(up, 1, "2 side up"); eq(hs(2), "1,2,2", "holdings")
 letgo(lift(two), { x = onC(2).x, z = onC(2).z }); eq(hs(2), "1,2,2", "moved about on its charter"); eq(two.rot.z, 180, "side kept"); noneLocked()
 letgo(lift(two), onC(1)); sentBack("with the Deal button"); letgo(lift(two), { x = 0, z = 3 }); sentBack("only be discarded when"); eq(hs(2), "1,2,2", "still there"); eq(two.rot.z, 180, "side kept")
 -- rusting: the first 3 takes every 1, everywhere
 setCounter("co:TW", 3000); setCounter("co:CC", 3000); drain(2); said = {}; buyH(3, 2); eq(phase(), 3, "phase 3"); assert(heard("towns may be built"), "green begins"); eq(hs(2), "2,2,3", "Cinder Cape lost its 1"); eq(hs(1), "", "Tidewater lost all four"); assert(heard("1s rust (TW, TW, TW, TW, CC)"), said[#said - 1] or ""); eq(co(1), 3000, "no refund"); noneLocked()
 -- the limit falls in phase 4, 2s rust, and the buyer may be left over it
-buyH(3, 2); eq(hs(2), "2,2,3,3", "four"); pay(); endTurnNow(); eq(NOW, 1, "Tidewater"); buyH(3, 1); pay(); eq(supplyCount(3), 0, "3s sold out")
+buyH(3, 2); eq(hs(2), "2,2,3,3", "four"); pay(); endTurnNow(); eq(NOW, 1, "Tidewater"); buyH(3, 1); drain(3); pay(); eq(supplyCount(3), 0, "3s gone (one put aside: there are four)")
 endTurnNow(); toOR(); said = {}; eq(NOW, 2, "Cinder Cape"); tryBuy(4, 2); sentBack("at its limit of 4"); eq(phase(), 3, "unchanged")
 NOW = 1; buyH(4, 1, 2); eq(phase(), 4, "phase 4"); eq(hs(2), "3,3", "2s rusted"); eq(hs(1), "3,4", "Tidewater"); eq(#overLimit(), 0, "nobody over"); NOW = 2
 -- 5: limit 2, privates stop paying but stay, 3s stay (they rust at 6)
 local pr = {}; for i in ipairs(DATA.privates) do pr[i] = privateCard(i); end; letgo(lift(pr[1]), { x = 0, z = 3 })
 for i, o in ipairs(pr) do o.pos = { x = DATA.seats[3].x - 3 + i, y = 1, z = DATA.seats[3].z - 8 } end
-buyH(4, 2, 1); eq(hs(2), "3,3,4", "Cinder Cape at the limit of 3"); tryBuy(5, 1); assert(open(), "asked"); assert(ui["sd_body"]:find("privates stop paying"), ui["sd_body"]); said = {}; choose(1)
+buyH(4, 2, 1); eq(hs(2), "3,3,4", "Cinder Cape at the limit of 3"); drain(4); tryBuy(5, 1); assert(open(), "asked"); assert(ui["sd_body"]:find("privates stop paying"), ui["sd_body"]); said = {}; choose(1)
 eq(phase(), 5, "phase 5"); eq(hs(1), "3,4,5", "3s don't rust yet"); for i in ipairs(DATA.privates) do assert(privateCard(i), "private " .. i .. " stays") end; assert(heard("privates stop paying"), "said")
 eq(#overLimit(), 2, "both over the limit of 2"); assert(heard("Cinder Cape Company has 3 harvesters and the limit is 2"), "told"); tryBuy(5, 2); sentBack("at its limit of 2")
 pay(); said = {}; endTurnNow(); eq(NOW, 2, "can't end the turn"); sentBack("over its harvester limit"); local three; for _, o in ipairs(cardsOn(2)) do if o.name:find("^3:") then three = o end end
@@ -127,7 +127,7 @@ toPhase(1); OPS = {}; setCounter("co:TW", 500); setCounter("co:CC", 500); NOW = 
 -- deals move harvesters to their places, with their side; a reload lets go; New Game restores everything
 drain(1); buyH(2, 2, 2); NOW = 1; setFace(objs[DATA.companies[1].token], true); OPS = {}; openOperate(1); opClick({}, "-1", "op_transfer"); trPick({}, "-1", "tr_pick_1"); trClick({}, "-1", "tr_step_h2_m1"); trClick({}, "-1", "tr_step_c_p1"); do local real = overLimit; overLimit = function() return { { c = 2, n = 5 } } end; assert((dealProblem() or ""):find("must discard down"), "discards come first"); overLimit = real end; trClick({}, "-1", "tr_confirm"); settleTable(); eq(hs(1) .. "/" .. hs(2), "1,2/1", "dealt"); for _, o in ipairs(cardsOn(1)) do if o.name:find("^2:") then eq(o.rot.z, 180, "side kept") end end; noneLocked()
 tryBuy(2, 1); local o = objs[PEND.o]; assert(o.locked, "held"); JSON.decode = function() return { money = MONEY, stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, goods = {}, stock = STOCK, par = {}, floated = {}, players = 3 } end; PEND = nil; onLoad("x"); settleTable(); assert(not o.locked, "released on load"); JSON.decode = decode
-fresh(4); eq(supply(), "6,4,3,2,3,2,12", "New Game restores the supply"); eq(phase(), 1, "phase 1"); for i in ipairs(DATA.privates) do local q = privateCard(i); assert(q, "private " .. i); eq(q.getScale().x, DATA.fullCard, "full size") end; for i = 1, 8 do eq(hs(i), "", "no harvesters") end; everything(); noneLocked()
+fresh(4); eq(supply(), "6,4,4,3,3,2,12", "New Game restores the supply"); eq(phase(), 1, "phase 1"); for i in ipairs(DATA.privates) do local q = privateCard(i); assert(q, "private " .. i); eq(q.getScale().x, DATA.fullCard, "full size") end; for i = 1, 8 do eq(hs(i), "", "no harvesters") end; everything(); noneLocked()
 -- doing nothing isn't punished: a company with a harvester may pay nothing and end its turn, at one press
 do
   fresh(); found(1, 1); found(2, 2, 7); toOR(); eq(NOW, 2, "Cinder Cape first"); openOperate(2); assert(not ui["op_div"]:find("BANKRUPT"), "no warning"); opClick({}, "-1", "op_pay"); settleTable(); eq(OP.paid, true, "paid nothing at one press"); buyH(1, 2); endTurnNow(); openOperate(1); pay(); buyH(1, 1); endTurnNow()
