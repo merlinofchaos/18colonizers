@@ -29,7 +29,7 @@ For every answer:
 
 **A harvester can cap a company harder than its settlements.** A company with one small harvester can only visit so many places, whatever it has built. If it pays everything out, it may never afford the next one; plan the withhold that buys it before slots and upgrades it can't harvest.
 
-**Your shares are already your reserve.** A harvester a company must buy is paid from its treasury, then from its president's cash, then by selling the president's shares in other companies. So don't also hoard cash for it. When nobody is starting companies or buying harvesters, the phases stall, and that favors whoever is ahead. If you are behind, starting a company, even by selling other shares to float it, is often how you change the game.
+**Your shares are already your reserve.** A harvester a company must buy is paid from its treasury, then from its president's cash, then by selling the president's shares in other companies. So don't also hoard cash for it. And a president's cash helps only a company that has no harvester at all: while it still owns one, only its treasury can buy another, so cash you keep "for its next harvester" does nothing for it. When nobody is starting companies or buying harvesters, the phases stall, and that favors whoever is ahead. If you are behind, starting a company, even by selling other shares to float it, is often how you change the game.
 
 **Pushing the phases.** Buying harvesters can also be an attack. Each one brings the next phase nearer, and a new phase rusts older harvesters. A player whose companies already own permanent harvesters loses nothing when that happens, while rivals still running older ones must replace them, often from their presidents' pockets. A new company buys harvesters too, so in that position starting one speeds the phases up. Whether it's worth it depends on who is exposed to the next rust, and who isn't.
 
@@ -70,6 +70,8 @@ The privates are not equal, and the bidding sets what each is worth. Value an ab
 
 **A second company can feed the first.** Once it floats, it can buy the first company's goods at any price, or sell it a harvester for $1, so its treasury becomes the first company's money and harvesters. The same works the other way when the second needs help.
 
+**Floating a rival's company.** Buying the share that floats another player's second company puts your money to work for their presidency. While you have no second company of your own, weigh that before buying.
+
 **Other players' companies.** More shares is usually better, but be careful: with 20% of an opponent's company, you can be made its president when they sell, and get stuck with its liability. Know who has priority. If you go first in the next stock round, they have no opportunity to dump on you unless you let them. If you can't get priority, and they can leave you a company with lots of liability, be cautious. Sometimes it is worth the risk.
 
 **The certificate limit.** A company whose share price is in the yellow zone ($50 or less) doesn't count toward your certificate limit, and you may hold more than 60% of it. So when the limit is an issue, additional certificates can be held by keeping a company in the yellow zone. This is valuable if you're in a position to buy up extra certificates and hold onto them. It can require long-term planning to pull off.
@@ -106,6 +108,10 @@ Trading doesn't move a good's price. Prices move only at the end of each operati
 ## Harvesters, and breaking green
 
 When green breaks (the first 2+1 is bought; the 2/1+1s are still yellow), towns can be built, 1s rust, and the abilities that need green can be used, also by the company that broke it, if the ability doesn't need the steps of its turn that are over. So consider who can break the next phase, when, and whose abilities and whose harvesters that helps or ends. Starting a phase opens every ability tied to it, for everyone: check which rivals' privates it unlocks.
+
+**The harvester limit can trap you.** Harvesters that will rust still count toward the limit. A company that holds as many as the limit allows, all of them ones that will rust, can't buy a permanent harvester until they are gone, and then it may have nothing to harvest that turn and only a dearer one to buy.
+
+**Count the cheap permanent harvesters left.** Know how many remain and who could buy them first, including companies about to float with full treasuries. When they are gone, a company whose harvester rusts must buy the dearest one, and its president pays what its treasury can't.
 
 **The cheapest permanent harvesters.** The 3+2/2+3 costs far less than the 4+2/3+3 and isn't much worse, and like every brown harvester it never rusts. A company that can buy two holds the most permanent harvesting for its money, and if it doesn't need both, one can go to a sibling company. There are only three.
 
