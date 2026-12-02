@@ -229,10 +229,11 @@ end
 
 function mustBuildHome(i) return needsHome(i) and counterValue(company(i).counter) >= villageCost(i) end
 
-local function act(what, moves, cash, got, sold, built)
+local function act(what, moves, cash, got, sold, built, paid)
   local c = company(OP.c)
   moveGoods(moves)
   addMoney(c.counter, cash)
+  for _, x in ipairs(paid or {}) do addMoney(x.counter, x.n) end
   if got ~= nil then OP.got[got.g] = OP.got[got.g] + got.n end
   if got ~= nil and got.n > 0 then OP.harvested = (OP.harvested or 0) + 1 end
   local home = false
@@ -241,7 +242,7 @@ local function act(what, moves, cash, got, sold, built)
     if built ~= "road" and not HOME[OP.c] then HOME[OP.c], home = true, true end
   end
   OP.sold = OP.sold + (sold or 0)
-  table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0, built = built, home = home })
+  table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0, built = built, home = home, paid = paid })
   say(c.name .. ": " .. what)
 end
 
@@ -260,6 +261,7 @@ local function undo()
   end
   moveGoods(back)
   addMoney(company(OP.c).counter, -u.cash)
+  for _, x in ipairs(u.paid or {}) do addMoney(x.counter, -x.n) end
   if u.got ~= nil then OP.got[u.got.g] = OP.got[u.got.g] - u.got.n end
   if u.got ~= nil and u.got.n > 0 then OP.harvested = OP.harvested - 1 end
   if u.built then OP.built = false end
@@ -537,8 +539,56 @@ function opClick(player, value, id)
     act("pays for a " .. arg .. " (place the piece)", moves, 0, nil, nil, arg)
   elseif kind == "slot" then
     local fee = DATA.slotFee[arg]
-    if cash >= fee then act("buys a slot in a " .. arg .. " for $" .. fee .. " (place the marker)", {}, -fee, nil, nil, "slot") end
+    if cash < fee then return end
+    if arg == "village" then
+      act("buys a slot in a village for $" .. fee .. " (place the marker)", {}, -fee, nil, nil, "slot")
+    else
+      askSlotOwners(arg, {})
+      return
+    end
   end
+  refreshPanels()
+end
+
+-- ---------------------------------------------------------------- a slot's fee goes to the companies already there
+-- The mod can't see where the marker will go, so it asks: one company, then (in a city) perhaps another.
+function askSlotOwners(level, chosen)
+  local options = {}
+  for i, c in ipairs(DATA.companies) do
+    local picked = false
+    for _, k in ipairs(chosen) do if k == i then picked = true end end
+    if i ~= OP.c and HOME[i] and not picked then options[#options + 1] = { label = c.name, ci = i } end
+  end
+  if #chosen == 0 then
+    if #options < 7 then options[#options + 1] = { label = "Nobody: it's empty (to the bank)", ci = 0 } end
+  elseif #options < 7 then
+    options[#options + 1] = { label = "No one else", ci = 0 }
+  end
+  while #options > 7 do table.remove(options) end
+  local fee = DATA.slotFee[level]
+  ask({ kind = "slot", level = level, chosen = chosen, ci = OP.c }, company(OP.c).name .. " buys a slot in a " .. level .. ", $" .. fee,
+    #chosen == 0 and ("Whose " .. level .. " is it? The fee is paid to the companies with markers there, split equally.")
+    or ("And another company there? " .. company(chosen[1]).name .. " is one."), options)
+end
+
+function slotAnswer(p, id)
+  if id == "sd_cancel" then closeAsk() return end
+  local op = p.options[tonumber(id:match("^sd_opt_(%d)$"))]
+  if op == nil or OP == nil then return end
+  local chosen = p.chosen
+  if op.ci ~= 0 then chosen[#chosen + 1] = op.ci end
+  if op.ci ~= 0 and p.level == "city" and #chosen == 1 then
+    closeAsk()
+    askSlotOwners(p.level, chosen)
+    return
+  end
+  closeAsk()
+  local fee, paid, names = DATA.slotFee[p.level], {}, {}
+  for _, k in ipairs(chosen) do
+    paid[#paid + 1] = { counter = company(k).counter, n = math.floor(fee / #chosen) }
+    names[#names + 1] = company(k).name
+  end
+  act("buys a slot in a " .. p.level .. " for $" .. fee .. (#names > 0 and (", paid to " .. table.concat(names, " and ")) or ", to the bank") .. " (place the marker)", {}, -fee, nil, nil, "slot", paid)
   refreshPanels()
 end
 

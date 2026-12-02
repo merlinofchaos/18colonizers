@@ -12,7 +12,7 @@
     "town":    {"lumber": 1, "brick": 1, "bread": 1, "meat": 1},
     "city":    {"iron": 2, "meat": 2, "bread": 1}
   },
-  "slotFee": {"village": 40, "town": 60, "city": 100},
+  "slotFee": {"village": 40, "town": 100, "city": 200},
   "bonus":   {"village": 0, "town": 1, "city": 2},
   "pieces":  {"town": 6, "city": 3},
   "supplyPerGood": 30

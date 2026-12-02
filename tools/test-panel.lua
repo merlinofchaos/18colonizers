@@ -132,6 +132,21 @@ eq(ui["op_build_road.interactable"], "false", "road needs lumber"); eq(ui["op_ne
 click("op_buy_2"); click("op_build_road"); eq(have(A, 1), 4, "road takes brick"); eq(have(A, 2), 0, "and lumber"); click("op_undo"); eq(have(A, 1), 5, "undo a build"); eq(have(A, 2), 1, "undo a build")
 eq(ui["op_need_town"], "from green", "towns wait for green"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[2].x, y = 1, z = DATA.phaseSpots[2].z }; refreshPanels(); eq(ui["op_need_town"], "from green", "the 2s are still yellow"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[3].x, y = 1, z = DATA.phaseSpots[3].z }; refreshPanels(); assert(ui["op_need_town"] ~= "from green", "green: towns"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }; refreshPanels()
 click("op_slot_village"); eq(counterValue(A.counter), 4, "slot fee"); click("op_undo")
+do -- a town's or city's fee goes to the companies there, as the player says; undone, it comes back from them
+  local money = counterValue(A.counter); setCounter(A.counter, 500); HOME[2], HOME[3] = true, true
+  local function sd(k) sdClick({}, "-1", "sd_opt_" .. k) end
+  local function opt(name) for k = 1, 7 do if ui["sd_opt_" .. k .. ".text"] == name and ui["sd_opt_" .. k .. ".active"] == "true" then return k end end end
+  local b, c3 = counterValue(B.counter), counterValue(DATA.companies[3].counter)
+  click("op_slot_town"); assert(ui["sd_title"]:find("slot in a town, $100", 1, true), ui["sd_title"]); eq(opt(A.name), nil, "not itself"); sd(opt(B.name))
+  eq(counterValue(A.counter), 400, "pays $100"); eq(counterValue(B.counter), b + 100, "to the company there"); eq(OP.built, true, "as its build")
+  click("op_undo"); eq(counterValue(A.counter), 500, "undone"); eq(counterValue(B.counter), b, "and taken back"); eq(OP.built or false, false, "unbuilt")
+  click("op_slot_city"); sd(opt(B.name)); assert(ui["sd_body"]:find("And another"), ui["sd_body"]); eq(opt(B.name), nil, "not twice"); sd(opt(DATA.companies[3].name))
+  eq(counterValue(A.counter), 300, "a city: $200"); eq(counterValue(B.counter), b + 100, "half"); eq(counterValue(DATA.companies[3].counter), c3 + 100, "and half"); click("op_undo")
+  click("op_slot_city"); sd(opt(B.name)); sd(opt("No one else")); eq(counterValue(B.counter), b + 200, "a city with one company there: all of it"); click("op_undo")
+  local bank = bankValue(); click("op_slot_town"); sd(opt("Nobody: it's empty (to the bank)")); eq(bankValue(), bank + 100, "an empty town: to the bank"); click("op_undo")
+  click("op_slot_town"); sdClick({}, "-1", "sd_cancel"); eq(counterValue(A.counter), 500, "cancelled: nothing paid"); eq(OP.built or false, false, "nor built")
+  setCounter(A.counter, money); HOME[2], HOME[3] = nil, nil
+end
 -- harvest, then sell for the dividend: only what was harvested
 eq(ui["op_div_1.interactable"], "false", "goods not harvested this turn can't be sold for the dividend")
 for _ = 1, 4 do click("op_harv_5") end; eq(have(A, 5), 4, "harvested iron")

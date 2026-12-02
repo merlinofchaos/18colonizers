@@ -4,6 +4,7 @@ import random
 import sys
 
 from board import GOODS, Board, edge
+import view
 from bots import Greedy, Mixed, Random, play
 from game import Game, Illegal, Rules, replay
 
@@ -479,7 +480,7 @@ def t_building():
     g.phase = 2
     cash = c.cash
     do(g, {"do": "slot", "at": f})
-    eq((c.cash, b.sites[f]), (cash - 60, [1, ["CC", "TW"]]), "a slot in a town")
+    eq((c.cash, b.sites[f]), (cash - 100, [1, ["CC", "TW"]]), "a slot in a town")
     g.turn["built"] = False
     refuse(g, {"do": "upgrade", "at": f}, "can't upgrade")
     do(g, {"do": "upgrade", "at": home})
@@ -779,6 +780,29 @@ def t_order():
     do_turns(g)
     eq((g.ors_played, g.sr), (3, 3), "both were played")
     eq([x.split(",")[0] for x in g.log if x.startswith("OR ")], ["OR 1 (1.1)", "OR 2 (2.1)", "OR 3 (2.2)"], "each by its number, its stock round and its place in the set")
+
+
+def t_slot_fees():
+    """A slot is paid to the companies already there, split equally; with nobody there, to the bank."""
+    for level, there, want in ((1, ["CC"], {"CC": 100}), (2, ["CC"], {"CC": 200}), (2, ["CC", "HH"], {"CC": 100, "HH": 100}), (1, [], {}), (0, [], {}), (2, ["FH"], {"FH": 200})):
+        g = started((("TW", 80), ("CC", 70), ("HH", 70), ("FH", 70)), cash=1000)
+        home = g.board.markers("TW")[0]
+        at = next(c for c in R.geo.corners if g.board.free_corner(c) and c not in R.geo.adj[home])
+        g.board.sites[at] = [level, list(there)]
+        g.board.roads |= set(R.geo.edges)
+        before, bank = {c: g.co[c].cash for c in g.co}, g.bank
+        do(g, {"do": "slot", "at": at})
+        fee = (40, 100, 200)[level]
+        eq(g.co["TW"].cash, 1000 - fee, f"pays ${fee}")
+        eq({c: g.co[c].cash - before[c] for c in g.co if c != "TW" and g.co[c].cash != before[c]}, want, f"paid to {there or 'the bank'}")
+        eq(g.bank - bank, 0 if there else fee, "the bank keeps only what nobody else gets")
+        eq(g.board.sites[at][1], there + ["TW"], "and the marker is placed")
+        g.check()
+    g = started((("TW", 80), ("CC", 70)), cash=1000)
+    home = g.board.markers("TW")[0]
+    at = next(c for c in R.geo.corners if g.board.free_corner(c) and c not in R.geo.adj[home])
+    g.board.sites[at], g.board.roads = [1, ["CC"]], g.board.roads | set(R.geo.edges)
+    assert f"{at} $100 to CC" in view.network(g, "TW"), "who is paid is shown"
 
 
 def t_privates():

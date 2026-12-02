@@ -169,7 +169,7 @@ def network(g, cid):
         L.append(f"One road build lays up to {g.opt['roads_per_build']} of them, for one brick and one lumber together.")
         L.append(two_roads(g, cid))
     if g.slot_sites(cid):
-        L.append("Open slots it may take (it can place a marker nowhere else): " + ", ".join(f"{c} ${g.rules.fees[b.sites[c][0]]}" for c in g.slot_sites(cid)))
+        L.append("Open slots it may take (it can place a marker nowhere else): " + ", ".join(f"{c} ${g.rules.fees[b.sites[c][0]]}" + (f" to {' and '.join(b.sites[c][1])}" if b.sites[c][1] else " to the bank") for c in g.slot_sites(cid)))
     else:
         L.append("No open slot is connected to it.")
     if g.upgrade_sites(cid):

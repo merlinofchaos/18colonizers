@@ -886,8 +886,12 @@ class Game:
         if self.co[cid].cash < fee:
             raise Illegal(f"the slot costs ${fee}")
         self.from_bank(cid=cid, n=-fee)
+        there = list(self.board.sites[at][1])
+        for o in there:  # split among the companies already there; with nobody there it stays with the bank
+            self.from_bank(cid=o, n=fee // len(there))
         self.board.sites[at][1].append(cid)
         self._built(cid, "slot", at)
+        self.event("slot_fee", co=cid, at=at, fee=fee, to=there)
 
     def _close(self, i):
         self.private_owner[i] = "closed"

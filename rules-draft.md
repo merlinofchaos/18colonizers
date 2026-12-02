@@ -128,7 +128,7 @@ One action per company per OR. Pay the goods, buying missing ones at the market 
 | Village | iron + bread + meat | on a corner, with no settlement adjacent. Your marker goes in its slot, so a company with all four placed can't build one. |
 | Upgrade village to town | lumber + brick + bread + meat | from green. Adds a slot. There are **6 towns**. |
 | Upgrade town to city | 2 iron + 2 meat + bread | from brown. Adds a slot. There are **3 cities**; the town goes back to the supply. |
-| Buy an open slot | $40 village, $60 town, $100 city | place your marker. No goods. |
+| Buy an open slot | $40 village, $100 town, $200 city | place your marker. No goods. The fee is paid to the companies with markers there, split equally (to the bank if there are none). |
 
 - **Upgrade** (by anyone connected to it): you may put a free marker in the new slot if you have none there. If you already have one, the slot stays open.
 - **Connection**: along roads from a settlement with your marker. A settlement with no open slot, where you have no marker, blocks: you may end there but not pass through. An empty slot does not block.
