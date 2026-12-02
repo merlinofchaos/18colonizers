@@ -152,7 +152,7 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 | 1 | 1 | $40 | 8 | Yellow | 4 | 1 | |
 | 2 | 2 / 1+1 | $80 | 4 | Yellow | 4 | 1 | |
 | 3 | 2+1 | $120 | 4 | Green | 4 | 2 | towns; homes in open slots or by upgrade; 1s rust |
-| 4 | 3+1 / 2+2 | $200 | 3 | Green | 3 | 2 | 2s rust |
+| 4 | 3+1 / 2+2 | $200 | 2 | Green | 3 | 2 | 2s rust |
 | 5 | 3+2 / 2+3 | $350 | 3 | Brown | 2 | 3 | cities; privates stop paying |
 | 6 | 4+2 / 3+3 | $500 | 2 | Brown | 2 | 3 | 3s rust |
 | 8 | 4+4 | $800 | unlimited | Brown | 2 | 3 | 4s rust |
