@@ -33,6 +33,18 @@ def corner_spots(geo):
     return corners, [[round(x * half, 4), 1.5 * y] for x, y in geo.hexes]
 
 
+def bandit_log(g):
+    """Every time the bandit was won: [stock round, seat, price, hex, its good, company robbed, good taken]."""
+    out = []
+    for e in g.stats:
+        if e["kind"] == "robber_won":
+            out.append([e["sr"], e["seat"], e["price"], "?", None, None, None])
+        elif e["kind"] == "robber" and out:
+            h = e["hex"]
+            out[-1][3:] = [h, GOODS[g.board.tiles[h]] if h is not None else None, e.get("co"), e.get("good")]
+    return out
+
+
 def snapshot(g):
     q, t = g.question(), g.turn
     return {
@@ -50,7 +62,7 @@ def snapshot(g):
         "priv": {str(i): o for i, o in g.private_owner.items()},
         "auc": {"price": list(g.auc["price"]), "bids": [[list(b) for b in x] for x in g.auc["bids"]]} if g.mode == "auction" else None,
         "turn": {"co": t["co"], "step": t["step"], "built": t["built"], "got": list(t["got"]), "sold": t["sold"]} if t else None,
-        "robber": g.board.robber, "bribes": [[b[0], b[1]] for b in g.bribes],
+        "robber": g.board.robber, "bribes": [[b[0], b[1]] for b in g.bribes], "bandit": bandit_log(g),
         "next": {"seat": q["seat"], "kind": q["kind"], "co": q.get("co")} if q else None,
     }
 
@@ -272,7 +284,7 @@ class Replay:
                 "levels": LEVELS, "corners": corners, "hexes": hexes, "tiles": g.board.tiles,
                 "cells": [[r, c, v, y, (r, c) == g.rules.par_cell.get(v)] for (r, c), (v, y) in g.rules.cells.items()],
                 "harvesters": [{"faces": "/".join(h["faces"]), "price": h["price"], "unlimited": bool(h.get("unlimited"))} for h in g.rules.harvesters],
-                "bank": g.rules.bank, "privates": [p["name"] for p in g.rules.privates], "caps": [c["from"] for c in g.rules.ceilings], "first": self.first, "steps": self.steps, "problem": self.problem, "books": books,
+                "bank": g.rules.bank, "privates": [p["name"] for p in g.rules.privates], "banditOn": bool(g.opt.get("robber")), "caps": [c["from"] for c in g.rules.ceilings], "first": self.first, "steps": self.steps, "problem": self.problem, "books": books,
                 "older": m["rules"] != rules_version() and bool(self.steps), "status": self.status(), "systems": self.systems(), "base": self.base(), "live": False}
 
 
