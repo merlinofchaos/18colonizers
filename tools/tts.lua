@@ -529,6 +529,7 @@ function endRound()
   if from > 1 then SET_ORS = SET_ORS or phaseORs() end -- marker was moved into an OR by hand
   local to = nextRound()
   if from == 1 then
+    settleBribes()
     SET_ORS = phaseORs()
     FIRST_SR = false
     moveUpSoldOut()
@@ -619,7 +620,8 @@ end
 function onSave()
   return JSON.encode({ stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, setORs = SET_ORS, broke = BROKE, over = OVER, colony = COLONY, op = OP, ops = turnsTaken(), home = homes(), goods = GOODS, stock = STOCK,
     money = MONEY, par = PAR, floated = FLOATED, players = PLAYERS, lastSeat = LAST_SEAT,
-    active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, soldBy = soldList(), firstSR = FIRST_SR, passes = PASSES, now = NOW, auction = AUC, names = NAMES })
+    active = ACTIVE, turn = TURN, acted = ACTED, bought = BOUGHT, soldBy = soldList(), firstSR = FIRST_SR, passes = PASSES, now = NOW, auction = AUC, names = NAMES,
+    robberOn = ROBBER_ON, bribes = BRIBES })
 end
 
 function onLoad(saved)
@@ -632,6 +634,7 @@ function onLoad(saved)
     if st ~= nil and st.money ~= nil then
       MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
       AUC, NAMES = st.auction, st.names or {}
+      ROBBER_ON, BRIBES = st.robberOn == true, st.bribes or {}
       if AUC ~= nil then Wait.time(function() UI.setAttribute("au", "active", "true"); refreshAuction() end, 1.7) end
       BOUGHT, FIRST_SR = st.bought == true, st.firstSR == true
       SOLD = {}
@@ -688,6 +691,7 @@ function buildButtons()
   end
   add(0, "newGameSeated", "New game: everyone seated", { 0.75, 0.95, 0.75 })
   for i, n in ipairs({ 3, 4, 5 }) do add(i, "newGame" .. n, "Test: first " .. n .. " seats", { 0.95, 0.9, 0.75 }) end
+  add(4, "toggleRobber", "Robber variant: " .. (ROBBER_ON and "ON" or "off"), ROBBER_ON and { 0.75, 0.8, 0.95 } or { 0.8, 0.8, 0.8 })
 end
 
 -- a real game: the players at the table, in seat order
@@ -764,6 +768,8 @@ function newGame(seats)
     resetMarket()
     resetMoney(seats)
     SET_ORS, BROKE, OVER, COLONY, roundLabel, FIRST_SR = nil, false, false, nil, nil, true
+    BRIBES = {}
+    placeRobber()
     buildMarketControls()
     buildCharterButtons()
     buildStockButtons()

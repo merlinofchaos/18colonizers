@@ -180,6 +180,10 @@ companies.forEach((c, i) => {
     { x: ipoSpots[i].x, y: 1.25, z: ipoSpots[i].z });
 });
 
+// ---------------------------------------------------------------- the robber (a variant): beside the island when in use, on the shelf when not
+const ROBBER_HOME = { x: -9.6, y: 1.4, z: 8.6 }, ROBBER_AWAY = { x: 13.5, y: 1.5, z: 34 };
+const robberPiece = put(model("robber", "pawn.obj", "robber.png", ROBBER_AWAY, { x: 1.1, y: 1.1, z: 1.1 }, { name: "Robber (variant)", tags: ["robber"] }));
+
 // ---------------------------------------------------------------- money, round marker, plate
 const seatPlates = SEATS.map(([n, c], i) => put(block(`cash plate:${n}`, { x: seatMats[i].x, y: 1.12, z: seatMats[i].z + SEAT.d / 2 - 0.95 }, { x: 2.6, y: 0.08, z: 1 }, { name: `${n} player's cash`, color: rgb(c), locked: true })));
 SEATS.forEach(([n, c], i) => put(make("HandTrigger", `hand:${n}`, { x: seatMats[i].x, y: 2.5, z: -30 }, { rotY: 0, locked: true, color: { ...rgb(c), a: 0 }, scale: { x: 4, y: 3, z: 4 }, extra: { FogColor: n } })));
@@ -205,7 +209,7 @@ const CERT_W = 2.45 * (CERT_SCALE / CARD_SCALE), GAP = 0.1;
 const PRES_X = -SEAT.w / 2 + 0.15 + CH_W + GAP + CERT_W / 2, SHARE_X = PRES_X + CERT_W + GAP;
 if (SHARE_X + CERT_W / 2 > SEAT.w / 2) throw new Error("certificates don't fit in a player's area");
 const data = {
-  plate: plate.GUID, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut,
+  plate: plate.GUID, robber: robberPiece.GUID, robberHome: ROBBER_HOME, robberAway: ROBBER_AWAY, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
@@ -220,13 +224,13 @@ const data = {
   companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parToken: parTokens[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove, riseTwoAt: market.goods.riseTwoAt, fallTwoFrom: market.goods.fallTwoFrom,
 };
-const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/auction.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/harvest.lua"), "utf8")
+const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/auction.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/harvest.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/robber.lua"), "utf8")
   + "\nSTART = {\n" + objects.filter((o) => !isFixed(o)).map((o) => {
     const t = o.Transform; // the JSON stays text: TTS parses it natively when it is spawned, and only if it is needed
     return `{ guid = "${o.GUID}", key = "${o.GMNotes}", deck = ${o.Name === "Deck"}, lock = ${o.Locked}, x = ${t.posX}, y = ${t.posY}, z = ${t.posZ}, ry = ${t.rotY}, json = [==[${JSON.stringify(o)}]==] },`;
   }).join("\n") + "\n}\n").replace("{{DATA}}", () => JSON.stringify(data));
 const xml = panelXml(goods, companies, harvesters, privates);
-const tags = ["site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert", "priority", "harv", "private"];
+const tags = ["robber", "site", "road", "marker", "price", "price-marker", "round", "phase", "par", "cert", "priority", "harv", "private"];
 const save = {
   SaveName: arg("out")?.endsWith("-online") ? "18Colonizers online" : "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
   Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: xml,
@@ -252,7 +256,7 @@ unlinkSync(tmp);
   unlinkSync(resolve(ART, "_check.xml"));
   const ids = new Set([...xml.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
   if (ids.size !== [...xml.matchAll(/ id="([^"]+)"/g)].length) problems.push("duplicate UI id");
-  const src = ["panel", "stock", "turns", "auction", "harvest"].map((f) => readFileSync(resolve(ROOT, `tools/${f}.lua`), "utf8")).join("\n");
+  const src = ["panel", "stock", "turns", "auction", "harvest", "robber"].map((f) => readFileSync(resolve(ROOT, `tools/${f}.lua`), "utf8")).join("\n");
   for (const [, id, rest] of src.matchAll(/\b(?:txt|btn|att|UI\.setAttribute|UI\.setValue)\("([a-z]+_?[a-z_]*)"(\s*\.\.)?/g))
     if (rest ? ![...ids].some((x) => x.startsWith(id)) : !ids.has(id)) problems.push(`no UI element ${id}`);
   for (const [, fn] of xml.matchAll(/(?:onClick|onValueChanged)="(\w+)"/g)) if (!src.includes(`function ${fn}(`)) problems.push(`no UI handler ${fn}`);

@@ -61,6 +61,7 @@ export function panelXml(goods, companies, harvesters, privates) {
   for (let k = 1; k <= 6 + companies.length; k++) mp.push(button(`mp_to_${k}`, "mpClick", k <= 6 ? 16 + ((k - 1) % 3) * 158 : 16 + ((k - 7) % 5) * 94, 136 + (k <= 6 ? Math.floor((k - 1) / 3) : 2 + Math.floor((k - 7) / 5)) * 36, k <= 6 ? 152 : 88, 32, "-", 14));
   mp.push(button("mp_cancel", "mpClick", 16, 140 + (2 + coRows) * 36, 468, 32, "Cancel"));
   const tb = [text("tb_text", 14, 4, 400, 36, 17, 'fontStyle="Bold"'), button("tb_end", "tbClick", 420, 6, 110, 32)];
+  const rb = [text("rb_text", 14, 4, 520, 30, 14), button("rb_dn", "rbClick", 14, 38, 50, 30, "-5", 13), button("rb_go", "rbClick", 70, 38, 160, 30, "Bribe", 14), button("rb_up", "rbClick", 236, 38, 50, 30, "+5", 13)];
   const au = [text("au_title", 16, 8, 600, 32, 18, 'fontStyle="Bold"')];
   privates.forEach((p, i) => {
     const n = i + 1, y = 46 + i * 38;
@@ -69,5 +70,5 @@ export function panelXml(goods, companies, harvesters, privates) {
   });
   const ay = 46 + privates.length * 38;
   au.push(text("au_cash", 16, ay + 2, 598, 34, 13), button("au_pass", "auClick", 16, ay + 34, 460, 34, "Pass"), button("au_skip", "auClick", 484, ay + 34, 130, 34, "Skip auction", 13));
-  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 540, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 606, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
+  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 540, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 74, "UpperCenter", "0 -190", rb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 606, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
 }

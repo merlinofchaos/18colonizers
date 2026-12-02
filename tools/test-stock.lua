@@ -544,6 +544,34 @@ do -- saved and loaded in the middle of it
   AUC, TURN = nil, nil; ui["au.active"] = "false"; onLoad("x"); settleTable(); eq(AUC.high.n, 15, "the bid loaded"); eq(AUC.out[1], 2, "who is out"); eq(TURN, 3, "turn loaded"); eq(ui["au.active"], "true", "panel back"); JSON.decode, JSON.encode = oldD, oldE
   pass(); eq(owner(1), 1, "and it goes on")
 end
+-- the robber variant: off by default; bribes set aside, the highest spent at the end of the stock round, the rest returned
+do
+  local function rb(id) rbClick({ color = "Red" }, "-1", id); settleTable() end
+  newGame(firstSeats(3)); settleTable(); AUC = nil; UI.setAttribute("au", "active", "false")
+  eq(ROBBER_ON, false, "off by default"); local r = objs[DATA.robber]; eq(r.pos.z, DATA.robberAway.z, "and put away")
+  toggleRobber(); settleTable(); eq(ROBBER_ON, true, "switched on"); eq(r.pos.x, DATA.robberHome.x, "beside the island")
+  for _, x in ipairs(DATA.seats) do setCounter(x.counter, 500) end
+  FIRST_SR = true; setTurn(1); refreshRobber(); eq(ui["rb.active"], "false", "no bribing in the first stock round")
+  FIRST_SR = false; setTurn(1); refreshRobber(); eq(ui["rb.active"], "true", "from the second"); eq(ui["rb_go.text"], "Bribe $5", "at least $5")
+  rb("rb_up"); rb("rb_up"); eq(ui["rb_go.text"], "Bribe $15", "raised by the player"); rb("rb_go"); eq(cash(1), 485, "set aside"); eq(bribeOf(1), 15, "and recorded")
+  setTurn(2); refreshRobber(); eq(ui["rb_go.text"], "Bribe $20", "the next must beat it by $5"); rb("rb_up"); rb("rb_go"); eq(bribeOf(2), 25, "Blue $25"); eq(cash(2), 475, "set aside")
+  setTurn(1); refreshRobber(); eq(ui["rb_go.text"], "Raise to $30", "a raise"); rb("rb_go"); eq(cash(1), 470, "only the difference is set aside")
+  setTurn(3); refreshRobber(); rb("rb_go"); eq(bribeOf(3), 35, "Green $35")
+  local bank = bankValue(); said = {}; endRound(); settleTable()
+  eq(cash(3), 465, "the highest is spent"); eq(cash(1), 500, "Red's comes back"); eq(cash(2), 500, "Blue's too"); eq(bankValue(), bank - 30 - 25, "the bank pays back only the others")
+  assert(heard("wins the robber for $35"), "announced"); eq(#BRIBES, 0, "and cleared")
+  -- a tie goes to whoever reached it first
+  place(DATA.roundMarker, DATA.roundSpots[1]); FIRST_SR = false; setTurn(1); BRIBE_PICK = 0; rb("rb_go"); setTurn(2); refreshRobber()
+  BRIBES[#BRIBES + 1] = { s = 2, n = 5, t = 999 }; transfer(DATA.seats[2].counter, "bank", 5); said = {}; endRound(); settleTable(); assert(heard(seatName(1) .. " wins the robber for $5"), "the first to reach it")
+  -- the hex it stands on produces nothing: said in the operating panel
+  local h = objs[DATA.hexes[3]]; r.pos = { x = h.pos.x, y = 1.4, z = h.pos.z }; local i, name = robberHex(); eq(i, 3, "found on its hex"); eq(name, h.name, "with its good")
+  assert(robberNote():find(h.name:lower(), 1, true), robberNote()); r.pos = { x = DATA.robberHome.x, y = 1.4, z = DATA.robberHome.z }; eq(robberHex(), nil, "beside the island: on no hex")
+  -- saved and loaded, and switched off: bribes back, piece away
+  setTurn(2); place(DATA.roundMarker, DATA.roundSpots[1]); FIRST_SR = false; BRIBE_PICK = 0; rbClick({}, "-1", "rb_go"); local kept; local oE, oD = JSON.encode, JSON.decode; JSON.encode = function(x) kept = x; return "x" end; onSave(); JSON.encode = oE
+  eq(kept.robberOn, true, "saved on"); eq(kept.bribes[1].n, 5, "with the bribe")
+  local c2 = cash(2); toggleRobber(); settleTable(); eq(cash(2), c2 + 5, "switched off: the bribe comes back"); eq(r.pos.z, DATA.robberAway.z, "and the piece goes away"); eq(ui["rb.active"], "false", "no panel")
+  newGame(firstSeats(3)); settleTable(); eq(ROBBER_ON, false, "a new game keeps the switch as it was"); eq(#BRIBES, 0, "and no bribes")
+end
 -- names: people are called by their names everywhere, and colours are only for telling apart
 do
   local function plate(s) return objs[DATA.seats[s].plate].buttons[1].label end

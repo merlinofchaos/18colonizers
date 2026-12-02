@@ -164,6 +164,7 @@ function showTurn()
     return
   end
   att("tb", "active", "true")
+  if refreshRobber then refreshRobber() end
   local color, r = seatName(TURN), roundIndex()
   local s
   if AUC ~= nil then

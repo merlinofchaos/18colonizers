@@ -441,7 +441,7 @@ function refreshEffects()
     end
   end
   local m = OP.mode
-  txt("op_free", m == nil and "" or m.k == "windfall" and "Windfall: take 1 good from the market's stock with the buttons above."
+  txt("op_free", m == nil and robberNote() or m.k == "windfall" and "Windfall: take 1 good from the market's stock with the buttons above."
     or m.k == "importer" and ("Importer: take " .. m.left .. " more with the buttons above.")
     or ("Unexpected Demand: remove up to " .. m.left .. " more from the market's stock, then Done."))
 end
