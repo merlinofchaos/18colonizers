@@ -133,7 +133,7 @@ click("op_buy_2"); click("op_build_road"); eq(have(A, 1), 4, "road takes brick")
 eq(ui["op_need_town"], "from green", "towns wait for green"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[2].x, y = 1, z = DATA.phaseSpots[2].z }; refreshPanels(); eq(ui["op_need_town"], "from green", "the 2s are still yellow"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[3].x, y = 1, z = DATA.phaseSpots[3].z }; refreshPanels(); assert(ui["op_need_town"] ~= "from green", "green: towns"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }; refreshPanels()
 click("op_slot_village"); eq(counterValue(A.counter), 4, "slot fee"); click("op_undo")
 do -- a town's or city's fee goes to the companies there, as the player says; undone, it comes back from them
-  local money = counterValue(A.counter); setCounter(A.counter, 500); HOME[2], HOME[3] = true, true
+  local money, own = counterValue(A.counter), HOME[OP.c]; setCounter(A.counter, 500); HOME[2], HOME[3], HOME[OP.c] = true, true, true
   local function sd(k) sdClick({}, "-1", "sd_opt_" .. k) end
   local function opt(name) for k = 1, 7 do if ui["sd_opt_" .. k .. ".text"] == name and ui["sd_opt_" .. k .. ".active"] == "true" then return k end end end
   local b, c3 = counterValue(B.counter), counterValue(DATA.companies[3].counter)
@@ -145,7 +145,7 @@ do -- a town's or city's fee goes to the companies there, as the player says; un
   click("op_slot_city"); sd(opt(B.name)); sd(opt("No one else")); eq(counterValue(B.counter), b + 200, "a city with one company there: all of it"); click("op_undo")
   local bank = bankValue(); click("op_slot_town"); sd(opt("Nobody: it's empty (to the bank)")); eq(bankValue(), bank + 100, "an empty town: to the bank"); click("op_undo")
   click("op_slot_town"); sdClick({}, "-1", "sd_cancel"); eq(counterValue(A.counter), 500, "cancelled: nothing paid"); eq(OP.built or false, false, "nor built")
-  setCounter(A.counter, money); HOME[2], HOME[3] = nil, nil
+  setCounter(A.counter, money); HOME[2], HOME[3], HOME[OP.c] = nil, nil, own
 end
 -- harvest, then sell for the dividend: only what was harvested
 eq(ui["op_div_1.interactable"], "false", "goods not harvested this turn can't be sold for the dividend")
