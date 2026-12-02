@@ -71,10 +71,6 @@ Counts are for 3 to 5 players.
 
 **Money: poker chips.** The bank holds $12,000. The rules should say what a chip set needs: about $12,000 in all, including $1s, since payouts are whole dollars per share.
 
-## Rules text to fix
-
-Section 2 says "Goods are counted, not pieces". That dates from before the cubes, when goods were only tallies. It will be replaced with the cubes once the current playtest ends (the rules can't change mid-match).
-
 ## Tests before committing to a method
 
 | Test | What it settles | Status |
