@@ -135,9 +135,9 @@ const cert = (c, pres) => card(`<div style="background:${c.color};color:${c.ink}
 const harv = (h, f) => card(`<div style="background:${PHASE[h.color]};height:100%;padding:18px 26px">
   <div style="display:flex;justify-content:space-between;font-size:40px;font-weight:700"><span>Phase ${h.phase}</span><span>$${h.price}</span></div>
   <div style="text-align:center;font-size:190px;font-weight:800;line-height:1.1">${f}</div>
-  <div style="font-size:28px;line-height:1.3">${h.rusts ? `First purchase rusts all ${h.rusts}s (${harvesters.find((x) => x.phase === h.rusts).faces.join(", ")}).<br>` : ""}${h.closesPrivates ? "First purchase closes privates.<br>" : ""}${h.faces.length > 1 ? `Other side: ${h.faces.find((x) => x !== f)}.` : ""}</div></div>`);
-const priv = (p) => card(`<div style="padding:22px 28px"><div style="display:flex;justify-content:space-between;font-size:44px;font-weight:800"><span>${p.name}</span><span>$${p.face}</span></div>
-  <div style="font-size:34px;margin:8px 0 18px">Pays $${p.pays} each operating round</div><div style="font-size:32px;line-height:1.3">${p.text}</div></div>`, "#f6f1e3");
+  <div style="font-size:28px;line-height:1.3">${h.rusts ? `First purchase rusts all ${h.rusts}s (${harvesters.find((x) => x.phase === h.rusts).faces.join(", ")}).<br>` : ""}${h.closesPrivates ? "First purchase: privates stop paying.<br>" : ""}${h.faces.length > 1 ? `Other side: ${h.faces.find((x) => x !== f)}.` : ""}</div></div>`);
+const priv = (p) => card(`<div style="padding:22px 28px"><div style="display:flex;justify-content:space-between;font-size:${p.name.length > 14 ? 36 : 44}px;font-weight:800"><span>${p.name}</span><span>$${p.face}</span></div>
+  <div style="font-size:30px;margin:8px 0 18px">Pays its owner $${p.pays} each operating round, until phase 5</div><div style="font-size:32px;line-height:1.3">${p.text}</div></div>`, "#f6f1e3");
 const back = card(`<div style="height:100%;display:flex;align-items:center;justify-content:center;background:#2b4a5e;color:#fff;font-size:70px;font-weight:800">18Colonizers</div>`);
 function sheet(name, faces, cols) {
   const rows = Math.ceil(faces.length / cols);
@@ -181,7 +181,7 @@ const RX = PAD + 9 * CW, RW = GRIDW - RX - PAD, RY = PAD + HEAD + 6 * CH + 14, R
 const ROUNDS = ["SR", "OR 1", "OR 2", "OR 3"];
 const roundsHtml = ROUNDS.map((x, i) => `<div style="position:absolute;left:${RX + (i * RW) / 4}px;top:${RY}px;width:${RW / 4}px;height:${RH}px;border:3px solid #4a443b;background:#fff;font-size:38px;font-weight:700;padding:6px 12px">${x}</div>`).join("");
 const PY = RY + RH + 10, PH = 43, PCOL = [0, 100, 260, 345, 420, 530];
-const phaseText = (h) => [h.phase === 2 ? "Towns, private sales" : "", h.phase === 5 ? "Cities, privates close" : "", h.rusts ? `${h.rusts}s rust` : ""].filter(Boolean).join(". ");
+const phaseText = (h) => [h.color === "green" && harvesters[harvesters.indexOf(h) - 1].color === "yellow" ? "Towns" : "", h.phase === 5 ? "Cities, privates stop paying" : "", h.rusts ? `${h.rusts}s rust` : ""].filter(Boolean).join(". ");
 const phaseRow = (cells, y, bg, bold) => `<div style="position:absolute;left:${RX}px;top:${y}px;width:${RW}px;height:${PH}px;background:${bg};border:1px solid #4a443b;font-size:${bold ? 25 : 24}px;font-weight:${bold ? 800 : 500}">${cells.map((c, i) => `<span style="position:absolute;left:${PCOL[i] + (i ? 0 : 12)}px;top:6px;white-space:nowrap">${c}</span>`).join("")}</div>`;
 const phasesHtml = phaseRow(["Phase", "Harvester", "Limit", "ORs", "Store", ""], PY, "#efe7d3", true) +
   harvesters.map((h, i) => phaseRow([h.phase, h.faces.join(" / "), h.limit, h.ors, h.storage, `<span style="font-size:19px">${phaseText(h)}</span>`], PY + (i + 1) * PH, PHASE[h.color])).join("");

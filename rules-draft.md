@@ -149,18 +149,17 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 
 | Phase | Harvester | Price | Copies | Color | Limit | ORs per set | When the phase starts |
 |---|---|---|---|---|---|---|---|
-| 1 | 1 | $40 | 10 | Yellow | 4 | 1 | |
-| 2 | 2 / 1+1 | $150 | 4 | Green | 4 | 2 | towns; companies may buy privates; homes in open slots or by upgrade |
-| 3 | 2+1 | $250 | 3 | Green | 4 | 2 | 1s rust |
-| 4 | 3+1 / 2+2 | $330 | 2 | Green | 3 | 2 | 2s rust |
-| 5 | 3+2 / 2+3 | $550 | 3 | Brown | 2 | 3 | cities; privates close |
-| 6 | 4+2 / 3+3 | $650 | 2 | Brown | 2 | 3 | 3s rust |
+| 1 | 1 | $40 | 8 | Yellow | 4 | 1 | |
+| 2 | 2 / 1+1 | $100 | 4 | Yellow | 4 | 1 | |
+| 3 | 2+1 | $180 | 4 | Green | 4 | 2 | towns; homes in open slots or by upgrade; 1s rust |
+| 4 | 3+1 / 2+2 | $300 | 3 | Green | 3 | 2 | 2s rust |
+| 5 | 3+2 / 2+3 | $500 | 3 | Brown | 2 | 3 | cities; privates stop paying |
+| 6 | 4+2 / 3+3 | $600 | 2 | Brown | 2 | 3 | 3s rust |
 | 8 | 4+4 | $800 | unlimited | Brown | 2 | 3 | 4s rust |
 
 - There is no phase 7. 5s, 6s and 8s never rust.
 - Two-sided cards: choose the side when you buy.
 - Harvesters are bought in order. A company may buy a harvester from another company at any agreed price of at least $1. Only the operating company buys, and only in step 5, after its dividend.
-- From phase 2 until phase 5, a company may buy a private company from a player for half to twice face.
 
 ## 9. Forced purchase and bankruptcy
 
@@ -168,35 +167,29 @@ A company with no harvester in step 5 must buy one, whether or not it has anywhe
 
 1. Spend the treasury. Sell all goods the company holds, to the market only.
 2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**
-3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and go back to the IPO, its harvesters and privates leave the game **[CHECK]**, and it may be parred again later by anyone. Roads and settlements stay.
+3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and go back to the IPO, its harvesters leave the game **[CHECK]**, and it may be parred again later by anyone. Roads and settlements stay.
 
 A company goes bankrupt in two ways: it fails to buy a harvester it must have (above), or its share price token enters **B** on the stock market. Doing nothing in a turn is allowed.
 
 ## 10. Privates
 
-Auctioned before the first stock round, by 1830's rules. A player chosen at random starts. In turn, a player does one of these:
+Auctioned before the first stock round, one at a time, in order. A player chosen at random has the first bid on the first private, the player to their left the first bid on the second, and so on round the table. The first bid is at least the private's price, and each raise at least $5 more than the bid before. Bidding goes round the table; a player who passes is out of this private, and the last one left gets it for their bid. If everyone passes before anyone has bid, it gets $5 cheaper and is offered again in the same order; at $0 the player who has the first bid on it takes it. After the last one, the player who would have the first bid on the next has priority in the first stock round.
 
-- **Buy** the cheapest private not yet sold, at its price.
-- **Bid** on any *later* private: at least $5 more than its price or the highest bid on it. The money of a bid is committed and can't be spent on anything else. The cheapest can't be bid on.
-- **Pass**, which doesn't stop a player from acting on a later turn.
+| # | Private | Price | Pays | When | Close it to... |
+|---|---|---|---|---|---|
+| 0 | Windfall | $15 | $5 | any time | take 1 good from the resource market's stock and give it to a company |
+| 1 | Importer | $30 | $10 | green or later | give a company any 2 goods, from outside the market |
+| 2 | Unexpected Demand | $30 | $10 | green or later | remove up to 10 goods, of any mix, from the resource market's stock |
+| 3 | Highway Team | $45 | $15 | any time | lay 2 roads for free, **beside** the company's build |
+| 4 | Settlers | $60 | $20 | any time | build a village for free, as the company's build |
+| 5 | Migration | $75 | $25 | green or later | upgrade a village to a town for free, as the company's build |
+| 6 | Population Explosion | $90 | $30 | brown only | upgrade a town to a city for free, as the company's build |
 
-When the cheapest is sold, the next one becomes the cheapest. If it has no bids, it is for sale at its price to the player whose turn is next. If one player has bid on it, that player gets it at once for the bid. If several have, they alone fight for it: the lowest bidder must raise or drop out, until one is left. Then the turn goes on after the last player who bought the cheapest outright. If everyone passes in succession, the first private gets $5 cheaper (at $0 the next player must take it), or, once it has been sold, the privates pay their owners.
-
- Afterwards priority goes to the player after the last to buy a private outright. Pay each operating round. All close when phase 5 starts. Names **[OPEN]**.
-
-| # | Face | Pays | Effect |
-|---|---|---|---|
-| 1 | $20 | $5 | Income only. |
-| 2 | $40 | $10 | Importer. Close it to take any 2 goods from the supply. |
-| 3 | $70 | $15 | Roads. Close it to build 2 roads for free, **beside** the turn's build. |
-| 4 | $110 | $20 | Builder. Close it to upgrade a village to a town for free (green on). |
-| 5 | $160 | $25 | Comes with a 10% share of a company. |
-| 6 | $220 | $30 | Comes with the president's certificate of a company, whose par its buyer sets at once. Closes when that company buys its first harvester. A company may not buy it. |
-
-- Effects 2 to 4 are used by the company that owns the private, in its own turn, so a player must sell it to a company (from green) first.
-- **Roads doesn't use the build action.** The two free roads are laid in any turn of the company that owns it, before it harvests, before or after its build: for example two free roads and then a village they reach, or four roads for the price of two. It needs its home first. They are placed one after the other, so the second may extend the first.
-- **The Builder uses the build action** of that OR, and only the goods are free. The free upgrade places a marker as usual.
-- Privates 5 and 6 are fixed to particular companies, for easier accounting. For now Tidewater (5) and Cinder Cape (6).
+- Each pays its owner at the start of each operating round, until phase 5 starts. From then on none pays and none counts to the certificate limit, but those whose time hasn't passed can still be used. Green or later: from phase 3. Brown: from phase 5.
+- **Companies can't own or buy privates.** A player keeps a private and closes it for its ability, once.
+- It is used in a company's operating turn. The company's president uses their own, or another player's if that player agrees. Windfall and Importer may also be used by their owner, in the turn of a company they run, for any other company with a marker on the board, if its president agrees.
+- Goods and building rules apply as usual. Highway Team needs the company's home, and is used before the harvest, before or after the build: the roads are placed one after the other, so the second may extend the first. Settlers may build the home. The free village, town or city places a marker as usual, and the piece must be in the supply. Goods removed by Unexpected Demand leave for nothing.
+- Windfall, Importer and Unexpected Demand can be used at any point of the turn.
 
 ## 11. Market prices
 

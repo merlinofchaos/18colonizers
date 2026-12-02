@@ -5,7 +5,7 @@ head = head:sub(1, head:find("-- New Game: everything comes back, once", 1, true
 local body = [==[
 turnProblem = REAL_TURN_PROBLEM
 -- the sums here are written for 1s at $80 and six of them; the real ones are checked first
-assert(DATA.harvesters[1].price == 40, "the 1s cost $40"); assert(supplyCount(1) == 0 or supplyCount(1) == 10, "and there are ten"); DATA.harvesters[1].price = 80
+assert(DATA.harvesters[1].price == 40, "the 1s cost $40"); assert(supplyCount(1) == 0 or supplyCount(1) == 8, "and there are eight"); DATA.harvesters[1].price = 80
 local function bar() return ui["tb_text"] or "" end
 local function co(i) return counterValue(DATA.companies[i].counter) end
 local function endTurnNow() tbClick(); settleTable() end
@@ -18,7 +18,7 @@ local function letgo(o, p) o.pos = { x = p.x, y = 3, z = p.z }; onObjectDrop("Re
 local function tryBuy(i, ci, raw) if not raw and roundIndex() ~= 1 and FLOATED[ci] then NOW = ci; setFace(objs[DATA.companies[ci].token], true) end return letgo(lift(assert(cardAt(DATA.harvesters[i], "harv"), "pile " .. i .. " is empty")), onC(ci)) end
 local function buyH(i, ci, face) tryBuy(i, ci); assert(open(), "not asked: " .. tostring(said[#said])); choose(face or 1) end
 local function sentBack(why) assert(not open(), "should not have asked"); assert(heard(why), "expected '" .. why .. "', heard: " .. tostring(said[#said])); noneLocked(); said = {} end
-local function supply() local r = {}; for i in ipairs(DATA.harvesters) do r[i] = supplyCount(i) - (i == 1 and supplyCount(1) > 0 and 4 or 0) end return table.concat(r, ",") end
+local function supply() local r = {}; for i in ipairs(DATA.harvesters) do r[i] = supplyCount(i) - (i == 1 and supplyCount(1) > 0 and 2 or 0) end return table.concat(r, ",") end
 local function found(ci, s, par) setCounter("pl:" .. DATA.seats[s].color, 3000); drag(DATA.companies[ci].ipo, seatPoint(s)); choose(par or 5); for _ = 1, 4 do buy(ci, s) end end
 local function toOR() endRound(); settleTable() end
 local function pay() opClick({}, "-1", "op_pay"); settleTable() end
@@ -27,18 +27,18 @@ local function fresh(n) newGame(firstSeats(n or 3)); settleTable(); givePriority
 local function phase() return DATA.phaseNumbers[phaseNow()] end
 
 -- buying: only in operating rounds, by floated companies, in order, for cash
-fresh(); eq(supplyCount(1), 10, "ten 1s"); eq(supply(), "6,4,3,2,3,2,12", "supply (less four)"); found(1, 1); found(2, 2, 7); noneLocked()
-tryBuy(1, 1); sentBack("bought in operating rounds"); eq(supply(), "6,4,3,2,3,2,12", "back on its pile")
+fresh(); eq(supplyCount(1), 8, "eight 1s"); eq(supply(), "6,4,4,3,3,2,12", "supply (less two)"); found(1, 1); found(2, 2, 7); noneLocked()
+tryBuy(1, 1); sentBack("bought in operating rounds"); eq(supply(), "6,4,4,3,3,2,12", "back on its pile")
 toOR(); eq(NOW, 2, "Cinder Cape at $100 operates first"); tryBuy(1, 3); sentBack("hasn't floated")
-tryBuy(2, 2); sentBack("bought in order: the 1 comes first"); eq(supply(), "6,4,3,2,3,2,12", "all back")
-tryBuy(1, 2); assert(open(), "asked"); assert(ui["sd_title"]:find("$80", 1, true), ui["sd_title"]); cancel(); eq(hs(2), "", "cancelled"); eq(co(2), 1000, "free"); eq(supply(), "6,4,3,2,3,2,12", "back"); noneLocked()
-buyH(1, 2); eq(hs(2), "1", "has it"); eq(co(2), 920, "paid"); eq(supply(), "5,4,3,2,3,2,12", "taken"); eq(phase(), 1, "still phase 1"); everything(); noneLocked()
+tryBuy(2, 2); sentBack("bought in order: the 1 comes first"); eq(supply(), "6,4,4,3,3,2,12", "all back")
+tryBuy(1, 2); assert(open(), "asked"); assert(ui["sd_title"]:find("$80", 1, true), ui["sd_title"]); cancel(); eq(hs(2), "", "cancelled"); eq(co(2), 1000, "free"); eq(supply(), "6,4,4,3,3,2,12", "back"); noneLocked()
+buyH(1, 2); eq(hs(2), "1", "has it"); eq(co(2), 920, "paid"); eq(supply(), "5,4,4,3,3,2,12", "taken"); eq(phase(), 1, "still phase 1"); everything(); noneLocked()
 -- only on its own turn, after its dividend; the turn can't end without a harvester
 tryBuy(1, 1, true); sentBack("on its own turn: it is Cinder Cape Company's"); setFace(objs[DATA.companies[2].token], false); tryBuy(1, 2, true); sentBack("after paying its dividend"); openOperate(2); pay(); tryBuy(1, 2, true); assert(open(), "now it may"); cancel()
 pay(); endTurnNow(); eq(NOW, 1, "next"); pay(); said = {}; endTurnNow(); eq(NOW, 1, "not without a harvester"); sentBack("must buy a harvester: drag the 1 ($80)")
-buyH(1, 1); buyH(1, 1); buyH(1, 1); buyH(1, 1); eq(hs(1), "1,1,1,1", "four"); tryBuy(1, 1); sentBack("at its limit of 4"); eq(supply(), "1,4,3,2,3,2,12", "back")
+buyH(1, 1); buyH(1, 1); buyH(1, 1); buyH(1, 1); eq(hs(1), "1,1,1,1", "four"); tryBuy(1, 1); sentBack("at its limit of 4"); eq(supply(), "1,4,4,3,3,2,12", "back")
 -- too many goods also holds the turn up, by the limit in force when it ends
-addGoods(1, 2, 4); said = {}; endTurnNow(); eq(NOW, 1, "over its storage"); sentBack("may keep 3 goods and has 4: give up 1"); openOperate(1); opClick({}, "-1", "op_sell_2"); settleTable(); eq(goodsOf(1, 2), 3, "gave one up"); eq(turnProblem(1), nil, "now it may end"); addGoods(1, 2, 2); assert(turnProblem(1), "five is too many in yellow"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[2].z; eq(turnProblem(1), nil, "but not if its purchase began green"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[1].z
+addGoods(1, 2, 4); said = {}; endTurnNow(); eq(NOW, 1, "over its storage"); sentBack("may keep 3 goods and has 4: give up 1"); openOperate(1); opClick({}, "-1", "op_sell_2"); settleTable(); eq(goodsOf(1, 2), 3, "gave one up"); eq(turnProblem(1), nil, "now it may end"); addGoods(1, 2, 2); assert(turnProblem(1), "five is too many in yellow"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[2].z; assert(turnProblem(1), "nor in phase 2, which is yellow"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[3].z; eq(turnProblem(1), nil, "but not if its purchase began green"); objs[DATA.phaseMarker].pos.z = DATA.phaseSpots[1].z
 addGoods(1, 2, -5); addGoods(2, 3, 9); eq(turnProblem(1), nil, "another company's goods don't matter on this turn"); addGoods(2, 3, -9)
 -- they lie apart on the charter, small, and travel with it
 local function cardsOn(ci) local r = {}; for _, o in ipairs(getObjects()) do if o.type == "Card" and o.hasTag("harv") and onCharter(DATA.companies[ci], o.pos) then r[#r + 1] = o end end return r end
@@ -48,21 +48,21 @@ endTurnNow(); eq(roundIndex(), 1, "stock round")
 
 -- two-sided: the side chosen; the first 2 starts phase 2
 toOR(); eq(NOW, 2, "Cinder Cape"); drain(1); local oldco = co(2); tryBuy(2, 2); assert(ui["sd_body"]:find("starts phase 2"), ui["sd_body"]); eq(ui["sd_opt_1.text"], "2", "one side"); eq(ui["sd_opt_2.text"], "1+1", "the other"); said = {}; choose(2)
-eq(co(2), oldco - 150, "paid"); eq(phase(), 2, "phase 2"); assert(heard("Phase 2 begins: limit 4, 2 ORs"), "announced"); local two; for _, o in ipairs(cardsOn(2)) do if o.name:find("^2:") then two = o end end; eq(two.rot.z, 180, "1+1 side up"); eq(SET_ORS, 1, "this set still has one OR")
+eq(co(2), oldco - DATA.harvesters[2].price, "paid"); eq(phase(), 2, "phase 2"); assert(heard("Phase 2 begins: limit 4, 1 OR a set"), "announced"); assert(not heard("towns may be built"), "the 2s are yellow"); local two; for _, o in ipairs(cardsOn(2)) do if o.name:find("^2:") then two = o end end; eq(two.rot.z, 180, "1+1 side up"); eq(SET_ORS, 1, "this set still has one OR")
 buyH(2, 2, 1); local up = 0; for _, o in ipairs(cardsOn(2)) do if o.name:find("^2:") and o.rot.z == 0 then up = up + 1 end end; eq(up, 1, "2 side up"); eq(hs(2), "1,2,2", "holdings")
 letgo(lift(two), { x = onC(2).x, z = onC(2).z }); eq(hs(2), "1,2,2", "moved about on its charter"); eq(two.rot.z, 180, "side kept"); noneLocked()
 letgo(lift(two), onC(1)); sentBack("with the Deal button"); letgo(lift(two), { x = 0, z = 3 }); sentBack("only be discarded when"); eq(hs(2), "1,2,2", "still there"); eq(two.rot.z, 180, "side kept")
 -- rusting: the first 3 takes every 1, everywhere
-setCounter("co:TW", 3000); setCounter("co:CC", 3000); drain(2); said = {}; buyH(3, 2); eq(phase(), 3, "phase 3"); eq(hs(2), "2,2,3", "Cinder Cape lost its 1"); eq(hs(1), "", "Tidewater lost all four"); assert(heard("1s rust (TW, TW, TW, TW, CC)"), said[#said - 1] or ""); eq(co(1), 3000, "no refund"); noneLocked()
+setCounter("co:TW", 3000); setCounter("co:CC", 3000); drain(2); said = {}; buyH(3, 2); eq(phase(), 3, "phase 3"); assert(heard("towns may be built"), "green begins"); eq(hs(2), "2,2,3", "Cinder Cape lost its 1"); eq(hs(1), "", "Tidewater lost all four"); assert(heard("1s rust (TW, TW, TW, TW, CC)"), said[#said - 1] or ""); eq(co(1), 3000, "no refund"); noneLocked()
 -- the limit falls in phase 4, 2s rust, and the buyer may be left over it
-buyH(3, 2); eq(hs(2), "2,2,3,3", "four"); pay(); endTurnNow(); eq(NOW, 1, "Tidewater"); buyH(3, 1); pay(); eq(supplyCount(3), 0, "3s sold out")
+buyH(3, 2); eq(hs(2), "2,2,3,3", "four"); pay(); endTurnNow(); eq(NOW, 1, "Tidewater"); buyH(3, 1); drain(3); pay(); eq(supplyCount(3), 0, "3s gone (one put aside: there are four)")
 endTurnNow(); toOR(); said = {}; eq(NOW, 2, "Cinder Cape"); tryBuy(4, 2); sentBack("at its limit of 4"); eq(phase(), 3, "unchanged")
 NOW = 1; buyH(4, 1, 2); eq(phase(), 4, "phase 4"); eq(hs(2), "3,3", "2s rusted"); eq(hs(1), "3,4", "Tidewater"); eq(#overLimit(), 0, "nobody over"); NOW = 2
--- 5: limit 2, privates close, 3s stay (they rust at 6)
+-- 5: limit 2, privates stop paying but stay, 3s stay (they rust at 6)
 local pr = {}; for i in ipairs(DATA.privates) do pr[i] = privateCard(i); end; letgo(lift(pr[1]), { x = 0, z = 3 })
 for i, o in ipairs(pr) do o.pos = { x = DATA.seats[3].x - 3 + i, y = 1, z = DATA.seats[3].z - 8 } end
-buyH(4, 2, 1); eq(hs(2), "3,3,4", "Cinder Cape at the limit of 3"); tryBuy(5, 1); assert(open(), "asked"); assert(ui["sd_body"]:find("privates close"), ui["sd_body"]); said = {}; choose(1)
-eq(phase(), 5, "phase 5"); eq(hs(1), "3,4,5", "3s don't rust yet"); for i in ipairs(DATA.privates) do eq(privateCard(i), nil, "private " .. i .. " closed") end
+buyH(4, 2, 1); eq(hs(2), "3,3,4", "Cinder Cape at the limit of 3"); drain(4); tryBuy(5, 1); assert(open(), "asked"); assert(ui["sd_body"]:find("privates stop paying"), ui["sd_body"]); said = {}; choose(1)
+eq(phase(), 5, "phase 5"); eq(hs(1), "3,4,5", "3s don't rust yet"); for i in ipairs(DATA.privates) do assert(privateCard(i), "private " .. i .. " stays") end; assert(heard("privates stop paying"), "said")
 eq(#overLimit(), 2, "both over the limit of 2"); assert(heard("Cinder Cape Company has 3 harvesters and the limit is 2"), "told"); tryBuy(5, 2); sentBack("at its limit of 2")
 pay(); said = {}; endTurnNow(); eq(NOW, 2, "can't end the turn"); sentBack("over its harvester limit"); local three; for _, o in ipairs(cardsOn(2)) do if o.name:find("^3:") then three = o end end
 letgo(lift(three), { x = 0, z = 3 }); assert(open(), "asked to discard"); cancel(); eq(hs(2), "3,3,4", "cancelled"); letgo(lift(three), { x = 0, z = 3 }); choose(1); eq(hs(2), "3,4", "discarded"); noneLocked()
@@ -94,27 +94,40 @@ for _, o in ipairs(cardsOn(1)) do objs[o.guid] = nil end; for k = 1, 4 do local 
 for _, o in ipairs(getObjects()) do if o.hasTag("cert") and inSeat(DATA.seats[1])(o.pos) then local inf = certInfo(o); if inf and inf.c == 2 then objs[o.guid] = nil; o.pos = { x = DATA.seats[2].x + 3.9, y = 1, z = DATA.seats[2].z - 9.5 }; objs[o.guid] = o end end end
 setCounter("co:TW", 25); setCounter("pl:Red", 40); tryBuy(1, 1); assert(ui["sd_body"]:find("nothing left that can be sold"), ui["sd_body"]); eq(ui["sd_opt_1.text"], "It fails", "offered"); local bank = bankValue(); said = {}; choose(1)
 eq(cash(1), 40, "the president keeps the cash"); eq(co(1), 0, "treasury to the bank"); eq(bankValue(), bank + 25, "to the bank"); assert(heard("is bankrupt"), "announced"); eq(FLOATED[1], nil, "unfloated"); eq(PAR[1], nil, "no par"); eq(stackOf(DATA.companies[1].token), nil, "off the market"); eq(where(1, "ipo"), 10, "all ten shares back in the IPO"); eq(sh(1, 1), 0, "worthless and gone"); everything(); noneLocked()
-local onch = 0; for _, o in ipairs(getObjectsWithTag("marker")) do if o.name:find("^Tidewater") then onch = onch + (onCharter(DATA.companies[1], o.pos) and 1 or 0) end end; eq(onch, 4, "all four markers back on its charter"); assert(objs[DATA.companies[1].charter].pos.z > 27, "back on the shelf"); assert(onCharter(DATA.companies[1], objs[DATA.companies[1].token].pos) and onCharter(DATA.companies[1], objs[DATA.companies[1].parToken].pos), "tokens too"); eq(OP, nil, "panel closed"); eq(NOW, nil, "no longer operating"); eq(supplyCount(1), 7, "the unbought harvester is back")
+local onch = 0; for _, o in ipairs(getObjectsWithTag("marker")) do if o.name:find("^Tidewater") then onch = onch + (onCharter(DATA.companies[1], o.pos) and 1 or 0) end end; eq(onch, 4, "all four markers back on its charter"); assert(objs[DATA.companies[1].charter].pos.z > 27, "back on the shelf"); assert(onCharter(DATA.companies[1], objs[DATA.companies[1].token].pos) and onCharter(DATA.companies[1], objs[DATA.companies[1].parToken].pos), "tokens too"); eq(OP, nil, "panel closed"); eq(NOW, nil, "no longer operating"); eq(supplyCount(1), 5, "the unbought harvester is back")
 endTurnNow(); while roundIndex() ~= 1 do if NOW then pay(); if hs(NOW) == "" then setCounter("co:" .. DATA.companies[NOW].id, 500); buyH(1, NOW) end end; endTurnNow() end
 found(1, 3, 3); eq(FLOATED[1], true, "started again by someone else"); eq(PAR[1], 70, "at a new par"); eq(presidentOf(DATA.companies[1]), "Green", "Green presides"); eq(co(1), 700, "with a new treasury"); everything()
 -- walking into the bankrupt zone fails a company as well
 toOR(); local at; for i, x in ipairs(DATA.cells) do if x.row == 7 and x.col == 0 then at = i end end; removeFromStack(DATA.companies[1].token); STACKS[tostring(at)] = { DATA.companies[1].token }; openOperate(1); NOW = 1; assert(ui["op_div"]:find("BANKRUPT"), ui["op_div"]); pay(); eq(FLOATED[1], nil, "failed"); eq(where(1, "ipo"), 10, "shares back"); everything(); endTurnNow(); assert(NOW ~= 1, "the round goes on")
 
--- privates and companies
-fresh(); found(1, 1); found(2, 2, 7); for i in ipairs(DATA.privates) do local o = privateCard(i); local p = privateHome(1, o); o.pos = { x = p.x, y = 1, z = p.z } end
-local function sellP(i, ci) said = {}; letgo(lift(privateCard(i)), onC(ci)) end
-toOR(); sellP(2, 1); sentBack("from phase 2"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[2].x, y = 1, z = DATA.phaseSpots[2].z }
-sellP(6, 1); sentBack("can't be sold to a company"); sellP(2, 3); sentBack("hasn't floated"); letgo(lift(privateCard(2)), { x = DATA.seats[2].x, z = DATA.seats[2].z - 9 }); sentBack("sold by a player to a company")
-setCounter("co:TW", 67); sellP(2, 1); local shown = {}; for k = 1, 7 do if ui["sd_opt_" .. k .. ".active"] == "true" then shown[#shown + 1] = ui["sd_opt_" .. k .. ".text"] end end; eq(table.concat(shown, " "), "$67 $60 $50 $40 $20", "half to twice face, as far as the money goes"); local before = cash(1); choose(1); eq(co(1), 0, "paid"); eq(cash(1), before + 67, "to its owner"); assert(onCharter(DATA.companies[1], privateCard(2).pos), "on the charter"); eq(privateCard(2).getScale().x, DATA.tinyCard, "small"); everything(); noneLocked()
-setCounter("co:TW", 10); sellP(3, 1); sentBack("costs at least $35"); setCounter("co:TW", 180); sellP(3, 1); eq(ui["sd_opt_1.text"], "$140", "never above twice face"); cancel(); setCounter("co:TW", 900); sellP(3, 1); choose(1); eq(co(1), 760, "twice face is the most"); sellP(4, 1); choose(1); eq(co(1), 540, "Builder"); letgo(lift(privateCard(2)), { x = DATA.seats[1].x, z = DATA.seats[1].z - 9 }); sentBack("only be sold by a player"); assert(onCharter(DATA.companies[1], privateCard(2).pos), "stays"); eq(#ownedPrivates(1), 3, "three")
-openOperate(1); eq(ui["op_eff_1.text"], "Importer: take 2 goods", "offered"); eq(ui["op_eff_3.active"], "true", "all three"); opClick({}, "-1", "op_eff_1"); settleTable(); eq(privateCard(2), nil, "closed"); eq(ui["op_harv_5.text"], "Take 1", "take goods"); opClick({}, "-1", "op_harv_5"); opClick({}, "-1", "op_harv_1"); settleTable(); eq(goodsOf(1, 5) .. goodsOf(1, 1), "11", "one iron, one brick"); eq(ui["op_harv_5.text"], "Harvest +1", "only two"); eq(ui["op_div_5.interactable"], "false", "not harvested, so not for the dividend")
-eq(ui["op_eff_1.text"], "Roads: 2 roads free", "next"); opClick({}, "-1", "op_eff_1"); settleTable(); eq(privateCard(3), nil, "closed"); OP.built = false; opClick({}, "-1", "op_eff_1"); settleTable(); eq(privateCard(4), nil, "closed"); eq(ui["op_eff_1.active"], "false", "none left"); openOperate(2); eq(#ownedPrivates(2), 0, "another company has none")
--- private 6 closes when Cinder Cape first buys a harvester, and nobody else's purchase does it
-setCounter("co:TW", 500); setCounter("co:CC", 500); NOW = 1; buyH(1, 1); assert(privateCard(6), "Tidewater's purchase doesn't close it"); NOW = 2; buyH(1, 2); eq(privateCard(6), nil, "Cinder Cape's does"); assert(privateCard(5), "the others stay")
+-- privates: they stay with their owner, whose abilities any company may use in its turn
+local function giveP(i, s) local o = privateCard(i); local p = privateHome(s or 1, o); o.pos = { x = p.x, y = 1, z = p.z } end
+local function toPhase(i) objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[i].x, y = 1, z = DATA.phaseSpots[i].z } end
+local function eff(k) opClick({}, "-1", "op_eff_" .. k); settleTable() end
+fresh(); found(1, 1); found(2, 2, 7); for i in ipairs(DATA.privates) do giveP(i) end
+said = {}; letgo(lift(privateCard(2)), onC(1)); sentBack("stays with its owner"); assert(privateOwner(2) == 1, "back with Red"); said = {}; letgo(lift(privateCard(2)), { x = DATA.seats[2].x, z = DATA.seats[2].z }); sentBack("stays with its owner"); eq(privateOwner(2), 1, "not handed to Blue")
+toOR(); openOperate(1); local R = " (" .. shortName("Red") .. ")"
+eq(ui["op_eff_1.text"], "Windfall" .. R, "Red's, named"); eq(ui["op_eff_2.text"], "Highway Team" .. R, "in yellow:"); eq(ui["op_eff_3.text"], "Settlers" .. R, "three"); eq(ui["op_eff_4.active"], "false", "no more")
+-- Windfall: one good from the market's stock
+local s5 = STOCK[5]; eff(1); local s2 = STOCK[2]; STOCK[2] = 0; opClick({}, "-1", "op_harv_2"); settleTable(); eq(goodsOf(1, 2), 0, "none from an empty stock"); STOCK[2] = s2; eq(privateCard(1), nil, "closed"); eq(ui["op_harv_5.text"], "From stock", "the goods buttons take from stock"); assert(ui["op_free"]:find("Windfall"), ui["op_free"])
+opClick({}, "-1", "op_harv_5"); settleTable(); eq(goodsOf(1, 5), 1, "one iron"); eq(STOCK[5], s5 - 1, "from the stock"); eq(ui["op_harv_5.text"], "Harvest +1", "and that's all"); eq(ui["op_div_5.interactable"], "false", "not harvested, so not for the dividend")
+-- green: the Importer, from outside the market, and Unexpected Demand, out of it
+toPhase(3); refreshPanels(); eq(ui["op_eff_1.text"], "Importer" .. R, "green opens more"); eq(ui["op_eff_5.text"], "Migration" .. R, "five now")
+local s1 = STOCK[1]; eff(1); eq(ui["op_harv_1.text"], "Take 1", "take"); opClick({}, "-1", "op_harv_1"); opClick({}, "-1", "op_harv_1"); settleTable(); eq(goodsOf(1, 1), 2, "two brick"); eq(STOCK[1], s1, "the market's untouched"); eq(OP.mode, nil, "done after two")
+eff(1); eq(ui["op_harv_1.text"], "Remove 1", "Unexpected Demand"); for _ = 1, 3 do opClick({}, "-1", "op_harv_1") end; settleTable(); eq(STOCK[1], s1 - 3, "three removed"); eq(goodsOf(1, 1), 2, "to nobody")
+eq(ui["op_eff_1.text"], "Done (Unexpected Demand)", "it may stop short of ten"); eq(ui["op_eff_2.active"], "false", "nothing else meanwhile"); eff(1); eq(OP.mode, nil, "stopped"); eq(ui["op_harv_1.text"], "Harvest +1", "back to harvesting"); eq(privateCard(3), nil, "closed")
+-- roads beside the build, then the build itself, and only one build
+eq(ui["op_eff_1.text"], "Highway Team" .. R, "next"); eff(1); eq(privateCard(4), nil, "closed"); eq(OP.built or false, false, "not the build")
+eq(ui["op_eff_1.text"], "Settlers" .. R, "next"); eff(1); eq(privateCard(5), nil, "closed"); eq(OP.built, true, "the build")
+eq(ui["op_eff_1.interactable"], "false", "Migration is a build too, and one has been made"); eff(1); assert(privateCard(6), "refused")
+-- brown: Population Explosion; another company's panel offers them too, and phase 5 stops the pay but not the use
+toPhase(5); OPS = {}; openOperate(2); eq(ui["op_eff_1.text"], "Migration" .. R, "still usable in brown"); eq(ui["op_eff_2.text"], "Population Explosion" .. R, "and now this"); eff(2); eq(privateCard(7), nil, "used for Cinder Cape"); eq(OP.built, true, "as its build")
+assert(heard("with their consent"), "the owner agrees"); everything(); noneLocked()
+toPhase(1); OPS = {}; setCounter("co:TW", 500); setCounter("co:CC", 500); NOW = 1; buyH(1, 1); NOW = 2; buyH(1, 2)
 -- deals move harvesters to their places, with their side; a reload lets go; New Game restores everything
 drain(1); buyH(2, 2, 2); NOW = 1; setFace(objs[DATA.companies[1].token], true); OPS = {}; openOperate(1); opClick({}, "-1", "op_transfer"); trPick({}, "-1", "tr_pick_1"); trClick({}, "-1", "tr_step_h2_m1"); trClick({}, "-1", "tr_step_c_p1"); do local real = overLimit; overLimit = function() return { { c = 2, n = 5 } } end; assert((dealProblem() or ""):find("must discard down"), "discards come first"); overLimit = real end; trClick({}, "-1", "tr_confirm"); settleTable(); eq(hs(1) .. "/" .. hs(2), "1,2/1", "dealt"); for _, o in ipairs(cardsOn(1)) do if o.name:find("^2:") then eq(o.rot.z, 180, "side kept") end end; noneLocked()
 tryBuy(2, 1); local o = objs[PEND.o]; assert(o.locked, "held"); JSON.decode = function() return { money = MONEY, stacks = STACKS, rank = RANK, nextRank = NEXT_RANK, goods = {}, stock = STOCK, par = {}, floated = {}, players = 3 } end; PEND = nil; onLoad("x"); settleTable(); assert(not o.locked, "released on load"); JSON.decode = decode
-fresh(4); eq(supply(), "6,4,3,2,3,2,12", "New Game restores the supply"); eq(phase(), 1, "phase 1"); for i in ipairs(DATA.privates) do local q = privateCard(i); assert(q, "private " .. i); eq(q.getScale().x, DATA.fullCard, "full size") end; for i = 1, 8 do eq(hs(i), "", "no harvesters") end; everything(); noneLocked()
+fresh(4); eq(supply(), "6,4,4,3,3,2,12", "New Game restores the supply"); eq(phase(), 1, "phase 1"); for i in ipairs(DATA.privates) do local q = privateCard(i); assert(q, "private " .. i); eq(q.getScale().x, DATA.fullCard, "full size") end; for i = 1, 8 do eq(hs(i), "", "no harvesters") end; everything(); noneLocked()
 -- doing nothing isn't punished: a company with a harvester may pay nothing and end its turn, at one press
 do
   fresh(); found(1, 1); found(2, 2, 7); toOR(); eq(NOW, 2, "Cinder Cape first"); openOperate(2); assert(not ui["op_div"]:find("BANKRUPT"), "no warning"); opClick({}, "-1", "op_pay"); settleTable(); eq(OP.paid, true, "paid nothing at one press"); buyH(1, 2); endTurnNow(); openOperate(1); pay(); buyH(1, 1); endTurnNow()
@@ -125,9 +138,9 @@ do
     OPS, OP = {}, nil; onLoad("x"); settleTable(); JSON.encode, JSON.decode = oE, oD; openOperate(1); eq(OP.got[1], 2, "two brick"); eq(ui["op_buy_1.interactable"], "false", "and its trading is over"); pay(); endTurnNow()
   end
   -- the Roads and Builder privates are builds, one a turn; the Importer isn't
-  toOR(); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[2].x, y = 1, z = DATA.phaseSpots[2].z }; for _, i in ipairs({ 2, 3, 4 }) do placePrivate(1, privateCard(i)) end; OPS = {}; openOperate(1); opClick({}, "-1", "op_eff_1"); settleTable(); eq(OP.built or false, false, "the Importer builds nothing"); opClick({}, "-1", "op_eff_1"); settleTable(); eq(privateCard(3), nil, "Roads used"); eq(OP.built or false, false, "and isn't the build"); opClick({}, "-1", "op_eff_1"); settleTable(); eq(privateCard(4), nil, "so the Builder may be used as well"); eq(OP.built, true, "which is")
+  toOR(); toPhase(3); for _, i in ipairs({ 2, 4, 5 }) do giveP(i) end; OPS = {}; openOperate(1); eff(1); eff(1); eq(OP.built or false, false, "the Importer builds nothing"); eff(1); eq(privateCard(4), nil, "Highway Team used"); eq(OP.built or false, false, "and isn't the build"); eff(1); eq(privateCard(5), nil, "so Settlers may be used as well"); eq(OP.built, true, "which is")
   do -- Roads after the build is fine, the Builder isn't; neither once it has harvested or paid
-    fresh(); found(1, 1); toOR(); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[2].x, y = 1, z = DATA.phaseSpots[2].z }; for _, i in ipairs({ 3, 4 }) do placePrivate(1, privateCard(i)) end; OPS = {}; openOperate(1); opClick({}, "-1", "op_slot_village"); eq(OP.built, true, "built"); eq(ui["op_eff_1.interactable"], "true", "Roads still offered"); eq(ui["op_eff_2.interactable"], "false", "the Builder isn't"); opClick({}, "-1", "op_eff_2"); settleTable(); assert(privateCard(4), "and is refused"); opClick({}, "-1", "op_harv_1"); eq(ui["op_eff_1.interactable"], "false", "not after harvesting"); opClick({}, "-1", "op_eff_1"); settleTable(); assert(privateCard(3), "refused"); opClick({}, "-1", "op_undo"); opClick({}, "-1", "op_eff_1"); settleTable(); eq(privateCard(3), nil, "before it, yes"); eq(OP.built, true, "and the build is still made")
+    fresh(); found(1, 1); toOR(); toPhase(3); for _, i in ipairs({ 4, 5 }) do giveP(i) end; OPS = {}; openOperate(1); opClick({}, "-1", "op_slot_village"); eq(OP.built, true, "built"); eq(ui["op_eff_1.interactable"], "true", "Highway Team still offered"); eq(ui["op_eff_2.interactable"], "false", "Settlers isn't"); eff(2); assert(privateCard(5), "and is refused"); opClick({}, "-1", "op_harv_1"); eq(ui["op_eff_1.interactable"], "false", "not after harvesting"); eff(1); assert(privateCard(4), "refused"); opClick({}, "-1", "op_undo"); eff(1); eq(privateCard(4), nil, "before it, yes"); eq(OP.built, true, "and the build is still made")
   end
 end
 -- a new company builds its home before anything else
@@ -159,8 +172,8 @@ do
     -- buying the last of a good it needs two ways: the market runs out, so the rest would be imports
     HOME, OPS = { [1] = true }, {}; openOperate(2); for gi = 1, 5 do addGoods(2, gi, -goodsOf(2, gi)) end; STOCK = { 5, 5, 5, 5, 1 }; showStock(); setCounter("co:CC", 110); opClick({}, "-1", "op_buy_5"); eq(co(2), 84, "the only iron, which it needs"); opClick({}, "-1", "op_undo"); STOCK = { 5, 5, 1, 1, 0 }; showStock(); setCounter("co:CC", 112); eq(villageCost(2), 112, "iron must be imported"); opClick({}, "-1", "op_buy_1"); eq(co(2), 112, "not a cent to spare")
     STOCK = { 5, 5, 5, 5, 1 }; showStock(); setCounter("co:CC", 84); opClick({}, "-1", "op_buy_5"); eq(STOCK[5], 0, "took the last iron"); opClick({}, "-1", "op_sell_5"); eq(goodsOf(2, 5), 0, "which it may sell back, since it can buy it again"); eq(STOCK[5], 1, "back in the market"); STOCK = { 5, 5, 1, 1, 0 }; showStock()
-    -- one that couldn't pay for a village anyway isn't held back, and private sales leave the home's money alone
-    setCounter("co:CC", 60); opClick({}, "-1", "op_buy_1"); eq(co(2), 34, "free to spend what can't help"); opClick({}, "-1", "op_undo"); STOCK = { 5, 5, 5, 5, 5 }; showStock(); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[2].x, y = 1, z = DATA.phaseSpots[2].z }; local q = privateCard(2); q.pos = { x = DATA.seats[1].x, y = 1, z = DATA.seats[1].z - 9 }; setCounter("co:CC", 128); said = {}; letgo(lift(q), onC(2)); eq(ui["sd_opt_1.text"], "$50", "50 of its 128 to spare"); cancel(); setCounter("co:CC", 90); letgo(lift(q), onC(2)); sentBack("has $12 to spare"); HOME[2] = true; letgo(lift(q), onC(2)); eq(ui["sd_opt_1.text"], "$80", "with a home it may spend it all"); cancel(); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }
+    -- one that couldn't pay for a village anyway isn't held back
+    setCounter("co:CC", 60); opClick({}, "-1", "op_buy_1"); eq(co(2), 34, "free to spend what can't help"); opClick({}, "-1", "op_undo"); STOCK = { 5, 5, 5, 5, 5 }; showStock();
     fresh(); found(1, 1); found(2, 2, 7); toOR(); HOME = { [1] = true, [2] = true }
   end
   do -- no trading once it has built, until the harvest is sold; taking the build back opens it again
@@ -170,7 +183,7 @@ do
     fresh(); found(1, 1); found(2, 2, 7); toOR(); HOME = { [1] = true, [2] = true }
   end
   failCompany(2); settleTable(); eq(HOME[2], nil, "a company started again needs a new one"); HOME[1] = nil; OPS = {}; setFace(objs[DATA.companies[1].token], false); setCounter("co:TW", 20); openOperate(1); eq(mustBuildHome(1), false, "one that can't pay for a village isn't held up"); fresh(); eq(next(HOME), nil, "New Game forgets them")
-  found(1, 1); toOR(); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[2].x, y = 1, z = DATA.phaseSpots[2].z }; for _, i in ipairs({ 3, 4 }) do placePrivate(1, privateCard(i)) end; openOperate(1); opClick({}, "-1", "op_eff_1"); settleTable(); assert(privateCard(3), "no free roads before a home"); opClick({}, "-1", "op_eff_2"); settleTable(); eq(HOME[1], true, "a home may be an upgrade, with the Builder too")
+  found(1, 1); toOR(); toPhase(3); for _, i in ipairs({ 4, 5 }) do giveP(i) end; openOperate(1); eff(1); assert(privateCard(4), "no free roads before a home"); eff(2); eq(HOME[1], true, "Settlers may build the home")
 end
 print("harvesters ok: buying, sides, phases, rusting, limits, discards, forced purchases, failing, restarting, privates, effects, deals")
 ]==]

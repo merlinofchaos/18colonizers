@@ -46,8 +46,8 @@ def buy(good, n=1):
 def started(companies=(("TW", 80),), seed=1, home=True, cash=None, **opt):
     """An operating round with these companies, 60% held by the seat with their number; no privates, flat $20 prices, 5 of each."""
     g = Game(4, seed, opt, rules=R)
-    g.auc["sold"] = [True] * 6
-    for i in range(6):
+    g.auc["sold"] = [True] * 7
+    for i in range(7):
         g.private_owner[i] = "closed"
     g.rung, g.stock = [2] * 5, [5] * 5
     g.mode = "sr"
@@ -75,7 +75,7 @@ def started(companies=(("TW", 80),), seed=1, home=True, cash=None, **opt):
 
 
 def t_numbers():
-    eq((DATA_1["price"], DATA_1["count"]), (40, 10), "ten 1s at $40")
+    eq((DATA_1["price"], DATA_1["count"]), (40, 8), "eight 1s at $40")
     eq(min(R.par_cell), 65, "the least par")
     eq(Rules().harvesters[0]["price"], 40, "and the data is untouched")
 
@@ -146,7 +146,7 @@ def t_stock_market():
 
 def t_exports():
     # (phase number, stock, price) -> (stock, price), from test-market.lua
-    for ph, n, p, n2, p2 in ((1, 5, 25, 5, 25), (1, 5, 20, 4, 20), (1, 5, 10, 3, 10), (1, 3, 15, 2, 20), (2, 10, 20, 7, 20), (2, 11, 20, 8, 15),
+    for ph, n, p, n2, p2 in ((1, 5, 25, 5, 25), (1, 5, 20, 4, 20), (1, 5, 10, 3, 10), (1, 3, 15, 2, 20), (3, 10, 20, 7, 20), (3, 11, 20, 8, 15), (2, 10, 20, 9, 15),
                              (4, 9, 25, 9, 20), (5, 4, 25, 0, 35), (8, 18, 10, 0, 20), (8, 30, 10, 5, 10), (5, 18, 20, 6, 20), (5, 40, 30, 40, 20), (1, 0, 40, 0, 40), (1, 20, 10, 18, 10),
                              (1, 0, 25, 0, 35), (1, 1, 25, 1, 30), (1, 2, 25, 2, 30), (1, 3, 25, 3, 25), (1, 7, 25, 7, 25), (1, 8, 25, 8, 20), (1, 14, 25, 14, 20), (1, 15, 25, 15, 15),
                              (1, 15, 30, 15, 20), (1, 0, 35, 0, 40), (4, 30, 25, 30, 15), (1, 40, 25, 40, 15)):
@@ -242,43 +242,43 @@ def t_where_to_live():
 
 
 def t_auction():
+    bid = lambda n: {"do": "bid", "bid": n}
     g = Game(4, 3, rules=R)
     a = g.auc["seat"]
-    refuse(g, {"do": "bid", "private": 0, "bid": 25}, "bought, not bid")
-    refuse(g, {"do": "bid", "private": 1, "bid": 44}, "least bid is $45")
-    do(g, {"do": "bid", "private": 1, "bid": 45}, {"do": "bid", "private": 1, "bid": 50}, {"do": "bid", "private": 2, "bid": 75})
-    refuse(g, {"do": "bid", "private": 5, "bid": 601}, "uncommitted")
-    do(g, BUY)  # the last of the four buys the first private; the second is fought over, the lowest first
-    eq((g.auc["war"], g.auc["seat"]), (1, a), "lowest bidder acts")
-    refuse(g, BUY, "fought over")
+    seat = lambda: (g.question()["seat"] - a) % 4
+    eq([p["face"] for p in R.privates], [3 * p["pays"] for p in R.privates], "three times what it pays")
+    eq([p["pays"] for p in R.privates], [5, 10, 10, 15, 20, 25, 30], "seven of them")
+    refuse(g, bid(14), "least bid is $15")
+    refuse(g, bid(601), "you have $600")
+    refuse(g, {"do": "bid", "bid": 30, "private": 1}, "only Windfall is being auctioned")
+    do(g, bid(15))
+    refuse(g, bid(19), "least bid is $20")
+    do(g, bid(20), PASS, PASS)
+    eq((seat(), g.auc["out"]), (0, [(a + 2) % 4, (a + 3) % 4]), "round the table to those still in it")
+    do(g, bid(30))
+    eq(seat(), 1, "back and forth")
     do(g, PASS)
-    eq(g.private_owner[1], (a + 1) % 4, "won at its bid")
-    eq(g.cash[(a + 1) % 4], 550, "for $50")
-    eq(g.private_owner[2], (a + 2) % 4, "a lone bidder gets the next at once")
-    eq(g.auc["seat"], a, "and the turn goes on after the last to buy outright")
+    eq((g.private_owner[0], g.cash[a], seat(), g.auc["out"], g.auc["lot"]), (a, 570, 1, [], 1), "the last one left pays its own bid, and the second player opens the next")
+    do(g, PASS, PASS, PASS)
+    eq((seat(), g.private_owner[1]), (0, None), "three passes and no bid: the last is still asked")
+    do(g, bid(30))
+    eq((g.private_owner[1], seat()), (a, 2), "and takes it alone, at once")
+    do(g, *[PASS] * 4)
+    eq((g.auc["price"][2], g.private_owner[2], seat()), (25, None, 2), "nobody bids: cheaper, with the same player first")
+    do(g, *[PASS] * 20)
+    eq((g.private_owner[2], g.cash[(a + 2) % 4], seat()), ((a + 2) % 4, 600, 3), "at $0 the opener takes it")
+    for k in range(4):
+        do(g, bid(g.min_bid(3 + k)), PASS, PASS, PASS)
+    eq(([g.private_owner[i] for i in (3, 4, 5, 6)], g.mode), ([(a + k) % 4 for k in (3, 0, 1, 2)], "sr"), "each opener gets its own, and the stock round begins")
+    eq((g.priority, g.question()["seat"]), ((a + 3) % 4,) * 2, "with the player who would open the next")
+    eq(sum(g.cash), 2400 - 30 - 30 - 45 - 60 - 75 - 90, "all paid")
     g = Game(4, 3, rules=R)
     a = g.auc["seat"]
-    do(g, *[PASS] * 16)
-    eq(g.private_owner[0], a, "after four rounds of passes the first is free, to the next in turn")
-    eq(g.cash[a], 600, "for nothing")
-    do(g, *[BUY] * 4)
-    eq(g.shares["TW"][(a + 4) % 4], 1, "Tidewater's share comes with the fifth")
-    refuse(g, {"do": "par", "par": 65}, "isn't possible")
-    do(g, BUY)
-    refuse(g, {"do": "par", "par": 61}, "par is one of")
-    refuse(g, {"do": "par", "par": 60}, "par is one of")
-    do(g, {"do": "par", "par": 65})
+    do(g, bid(15), PASS, bid(20), PASS, bid(25))
+    eq(g.question()["seat"], (a + 2) % 4, "whoever passed isn't asked again")
     h = Game(4, 3, rules=R)
-    do(h, *[BUY] * 5)
-    before, s = list(h.cash), h.auc["seat"]
-    do(h, PASS, PASS, PASS)
-    eq(h.cash, before, "three passes of four pay nothing")
-    do(h, PASS)
-    eq(sorted(b - a for a, b in zip(before, h.cash)), [10, 15, 20, 30], "when all pass in succession, the privates pay their owners")
-    eq((h.mode, h.auc["price"][5], h.auc["seat"], h.auc["passes"]), ("auction", 220, s, 0), "and the auction goes on, at the same price")
-    do(h, PASS, PASS, PASS, PASS)
-    eq(sorted(b - a for a, b in zip(before, h.cash)), [20, 30, 40, 60], "every time")
-    eq((g.co["CC"].president, g.mode, g.priority), ((a + 1) % 4, "sr", (a + 2) % 4), "Cinder Cape's president, and priority after the last to buy")
+    h.cash[h.auc["seat"]] = 10
+    eq(h.legal(), [PASS], "who can't pay can only pass")
 
 
 def t_stock_round():
@@ -311,7 +311,6 @@ def t_stock_round():
     do(g, {"do": "par", "co": "HH", "par": 100})
     g.srs["seat"] = s
     refuse(g, {"do": "sell", "co": "HH", "n": 1}, "first stock round")
-    refuse(g, {"do": "par", "co": "CC", "par": 65}, "comes with a private")
     g = started()
     g.shares["TW"] = [6, 4, 0, 0]
     g.co["TW"].ipo = 0
@@ -477,7 +476,7 @@ def t_building():
     do(h, {"do": "road", "at": far})
     eq(h.village_sites("TW") != [], True, "two roads reach a village site at once")
     g.turn["built"] = False
-    g.phase = 1
+    g.phase = 2
     cash = c.cash
     do(g, {"do": "slot", "at": f})
     eq((c.cash, b.sites[f]), (cash - 60, [1, ["CC", "TW"]]), "a slot in a town")
@@ -499,7 +498,7 @@ def t_pieces():
         if g.board.free_corner(x):
             g.board.sites[x] = [0, []]
             spots.append(x)
-    g.phase, c.goods = 1, [9] * 5
+    g.phase, c.goods = 2, [9] * 5
     for x in spots[:6]:
         eq(g.pieces_left(1), 6 - spots.index(x), "towns left")
         do(g, {"do": "upgrade", "at": x, "marker": False})
@@ -507,8 +506,10 @@ def t_pieces():
         c.goods = [9] * 5
     eq((g.pieces_left(1), g.upgrade_sites("TW")), (0, []), "the last town is gone")
     refuse(g, {"do": "upgrade", "at": spots[6]}, "no town left in the supply")
-    own(g, 3, "TW")
-    refuse(g, {"do": "free_town", "at": spots[6]}, "can't upgrade")
+    own(g, 5, 0)
+    g.phase = 2
+    refuse(g, {"do": "use", "private": 5, "at": spots[6]}, "can't upgrade")
+    g.phase = 4
     eq(c.goods, [9] * 5, "refused before anything is paid")
     g.phase = 4
     for k, x in enumerate(spots[:3]):
@@ -575,11 +576,12 @@ def t_colonized():
     eq((g.pieces_left(1), g.pieces_left(2)), (0, 1), "a city short")
     do(g, {"do": "upgrade", "at": spots[3], "marker": False})
     eq((g.colonized, g.pieces_left(1)), (None, 1), "its town has gone back")
-    # the Builder's town counts, and it can't be undone by a failure
+    # a free town counts, and it can't be undone by a failure
     g, spots = nearly()
-    own(g, 3, "TW")
-    do(g, {"do": "free_town", "at": spots[8]})
-    eq(g.colonized, "set", "by the Builder")
+    own(g, 5, 0)
+    g.phase = 2
+    do(g, {"do": "use", "private": 5, "at": spots[8], "marker": False})
+    eq(g.colonized, "set", "by Migration")
     g.turn["built"] = False
     do(g, {"do": "pay"} )
     g._fail("TW", "test")
@@ -699,10 +701,8 @@ def t_end():
 
 
 def own(g, i, owner):
-    """Give a private to a seat or a company."""
+    """Give a private to a seat."""
     g.private_owner[i] = owner
-    if owner in g.co:
-        g.co[owner].privates.append(i)
 
 
 def t_more_stock():
@@ -735,6 +735,8 @@ def t_more_stock():
     do(g, {"do": "buy", "co": "AS", "from": "ipo"})
     own(g, 0, 0)
     eq(g.certs(0), 14, "a private counts")
+    g.phase = 4
+    eq(g.certs(0), 13, "until phase 5")
 
 
 def t_must_sell():
@@ -770,7 +772,7 @@ def t_order():
         g.co["CC"].cell, g.co["TW"].cell = above[0]
         eq(ids().index("CC") < ids().index("TW"), True, "then higher")
     g = started()
-    g.phase = 1
+    g.phase = 2
     do_turns(g)
     do(g, *[PASS] * 4)
     eq(g.set_ors, 2, "two ORs in green")
@@ -780,78 +782,169 @@ def t_order():
 
 
 def t_privates():
+    use = lambda i, **k: {"do": "use", "private": i, **k}
+    YES, NO = {"do": "accept"}, {"do": "refuse"}
+    # income, until phase 5
+    for phase, paid in ((0, 5), (3, 5), (4, 0), (6, 0)):
+        g = started()
+        own(g, 0, 2)
+        g.phase, red, g.mode = phase, g.cash[2], "sr"
+        g._start_or()
+        eq(g.cash[2] - red, paid, f"paid in phase {g.phase_number()}")
+    # when: the phases in which each can be used
+    for i, phases in enumerate(([1, 2, 3, 4, 5, 6, 8], [3, 4, 5, 6, 8], [3, 4, 5, 6, 8], [1, 2, 3, 4, 5, 6, 8], [1, 2, 3, 4, 5, 6, 8], [3, 4, 5, 6, 8], [5, 6, 8])):
+        ok = []
+        for k in range(7):
+            g = started()
+            own(g, i, 0)
+            g.phase = k
+            if g.why_not_use(i) is None:
+                ok.append(g.phase_number())
+        eq(ok, phases, R.privates[i]["name"])
     g = started()
-    own(g, 0, 2)
-    own(g, 1, "TW")
-    red, tw = g.cash[2], g.co["TW"].cash
-    g.mode = "sr"
-    g._start_or()
-    eq((g.cash[2] - red, g.co["TW"].cash - tw), (5, 10), "income to its owner, seat or company")
-    offer = lambda i, n: {"do": "private", "private": i, "price": n}
+    refuse(g, use(0, good="iron"), "no player owns that")
+    own(g, 1, 0)
+    refuse(g, use(1, take={"iron": 2}), "can't be used in this phase")
+    eq(g.turn["offers"], 0, "a refusal costs no offer")
+    # the Windfall: from the market's stock, to any company, which must agree
+    g = started((("TW", 80), ("CC", 70)))
+    own(g, 0, 0)
+    g.stock = [0, 5, 5, 5, 1]
+    refuse(g, use(0, good="brick"), "no brick in stock")
+    do(g, use(0, good="iron"))
+    eq((g.co["TW"].goods, g.stock, g.private_owner[0], g.question()["kind"]), ([0, 0, 0, 0, 1], [0, 5, 5, 5, 0], "closed", "operate"), "for its own company nobody is asked")
+    refuse(g, use(0, good="meat"), "no player owns that")
+    g = started((("TW", 80), ("CC", 70)))
+    own(g, 0, 0)
+    refuse(g, use(0, good="iron", to="HH"), "no such company")
+    g.stock[0] = 0
+    refuse(g, use(0, good="brick", to="CC"), "no brick in stock")
+    eq((g.question()["kind"], g.turn["offers"]), ("operate", 0), "nobody is asked for what can't be done")
+    do(g, use(0, good="iron", to="CC", say="for you"))
+    eq((g.question()["kind"], g.question()["seat"], g.private_owner[0], g.stock[4]), ("consent", 1, 0, 5), "its president is asked first")
+    h = g.clone()
+    do(g, YES)
+    eq((g.co["CC"].goods, g.stock[4], g.private_owner[0]), ([0, 0, 0, 0, 1], 4, "closed"), "and gets it")
+    do(h, NO)
+    eq((h.co["CC"].goods, h.stock[4], h.private_owner[0]), ([0] * 5, 5, 0), "or doesn't, and nothing closes")
+    # another player's private: only with the owner's word, and only for the company whose turn it is
+    g = started((("TW", 80), ("CC", 70)))
+    own(g, 0, 1)
+    refuse(g, use(0, good="iron", to="CC"), "only for the company whose turn it is")
+    do(g, use(0, good="iron"))
+    eq((g.question()["kind"], g.question()["seat"], g.question()["owner"]), ("consent", 1, 1), "the owner is asked")
+    h = g.clone()
+    do(g, YES)
+    eq((g.co["TW"].goods[4], g.private_owner[0]), (1, "closed"), "lent")
+    do(h, NO)
+    eq((h.co["TW"].goods[4], h.private_owner[0]), (0, 1), "or not")
+    # the Importer
+    g = started()
+    own(g, 1, 0)
+    g.phase, g.stock = 2, [0] * 5
+    for bad in ({"iron": 1}, {"iron": 3}, {}):
+        refuse(g, use(1, take=bad), "exactly 2")
+    do(g, use(1, take={"iron": 1, "brick": 1}))
+    eq((g.co["TW"].goods, g.stock), ([1, 0, 0, 0, 1], [0] * 5), "any two goods, from outside the market")
+    # Unexpected Demand
     g = started()
     own(g, 2, 0)
-    own(g, 5, 0)
-    refuse(g, offer(2, 70), "from phase 2 until phase 5")
-    g.phase = 1
-    refuse(g, offer(2, 34), "half to twice")
-    refuse(g, offer(2, 141), "half to twice")
-    refuse(g, offer(5, 220), "may not buy that one")
-    red = g.cash[0]
-    do(g, offer(2, 140))
-    eq((g.cash[0] - red, g.private_owner[2]), (140, "TW"), "sold to the company, whose president owns it")
-    r = g.board.road_spots("TW")[0]
-    do(g, {"do": "free_roads", "at": [r]})
-    eq((g.private_owner[2], r in g.board.roads, g.turn["built"]), ("closed", True, False), "free roads close it, and aren't the build")
+    g.phase, g.stock = 2, [12, 4, 0, 0, 0]
+    for bad, why in (({}, "1 to 10"), ({"brick": 11}, "1 to 10"), ({"brick": 7, "lumber": 5}, "1 to 10"), ({"lumber": 5}, "that much in stock")):
+        refuse(g, use(2, take=bad), why)
+    do(g, use(2, take={"brick": 7, "lumber": 3}))
+    eq((g.stock, g.co["TW"].goods, g.private_owner[2]), ([5, 1, 0, 0, 0], [0] * 5, "closed"), "ten of any mix, gone")
+    # goods at any point of the turn, roads and buildings not
+    g = started(cash=2000)
+    for i in (0, 2, 3, 4):
+        own(g, i, 0)
+    g.phase = 2
+    g.turn["built"] = True
+    refuse(g, use(4, at=g.village_sites("TW")[0] if g.village_sites("TW") else "c01"), "has built this turn")
+    do(g, PAY, use(0, good="iron"), use(2, take={"meat": 1}))
+    refuse(g, use(3, at=[g.board.road_spots("TW")[0]]), "the dividend is done")
+    # the Highway Team
     def with_roads(**kw):
         h = started(**kw)
-        own(h, 2, "TW")
+        own(h, 3, 0)
         h.co["TW"].goods = [1, 1, 1, 1, 1]
         return h
+    g = with_roads()
+    r = g.board.road_spots("TW")[0]
+    do(g, use(3, at=[r]))
+    eq((g.private_owner[3], r in g.board.roads, g.turn["built"], g.co["TW"].goods), ("closed", True, False, [1] * 5), "free roads close it, and aren't the build")
     h = with_roads()
     pair = next(list(p) for p in h.road_pairs("TW") if p[1] not in h.board.road_spots("TW"))
-    do(h, {"do": "free_roads", "at": pair})
-    at = h.village_sites("TW")[0]
-    do(h, {"do": "village", "at": at})
+    do(h, use(3, at=pair))
+    do(h, {"do": "village", "at": h.village_sites("TW")[0]})
     eq((len(h.board.markers("TW")), h.co["TW"].goods), (2, [1, 1, 0, 0, 0]), "two free roads and then a village they reach, in one turn")
-    refuse(h, {"do": "free_roads", "at": [h.board.road_spots("TW")[0]]}, "doesn't own Roads")
     h = with_roads()
-    do(h, {"do": "road", "at": pair})
-    more = list(h.road_pairs("TW")[0])
-    do(h, {"do": "free_roads", "at": more})
-    eq((len(h.board.roads), h.co["TW"].goods[:2]), (4, [0, 0]), "or four roads for the price of two, after the build")
+    do(h, {"do": "road", "at": pair}, use(3, at=[next(x for x in h.board.road_spots("TW") if x not in pair)]))
+    eq((len(h.board.roads), h.co["TW"].goods[:2]), (3, [0, 0]), "or after the build")
     h = with_roads(home=False)
-    refuse(h, {"do": "free_roads", "at": pair}, "home comes first")
+    refuse(h, use(3, at=pair), "home comes first")
     h = with_roads()
     h.co["TW"].harvesters = [[0, 0]]
     do(h, {"do": "harvest"})
-    refuse(h, {"do": "free_roads", "at": pair}, "the harvest is in")
+    refuse(h, use(3, at=pair), "the harvest is in")
     h = with_roads()
-    refuse(h, {"do": "free_roads", "at": pair + more}, "one to 2 roads")
-    eq(h.private_owner[2], "TW", "a refusal doesn't close it")
+    refuse(h, use(3, at=pair + pair), "one to 2 roads")
+    refuse(h, use(3, at=pair, to="CC"), "for the company whose turn it is")
+    eq(h.private_owner[3], 0, "a refusal doesn't close it")
+    # Settlers: a village, or the home, as the build
+    g = started(home=False, cash=0)
+    own(g, 4, 0)
+    at = g.village_sites("TW")[0]
+    do(g, use(4, at=at))
+    eq((g.board.sites[at], g.turn["built"], g.private_owner[4]), ([0, ["TW"]], True, "closed"), "a home for nothing")
     g = started()
-    own(g, 1, "TW")
-    refuse(g, {"do": "import2", "take": {"iron": 1}}, "exactly 2")
-    refuse(g, {"do": "import2", "take": {"iron": 3}}, "exactly 2")
-    do(g, {"do": "import2", "take": {"iron": 1, "brick": 1}})
-    eq(g.co["TW"].goods, [1, 0, 0, 0, 1], "any two goods")
+    own(g, 4, 0)
+    refuse(g, use(4, at=g.board.markers("TW")[0]), "can't build a village")
+    for p in pair:
+        g.board.roads.add(p)
+    at = g.village_sites("TW")[0]
+    do(g, use(4, at=at))
+    eq((len(g.board.markers("TW")), g.turn["built"], g.co["TW"].goods), (2, True, [0] * 5), "or the second, for no goods")
+    refuse(g, {"do": "road", "at": pair}, "has built")
+    # Migration and Population Explosion
+    for i, level, phase in ((5, 0, 2), (5, 0, 4), (6, 1, 4)):
+        for at_level in (0, 1, 2):
+            g = started()
+            own(g, i, 0)
+            home, g.phase = g.board.markers("TW")[0], phase
+            g.board.sites[home][0] = at_level
+            if at_level == level:
+                do(g, use(i, at=home))
+                eq((g.board.sites[home][0], g.turn["built"], g.private_owner[i]), (level + 1, True, "closed"), "one step up")
+                eq([e["what"] for e in g.stats if e["kind"] == "build"][-1], "free " + ("town" if level == 0 else "city"), "named")
+            else:
+                refuse(g, use(i, at=home), "can't upgrade")
     g = started()
-    own(g, 3, "TW")
-    home, g.phase = g.board.markers("TW")[0], 4
+    own(g, 6, 0)
+    g.phase, home = 4, g.board.markers("TW")[0]
     g.board.sites[home][0] = 1
-    refuse(g, {"do": "free_town", "at": home}, "can't upgrade")  # a town to a city isn't free
-    g.board.sites[home][0] = 0
-    do(g, {"do": "free_town", "at": home})
-    eq(g.board.sites[home][0], 1, "a village to a town is")
+    for x in [c for c in R.geo.corners if c != home][:3]:
+        g.board.sites[x] = [2, []]
+    refuse(g, use(6, at=home), "can't upgrade")  # no city left in the supply
+    # phase 5: the green ones close, the others stay
     g = started(cash=2000)
-    own(g, 0, 1)
+    for i in range(7):
+        own(g, i, 1)
     g.turn["built"], g.left = True, [0, 0, 0, 0, 1, 1, 12]
     do(g, PAY, {"do": "harvester", "face": "3+2"})
-    eq(g.private_owner[0], "closed", "phase 5 closes the privates")
-    g = started((("CC", 80),))
-    own(g, 5, 0)
-    g.turn["built"] = True
-    do(g, PAY, {"do": "harvester"})
-    eq(g.private_owner[5], "closed", "the sixth closes at Cinder Cape's first harvester")
+    eq([g.private_owner[i] for i in range(7)], [1] * 7, "none closes: each stops paying and can still be used")
+    # what may be used is offered, and all of it can be done
+    g = started()
+    for i in range(7):
+        own(g, i, 0)
+    for p in pair:
+        g.board.roads.add(p)
+    for phase, want in ((0, {0, 3, 4}), (1, {0, 3, 4}), (2, {0, 1, 2, 3, 4, 5}), (4, {0, 1, 2, 3, 4, 5})):
+        g.phase = phase
+        acts = [a for a in g.legal() if a["do"] == "use"]
+        eq({a["private"] for a in acts}, want, f"offered in phase {g.phase_number()}")
+        assert all(g.allowed(a) for a in acts), "and possible"
+    refuse(g, {"do": "private", "private": 3, "price": 45}, "isn't possible")
 
 
 def t_more_operating():
@@ -859,7 +952,7 @@ def t_more_operating():
     spot = next(c for c in R.geo.coast if len(R.geo.touch[c]) == 2)
     g.board.sites[spot] = [0, []]
     refuse(g, {"do": "slot", "at": spot}, "can't place")  # a home in an open slot, but only from green
-    g.phase = 1
+    g.phase = 2
     do(g, {"do": "slot", "at": spot})
     eq(g.has_home("TW"), True, "a slot is a home")
     g = started(cash=39)
@@ -909,7 +1002,7 @@ def t_more_operating():
         if len(b.markers("TW")) < 4 and b.free_corner(x):
             b.sites[x] = [0, ["TW"]]
     eq(g.village_sites("TW"), [], "with four markers placed, no village")
-    g.phase = 1
+    g.phase = 2
     eq(len(g.upgrade_sites("TW")) >= 4, True, "but upgrades")
     # going bankrupt: the marker comes off, the settlement stays
     g = started()
@@ -918,19 +1011,6 @@ def t_more_operating():
     g.turn["built"] = True
     do(g, PAY)
     eq((g.co["TW"].par, g.board.sites[home]), (None, [0, []]), "into B: bankrupt")
-
-
-def t_bid_war_order():
-    g = Game(4, 3, rules=R)
-    a = g.auc["seat"]
-    bid = lambda n: {"do": "bid", "private": 1, "bid": n}
-    do(g, PASS, bid(45), bid(50), bid(55), BUY)  # everyone after the first bids on the second private, and the first buys
-    eq((g.auc["war"], g.auc["seat"]), (1, (a + 1) % 4), "the lowest bidder acts first")
-    do(g, bid(60))
-    eq(g.auc["seat"], (a + 2) % 4, "and then the next lowest")
-    g = Game(4, 3, rules=R)
-    do(g, PASS, PASS, bid(45), bid(50), BUY)
-    eq(g.auc["seat"], (a + 2) % 4, "the lowest bidder, not the player after the buyer")
 
 
 def t_harvest_rules():
@@ -968,10 +1048,10 @@ def state(g):
 def t_refusals_change_nothing():
     """Any action, however wrong, either happens or leaves the game exactly as it was."""
     rnd, words = random.Random(9), ["pass", "buy", "bid", "par", "sell", "deal", "road", "village", "upgrade", "slot", "harvest", "pay", "withhold",
-                                    "harvester", "buy_harvester", "give", "end", "private", "accept", "refuse", "discard", "import2", "free_roads", "free_town"]
+                                    "harvester", "buy_harvester", "give", "end", "use", "accept", "refuse", "discard"]
     junk = [None, 0, 1, -1, 3, 10 ** 6, 2.5, True, "TW", "CC", "iron", "c01", "c01-c02", "ipo", {}, [], {"iron": 1}, {"iron": -1}, {"x": 1}, [["a"]], ["c01-c02"],
             [[0, "c01", [0], []]], "1", "1+1"]
-    keys = ["n", "co", "good", "at", "from", "par", "bid", "private", "price", "with", "give", "take", "pay", "face", "visits", "prefer", "marker", "phase", "say"]
+    keys = ["n", "co", "good", "at", "from", "par", "bid", "private", "price", "with", "give", "take", "pay", "face", "visits", "prefer", "marker", "phase", "say", "to"]
     tried = 0
     for seed in range(6):
         g, ps = Game(4, seed, rules=R), [Mixed(seed * 7 + k) for k in range(4)]
@@ -1008,9 +1088,9 @@ def t_games():
     print("   actions:", dict(sorted(acts.items())))
     if len(sys.argv) > 1 and int(sys.argv[1]) < 30:
         return  # too few games for every rare thing to happen
-    for k in ("deal", "harvester_deal", "private_sold", "forced", "forced_sale", "failed", "discard", "president", "import", "gave_up", "phase", "refused"):
+    for k in ("deal", "harvester_deal", "used", "forced", "forced_sale", "failed", "discard", "president", "import", "gave_up", "phase", "refused"):
         assert kinds.get(k), f"no game had a {k}"
-    for k in ("withhold", "upgrade", "slot", "village", "road", "import2", "free_roads", "free_town"):
+    for k in ("withhold", "upgrade", "slot", "village", "road", "use"):
         assert acts.get(k), f"nobody did {k}"
 
 

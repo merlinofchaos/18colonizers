@@ -91,7 +91,8 @@ local rm, pm = marker(DATA.roundMarker, DATA.roundSpots[1]), marker(DATA.phaseMa
 local function phase(i) pm.pos = { x = DATA.phaseSpots[i].x, y = 1, z = DATA.phaseSpots[i].z } end
 local function go() endRound(); return roundIndex() end
 eq(go(), 2, "SR to OR 1"); eq(go(), 1, "phase 1: one OR, then SR")
-phase(2); go(); eq(go(), 3, "phase 2: OR 1 to OR 2"); eq(go(), 1, "phase 2: then SR")
+phase(2); go(); eq(go(), 1, "phase 2 is yellow: one OR, then SR")
+phase(3); go(); eq(go(), 3, "phase 3, green: OR 1 to OR 2"); eq(go(), 1, "phase 3: then SR")
 phase(5); go(); eq(go(), 3, "phase 5: OR 2"); eq(go(), 4, "phase 5: OR 3"); eq(go(), 1, "phase 5: then SR")
 phase(1); go(); phase(2); eq(go(), 1, "a phase change during a one-OR set doesn't lengthen it")
 phase(4); go(); phase(5); eq(go(), 3, "still two ORs"); eq(go(), 1, "and no third")
@@ -189,8 +190,8 @@ do
   case(1, G, 5, 25, 5, 25, "yellow, $25 is over the ceiling"); case(1, G, 5, 20, 4, 20, "yellow exports 1 at $20")
   case(1, G, 5, 10, 3, 10, "yellow exports 2 at $10")
   case(1, G, 3, 15, 2, 20, "yellow exports 1 at $15, then short: up")
-  case(2, G, 10, 20, 7, 20, "green exports 3 at $20; 7 left is not a glut")
-  case(2, G, 11, 20, 8, 15, "green, 8 left: down")
+  case(3, G, 10, 20, 7, 20, "green exports 3 at $20; 7 left is not a glut")
+  case(3, G, 11, 20, 8, 15, "green, 8 left: down"); case(2, G, 10, 20, 9, 15, "the 2s are yellow: 1 at $20")
   case(4, G, 9, 25, 9, 20, "green ceiling is $20; a glut still falls")
   case(5, G, 4, 25, 0, 35, "brown exports what there is, and none left is up two")
   case(7, G, 30, 10, 5, 10, "brown exports 25 at $10"); case(7, G, 18, 10, 0, 20, "or all there is, and then there is none: up two"); case(5, G, 18, 20, 6, 20, "12 at $20"); case(5, G, 40, 30, 40, 20, "none over the ceiling of $25, and 15 or more falls two")

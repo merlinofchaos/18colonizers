@@ -1,12 +1,12 @@
 {
   "note": "A harvester's phase is X+Y, the same on both faces. Buying the first one starts that phase. rusts = the phase number of the harvesters it removes.",
   "harvesters": [
-    {"phase": 1, "faces": ["1"],          "price": 40,  "count": 10, "color": "yellow", "limit": 4, "storage": 3, "rusts": null, "ors": 1},
-    {"phase": 2, "faces": ["2", "1+1"],   "price": 150, "count": 4,  "color": "green",  "limit": 4, "storage": 5, "rusts": null, "ors": 2},
-    {"phase": 3, "faces": ["2+1"],        "price": 250, "count": 3,  "color": "green",  "limit": 4, "storage": 5, "rusts": 1,    "ors": 2},
-    {"phase": 4, "faces": ["3+1", "2+2"], "price": 330, "count": 2,  "color": "green",  "limit": 3, "storage": 5, "rusts": 2,    "ors": 2},
-    {"phase": 5, "faces": ["3+2", "2+3"], "price": 550, "count": 3,  "color": "brown",  "limit": 2, "storage": 7, "rusts": null, "ors": 3, "closesPrivates": true},
-    {"phase": 6, "faces": ["4+2", "3+3"], "price": 650, "count": 2,  "color": "brown",  "limit": 2, "storage": 7, "rusts": 3, "ors": 3},
+    {"phase": 1, "faces": ["1"],          "price": 40,  "count": 8,  "color": "yellow", "limit": 4, "storage": 3, "rusts": null, "ors": 1},
+    {"phase": 2, "faces": ["2", "1+1"],   "price": 100, "count": 4,  "color": "yellow", "limit": 4, "storage": 3, "rusts": null, "ors": 1},
+    {"phase": 3, "faces": ["2+1"],        "price": 180, "count": 4,  "color": "green",  "limit": 4, "storage": 5, "rusts": 1,    "ors": 2},
+    {"phase": 4, "faces": ["3+1", "2+2"], "price": 300, "count": 3,  "color": "green",  "limit": 3, "storage": 5, "rusts": 2,    "ors": 2},
+    {"phase": 5, "faces": ["3+2", "2+3"], "price": 500, "count": 3,  "color": "brown",  "limit": 2, "storage": 7, "rusts": null, "ors": 3, "closesPrivates": true},
+    {"phase": 6, "faces": ["4+2", "3+3"], "price": 600, "count": 2,  "color": "brown",  "limit": 2, "storage": 7, "rusts": 3, "ors": 3},
     {"phase": 8, "faces": ["4+4"],        "price": 800, "count": 12, "color": "brown",  "limit": 2, "storage": 7, "rusts": 4,    "ors": 3, "unlimited": true}
   ]
 }

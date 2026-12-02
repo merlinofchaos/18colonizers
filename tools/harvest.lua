@@ -131,7 +131,7 @@ local function rust(phase)
   return lost
 end
 
-local function closePrivate(i)
+function closePrivate(i)
   local o = privateCard(i)
   if o ~= nil then destroyObject(o) end
   return o ~= nil
@@ -142,16 +142,13 @@ function startPhase(i)
   local h = DATA.harvesters[i]
   place(DATA.phaseMarker, DATA.phaseSpots[i])
   local what = { "Phase " .. h.phase .. " begins: limit " .. h.limit .. ", " .. h.ors .. (h.ors == 1 and " OR" or " ORs") .. " a set (from the next set)" }
-  if h.phase == 2 then what[#what + 1] = "towns may be built and privates sold to companies" end
+  if h.color == "green" and DATA.harvesters[i - 1].color == "yellow" then what[#what + 1] = "towns may be built" end
   if h.phase == 5 then what[#what + 1] = "cities may be built" end
   if h.rusts ~= nil then
     local lost = rust(h.rusts)
     what[#what + 1] = #lost > 0 and (h.rusts .. "s rust (" .. table.concat(lost, ", ") .. ")") or (h.rusts .. "s rust")
   end
-  if h.closesPrivates then
-    for k in ipairs(DATA.privates) do closePrivate(k) end
-    what[#what + 1] = "privates close"
-  end
+  if h.closesPrivates then what[#what + 1] = "privates stop paying (those not used yet can still be)" end
   broadcastToAll(table.concat(what, "; ") .. ".", { 1, 0.95, 0.7 })
   Wait.time(function()
     for _, x in ipairs(overLimit()) do
@@ -233,9 +230,6 @@ local function finishBuy(o, ci, i, face)
   placeHarvester(ci, o, face == 2)
   say(c.name .. " buys a " .. DATA.harvesters[i].faces[face] .. " for $" .. DATA.harvesters[i].price .. ".")
   if first then startPhase(i) end
-  for k, p in ipairs(DATA.privates) do
-    if p.president == c.id and closePrivate(k) then say(p.name .. " closes.") end
-  end
   Wait.time(refreshPanels, 0.5)
 end
 
@@ -275,7 +269,7 @@ function handleHarvester(o, from)
   end
   local warn = ""
   if i > phaseNow() then
-    warn = " This starts phase " .. h.phase .. (h.rusts ~= nil and (", and the " .. h.rusts .. "s rust") or "") .. (h.closesPrivates and ", and privates close" or "") .. "."
+    warn = " This starts phase " .. h.phase .. (h.rusts ~= nil and (", and the " .. h.rusts .. "s rust") or "") .. (h.closesPrivates and ", and privates stop paying" or "") .. "."
   end
   askCard({ kind = "harvester", o = o.getGUID(), from = from, ci = ci, i = i }, c.name .. " buys a harvester, $" .. h.price,
     c.name .. " has $" .. cash .. "." .. (#h.faces > 1 and " Choose its side; it can't be changed later." or "") .. warn, buyOptions(i, true))
@@ -294,28 +288,8 @@ function handlePrivate(o, from)
     letGo(o)
     return
   end
-  if PEND ~= nil then no(o, from, "Answer the question on screen first.") return end
   if to ~= nil and to.kind == from.kind and to.c == from.c and to.s == from.s then cardBack(o, from) return end
-  if from.kind ~= "seat" or to == nil or to.kind ~= "charter" then no(o, from, "A private can only be sold by a player to a company.") return end
-  local p, c, ph = DATA.privates[i], company(to.c), DATA.phaseNumbers[phaseNow()]
-  if p.president ~= nil then no(o, from, p.name .. " can't be sold to a company.") return end
-  if ph < 2 then no(o, from, "Companies may buy privates from phase 2.") return end
-  if not FLOATED[to.c] then no(o, from, c.name .. " hasn't floated.") return end
-  local cash, options, seen = counterValue(c.counter), {}, {}
-  if mustBuildHome(to.c) then cash = cash - villageCost(to.c) end -- what its home costs isn't for sale
-  local function offer(n)
-    n = math.floor(n)
-    if n <= cash and n >= p.face / 2 and n <= 2 * p.face and not seen[n] and #options < 7 then
-      seen[n] = true
-      options[#options + 1] = { label = "$" .. n, price = n }
-    end
-  end
-  for _, k in ipairs({ 2, 1.75, 1.5, 1.25, 1, 0.5 }) do offer(k * p.face) end
-  offer(cash)
-  if #options == 0 then no(o, from, c.name .. " has $" .. cash .. " to spare, and " .. p.name .. " costs at least $" .. math.ceil(p.face / 2) .. ".") return end
-  table.sort(options, function(a, b) return a.price > b.price end)
-  askCard({ kind = "private", o = o.getGUID(), from = from, ci = to.c, i = i, s = from.s }, c.name .. " buys " .. p.name,
-    "From " .. playerName(DATA.seats[from.s].color) .. ", for half to twice its face value of $" .. p.face .. ". " .. c.name .. " has $" .. cash .. ".", options)
+  no(o, from, "A private stays with its owner. Use it from the panel of the company whose turn it is.")
 end
 
 -- ---------------------------------------------------------------- answers
@@ -358,13 +332,6 @@ function cardAnswer(p, op, o)
     destroyObject(o)
     say(c.name .. " discards a harvester.")
     Wait.time(refreshPanels, 0.3)
-  elseif p.kind == "private" then
-    if counterValue(c.counter) < op.price then return true end
-    closeAsk()
-    transfer(c.counter, DATA.seats[p.s].counter, op.price)
-    placePrivate(p.ci, o)
-    say(c.name .. " buys " .. DATA.privates[p.i].name .. " from " .. playerName(DATA.seats[p.s].color) .. " for $" .. op.price .. ".")
-    Wait.time(refreshPanels, 0.3)
   else
     return false
   end
@@ -372,7 +339,7 @@ function cardAnswer(p, op, o)
 end
 
 function cardCancelled(p, o)
-  if p.kind == "harvester" or p.kind == "forced" or p.kind == "discard" or p.kind == "private" then
+  if p.kind == "harvester" or p.kind == "forced" or p.kind == "discard" then
     if o ~= nil then cardBack(o, p.from) end
     return true
   end
@@ -434,29 +401,49 @@ function turnProblem(ci)
   return nil
 end
 
--- ---------------------------------------------------------------- effects of privates a company owns
-function ownedPrivates(ci)
-  local here, list = {}, {}
+-- ---------------------------------------------------------------- privates' abilities
+-- Any player's private whose phases have come can be closed in the operating company's turn, its owner agreeing
+-- (said at the table). Goods ones take effect through the panel's goods buttons; buildings are placed by hand.
+function usablePrivates()
+  local ph, list, owner = DATA.phaseNumbers[phaseNow()], {}, {}
   for _, o in ipairs(getObjects()) do -- one pass: the open panel asks this every second
-    if o.type == "Card" and o.hasTag("private") and onCharter(company(ci), o.getPosition()) then
-      local i = privateIndex(o.getName())
-      if i ~= nil then here[i] = true end
+    if o.type == "Card" and o.hasTag("private") then
+      local i, p = privateIndex(o.getName()), o.getPosition()
+      if i ~= nil then
+        for s, seat in ipairs(DATA.seats) do if inSeat(seat)(p) then owner[i] = s end end
+      end
     end
   end
   for i, p in ipairs(DATA.privates) do
-    if p.effect ~= nil and here[i] then list[#list + 1] = i end
+    if owner[i] ~= nil and p.from <= ph and ph <= p.upto then list[#list + 1] = { i = i, s = owner[i] } end
   end
   return list
 end
 
+-- may this ability be used now?
+local function abilityOpen(p)
+  if BUSY or OP.mode ~= nil then return false end
+  if p.effect == "highway" then return roadsOpen() end
+  if p.effect == "settlers" or p.effect == "migration" or p.effect == "explosion" then return not OP.built and not tradingOver() end
+  return true
+end
+
 function refreshEffects()
-  local list = ownedPrivates(OP.c)
-  for k = 1, 3 do
-    local i = list[k]
-    att("op_eff_" .. k, "active", i ~= nil and "true" or "false")
-    if i ~= nil then btn("op_eff_" .. k, DATA.privates[i].effect, not BUSY and (DATA.privates[i].name == "Importer" or (DATA.privates[i].name == "Roads" and roadsOpen()) or (DATA.privates[i].name == "Builder" and not (OP.built or tradingOver())))) end
+  local list = usablePrivates()
+  for k = 1, 8 do
+    local x = list[k]
+    if OP.mode ~= nil then x = k == 1 and x or nil end
+    att("op_eff_" .. k, "active", (x ~= nil or (k == 1 and OP.mode ~= nil)) and "true" or "false")
+    if OP.mode ~= nil and k == 1 then
+      btn("op_eff_1", "Done (" .. DATA.privates[OP.mode.i].name .. ")", not BUSY)
+    elseif x ~= nil then
+      btn("op_eff_" .. k, DATA.privates[x.i].name .. " (" .. shortName(DATA.seats[x.s].color) .. ")", abilityOpen(DATA.privates[x.i]))
+    end
   end
-  txt("op_free", (OP.free or 0) > 0 and ("Importer: take " .. OP.free .. " more with the Harvest buttons.") or "")
+  local m = OP.mode
+  txt("op_free", m == nil and "" or m.k == "windfall" and "Windfall: take 1 good from the market's stock with the buttons above."
+    or m.k == "importer" and ("Importer: take " .. m.left .. " more with the buttons above.")
+    or ("Unexpected Demand: remove up to " .. m.left .. " more from the market's stock, then Done."))
 end
 
 -- the free roads may be laid until it harvests or pays, once it has its home
@@ -464,26 +451,41 @@ function roadsOpen()
   return not needsHome(OP.c) and not OP.paid and (OP.harvested or 0) == 0
 end
 
+-- one good, by the goods buttons, while a goods ability is being used
+function abilityGood(gi)
+  local m, c, g = OP.mode, company(OP.c), DATA.goods[gi]
+  if m.k ~= "importer" and STOCK[gi] < 1 then return end
+  if m.k == "demand" then addStock(gi, -1)
+  elseif m.k == "windfall" then addStock(gi, -1); addGoods(OP.c, gi, 1)
+  else addGoods(OP.c, gi, 1) end
+  m.left = m.left - 1
+  say(c.name .. ": " .. DATA.privates[m.i].name .. (m.k == "demand" and ", removes 1 " or ", 1 ") .. g.name:lower() .. ".")
+  if m.left <= 0 then OP.mode = nil end
+  if m.k ~= "importer" then showStock() end
+end
+
 function useEffect(k)
-  local i = ownedPrivates(OP.c)[k]
-  if i == nil then return end
-  local p, c = DATA.privates[i], company(OP.c)
-  if p.name == "Roads" then -- beside the build, before or after it
-    if not roadsOpen() then return end
+  if OP.mode ~= nil then -- Done
+    if k == 1 then OP.mode = nil; Wait.time(refreshPanels, 0.1) end
+    return
+  end
+  local x = usablePrivates()[k]
+  if x == nil then return end
+  local p, c = DATA.privates[x.i], company(OP.c)
+  if not abilityOpen(p) then return end
+  local whose = " (" .. seatName(x.s) .. "'s, with their consent)"
+  if p.effect == "windfall" or p.effect == "importer" or p.effect == "demand" then
+    OP.mode = { k = p.effect, i = x.i, left = p.effect == "windfall" and 1 or p.effect == "importer" and 2 or 10 }
+    say(c.name .. " uses " .. p.name .. whose .. ".")
+  elseif p.effect == "highway" then -- beside the build, before or after it
     OP.undo = {}
-  elseif p.name == "Builder" then -- is the build
-    if OP.built or tradingOver() then return end
-    OP.built = true
+    say(c.name .. " uses " .. p.name .. whose .. ": 2 free roads, beside its build (place the pieces).")
+  else -- the build
+    OP.built, OP.undo = true, {}
     HOME[OP.c] = true
-    OP.undo = {}
+    say(c.name .. " uses " .. p.name .. whose .. ": " .. (p.effect == "settlers" and "a free village" or p.effect == "migration" and "a free town" or "a free city") .. ", as its build this round (place the piece).")
   end
-  closePrivate(i)
-  if p.name == "Importer" then
-    OP.free = 2
-    say(c.name .. " closes " .. p.name .. " and takes 2 goods.")
-  else
-    say(c.name .. " closes " .. p.name .. ": " .. p.effect .. (p.name == "Builder" and ", as its build this round" or ", beside its build") .. " (place the pieces).")
-  end
+  closePrivate(x.i)
   Wait.time(refreshPanels, 0.3)
 end
 

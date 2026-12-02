@@ -224,7 +224,7 @@ def t_news():
     b = Brain(2)
     m = new("news", [{"model": "opus"}] * 4, b, seed=3)
     eq(M.Match.budget, 0, "no calls unless run() is told to allow some")
-    m.run(25)
+    m.run(60)
     news = {}
     for _, p, *_ in b.seen:
         seat = p[:20]
@@ -495,14 +495,19 @@ def t_replay():
     g = started((("TW", 80), ("CC", 70)))
     deal = {"do": "deal", "with": "CC", "give": {"iron": 1}}
     eq([R.words(g, "operate", {**deal, **x}).split("takes none, ")[1] for x in ({"pay": -50}, {"pay": 5}, {})], ["is paid $50", "pays $5", "no money"], "who pays whom")
-    # a first bid, one that joins, a raise, and the final bidding are told apart
+    # a first bid, one that joins and a raise are told apart
     g, said = Game(4, 3), []
-    for x in ({"do": "bid", "private": 1, "bid": 50}, {"do": "bid", "private": 1, "bid": 55}, {"do": "pass"}, {"do": "pass"}, {"do": "bid", "private": 1, "bid": 60},
-              {"do": "buy"}, {"do": "bid", "private": 1, "bid": 70}, {"do": "pass"}):
+    for x in ({"do": "bid", "bid": 20}, {"do": "bid", "bid": 25}, {"do": "pass"}, {"do": "pass"}, {"do": "bid", "bid": 40}, {"do": "pass"}):
         said.append(R.words(g, "auction", x))
         g.apply(x)
-    eq(said, ["opens with $50 for Importer ($5 over the least)", "joins with $55 for Importer", "passes", "passes", "raises to $60 for Importer", "buys Private 1 for $20",
-              "raises to $70 for Importer, final bidding ($5 over the least)", "drops out of the final bidding"], "each bid for what it is")
+    eq(said, ["opens with $20 for Windfall ($5 over the least)", "joins with $25 for Windfall", "passes on Windfall", "passes on Windfall",
+              "raises to $40 for Windfall ($10 over the least)", "passes on Windfall"], "each bid for what it is")
+    # a private used: what, whose and for whom
+    g = started((("TW", 80), ("CC", 70)))
+    own(g, 0, 0), own(g, 1, 1), own(g, 3, 0)
+    for a, w in (({"do": "use", "private": 0, "good": "iron"}, "TW uses Windfall: iron"), ({"do": "use", "private": 0, "good": "iron", "to": "CC"}, "TW uses Windfall: iron for CC"),
+                 ({"do": "use", "private": 1, "take": {"iron": 2}}, "TW uses Importer of seat 1: 2 iron"), ({"do": "use", "private": 3, "at": ["c01-c04", "c04-c08"]}, "TW uses Highway Team: c01-c04 and c04-c08")):
+        eq(R.words(g, "operate", a), w, "in words")
     # what an action sets off is told, after it: the private of a lone bidder, who wins a fight, and the rest
     def off(g, *acts):
         out = []
@@ -511,20 +516,15 @@ def t_replay():
             g.apply(a)
             out.append(R.set_off(g, a, g.stats[n:], k))
         return out
-    B, P, bid = {"do": "buy"}, {"do": "pass"}, lambda i, n: {"do": "bid", "private": i, "bid": n}
+    P, bid = {"do": "pass"}, lambda n: {"do": "bid", "bid": n}
     g = Game(4, 3)
     s = g.auc["seat"]
-    got = off(g, bid(1, 45), bid(2, 75), bid(2, 80), B, P)
-    eq(got[:3], [[], [], []], "a bid sets nothing off")
-    eq(got[3], [[s, "gets Importer for $45"]], "the lone bidder gets it, when the cheapest is bought")
-    eq(got[4], [[(s + 2) % 4, "gets Roads for $80"]], "and the winner, when the other drops out")
-    g = Game(4, 3)
-    eq(off(g, B), [[]], "buying the cheapest is the action itself")
+    eq(off(g, bid(20), P, bid(25), P, P), [[], [], [], [], [[(s + 2) % 4, "gets Windfall for $25"]]], "who gets it is told when the last drops out")
     g = started((("TW", 80), ("CC", 70)), cash=3000)
     g.turn["built"], g.left, g.co["CC"].harvesters = True, [0, 1, 1, 1, 1, 1, 12], [[0, 0], [0, 0], [1, 1]]
     got = off(g, {"do": "pay"}, {"do": "harvester", "face": "1+1"}, {"do": "harvester", "face": "2+1"}, {"do": "harvester", "face": "2+2"}, {"do": "harvester", "face": "3+2"})
     eq(got[1:], [[[None, "phase 2 begins"]], [[None, "phase 3 begins; the 1s rust: 2 of CC's"]], [[None, "phase 4 begins; the 2s rust: TW's, CC's"]],
-                 [[None, "phase 5 begins; the privates close"]]], "a phase, what rusts, and the privates")
+                 [[None, "phase 5 begins; the privates stop paying"]]], "a phase, what rusts, and the privates")
     g = started()
     got = off(g, *[{"do": "pay"}, {"do": "harvester", "face": "1"}, {"do": "end"}])
     assert got[2][0][1].startswith("end of the round. Exported: 1 brick, 1 lumber, 1 meat, 1 bread, 1 iron. Prices: none moved"), got
@@ -556,7 +556,7 @@ def t_the_view():
         while not g.over and len(g.actions) < 2500:
             q = g.question()
             before = state(g) if len(g.actions) % 40 == 0 else None
-            if len(g.actions) % 4 == 0 or q["kind"] in ("consent", "forced", "discard", "privatepar"):
+            if len(g.actions) % 4 == 0 or q["kind"] in ("consent", "forced", "discard" ):
                 text = c.prompt(g, q, {"news": g.log[-5:], "note": "", "error": ""})
                 assert len(text) < 16000, len(text)
                 kinds.add((q["kind"], g.turn["step"] if g.turn and q["kind"] == "operate" else ""))
@@ -575,7 +575,7 @@ def t_the_view():
     text = S.Claude().prompt(g, g.question(), {"news": [], "note": "", "error": ""})
     assert "Discard one: n=0 is a 2+1, n=1 is a 3+1" in text, text[-300:]
     kinds.add((g.question()["kind"], ""))
-    for k in (("auction", ""), ("stock", ""), ("privatepar", ""), ("consent", ""), ("forced", ""), ("discard", ""), ("operate", "trade"), ("operate", "sell"), ("operate", "buy")):
+    for k in (("auction", ""), ("stock", ""), ("consent", ""), ("forced", ""), ("discard", ""), ("operate", "trade"), ("operate", "sell"), ("operate", "buy")):
         assert k in kinds, f"never asked {k}"
     # where a home goes: two hexes first, how much and what they give, and where next
     g = started(home=False)
@@ -610,8 +610,8 @@ def t_the_view():
         eq(listed & near, set(), "only what one road doesn't reach")
         eq(bool(listed), True, "and there is some")
     assert "Two roads" not in view.network(started(roads_per_build=1), "TW"), "not when a build is one road"
-    own(g, 2, "TW")
-    assert "which do NOT use its build" in view.ask(g, g.question()), "what Roads does is said to its owner"
+    own(g, 3, 0)
+    assert "beside the company's build" in view.ask(g, g.question()), "what the Highway Team does is said to its owner"
     g = started()
     assert "LEFT TO BUILD, for everyone: 6 towns, 3 cities." in view.table(g, 0), "the supply is shown"
     g.board.sites[g.board.markers("TW")[0]][0] = 1
@@ -629,21 +629,29 @@ def t_the_view():
     g.ors_played, g.sr, g.or_in_set, g.set_ors = 23, 10, 3, 3
     assert "Operating round: OR 23 (10.3), 3 of 3 in its set" in view.table(g, 0), view.table(g, 0)[:200]
     assert "none up two steps, under 3 up one, over 7 down one, 15 or more down two" in view.table(started(), 0), "how prices move"
-    # privates can be bought in: said when it is possible, and before
+    # the privates that could be used are said, and whose they are
     g = started((("TW", 80), ("CC", 70)))
-    for i, o in ((2, 1), (4, 0), (5, 0)):
-        own(g, i, o)
+    own(g, 1, 1), own(g, 3, 0)
     say = lambda: view.ask(g, g.question())
-    assert "could buy from phase 2, also later in the turn that starts it: private 2 (Roads) from seat 1, $35 to $140; private 4 (Private 5) from you, $80 to $320." in say(), say()
-    g.turn["built"] = True
-    g.left = [0, 4, 3, 2, 3, 2, 12]
-    g.apply({"do": "pay"})
-    g.apply({"do": "harvester", "face": "1+1"})
-    assert "TW may buy, at any point of its turn: private 2" in say(), say()
-    g.apply({"do": "private", "private": 4, "price": 320})
-    assert "private 4" not in say(), "sold"
+    assert "PRIVATES still unused (each pays until phase 5): private 1 Importer, of seat 1, who must agree (not in this phase: phases 3 to 8)" in say(), say()
+    assert "private 3 Highway Team, yours: Close it to lay 2 roads" in say(), say()
+    g.phase = 1
+    assert "(not in this phase" in say(), "the 2s are yellow"
+    g.phase = 2
+    assert "who must agree: Green or later" in say(), say()
     g.phase = 4
-    eq("may buy, at any" in say(), False, "nor once they have closed")
+    assert "(none pays any more)" in say(), say()
+    g.private_owner[1] = g.private_owner[3] = "closed"
+    assert "PRIVATES" not in say(), say()
+    # and the two kinds of asking
+    g = started((("TW", 80), ("CC", 70)))
+    own(g, 0, 1)
+    g.apply({"do": "use", "private": 0, "good": "iron", "say": "please"})
+    assert 'asks to use YOUR private Windfall for TW, which closes it (good: iron)' in say() and '"please"' in say(), say()
+    g = started((("TW", 80), ("CC", 70)))
+    own(g, 0, 0)
+    g.apply({"do": "use", "private": 0, "good": "iron", "to": "CC"})
+    assert "Seat 0 offers to use their Windfall for your company CC (good: iron" in say(), say()
     g = started()
     eq(view.paid_lately(g, "TW"), "Hasn't operated yet.", "nothing yet")
     for sold, hold in ((0, False), (40, False), (57, False), (60, True), (80, False), (90, False)):
@@ -682,38 +690,40 @@ def t_the_view():
     for c_ in g.rules.ceilings:
         assert f"${c_['from']}" in told, "the instructions know every cap"
     assert "caps should influence what you pay out" in told
-    # what a lap of passes does
+    # the auction, as it is shown
     g = Game(4, 3)
-    assert "all 4 pass in succession, Private 1 gets $5 cheaper. Passes in a row so far: 0." in view.ask(g, g.question()), view.ask(g, g.question())
-    for _ in range(5):
-        g.apply({"do": "buy"})
+    a, text = g.auc["seat"], lambda: view.ask(g, g.question())
+    assert f"Windfall: no bid yet. If nobody bids it gets $5 cheaper; at $0 seat {a} must take it. Out of it: nobody." in text(), text()
+    assert f"1: Importer $30, pays $10." in text() and f"First bid: seat {(a + 1) % 4}." in text(), text()
+    g.apply({"do": "bid", "bid": 25})
     g.apply({"do": "pass"})
-    line = next(x for x in view.ask(g, g.question()).split("\n") if "in succession" in x)
-    before = list(g.cash)
-    for _ in range(3):
-        g.apply({"do": "pass"})
-    eq(line, "If all 4 pass in succession, the privates pay: " + ", ".join(f"seat {k} ${b - a}" for k, (a, b) in enumerate(zip(before, g.cash))) + ". Passes in a row so far: 1.", "and it does")
+    assert f"the highest bid is $25, by seat {a}. Out of it: seat {(a + 1) % 4}." in text() and '{"do":"bid","bid":30}' in text(), text()
     # every example in the instructions is an action the engine knows, and the facts in them are the data's
     text, at, seen = S.INSTRUCTIONS.read_text(), 0, []
     while (at := text.find('{"do"', at)) >= 0:
         a, n = json.JSONDecoder().raw_decode(text[at:])
         seen.append(a["do"])
-        kinds_ = [k for k in ("auction", "privatepar", "stock", "operate", "consent", "discard", "forced") if hasattr(Game, f"_{k}_{a['do']}")]
+        kinds_ = [k for k in ("auction", "stock", "operate", "consent", "discard", "forced") if hasattr(Game, f"_{k}_{a['do']}")]
         assert kinds_, a
         at += n
-    known = {n.split("_", 2)[2] for n in dir(Game) for k in ("auction", "privatepar", "stock", "operate", "consent", "discard", "forced") if n.startswith(f"_{k}_")}
+    known = {n.split("_", 2)[2] for n in dir(Game) for k in ("auction", "stock", "operate", "consent", "discard", "forced") if n.startswith(f"_{k}_")}
     eq(set(seen), known, "every action has an example")
     R = g.rules
-    p5, p6 = R.privates[4], R.privates[5]
-    for fact in (f"(face ${p5['face']})", f"for ${2 * p5['face']}", f"costs ${p6['face']},", "$200 at a par of $100, only $130 at $65", "($130 to $200)", f"pays ${p6['pays']} an", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[1]['storage']} or {R.harvesters[4]['storage']}",
-                 f"fewer than {R.rise}, up one", "none, up two steps", f"more than {R.fall}, down one", f"{R.fall2} or more, down two", "3+2/2+3, 4+2/3+3, 4+4", f"at least ${p5['face'] + 60} of value"):
+    for fact in ("three times what it pays", "until phase 5", "($130 to $200)", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[2]['storage']} or {R.harvesters[4]['storage']}",
+                 f"fewer than {R.rise}, up one", "none, up two steps", f"more than {R.fall}, down one", f"{R.fall2} or more, down two", "3+2/2+3, 4+2/3+3, 4+4"):
         assert fact in text, fact
+    draft = view.rules_text()
+    for i, p in enumerate(R.privates):
+        assert f"| {i} | {p['name']} | ${p['face']} | ${p['pays']} |" in draft, p["name"]
+        assert f'"private":{i}' in text and p["name"] in text, p["name"]
+    for gone in ("Private 5", "Private 6", "buy in your", "be bought in,", "twice its face", "cheapest private"):
+        assert gone not in text and gone not in draft, gone
     eq([h["faces"] for h in R.harvesters if h["phase"] >= 5], [["3+2", "2+3"], ["4+2", "3+3"], ["4+4"]], "the permanent ones")
     assert all(h["rusts"] not in (5, 6, 8) for h in R.harvesters), "which never rust"
     t = view.rules_text()
     for bad in ("[CHECK]", "[OPEN]", "designer", "playtest-sheet", "design-plan"):
         assert bad not in t, bad
-    for part in ("The cheapest can't be bid on", "the lowest bidder must raise or drop out", "## 1. Object", "## 12. End of game", "Withheld proceeds", "Full capitalization"):
+    for part in ("the last one left gets it for their bid", "Companies can't own or buy privates", "## 1. Object", "## 12. End of game", "Withheld proceeds", "Full capitalization"):
         assert part in t, part
 
 

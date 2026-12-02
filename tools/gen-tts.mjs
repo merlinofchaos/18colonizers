@@ -155,7 +155,7 @@ function pile(k, deck, cards, p) {
 }
 harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Array.from({ length: h.count }, () => ({ i, n: `${h.phase}: ${h.faces.join(" / ")}, $${h.price}` })),
   { x: -23 + (i % 4) * 3.6, y: 1.2, z: 8.6 - Math.floor(i / 4) * 2.2 }));
-privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: 10.4 + (i % 4) * 3.6, y: 1.2, z: 7.8 - Math.floor(i / 4) * 2.6 })));
+privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { ...[[10.4, 7.8], [14, 7.8], [17.6, 7.8], [21.2, 7.8], [10.4, 5.2], [14, 5.2], [24.8, 7.8], [14, 2.6]].map(([x, z]) => ({ x, z }))[i], y: 1.2 })));
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
 const priceTokens = [], parTokens = [];
@@ -209,8 +209,8 @@ const data = {
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, parBoxes, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
-  goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, share: p.share, president: p.president, effect: p.effect })),
-  harvesters: harvesters.map((h, i) => ({ phase: h.phase, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, x: -23 + (i % 4) * 3.6, z: 8.6 - Math.floor(i / 4) * 2.2 })),
+  goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, effect: p.effect, from: p.from, upto: p.until, text: p.text })),
+  harvesters: harvesters.map((h, i) => ({ phase: h.phase, color: h.color, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, x: -23 + (i % 4) * 3.6, z: 8.6 - Math.floor(i / 4) * 2.2 })),
   fullCard: CARD_SCALE, smallCard: SMALL, tinyCard: TINY, harvSlots: HARV_SLOTS, privSlots: PRIV_SLOTS,
   charterW: CH_W, charterD: CH_D, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
   fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
