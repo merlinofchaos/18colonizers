@@ -40,8 +40,8 @@ module lower2d() difference() {
 module icon2d(name, size) scale(size / 24) translate([-12, -12]) import(str("icons/", name, ".svg"));
 
 module art2d() {
-  translate([0, 8.2]) icon2d("lumber", 16);
-  translate([0, -7.6]) text("Lumber", size = 7, font = FONT, halign = "center", valign = "baseline");
+  translate([0, 5.6]) icon2d("lumber", 16);   // icon and name centred together on the hex
+  translate([0, -10.2]) text("Lumber", size = 7, font = FONT, halign = "center", valign = "baseline");
 }
 
 module wells() for (k = [0:5]) rotate(30 + 60 * k) translate([L, 0, T_LOW + T_TOP - WELL_D]) cylinder(r = WELL_R, h = WELL_D + 1, $fn = 48);

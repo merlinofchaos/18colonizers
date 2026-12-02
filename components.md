@@ -31,21 +31,21 @@ Counts are for 3 to 5 players.
 
 | Piece | Count | Spec | Status |
 |---|---|---|---|
-| Share price markers | 8 | One per company, stackable (a tie goes to the top of the stack). 10 to 12 mm disc in company colour. | to make |
-| Par markers | 8 | **Open:** the print stock market has no par chart, but the mod keeps one. A company's par sets its IPO price, so it has to be recorded somewhere: a par chart on the board, a par box on the charter, or a par marker on the market's par spaces. | decision needed |
+| Share price markers | 8 | One per company, stackable (a tie goes to the top of the stack). 10 to 12 mm disc in company colour, **double-sided**: flipped once the company has operated this OR, and flipped back at the start of the next. Stickers on the model of the 1889 sticker set. | to make |
+| Par record | | **Open: a par chart is needed.** The candidates: (a) a par chart on the board, with 8 par markers; (b) discs printed with the par values, put next to the IPO (compact and clear, but it takes many discs); (c) a strip of the six par values along each IPO space, with one plain marker per company. | decision needed |
 | Round marker | 1 | 15 mm disc or cylinder. The track counts down: OR 3 → OR 2 → OR 1 → SR. | designed (track) |
 | Phase marker | 1 | Marks the row of the phase chart | to make |
 | Priority marker | 1 | Shows who has priority in the stock round | to design |
-| Operated markers | optional | The mod flips a token when a company has operated. A physical game could use one marker per company, or nothing. | decision needed |
 
 ## Goods
 
 | Piece | Count | Spec | Status |
 |---|---|---|---|
-| Goods cubes | 150, 30 of each good | 8 mm wooden cubes: brick red, lumber green, meat pink, bread yellow, iron black. 30 a good matches the engine's supply. | buy |
-| Goods price markers | 5 | One per good on the resource market track. A cube of the good, set apart from the supply, or a larger cube or disc so it isn't spent by mistake. | decision needed |
+| Goods cubes, ones | 125, 25 of each good (plus 1 each for the price marker) | 8 mm wooden cubes: brick red, lumber green, meat pink, bread yellow, iron black | buy |
+| Goods cubes, fives | 40, 8 of each good | A larger cube (12 mm or so) worth 5 goods, mostly for the market's stock bins, which have held 20 to 30 of a good late in the game. The engine sets no limit on goods; ones and fives together hold 65 of each. | buy; size to test |
+| Goods price markers | 5 | A spare one-good cube of each colour on the resource market track | decided |
 
-The rules' parts list (section 2) still says "Goods are counted, not pieces". That line predates the cubes and needs updating.
+The rules' parts list (section 2) says "Goods are counted, not pieces". That dates from before the cubes, when goods were only tallies, and will be replaced with the cubes once the current playtest ends (the rules can't change mid-match).
 
 ## Cards
 
@@ -69,14 +69,7 @@ The rules' parts list (section 2) still says "Goods are counted, not pieces". Th
 
 ## Money
 
-The bank holds **$12,000**. Payouts are rounded down to whole dollars per share, and slot fees split equally, so play needs $1s.
-
-| Option | Notes |
-|---|---|
-| Poker chips | Preferred earlier: a set of $12–15k fits the bank. Denominations to settle, perhaps $1, $5, $10, $25, $100, $500. |
-| Paper money | Cheaper to print; slower to count |
-
-**Decision needed:** chips or paper, and the denominations.
+**Poker chips, not part of the set.** The bank holds $12,000. The rules should say what a chip set needs: about $12,000 in all, including $1s, since payouts are whole dollars per share.
 
 ## Tests before committing to a method
 
@@ -87,7 +80,7 @@ The bank holds **$12,000**. Payouts are rounded down to whole dollars per share,
 | **Interlock fit** | Three or more tiles: knob clearance (`CLR`, 0.15 mm), the snap, lifting apart, and whether the joint is hidden | to print (more tile_body copies) |
 | **Corner well and peg** | Three tiles round one corner, with a village, town and city on it: peg clearance (`PEG_CLR`, 0.2 mm), and whether the pieces sit square and stay put | to make (only the village exists) |
 | **Settlement pieces** | Whether 10 mm markers seat in the wells, and whether the city's triangle fits a corner with roads beside it | to make |
-| **Cube colours** | Wooden cubes held against the printed hexes, market and charter, to match colours (iron especially) | to buy |
+| **Cube colours and sizes** | Wooden cubes held against the printed hexes, market and charter, to match colours (iron especially). Whether a five-cube reads at a glance beside the ones. | to buy |
 | **Card print** | Duplex alignment for the harvesters, readable text at 63 × 44 mm, and sleeve fit | to make |
 | **Stock market spacing** | Whether a stack of share price markers fits a 16 × 15 mm cell, and whether the IPO spaces hold certificates | after the markers are chosen |
 
