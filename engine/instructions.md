@@ -52,6 +52,8 @@ The privates are not equal, and they aren't meant to be: the bidding sets what e
 
 **Starting a company costs you twice its par** ($130 to $200), for 20% of it. It floats when 60% has been bought, by you or by anyone, and only then does the bank give it ten times its par: you do not pay that. Calculate how much money it NEEDS. You want it to afford its home and the early harvesters: at least a 1, probably a 2/1+1, and hopefully enough left over for the 2+1.
 
+**A second company can feed the first.** Once it floats, it can buy the first company's goods at any price, or sell it a harvester for $1, so its treasury becomes the first company's money and harvesters. That is a common reason to start one, and a reason to par it high: a bigger par means a bigger treasury to send across. The same works the other way when the second needs help.
+
 **Other players' companies.** More shares is usually better, but be careful: with 20% of an opponent's company, you can be made its president when they sell, and get stuck with its liability. Know who has priority. If you go first in the next stock round, they have no opportunity to dump on you unless you let them. If you can't get priority, and they can leave you a company with lots of liability, be cautious. Sometimes it is worth the risk.
 
 **Getting rid of a bad company.** You can dump it on a player who has 20%. Or you can sell down to the bare presidency and hold until its price falls into B, the bankrupt spaces: selling moves the price down, and paying nothing moves it left. However, another player may see opportunity and take the company over from you. While you wait it can still be forced to buy a harvester, at your expense.
