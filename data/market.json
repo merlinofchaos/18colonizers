@@ -36,8 +36,8 @@
   },
   "bank": 12000,
   "players": {
-    "3": {"cash": 800, "certLimit": 20},
-    "4": {"cash": 600, "certLimit": 16},
-    "5": {"cash": 480, "certLimit": 13}
+    "3": {"cash": 800, "certLimit": 25},
+    "4": {"cash": 600, "certLimit": 19},
+    "5": {"cash": 480, "certLimit": 15}
   }
 }

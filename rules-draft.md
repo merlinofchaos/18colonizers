@@ -6,7 +6,7 @@
 
 The player with the most cash plus shares at their market price at game end wins **[CHECK]** (company treasuries and goods count for nothing). Companies build settlements on an island, harvest goods with harvesters, and sell them into a shared market.
 
-Players: 3 to 5. Test with 4 players. All 8 companies are used at every player count.
+Players: 3 to 5. Test with 4 players. All 10 companies are used at every player count.
 
 ## 2. Parts
 
@@ -39,7 +39,7 @@ Stock market: 1889's with two more rows on top (to $450), with a bankruptcy zone
 
 A city counts as a town. Each step is checked by itself: one that isn't allowed isn't taken, and the rest of that move is lost. A cap never moves a price down.
 
-Certificate limit: 1830's, 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
+Certificate limit: 25 / 19 / 15 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
 
 Shares are bought from the IPO at par or from the pool at the market price. Any number may be sold together: all are paid at the price before the sale, and then it falls one space for each share. A block may include the presidency, if someone else has 20% to take over.
 
