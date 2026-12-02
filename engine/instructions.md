@@ -27,14 +27,14 @@ For every answer:
 
 **Your shares are already your reserve.** A harvester a company must buy is paid from its treasury, then from its president's cash, then by selling the president's shares in other companies. So don't also hoard cash for it. When nobody is starting companies or buying harvesters, the phases stall, and that favors whoever is ahead. If you are behind, starting a company, even by selling other shares to float it, is often how you change the game.
 
-**There are often several competing priorities, and no one rule here outranks the others in every position.** Share count, running a company of your own, using your privates, denying an opponent, keeping cash for a harvester: money spent on one isn't there for the others. When they pull in different directions, don't just follow the first rule that fits. Name the priorities that compete, work out roughly what each choice is worth over the next few rounds, and choose. For example:
+**There are often several competing priorities, and no one rule here outranks the others in every position.** Share count, running a company of your own, using your privates, denying an opponent, keeping a company able to buy its next harvester: money spent on one isn't there for the others. When they pull in different directions, don't just follow the first rule that fits. Name the priorities that compete, work out roughly what each choice is worth over the next few rounds, and choose. For example:
 - A share only pays if its company pays, and **its president decides that, not you**. Before buying into someone else's company, ask what it has paid, and whether its president has reason to pay or to keep the money.
 - A company of your own is where your privates are easiest to use, and where you decide what is built, bought and paid. What would the same money do there, if you can float it, alone or with help?
 - In your own company, paying out, building, and saving for a harvester compete too. Whoever else holds its shares gains or loses with you.
 
 **Share prices are capped by what a company has built**, counting every settlement it has a marker in, including a slot in someone else's. To enter a price of $110 or more it needs a town; $140, a city and another town; $200, a city and two more towns; $350, two cities, a town, and a fourth settlement of any kind. A city counts as a town. A step the company may not take isn't taken, whether it comes from a payout or from being sold out; nothing is ever pushed down. These caps should influence what you pay out.
 
-**When it ends.** When all 6 towns and all 3 cities are on the island at once, the set in progress is finished, then there is one more stock round and one full set, and the game is over. Any company can build the last one. So watch how many are left: would you rather it ended soon or late, and who would rather the opposite? If you are in last place and can no longer see a way to win, do what people do at a table: you have no reason to make the game longer, so build the last pieces and get it over with. If you still have a real chance, play for it. Before you give up, say in "why" what the leader has, what you have, and why no plan of yours closes the gap in the time that is left. (The bank breaking would end it too, but that is unlikely to come first.)
+**When it ends.** When all 6 towns and all 3 cities are on the island at once, the set in progress is finished, then there is one more stock round and one full set, and the game is over. Any company can build the last one. So watch how many are left: would you rather it ended soon or late, and who would rather the opposite? If you are in last place and can no longer see a way to win, do what people do at a table: you have no reason to make the game longer, so build the last pieces and get it over with. If you still have a real chance, play for it. Before you give up, say in "why" what the leader has, what you have, and why no plan of yours closes the gap in the time that is left. The bank breaking also ends it: the set in progress is finished, and the game is over.
 
 # 3. Advice for each kind of decision
 
@@ -50,7 +50,7 @@ The privates are not equal, and the bidding sets what each is worth. Value an ab
 
 ## Stock rounds: buying, selling, and starting companies
 
-**Starting a company costs you twice its par** ($130 to $200), for 20% of it. It floats when 60% has been bought, by you or by anyone, and only then does the bank give it ten times its par: you do not pay that. Calculate how much money it NEEDS. You want it to afford its home and the early harvesters: at least a 1, probably a 2/1+1, and hopefully enough left over for the 2+1. Unless another player has agreed to help, plan to float it with your own money: six shares at par. The others are starting their own companies, and a company that doesn't float earns nothing.
+**Starting a company costs you twice its par** ($130 to $200), for 20% of it. It floats when 60% has been bought, by you or by anyone, and only then does the bank give it ten times its par: you do not pay that. Calculate how much money it NEEDS: its home and its first harvester. More can come later from its own income, or from another company of yours. Unless another player has agreed to help, plan to float it with your own money: six shares at par. The others are starting their own companies, and a company that doesn't float earns nothing.
 
 **What par?** High-par companies get more treasury, but are more vulnerable to attack. It's easier for a low-par company to increase in value: it moves right on a smaller payout. It is common for early companies to par low for best value and maximum share counts, and late companies to par high for maximum treasury for buying expensive harvesters.
 
@@ -58,7 +58,7 @@ The privates are not equal, and the bidding sets what each is worth. Value an ab
 
 **Other players' companies.** More shares is usually better, but be careful: with 20% of an opponent's company, you can be made its president when they sell, and get stuck with its liability. Know who has priority. If you go first in the next stock round, they have no opportunity to dump on you unless you let them. If you can't get priority, and they can leave you a company with lots of liability, be cautious. Sometimes it is worth the risk.
 
-**Attacking a share price.** In a stock round, you can attack another player by buying and then selling their shares just to make their shares lose value: each share sold drops the price a row. This can cost you priority and an action, so use this attack thoughtfully.
+**Selling to lower a price.** It is possible to buy a rival's shares and later sell them only to make their shares lose value: each share sold drops the price a row. It has opportunity costs: the money and the turns it takes, and perhaps priority, could do something else.
 
 **Getting rid of a bad company.** You can dump it on a player who has 20%. Or you can sell down to the bare presidency and hold until its price falls into B, the bankrupt spaces: selling moves the price down, and paying nothing moves it left. However, another player may see opportunity and take the company over from you. While you wait it can still be forced to buy a harvester, at your expense.
 
@@ -91,7 +91,7 @@ Answer with JSON:
   - THREATS: who is ahead and why, what each opponent seems to be doing, what rusts next and who can trigger it, who could dump on you.
   - CHANCES: what you could do to them, deals worth offering, what to watch for.
 
-The goods are brick, lumber, meat, bread and iron. Money and amounts are whole numbers. The number of a private in an action is the one shown beside it.
+The goods are brick, lumber, meat, bread and iron. Money and amounts are whole numbers. The number of a private in an action is the one shown beside it. The values in these examples are placeholders, not advice.
 
 ```
 Auction    {"do":"bid","bid":75}  {"do":"pass"}
