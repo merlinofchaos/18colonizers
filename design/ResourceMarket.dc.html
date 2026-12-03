@@ -18,9 +18,10 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
 <div style="width: 979px; height: 739px; box-sizing: border-box; padding: 26px 30px; background: #F5F2EA; color: #1E2226; font-family: Barlow, sans-serif; display: flex; gap: 28px">
   <div style="display: flex; flex-direction: column; gap: 8px; width: 610px; flex: none">
     <h1 style="margin: 0 0 6px; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 36px; line-height: 1">Resource market</h1>
+    <div style="margin: -4px 0 4px; font-size: 13px; color: #5A5850">Buy at the price on the left of the row; sell at the price in the space.</div>
 
     <div style="display: grid; grid-template-columns: 90px repeat(5, minmax(0, 1fr)); gap: 6px">
-      <div style="display: flex; align-items: flex-end; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 12px; color: #5A5850; line-height: 1.15">Companies pay</div>
+      <div style="display: flex; align-items: flex-end; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; color: #1E2226; line-height: 1.15">Buy price</div>
       <sc-for list="{{goods}}" as="g" hint-placeholder-count="5">
         <div style="background: {{g.color}}; color: {{g.ink}}; border-radius: 4px; padding: 6px 0; display: flex; align-items: center; justify-content: center; gap: 6px">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{g.path}}"></path></svg>
@@ -30,8 +31,8 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
     </div>
 
     <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 6px; align-items: center">
-      <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.1">Import</div>
-      <div style="border: 1.5px solid #1E2226; border-radius: 4px; padding: 6px 12px; font-size: 13px; background: #FBFAF6"><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 17px">$60</b> a good, unlimited, when the market has none of that good</div>
+      <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.1">$60</div>
+      <div style="border: 1.5px solid #1E2226; border-radius: 4px; padding: 6px 12px; font-size: 13px; background: #FBFAF6"><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 17px">Import</b> · any amount, when the market is out of that good</div>
     </div>
 
     <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
@@ -57,7 +58,7 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
         </div>
       </sc-for>
     </div>
-    <div style="font-size: 12px; color: #5A5850; padding-left: 96px">Spaces show what a company receives; the row label, what it pays. A cube of each color marks its price. Dashed: starting price.</div>
+    <div style="font-size: 12px; color: #5A5850; padding-left: 96px">A cube of each color marks its price. Dashed: starting price.</div>
   </div>
 
   <div style="display: flex; flex-direction: column; gap: 16px; flex: 1; min-width: 0; padding-top: 6px">
@@ -95,7 +96,7 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
       </div>
     </div>
     <div style="flex: 1"></div>
-    <div style="font-size: 12px; color: #5A5850; line-height: 1.45; border-top: 1px solid #A49E8E; padding-top: 8px">Trade before the build: buy at the pay price, sell at the receive price, any amount. Prices don’t move until the end of the OR. After the harvest, only new goods may be sold.</div>
+    <div style="font-size: 12px; color: #5A5850; line-height: 1.45; border-top: 1px solid #A49E8E; padding-top: 8px">Trade before the build: buy and sell any amount. Prices don’t move until the end of the OR. After the harvest, only new goods may be sold.</div>
   </div>
 </div>
 </x-dc>
