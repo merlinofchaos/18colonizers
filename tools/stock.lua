@@ -233,13 +233,17 @@ function putCert(o, at)
   end
 end
 
-function putBack(o, place)
+-- the pile a certificate goes back to in a place
+function spotOf(o, place)
   if place.kind == "seat" then
     local info = certInfo(o)
-    putCert(o, certHome(place.s, info ~= nil and info.c or 1, info ~= nil and info.pres and info.cards == 1))
-  else
-    putCert(o, company(place.c)[place.kind])
+    return certHome(place.s, info ~= nil and info.c or 1, info ~= nil and info.pres and info.cards == 1)
   end
+  return company(place.c)[place.kind]
+end
+
+function putBack(o, place)
+  putCert(o, spotOf(o, place))
 end
 
 -- take n certificates of a company from wherever test(position) is true
@@ -475,6 +479,7 @@ function closeAsk()
 end
 
 function handleCert(o, from)
+  if FIX then fixCert(o) return end
   local to = placeAt(o.getPosition())
   local info = certInfo(o)
   if info == nil then
@@ -626,6 +631,10 @@ function sdClick(player, value, id)
   local op = p.options[tonumber(id:match("^sd_opt_(%d)$"))]
   if op == nil or op.ok == false then return end
   if cardAnswer(p, op, o) then return end
+  if p.kind == "par" or p.kind == "buy" or p.kind == "sell" then
+    local c0 = company(p.ci)
+    checkpoint(seatName(p.s) .. (p.kind == "par" and (" starting " .. c0.name) or p.kind == "buy" and (" buying " .. c0.name) or (" selling " .. c0.name)), p.o, spotOf(o, p.from))
+  end
   if (p.kind == "par" or p.kind == "buy") and p.s == TURN then BOUGHT = true end
   if p.kind ~= "freepar" then
     if roundIndex() == 1 then LAST_SEAT = p.s end -- a forced sale in an operating round doesn't touch priority

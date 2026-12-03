@@ -175,7 +175,8 @@ shoot("blank", 64, 64, `<div style="width:64px;height:64px;background:#fff"></di
 
 // ---------------------------------------------------------------- cards, 660x440 landscape (63 x 44 mm in print)
 const W = 660, H = 440;
-const card = (inner, bg = K.face) => `<div style="width:${W}px;height:${H}px;background:${bg};border:4px solid ${K.ink};position:relative;overflow:hidden">${inner}</div>`;
+// no drawn border: TTS rounds a card's corners, and a border would show cut off there
+const card = (inner, bg = K.face) => `<div style="width:${W}px;height:${H}px;background:${bg};position:relative;overflow:hidden">${inner}</div>`;
 // certificates: a color panel with one symbol per share, the company id at its foot; name, kind and the share along the foot
 const cert = (c, pres) => card(`<div style="display:flex;height:100%">
   <div style="width:150px;flex:none;background:${c.color};color:${c.ink};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 0 22px;border-right:3px solid ${K.ink}">

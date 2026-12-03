@@ -243,6 +243,7 @@ local function act(what, moves, cash, got, sold, built, paid)
   end
   OP.sold = OP.sold + (sold or 0)
   table.insert(OP.undo, { what = what, moves = moves, cash = cash, got = got, sold = sold or 0, built = built, home = home, paid = paid })
+  clearUndo()
   say(c.name .. ": " .. what)
 end
 

@@ -177,7 +177,10 @@ function showTurn()
     s = OVER and "The game is over" or "OR " .. ((r or 2) - 1) .. ": " .. (NOW ~= nil and (color .. " operates " .. company(NOW).name) or "no company to operate")
     btn("tb_end", NOW ~= nil and "End turn" or "End OR", true)
   end
+  if FIX then s = "FIX MODE: move certificates freely" end
   txt("tb_text", s)
+  btn("tb_undo", #UNDO_SR > 0 and "Undo" or "Undo", #UNDO_SR > 0)
+  btn("tb_fix", FIX and "Done fixing" or "Fix", true)
 end
 
 -- called when a round begins: who goes first
@@ -280,7 +283,17 @@ function timedEndTurn()
   if took > 0.25 then say(string.format("(Ending the turn took the script %.1f seconds.)", took), { 0.6, 0.6, 0.6 }) end
 end
 
-function tbClick() timedEndTurn() end
+function tbClick()
+  if AUC == nil and TURN ~= nil and PEND == nil and roundIndex() == 1 then
+    local turn, passes = TURN, PASSES
+    checkpoint(seatName(TURN) .. (ACTED and " ending the turn" or " passing"))
+    timedEndTurn()
+    if TURN == turn and PASSES == passes and roundIndex() == 1 then dropCheckpoint() end -- refused
+    return
+  end
+  if AUC == nil and roundIndex() ~= 1 then clearUndo() end
+  timedEndTurn()
+end
 
 -- TTS announced a turn. It is someone pressing End Turn only if it goes from the player whose turn it is to the
 -- next one, and isn't an echo of something we did.

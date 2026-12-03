@@ -604,45 +604,50 @@ function onSave()
     robberOn = ROBBER_ON, bribes = BRIBES })
 end
 
+-- the script's state from what onSave wrote: on loading, and when a stock round action is taken back
+function restoreState(st)
+  if st == nil then return end
+  PAR, FLOATED, SOLD, HOME, OPS, OP = {}, {}, {}, {}, {}, nil
+  UI.setAttribute("op", "active", "false")
+  if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
+  if st ~= nil then SET_ORS, BROKE, OVER, COLONY = st.setORs, st.broke == true, st.over == true, st.colony end
+  if st ~= nil and st.stock ~= nil then STOCK = st.stock end
+  if st ~= nil and st.money ~= nil then
+    MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
+    AUC, NAMES = st.auction, st.names or {}
+    ROBBER_ON, BRIBES = st.robberOn == true, st.bribes or {}
+    if AUC ~= nil then Wait.time(function() UI.setAttribute("au", "active", "true"); refreshAuction() end, 1.7) end
+    BOUGHT, FIRST_SR = st.bought == true, st.firstSR == true
+    SOLD = {}
+    for _, k in ipairs(st.soldBy or {}) do SOLD[k] = true end
+    ACTIVE, TURN, ACTED, PASSES, NOW = st.active or firstSeats(PLAYERS), st.turn, st.acted == true, st.passes or 0, st.now
+    Wait.time(function() refreshNames(); decideTurns(); syncTurns(); showTurn() end, 1.6)
+    for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end
+    for k, v in pairs(st.floated or {}) do FLOATED[tonumber(k)] = v end
+  end
+  if st ~= nil and st.goods ~= nil then
+    GOODS = {}
+    for k, v in pairs(st.goods) do GOODS[tonumber(k)] = v end -- JSON turns the keys into text
+  end
+  if st ~= nil then
+    HOME = {}
+    for _, i in ipairs(st.home or {}) do HOME[i] = true end
+    if st.home == nil then for i in pairs(FLOATED) do HOME[i] = true end end -- a save from before homes were kept
+  end
+  if st ~= nil and st.ops ~= nil then
+    OPS = {}
+    for _, w in ipairs(st.ops) do OPS[w.c] = w end
+  end
+  if st ~= nil and st.op ~= nil then -- a save or a rewind with the panel open
+    OP = st.op
+    OPS[OP.c] = OP
+    Wait.time(function() UI.setAttribute("op", "active", "true") end, 1.5)
+  end
+end
+
 function onLoad(saved)
   math.randomseed(os.time()) -- once: seeding again within the same second deals the same island
-  if saved ~= nil and saved ~= "" then
-    local st = JSON.decode(saved)
-    if st ~= nil and st.stacks ~= nil then STACKS, RANK, NEXT_RANK = st.stacks, st.rank or {}, st.nextRank or 1 end
-    if st ~= nil then SET_ORS, BROKE, OVER, COLONY = st.setORs, st.broke == true, st.over == true, st.colony end
-    if st ~= nil and st.stock ~= nil then STOCK = st.stock end
-    if st ~= nil and st.money ~= nil then
-      MONEY, PLAYERS, LAST_SEAT = st.money, st.players or 4, st.lastSeat
-      AUC, NAMES = st.auction, st.names or {}
-      ROBBER_ON, BRIBES = st.robberOn == true, st.bribes or {}
-      if AUC ~= nil then Wait.time(function() UI.setAttribute("au", "active", "true"); refreshAuction() end, 1.7) end
-      BOUGHT, FIRST_SR = st.bought == true, st.firstSR == true
-      SOLD = {}
-      for _, k in ipairs(st.soldBy or {}) do SOLD[k] = true end
-      ACTIVE, TURN, ACTED, PASSES, NOW = st.active or firstSeats(PLAYERS), st.turn, st.acted == true, st.passes or 0, st.now
-      Wait.time(function() refreshNames(); decideTurns(); syncTurns(); showTurn() end, 1.6)
-      for k, v in pairs(st.par or {}) do PAR[tonumber(k)] = v end
-      for k, v in pairs(st.floated or {}) do FLOATED[tonumber(k)] = v end
-    end
-    if st ~= nil and st.goods ~= nil then
-      GOODS = {}
-      for k, v in pairs(st.goods) do GOODS[tonumber(k)] = v end -- JSON turns the keys into text
-    end
-    if st ~= nil then
-      HOME = {}
-      for _, i in ipairs(st.home or {}) do HOME[i] = true end
-      if st.home == nil then for i in pairs(FLOATED) do HOME[i] = true end end -- a save from before homes were kept
-    end
-    if st ~= nil and st.ops ~= nil then
-      OPS = {}
-      for _, w in ipairs(st.ops) do OPS[w.c] = w end
-    end
-    if st ~= nil and st.op ~= nil then -- a save or a rewind with the panel open
-      OP = st.op
-      OPS[OP.c] = OP
-      Wait.time(function() UI.setAttribute("op", "active", "true") end, 1.5)
-    end
-  end
+  if saved ~= nil and saved ~= "" then restoreState(JSON.decode(saved)) end
   Wait.time(buildMarketControls, 1.5)
   Wait.time(buildButtons, 1.5)
   Wait.time(showBank, 1, -1)
@@ -723,6 +728,24 @@ function place(guid, p)
   if o ~= nil then o.setPosition({ p.x, DATA.matY, p.z }) end
 end
 
+-- The bank is what nobody else holds, so it is computed and never edited: shown on its plate, and clicked to pay from it.
+bankShown = nil
+function showBank()
+  local plate = getObjectFromGUID(DATA.bankPlate)
+  if plate == nil then return end
+  local v = bankValue()
+  if v == bankShown then return end
+  bankShown = v
+  local sc = plate.getScale()
+  plate.clearButtons()
+  plate.createButton({
+    click_function = "payFromBank", function_owner = Global, tooltip = "Click to transfer money from the bank", label = "Bank\n$" .. v,
+    position = { 0, 0.6, 0 }, rotation = { 0, 180, 0 }, scale = { 1 / sc.x, 1, 1 / sc.z },
+    width = 1100, height = 620, font_size = 270, color = { 0.1, 0.1, 0.1 },
+    font_color = v > 0 and { 0.85, 0.95, 0.85 } or { 1, 0.4, 0.35 },
+  })
+end
+
 function firstSeats(n)
   local seats = {}
   for s = 1, n do seats[s] = s end
@@ -738,6 +761,7 @@ end
 
 function newGame(seats)
   local n = #seats
+  UNDO_SR, FIX = {}, false
   broadcastToAll("Setting up a new game...", { 1, 1, 1 })
   local began = Time.time
   resetTable(function()

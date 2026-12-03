@@ -55,6 +55,7 @@ function bribe()
   local top = highest()
   local total = math.max(mine + 1, top and top.n + 5 or 5) + BRIBE_PICK
   if total - mine > counterValue(seat.counter) then return end
+  checkpoint(seatName(s) .. " bribing the bandit")
   transfer(seat.counter, "bank", total - mine)
   ORDER = ORDER + 1
   local kept = {}

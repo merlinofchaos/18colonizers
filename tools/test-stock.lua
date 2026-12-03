@@ -607,7 +607,65 @@ SKIP_AUCTION = true
 seated = {}; newGame(firstSeats(4)); settleTable(); for _ = 1, 1 do setCounter("pl:Red", 600) end
 -- a reload with a question open lets go of the certificate
 drag(DATA.companies[2].ipo, seatPoint(2)); local o = objs[PEND.o]; assert(o.locked, "held"); onLoad("x"); settleTable(); assert(not o.locked, "released on load")
+-- the bank shows what it holds
+bankShown = nil; showBank(); assert(objs[DATA.bankPlate].buttons[1] and objs[DATA.bankPlate].buttons[1].label:find("%$" .. bankValue()), "the bank plate shows the bank")
 -- certificates are full size on the shares board and small in a player's area
 eq(certScaleAt(DATA.companies[1].ipo), DATA.boardCert, "full size in the IPO"); eq(certScaleAt(DATA.companies[1].pool), DATA.boardCert, "and in the pool")
 eq(certScaleAt(certHome(1, 1, true)), DATA.seatCert, "small in a player's area"); assert(DATA.boardCert > 2 * DATA.seatCert, "the board's are much bigger")
-print("stock round ok: New Game, money, par, floating, buying, selling, presidency, dumping, refusals, charters, save, sizes")
+-- taking back stock round actions: a checkpoint round-trips through onSave, so encode for real here
+do
+  local function enc(x)
+    local k = type(x)
+    if k == "nil" then return "null" elseif k == "boolean" or k == "number" then return tostring(x)
+    elseif k == "string" then return '"' .. x:gsub("\\", "\\\\"):gsub('"', '\\"'):gsub("\n", "\\n") .. '"' end
+    local n, arr = 0, true
+    for key in pairs(x) do n = n + 1; if type(key) ~= "number" then arr = false end end
+    if n == 0 then return "[]" end
+    if arr and n == #x then local r = {}; for i = 1, #x do r[i] = enc(x[i]) end return "[" .. table.concat(r, ",") .. "]" end
+    local r = {}
+    for key, y in pairs(x) do if type(y) ~= "function" then r[#r + 1] = enc(tostring(key)) .. ":" .. enc(y) end end
+    return "{" .. table.concat(r, ",") .. "}"
+  end
+  local plain, plainDecode = JSON.encode, JSON.decode
+  JSON.encode, JSON.decode = enc, decode
+  seated = {}; newGame(firstSeats(4)); settleTable()
+  local TW = DATA.companies[1]
+  local charterAt = objs[TW.charter].pos
+  local before = { cash = cash(1), bank = bankValue() }
+  -- a par, taken back: the money, the certificate, the charter, the token and the par disc all go back
+  drag(TW.ipo, seatPoint(1)); choose(1)
+  assert(PAR[1] ~= nil and cash(1) < before.cash and stackOf(TW.token) ~= nil and parDiscAt(1) ~= nil, "started")
+  eq(ui["tb_undo.interactable"] ~= "false", true, "Undo is offered")
+  undoClick(); settleTable()
+  eq(PAR[1], nil, "par taken back"); eq(cash(1), before.cash, "and the money"); eq(bankValue(), before.bank, "the bank too")
+  eq(where(1, "ipo"), 10, "the president is back in the IPO"); eq(stackOf(TW.token), nil, "the token is off the market")
+  eq(parDiscAt(1), nil, "the par disc is back in the supply")
+  eq(objs[TW.charter].pos.x, charterAt.x, "the charter is back on the shelf"); eq(objs[TW.charter].pos.z, charterAt.z, "in depth too")
+  assert(heard("Took back: Red starting"), "says so")
+  everything(); noneLocked()
+  -- a par at another price, then purchases and a sale; taking back the sale restores the price and the holdings
+  drag(TW.ipo, seatPoint(1)); choose(3); buy(1, 2); buy(1, 2); buy(1, 3)
+  local price, stack, c2, held = DATA.cells[tonumber((stackOf(TW.token)))].value, stackOf(TW.token), cash(2), sh(2, 1)
+  sell(1, 2); choose(1)
+  assert(sh(2, 1) == held - 1 and DATA.cells[tonumber((stackOf(TW.token)))].value < price, "sold, and the price fell")
+  undoClick(); settleTable()
+  eq(sh(2, 1), held, "the share is back"); eq(where(1, "pool"), 0, "the pool is empty"); eq(cash(2), c2, "the money is back")
+  eq(stackOf(TW.token), stack, "the price is back"); eq(DATA.cells[tonumber((stackOf(TW.token)))].value, price, "at the same value")
+  -- and the purchase before it
+  local c3 = cash(3)
+  undoClick(); settleTable()
+  eq(sh(3, 1), 0, "the purchase is taken back"); eq(cash(3), c3 + PAR[1], "with its money"); everything(); noneLocked()
+  -- a pass, taken back
+  local turn = TURN
+  tbClick(); settleTable(); assert(TURN ~= turn, "passed")
+  undoClick(); settleTable(); eq(TURN, turn, "the turn is back"); eq(PASSES, 0, "and the pass")
+  -- fix mode: a certificate goes where it is put, with no question and no money; leaving it reads the par disc
+  local CC, c4 = DATA.companies[2], cash(4)
+  fixClick(); assert(bar():find("FIX MODE"), "the bar says so")
+  drag(CC.ipo, seatPoint(4)); eq(open(), false, "no question"); eq(cash(4), c4, "no money"); eq(sh(4, 2), 2, "the president is with Yellow")
+  placeParDisc(2, 70); settleTable()
+  fixClick(); settleTable(); eq(PAR[2], 70, "par read from the disc"); assert(not bar():find("FIX MODE"), "fix mode is off")
+  everything(); noneLocked()
+  JSON.encode, JSON.decode = plain, plainDecode
+end
+print("stock round ok: New Game, money, par, floating, buying, selling, presidency, dumping, refusals, charters, save, sizes, undo, fix mode")

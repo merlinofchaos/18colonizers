@@ -195,7 +195,8 @@ companies.forEach((c, i) => {
 
 // ---------------------------------------------------------------- par discs: eight of each pair, stacked in the supply
 // The same size as the share price token, so bigger than a marker. Face up shows the lower par, flipped the higher.
-const PARDISC = { x: COLX - 0.6, dx: 0.8, z: COLZ - 10, n: 8 };
+// on the shares board, in the band between the last row of the IPO and the fold, under the Players table
+const PARDISC = (() => { const p = onMat(sharesMat, 0.8, 0.479); return { x: p.x, dx: 0.8, z: p.z, n: 8 }; })();
 const parDiscs = L.stock.parPairs.map((values, k) => ({ values, guids: Array.from({ length: PARDISC.n }, (_, j) =>
   put(model(`pardisc:${values.join("-")}:${j}`, "token.obj", `pardisc-${values.join("-")}.png`, { x: PARDISC.x + k * PARDISC.dx, y: 1.2 + j * (TOKEN_H + 0.02), z: PARDISC.z }, { x: 0.5, y: TOKEN_H, z: 0.5 },
     { name: `Par disc ${values.join(" | ")}`, tags: ["par"] })).GUID) }));
@@ -243,7 +244,7 @@ const data = {
   companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parSpot: parSpots[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove, riseTwoAt: market.goods.riseTwoAt, fallTwoFrom: market.goods.fallTwoFrom,
 };
-const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/auction.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/harvest.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/robber.lua"), "utf8")
+const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/auction.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/harvest.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/robber.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/undo.lua"), "utf8")
   + "\nSTART = {\n" + objects.filter((o) => !isFixed(o)).map((o) => {
     const t = o.Transform; // the JSON stays text: TTS parses it natively when it is spawned, and only if it is needed
     return `{ guid = "${o.GUID}", key = "${o.GMNotes}", deck = ${o.Name === "Deck"}, lock = ${o.Locked}, x = ${t.posX}, y = ${t.posY}, z = ${t.posZ}, ry = ${t.rotY}, json = [==[${JSON.stringify(o)}]==] },`;
@@ -275,7 +276,7 @@ unlinkSync(tmp);
   unlinkSync(resolve(ART, "_check.xml"));
   const ids = new Set([...xml.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
   if (ids.size !== [...xml.matchAll(/ id="([^"]+)"/g)].length) problems.push("duplicate UI id");
-  const src = ["panel", "stock", "turns", "auction", "harvest", "robber"].map((f) => readFileSync(resolve(ROOT, `tools/${f}.lua`), "utf8")).join("\n");
+  const src = ["panel", "stock", "turns", "auction", "harvest", "robber", "undo", "tts"].map((f) => readFileSync(resolve(ROOT, `tools/${f}.lua`), "utf8")).join("\n");
   for (const [, id, rest] of src.matchAll(/\b(?:txt|btn|att|UI\.setAttribute|UI\.setValue)\("([a-z]+_?[a-z_]*)"(\s*\.\.)?/g))
     if (rest ? ![...ids].some((x) => x.startsWith(id)) : !ids.has(id)) problems.push(`no UI element ${id}`);
   for (const [, fn] of xml.matchAll(/(?:onClick|onValueChanged)="(\w+)"/g)) if (!src.includes(`function ${fn}(`)) problems.push(`no UI handler ${fn}`);
@@ -313,7 +314,6 @@ foot.push({ k: "flip plate", x0: flipAt.x - 2.5, x1: flipAt.x + 2.5, z0: flipAt.
   const d = Math.min(...ring.map((a, i) => segDist(a, ring[(i + 1) % ring.length])));
   if (inside || d < FRAME + 0.6) problems.push(`the bandit's home is on the island or its frame (${d.toFixed(2)} from the coast)`);
 }
-foot.push({ k: "par discs", x0: PARDISC.x - 0.3, x1: PARDISC.x + 2 * PARDISC.dx + 0.3, z0: PARDISC.z - 0.3, z1: PARDISC.z + 0.3 });
 for (const a of foot.filter((f) => f.z0 < SHELF.z - SHELF.d / 2)) if (Math.max(Math.abs(a.x0), Math.abs(a.x1), Math.abs(a.z0), Math.abs(a.z1)) > 26.25) problems.push(`off the felt: ${a.k} x ${a.x0.toFixed(1)}..${a.x1.toFixed(1)} z ${a.z0.toFixed(1)}..${a.z1.toFixed(1)}`);
 foot.forEach((a, i) => foot.slice(i + 1).forEach((b) => {
   if (a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.z0 < b.z1 - 0.01 && b.z0 < a.z1 - 0.01) problems.push(`overlap: ${a.k} / ${b.k}`);

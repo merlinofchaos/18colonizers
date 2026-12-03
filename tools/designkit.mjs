@@ -38,14 +38,15 @@ export function shootBoard(board, out, scale) {
 // and its text. Measured in the browser, with our fonts.
 export function measureSpots(board) {
   const tmp = resolve(ROOT, `design/_spots-${board.name}.html`);
-  writeFileSync(tmp, page(board, `<pre id="o"></pre><script>
+  // measured once the fonts have loaded: text widths move things (the round track sits beside its note)
+  writeFileSync(tmp, page(board, `<pre id="o"></pre><script>document.fonts.ready.then(() => {
     const r = document.body.firstElementChild.getBoundingClientRect(), out = {};
     document.querySelectorAll("[data-spot]").forEach((e) => {
       const q = e.getBoundingClientRect(), k = e.dataset.spot;
       (out[k] ??= []).push({ fx: (q.left + q.width / 2 - r.left) / r.width, fy: (q.top + q.height / 2 - r.top) / r.height,
         fw: q.width / r.width, fh: q.height / r.height, text: e.textContent.trim().replace(/\\s+/g, " ") });
     });
-    document.getElementById("o").textContent = JSON.stringify(out);</script>`));
+    document.getElementById("o").textContent = JSON.stringify(out); });</script>`));
   const dom = execFileSync(CHROME, ["--headless", "--disable-gpu", "--virtual-time-budget=4000", `--window-size=${board.w},${board.h}`, "--dump-dom", `file://${tmp}`],
     { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   rmSync(tmp);
