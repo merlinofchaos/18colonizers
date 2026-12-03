@@ -36,6 +36,6 @@ Par discs and round marker,tokens_plate.stl,1 plate (25 discs),White,,12 x 5 mm:
 "Goods cubes, fives: gold",goods_fives_plate.stl,1 plate (8 cubes),Bright gold (#F7C700),,12 mm; each is 5 goods
 Storage: island tray,storage_island.stl,1,Any,,"Six sea frame sections stacked, and the hex bag (24 hexes in two stacks); no lid; 40 mm tall, so the five trays make one flat layer in a box 285 x 222 mm inside"
 Storage: card box,storage_cards.stl + storage_lid_cards.stl,1,Any,,"72 certificates, 35 harvesters, 7 privates, a finger slot in each; 40 mm tall, so the five trays make one flat layer in a box 285 x 222 mm inside"
-Storage: token box,storage_tokens.stl + storage_lid_tokens.stl,1,Any,,"8 company wells (markers, share price and revenue tokens), 2 par disc wells, round and priority markers, the bandit; 40 mm tall, so the five trays make one flat layer in a box 285 x 222 mm inside"
-Storage: goods box,storage_goods.stl + storage_lid_goods.stl,1,Any,,"Five troughs, one per good; 40 mm tall, so the five trays make one flat layer in a box 285 x 222 mm inside"
-Storage: settlement box,storage_settlements.stl + storage_lid_settlements.stl,1,Any,,"Villages, towns, cities, roads; 40 mm tall, so the five trays make one flat layer in a box 285 x 222 mm inside"
+Storage: token box,storage_tokens.stl + storage_lid_tokens.stl,1,Any,,"8 company wells (markers, share price and revenue tokens), 2 par disc wells, round and priority markers, the bandit; a rounded ramp in each well; 40 mm tall, so the five trays make one flat layer in a box 285 x 222 mm inside"
+Storage: goods box,storage_goods.stl + storage_lid_goods.stl,1,Any,,"Five U-shaped troughs, one per good; 40 mm tall, so the five trays make one flat layer in a box 285 x 222 mm inside"
+Storage: settlement box,storage_settlements.stl + storage_lid_settlements.stl,1,Any,,"Villages, towns, cities, roads; a rounded ramp in each; 40 mm tall, so the five trays make one flat layer in a box 285 x 222 mm inside"
