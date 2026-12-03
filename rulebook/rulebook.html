@@ -123,6 +123,10 @@ th,td{ border:0.5pt solid var(--rule); padding:1mm 1.5mm; text-align:left; verti
 th{ background:var(--example); font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; }
 
 /* figures */
+.pair{ break-inside:avoid; margin:3mm 0; }
+.pair p:first-child{ display:flex; gap:2mm; margin:0 0 1mm; }
+.pair img{ width:calc(50% - 1mm); height:auto; border:0.5pt solid var(--rule); }
+.pair p:last-child{ font-family:"Barlow Semi Condensed",sans-serif; font-size:8pt; color:var(--muted); }
 figure{ break-inside:avoid; margin:3mm 0; }
 figure img{ width:100%; height:auto; border:0.5pt solid var(--rule); }
 figcaption{ font-family:"Barlow Semi Condensed",sans-serif; font-size:8pt; color:var(--muted); margin-top:1mm; }
@@ -377,7 +381,7 @@ dropped.</p>
 <li>12 villages</li>
 <li>6 towns</li>
 <li>3 cities</li>
-<li>30 roads</li>
+<li>40 roads</li>
 <li>130 small and 40 large goods cubes, in 5 colors</li>
 <li>32 company markers, 4 per company</li>
 <li>8 share price tokens, 1 per company</li>
@@ -407,14 +411,11 @@ game rounds, the <span class="term">Stock Round</span> (SR), starting a
 company, the game end, and the bandit. Its back summarizes the <span
 class="term">Operating Round</span> (OR) and the <span
 class="term">forced purchase</span>.</p>
-<div class="figure-todo">
-<p>Component overview, photographed from above on a table: the assembled
-island in its sea frame at the center; the stock market, the shares
-board, and the resource market around it; 1 charter with its company’s 4
-markers, share price token, and certificates; a fan of harvester cards;
-the 7 privates; villages, towns, cities, and roads in a heap; goods
-cubes of all 5 colors, small and large. Label each item with its name as
-used in rule 2.1.1.</p>
+<div class="wide">
+<figure>
+<img src="figures/components.png" alt="The components (rule 2.1.1)." />
+<figcaption aria-hidden="true">The components (rule 2.1.1).</figcaption>
+</figure>
 </div>
 <h3 id="companies">2.2 Companies</h3>
 <div class="keep">
@@ -506,11 +507,12 @@ touches 1 or 2 hexes.</p>
 <p><strong>2.3.8</strong> A settlement may <span
 class="term">work</span> each hex that touches its corner, taking goods
 from that hex in a harvest (chapter 9).</p>
-<div class="figure-todo">
-<p>Close-up of 3 hexes meeting at 1 corner, labeled “hex”, “corner”, and
-“edge”; a second callout marks 2 coast corners on the outline, one
-touching 2 hexes and one touching 1 hex, labeled “coast corner”.</p>
-</div>
+<figure>
+<img src="figures/hex-terms.png"
+alt="A hex, a corner, an edge, and 2 coast corners: one touching 2 hexes, one touching 1." />
+<figcaption aria-hidden="true">A hex, a corner, an edge, and 2 coast
+corners: one touching 2 hexes, one touching 1.</figcaption>
+</figure>
 <h3 id="settlements-roads-and-markers">2.4 Settlements, roads, and
 markers</h3>
 <p><strong>2.4.1</strong> The 3 kinds of <span
@@ -540,13 +542,12 @@ markers</span>.</p>
 <p><strong>2.4.9</strong> A <span class="term">settlement</span> stays
 on its corner, and a <span class="term">road</span> stays on its <span
 class="term">edge</span>, for the rest of the game.</p>
-<div class="figure-todo">
-<p>A village, a town, and a city side by side on the island, each on its
-corner with roads running into its channels. The village holds a TW
-marker; the town holds an HH marker and has 1 open slot; the city holds
-CC and FH markers and has 1 open slot. Label “village”, “town”, “city”,
-“marker”, “open slot”, and “road”.</p>
-</div>
+<figure>
+<img src="figures/settlements.png"
+alt="A village, a town, and a city, with roads between them. The town and the city each have an open slot." />
+<figcaption aria-hidden="true">A village, a town, and a city, with roads
+between them. The town and the city each have an open slot.</figcaption>
+</figure>
 <h3 id="goods-and-resource-market">2.5 Goods and resource market</h3>
 <p><strong>2.5.1</strong> There are 5 <span class="term">goods</span>:
 Brick, Lumber, Meat, Bread, and Iron.</p>
@@ -649,7 +650,7 @@ is the bank’s harvester stack.</li>
 2.7.3).</li>
 <li>Place the <span class="term">round marker</span> on the SR space of
 the <span class="term">round track</span>.</li>
-<li>Lay out the 7 privates in order of number, 0 to 6.</li>
+<li>Lay out the 7 privates in order of number, P0 to P6.</li>
 <li>Choose a random player to bid first on Windfall (rule 14.2.2).</li>
 </ol>
 <div class="keep">
@@ -729,15 +730,13 @@ players:</p>
 </tbody>
 </table>
 </div>
-<div class="figure-todo">
-<p>The table after setup for 4 players, seen from above: the island of
-19 hexes in its sea frame; the stock market with no share price tokens
-on it; the shares board with all 8 companies’ certificates in their IPO
-spaces and the round marker on SR; the resource market with each good’s
-price cube on its starting space and its starting stock (5 Brick, 5
-Lumber, 7 Meat, 7 Bread, and 7 Iron); the harvester stack; the 7
-privates in a row; $600 in front of each player. Label the boards and
-the harvester stack.</p>
+<div class="wide">
+<figure>
+<img src="figures/setup.png"
+alt="The table after setup for 4 players." />
+<figcaption aria-hidden="true">The table after setup for 4
+players.</figcaption>
+</figure>
 </div>
 <h2 id="companies-and-shares">3. Companies and shares</h2>
 <h3 id="certificates">3.1 Certificates</h3>
@@ -909,14 +908,12 @@ dividend in step 5 (section 10.3), each share sold (rule 5.3.5), and a
 company with no shares in its IPO or the Bank pool at the end of an SR
 (rule 5.7.3).</p>
 </div>
-<div class="figure-todo">
-<p>The lower-left and upper-right corners of the stock market. Lower
-left: rows 7 and 8, which start at $55 and $50, with a token moving left
-from $55 at the left end of row 7 down to $50 in row 8, and a token
-moving left from $50 into the B space beside it. Upper right: a token at
-the right end of row 5, on $200, moving right and turning up to $225 in
-row 4, and a token on $450, the last space of row 1, staying put. Arrows
-as printed on the board.</p>
+<div class="pair">
+<p><img src="figures/stock-lower-left.png" /> <img
+src="figures/stock-upper-right.png" /></p>
+<p>Moves at the edges. Left: a move left from $55 turns down to $50; a
+move left from $45 enters B. Right: a move right from $200 turns up to
+$225; a token on $450 does not move right.</p>
 </div>
 <h3 id="price-caps">4.4 Price caps</h3>
 <div class="keep">
@@ -972,12 +969,11 @@ first move right would enter $140, which needs 2 towns or cities, so the
 token stays on $125. With markers in 2 towns, FH would move to $140 and
 then $155.</p>
 </div>
-<div class="figure-todo">
-<p>The price-cap example above. The FH share price token on $125 in row
-3. A red X marks the $140 space; the token stays on $125. Beside it, the
-key “$140 · 2 towns or cities” is highlighted. A second panel shows the
-same move for a company with markers in 2 towns: it moves to $140 and
-then $155.</p>
+<div class="pair">
+<p><img src="figures/price-cap-stopped.png" /> <img
+src="figures/price-cap-moves.png" /></p>
+<p>Left: FH has 1 town, so it may not enter $140 and stays on $125.
+Right: a company with markers in 2 towns moves right 2, to $155.</p>
 </div>
 <h3 id="b-spaces">4.5 B spaces</h3>
 <p><strong>4.5.1</strong> If a company’s <span class="term">share price
@@ -1055,13 +1051,12 @@ whether or not it has floated.</p>
 <p><strong>5.3.8</strong> A president may sell <span
 class="term">shares</span> so that another player becomes president only
 if that player holds at least 2 shares of the company.</p>
-<div class="figure-todo">
-<p>A share sale on the stock market. The CC share price token stands on
-the $90 par space in row 4. Arrows show it moving straight down 3 spaces
-to $80, $75, and $70 as a player sells 3 shares. A callout: “Paid 3 ×
-$90 = $270”. Three 10% CC certificates are shown moving into the Bank
-pool.</p>
-</div>
+<figure>
+<img src="figures/share-sale.png"
+alt="A player sells 3 CC shares at $90 each, for $270. CC’s share price falls 3 spaces, to $70." />
+<figcaption aria-hidden="true">A player sells 3 CC shares at $90 each,
+for $270. CC’s share price falls 3 spaces, to $70.</figcaption>
+</figure>
 <h3 id="change-of-president">5.4 Change of president</h3>
 <p><strong>5.4.1</strong> After any sale or purchase of shares, if
 another player holds more shares of a company than its <span
@@ -1386,15 +1381,14 @@ it.</p>
 class="term">network</span> reached from the other.</p>
 <p><strong>8.3.5</strong> A company with no marker on the island has no
 <span class="term">network</span>.</p>
-<div class="figure-todo">
-<p>A network with a blocking settlement. TW has a marker in village A.
-Roads run from A through empty corners to village B, which holds a CC
-marker and has no open slot, and on past B to a town C with 1 open slot,
-and beyond C to an empty corner D. Shade TW’s network: A, the empty
-corners, B (reached but blocked), and nothing past B. A second panel:
-the same board with B upgraded to a town with an open slot; now TW’s
-network runs past B to C and D. Label “blocking settlement” and “open
-slot”.</p>
+<div class="wide">
+<figure>
+<img src="figures/network.png"
+alt="TW’s network (shaded). Left: B is full and holds no TW marker, so the network ends at B. Right: with B a town with an open slot, the network runs on to C and D." />
+<figcaption aria-hidden="true">TW’s network (shaded). Left: B is full
+and holds no TW marker, so the network ends at B. Right: with B a town
+with an open slot, the network runs on to C and D.</figcaption>
+</figure>
 </div>
 <h3 id="roads">8.4 Roads</h3>
 <p><strong>8.4.1</strong> Each <span class="term">road</span> goes on an
@@ -1501,21 +1495,18 @@ extra goods, and 4 bonus goods, 8 goods in all.</p>
 </div>
 <div class="example">
 <p>FH has a city at corner A, touching Lumber, Bread, and Iron, and a
-town at corner B, touching Brick, Meat, and Meat. A road connects them.
+town at corner B, touching Brick, Meat, and Meat. Roads connect them.
 Its 2+2 visits A and takes Iron, and visits B and takes Meat. Its 2
 extra goods are Lumber at A and the second Meat at B. The city’s bonus
 is 2 Iron; the town’s bonus is 1 Meat. FH harvests 7 goods: 1 Lumber, 3
 Meat, and 3 Iron.</p>
 </div>
-<div class="figure-todo">
-<p>The harvest example above. Corner A with a city holding an FH marker,
-touching Lumber, Bread, and Iron hexes; corner B with a town holding an
-FH marker, touching a Brick hex and 2 Meat hexes; a road between them.
-Numbered arrows from each hex worked into the settlement: 1 Iron at A
-(visit), 2 Meat at B (visit), 3 Lumber at A (extra), 4 Meat at B
-(extra). Beside each settlement, its bonus cubes: 2 Iron at A, 1 Meat at
-B. Below, the total: 7 goods.</p>
-</div>
+<figure>
+<img src="figures/harvest.png"
+alt="The harvest example: FH’s 2+2 visits A and B and harvests 7 goods." />
+<figcaption aria-hidden="true">The harvest example: FH’s 2+2 visits A
+and B and harvests 7 goods.</figcaption>
+</figure>
 <h2 id="steps-4-and-5-sales-and-dividends">10. Steps 4 and 5 · Sales and
 dividends</h2>
 <h3 id="step-4-sell">10.1 Step 4 · Sell</h3>
@@ -1798,13 +1789,12 @@ Bread sells for $40 with 0 in stock and stays at $40. Iron sells for $20
 with 4 in stock. It exports 3, leaving 1, and its price rises 1 to
 $25.</p>
 </div>
-<div class="figure-todo">
-<p>The resource market at the end of an OR in green, with the 5 goods as
-in the example above. For each good: its price cube before (solid) and
-after (outline) with an arrow, the cubes in its bin before exports, and
-the exported cubes shown leaving to the supply. The green column of the
-export table is highlighted.</p>
-</div>
+<figure>
+<img src="figures/market-end.png"
+alt="The end-of-OR example: each price cube before (solid) and after (dashed), and each good’s exports." />
+<figcaption aria-hidden="true">The end-of-OR example: each price cube
+before (solid) and after (dashed), and each good’s exports.</figcaption>
+</figure>
 <h2 class="newpage" id="phases-and-harvesters">13. Phases and
 harvesters</h2>
 <h3 id="phases">13.1 Phases</h3>
@@ -2237,13 +2227,13 @@ nothing.</p>
 be the bandit hex’s good only if another hex at that settlement produces
 it.</p>
 </div>
-<div class="figure-todo">
-<p>The bandit on a Meat hex. Two settlements touch the hex: a village
-with a TW marker, and a town with CC and HH markers. TW’s charter holds
-2 Brick; CC’s holds 1 Meat; HH’s holds none. An arrow shows the winner
-taking 1 Brick from TW and giving it to AS. The Meat hex is shaded to
-show it produces nothing.</p>
-</div>
+<figure>
+<img src="figures/bandit.png"
+alt="The bandit on a Meat hex. The hex produces nothing; the winner takes 1 Brick from TW and gives it to AS." />
+<figcaption aria-hidden="true">The bandit on a Meat hex. The hex
+produces nothing; the winner takes 1 Brick from TW and gives it to
+AS.</figcaption>
+</figure>
 <h3 id="random-island">16.2 Random island</h3>
 <div class="variant">
 <p><strong>16.2.1</strong> The random <span class="term">island</span>

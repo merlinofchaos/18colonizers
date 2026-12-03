@@ -67,7 +67,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 - 12 villages
 - 6 towns
 - 3 cities
-- 30 roads
+- 40 roads
 - 130 small and 40 large goods cubes, in 5 colors
 - 32 company markers, 4 per company
 - 8 share price tokens, 1 per company
@@ -92,8 +92,8 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 **2.1.5** The front of each player aid summarizes the game rounds, the [Stock Round]{.term} (SR), starting a company, the game end, and the bandit. Its back summarizes the [Operating Round]{.term} (OR) and the [forced purchase]{.term}.
 
-::: figure-todo
-Component overview, photographed from above on a table: the assembled island in its sea frame at the center; the stock market, the shares board, and the resource market around it; 1 charter with its company's 4 markers, share price token, and certificates; a fan of harvester cards; the 7 privates; villages, towns, cities, and roads in a heap; goods cubes of all 5 colors, small and large. Label each item with its name as used in rule 2.1.1.
+::: wide
+![The components (rule 2.1.1).](figures/components.png)
 :::
 
 ### 2.2 Companies
@@ -135,9 +135,7 @@ Component overview, photographed from above on a table: the assembled island in 
 
 **2.3.8** A settlement may [work]{.term} each hex that touches its corner, taking goods from that hex in a harvest (chapter 9).
 
-::: figure-todo
-Close-up of 3 hexes meeting at 1 corner, labeled "hex", "corner", and "edge"; a second callout marks 2 coast corners on the outline, one touching 2 hexes and one touching 1 hex, labeled "coast corner".
-:::
+![A hex, a corner, an edge, and 2 coast corners: one touching 2 hexes, one touching 1.](figures/hex-terms.png)
 
 ### 2.4 Settlements, roads, and markers
 
@@ -159,9 +157,7 @@ Close-up of 3 hexes meeting at 1 corner, labeled "hex", "corner", and "edge"; a 
 
 **2.4.9** A [settlement]{.term} stays on its corner, and a [road]{.term} stays on its [edge]{.term}, for the rest of the game.
 
-::: figure-todo
-A village, a town, and a city side by side on the island, each on its corner with roads running into its channels. The village holds a TW marker; the town holds an HH marker and has 1 open slot; the city holds CC and FH markers and has 1 open slot. Label "village", "town", "city", "marker", "open slot", and "road".
-:::
+![A village, a town, and a city, with roads between them. The town and the city each have an open slot.](figures/settlements.png)
 
 ### 2.5 Goods and resource market
 
@@ -222,7 +218,7 @@ A village, a town, and a city side by side on the island, each on its corner wit
 8. Place the villages, towns, cities, and roads beside the island.
 9. Deal each player their starting cash from the bank (rule 2.7.3).
 10. Place the [round marker]{.term} on the SR space of the [round track]{.term}.
-11. Lay out the 7 privates in order of number, 0 to 6.
+11. Lay out the 7 privates in order of number, P0 to P6.
 12. Choose a random player to bid first on Windfall (rule 14.2.2).
 
 ::: keep
@@ -247,8 +243,8 @@ A village, a town, and a city side by side on the island, each on its corner wit
 | 5 | $480 | 13 |
 :::
 
-::: figure-todo
-The table after setup for 4 players, seen from above: the island of 19 hexes in its sea frame; the stock market with no share price tokens on it; the shares board with all 8 companies' certificates in their IPO spaces and the round marker on SR; the resource market with each good's price cube on its starting space and its starting stock (5 Brick, 5 Lumber, 7 Meat, 7 Bread, and 7 Iron); the harvester stack; the 7 privates in a row; $600 in front of each player. Label the boards and the harvester stack.
+::: wide
+![The table after setup for 4 players.](figures/setup.png)
 :::
 
 ## 3. Companies and shares
@@ -386,8 +382,10 @@ The charter prints the harvester limits (rule 13.1.1), the storage limits (secti
 The board's Price moves panel lists every cause of a move: the dividend in step 5 (section 10.3), each share sold (rule 5.3.5), and a company with no shares in its IPO or the Bank pool at the end of an SR (rule 5.7.3).
 :::
 
-::: figure-todo
-The lower-left and upper-right corners of the stock market. Lower left: rows 7 and 8, which start at $55 and $50, with a token moving left from $55 at the left end of row 7 down to $50 in row 8, and a token moving left from $50 into the B space beside it. Upper right: a token at the right end of row 5, on $200, moving right and turning up to $225 in row 4, and a token on $450, the last space of row 1, staying put. Arrows as printed on the board.
+::: pair
+![](figures/stock-lower-left.png) ![](figures/stock-upper-right.png)
+
+Moves at the edges. Left: a move left from $55 turns down to $50; a move left from $45 enters B. Right: a move right from $200 turns up to $225; a token on $450 does not move right.
 :::
 
 ### 4.4 Price caps
@@ -417,8 +415,10 @@ The lower-left and upper-right corners of the stock market. Lower left: rows 7 a
 FH's share price token is on $125 in row 3. FH has markers in 1 town and 2 villages. It pays 2× its share price, for a move right 2. The first move right would enter $140, which needs 2 towns or cities, so the token stays on $125. With markers in 2 towns, FH would move to $140 and then $155.
 :::
 
-::: figure-todo
-The price-cap example above. The FH share price token on $125 in row 3. A red X marks the $140 space; the token stays on $125. Beside it, the key "$140 · 2 towns or cities" is highlighted. A second panel shows the same move for a company with markers in 2 towns: it moves to $140 and then $155.
+::: pair
+![](figures/price-cap-stopped.png) ![](figures/price-cap-moves.png)
+
+Left: FH has 1 town, so it may not enter $140 and stays on $125. Right: a company with markers in 2 towns moves right 2, to $155.
 :::
 
 ### 4.5 B spaces
@@ -484,9 +484,7 @@ The price-cap example above. The FH share price token on $125 in row 3. A red X 
 
 **5.3.8** A president may sell [share]{.term}s so that another player becomes president only if that player holds at least 2 shares of the company.
 
-::: figure-todo
-A share sale on the stock market. The CC share price token stands on the $90 par space in row 4. Arrows show it moving straight down 3 spaces to $80, $75, and $70 as a player sells 3 shares. A callout: "Paid 3 × $90 = $270". Three 10% CC certificates are shown moving into the Bank pool.
-:::
+![A player sells 3 CC shares at $90 each, for $270. CC's share price falls 3 spaces, to $70.](figures/share-sale.png)
 
 ### 5.4 Change of president
 
@@ -716,8 +714,8 @@ The harvester is not protected by rule 8.1.8. If the treasury cannot pay for a f
 
 **8.3.5** A company with no marker on the island has no [network]{.term}.
 
-::: figure-todo
-A network with a blocking settlement. TW has a marker in village A. Roads run from A through empty corners to village B, which holds a CC marker and has no open slot, and on past B to a town C with 1 open slot, and beyond C to an empty corner D. Shade TW's network: A, the empty corners, B (reached but blocked), and nothing past B. A second panel: the same board with B upgraded to a town with an open slot; now TW's network runs past B to C and D. Label "blocking settlement" and "open slot".
+::: wide
+![TW's network (shaded). Left: B is full and holds no TW marker, so the network ends at B. Right: with B a town with an open slot, the network runs on to C and D.](figures/network.png)
 :::
 
 ### 8.4 Roads
@@ -817,12 +815,10 @@ A 2+2 harvester that visits 2 cities takes 2 goods for the visits, 2 extra goods
 :::
 
 ::: example
-FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corner B, touching Brick, Meat, and Meat. A road connects them. Its 2+2 visits A and takes Iron, and visits B and takes Meat. Its 2 extra goods are Lumber at A and the second Meat at B. The city's bonus is 2 Iron; the town's bonus is 1 Meat. FH harvests 7 goods: 1 Lumber, 3 Meat, and 3 Iron.
+FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corner B, touching Brick, Meat, and Meat. Roads connect them. Its 2+2 visits A and takes Iron, and visits B and takes Meat. Its 2 extra goods are Lumber at A and the second Meat at B. The city's bonus is 2 Iron; the town's bonus is 1 Meat. FH harvests 7 goods: 1 Lumber, 3 Meat, and 3 Iron.
 :::
 
-::: figure-todo
-The harvest example above. Corner A with a city holding an FH marker, touching Lumber, Bread, and Iron hexes; corner B with a town holding an FH marker, touching a Brick hex and 2 Meat hexes; a road between them. Numbered arrows from each hex worked into the settlement: 1 Iron at A (visit), 2 Meat at B (visit), 3 Lumber at A (extra), 4 Meat at B (extra). Beside each settlement, its bonus cubes: 2 Iron at A, 1 Meat at B. Below, the total: 7 goods.
-:::
+![The harvest example: FH's 2+2 visits A and B and harvests 7 goods.](figures/harvest.png)
 
 ## 10. Steps 4 and 5 · Sales and dividends
 
@@ -991,9 +987,7 @@ Each number is the color's budget divided by the Sell price, rounded down: $20 i
 The end of an OR in green. Brick sells for $25 with 0 in stock. It exports none and rises 2 to $35. Lumber sells for $15 with 20 in stock. It exports 4, leaving 16, and would fall 2, but stops at $10. Meat sells for $10 with 12 in stock. It exports 6, leaving 6, and its price stays. Bread sells for $40 with 0 in stock and stays at $40. Iron sells for $20 with 4 in stock. It exports 3, leaving 1, and its price rises 1 to $25.
 :::
 
-::: figure-todo
-The resource market at the end of an OR in green, with the 5 goods as in the example above. For each good: its price cube before (solid) and after (outline) with an arrow, the cubes in its bin before exports, and the exported cubes shown leaving to the supply. The green column of the export table is highlighted.
-:::
+![The end-of-OR example: each price cube before (solid) and after (dashed), and each good's exports.](figures/market-end.png)
 
 ## 13. Phases and harvesters {.newpage}
 
@@ -1239,9 +1233,7 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 **16.1.14** A [bonus good]{.term} may be the bandit hex's good only if another hex at that settlement produces it.
 :::
 
-::: figure-todo
-The bandit on a Meat hex. Two settlements touch the hex: a village with a TW marker, and a town with CC and HH markers. TW's charter holds 2 Brick; CC's holds 1 Meat; HH's holds none. An arrow shows the winner taking 1 Brick from TW and giving it to AS. The Meat hex is shaded to show it produces nothing.
-:::
+![The bandit on a Meat hex. The hex produces nothing; the winner takes 1 Brick from TW and gives it to AS.](figures/bandit.png)
 
 ### 16.2 Random island
 
