@@ -40,7 +40,9 @@ nav#TOC, #TOC{ break-after: page; }
   font-size:26pt; margin:0 0 6mm; }
 #TOC ul{ list-style:none; margin:0; padding:0; }
 #TOC > ul{ column-count:2; column-gap:9mm; }
-#TOC > ul > li{ margin:0 0 1.6mm; break-inside:avoid; }
+#TOC > ul > li{ margin:0 0 1.6mm; }
+/* the book's title heading holds every chapter, so keep each chapter whole, not the title's entry */
+#TOC > ul > li > ul > li{ break-inside:avoid; }
 #TOC > ul > li > a{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700;
   font-size:11pt; color:var(--sea); }
 #TOC ul ul{ margin:.6mm 0 1mm 6mm; }
@@ -53,7 +55,13 @@ nav#TOC, #TOC{ break-after: page; }
 
 /* ---- flowing body: 2 columns ---- */
 main.flow{ column-count:2; column-gap:7mm; }
-h1,h2,h3,h4{ break-after:avoid; }
+h1,h2,h3,h4{ break-after:avoid; break-inside:avoid; }
+/* keep a heading off the foot of a column or page: each heading carries an invisible tail as tall as a few
+   lines, inside its unbreakable box, and a negative margin gives the space back to the text below */
+h3::after, h4::after{ content:""; display:block; height:14mm; margin-bottom:-14mm; }
+/* a chapter heading that would land at a page foot: {.newpage} on it in rulebook.md */
+h2.newpage{ break-before:page; }
+h2::after{ content:""; display:block; height:28mm; margin-bottom:-28mm; }
 h1,h2{ column-span:all; }
 h1{ string-set: section content(text); font-family:"Libre Caslon Display",serif; font-weight:400;
   font-size:24pt; margin:0 0 3mm; }
@@ -62,7 +70,9 @@ h2{ string-set: section content(text); font-family:"Libre Caslon Display",serif;
 h3{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:11.5pt;
   letter-spacing:.02em; margin:4mm 0 1.5mm; }
 h4{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:10pt; margin:3mm 0 1mm; }
-p{ margin:0 0 2mm; text-align:left; hyphens:auto; }
+p{ margin:0 0 2mm; text-align:left; hyphens:auto; widows:2; orphans:2; }
+/* a rule paragraph is short: keep it whole rather than leave 1 line at a column or page edge */
+main.flow > p{ break-inside:avoid; }
 ul,ol{ margin:0 0 2mm; padding-left:5mm; }
 li{ margin:0 0 .8mm; }
 strong{ font-weight:700; }
@@ -88,6 +98,9 @@ p > strong:first-child{ font-family:"Barlow Semi Condensed",sans-serif; color:va
 .example p:last-child, .variant p:last-child, .note p:last-child, .figure-todo p:last-child{ margin-bottom:0; }
 
 .wide{ column-span:all; margin:2mm 0; }
+/* ::: keep wraps a heading or lead-in rule with the table or list after it, so they never part */
+.keep{ break-inside:avoid; }
+.keep > :last-child{ margin-bottom:2mm; }
 
 /* tables */
 table{ border-collapse:collapse; font-size:8.6pt; margin:2mm 0; width:100%; break-inside:avoid; }

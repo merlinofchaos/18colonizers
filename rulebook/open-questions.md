@@ -60,7 +60,7 @@ does it.
 - **3.5.2 Where harvesters lie.** The printed charter has 4 Harvester spaces (design/Charter.dc.html:37-38);
   components.md says harvesters lie above the charter. The rulebook follows the printed charter. Confirm.
 - **14.3.3 Paying for another player's private.** The rulebook says the president of the operating company may use
-  another player's private if its owner agrees, and that it closes whoever uses it (14.1.6, as game.py:1004-1053
+  another player's private if its owner agrees, and that it closes whoever uses it (14.1.5, as game.py:1004-1053
   closes it). Neither the draft nor the engine says whether the president, or the company, may pay the owner for this.
   Options: no payment (the owner only consents); payment from the president's cash; payment from the treasury.
 - **5.3.7 Selling shares of an unfloated company.** The engine allows it (game.py:443-450 has no float check); the

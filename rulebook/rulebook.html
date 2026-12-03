@@ -42,7 +42,9 @@ nav#TOC, #TOC{ break-after: page; }
   font-size:26pt; margin:0 0 6mm; }
 #TOC ul{ list-style:none; margin:0; padding:0; }
 #TOC > ul{ column-count:2; column-gap:9mm; }
-#TOC > ul > li{ margin:0 0 1.6mm; break-inside:avoid; }
+#TOC > ul > li{ margin:0 0 1.6mm; }
+/* the book's title heading holds every chapter, so keep each chapter whole, not the title's entry */
+#TOC > ul > li > ul > li{ break-inside:avoid; }
 #TOC > ul > li > a{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700;
   font-size:11pt; color:var(--sea); }
 #TOC ul ul{ margin:.6mm 0 1mm 6mm; }
@@ -55,7 +57,13 @@ nav#TOC, #TOC{ break-after: page; }
 
 /* ---- flowing body: 2 columns ---- */
 main.flow{ column-count:2; column-gap:7mm; }
-h1,h2,h3,h4{ break-after:avoid; }
+h1,h2,h3,h4{ break-after:avoid; break-inside:avoid; }
+/* keep a heading off the foot of a column or page: each heading carries an invisible tail as tall as a few
+   lines, inside its unbreakable box, and a negative margin gives the space back to the text below */
+h3::after, h4::after{ content:""; display:block; height:14mm; margin-bottom:-14mm; }
+/* a chapter heading that would land at a page foot: {.newpage} on it in rulebook.md */
+h2.newpage{ break-before:page; }
+h2::after{ content:""; display:block; height:28mm; margin-bottom:-28mm; }
 h1,h2{ column-span:all; }
 h1{ string-set: section content(text); font-family:"Libre Caslon Display",serif; font-weight:400;
   font-size:24pt; margin:0 0 3mm; }
@@ -64,7 +72,9 @@ h2{ string-set: section content(text); font-family:"Libre Caslon Display",serif;
 h3{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:11.5pt;
   letter-spacing:.02em; margin:4mm 0 1.5mm; }
 h4{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:10pt; margin:3mm 0 1mm; }
-p{ margin:0 0 2mm; text-align:left; hyphens:auto; }
+p{ margin:0 0 2mm; text-align:left; hyphens:auto; widows:2; orphans:2; }
+/* a rule paragraph is short: keep it whole rather than leave 1 line at a column or page edge */
+main.flow > p{ break-inside:avoid; }
 ul,ol{ margin:0 0 2mm; padding-left:5mm; }
 li{ margin:0 0 .8mm; }
 strong{ font-weight:700; }
@@ -90,6 +100,9 @@ p > strong:first-child{ font-family:"Barlow Semi Condensed",sans-serif; color:va
 .example p:last-child, .variant p:last-child, .note p:last-child, .figure-todo p:last-child{ margin-bottom:0; }
 
 .wide{ column-span:all; margin:2mm 0; }
+/* ::: keep wraps a heading or lead-in rule with the table or list after it, so they never part */
+.keep{ break-inside:avoid; }
+.keep > :last-child{ margin-bottom:2mm; }
 
 /* tables */
 table{ border-collapse:collapse; font-size:8.6pt; margin:2mm 0; width:100%; break-inside:avoid; }
@@ -317,7 +330,7 @@ start companies (chapter 5).</p>
 <p><strong>1.2.5</strong> The game ends at the end of an <span
 class="term">OR set</span> (chapter 15).</p>
 <p><strong>1.2.6</strong> The game passes through <span
-class="term">phase</span>s 1–6 and 8. There is no phase 7.</p>
+class="term">phase</span>s 1–6 and 8.</p>
 <p><strong>1.2.7</strong> The game starts in phase 1. Later phases start
 as harvesters are bought (section 13.3).</p>
 <p><strong>1.2.8</strong> Phases 1 and 2 are <span
@@ -346,7 +359,7 @@ dropped.</p>
 <h3 id="components">2.1 Components</h3>
 <p><strong>2.1.1</strong> The game contains:</p>
 <ul>
-<li>19 terrain hexes, and 5 spares</li>
+<li>19 terrain hexes and 5 spare hexes</li>
 <li>1 sea frame, in 6 sections</li>
 <li>12 villages</li>
 <li>6 towns</li>
@@ -388,9 +401,10 @@ board, and the resource market around it; 1 charter with its company’s 4
 markers, share price token, and certificates; a fan of harvester cards;
 the 7 privates; villages, towns, cities, and roads in a heap; goods
 cubes of all 5 colors, small and large. Label each item with its name as
-used in the table above.</p>
+used in rule 2.1.1.</p>
 </div>
 <h3 id="companies">2.2 Companies</h3>
+<div class="keep">
 <p><strong>2.2.1</strong> There are 8 companies:</p>
 <table>
 <thead>
@@ -452,6 +466,7 @@ used in the table above.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>2.2.2</strong> The companies differ only in name, color, and
 symbol.</p>
 <p><strong>2.2.3</strong> Each company has a <span
@@ -475,9 +490,9 @@ them.</p>
 <p><strong>2.3.7</strong> A <span class="term">coast corner</span> is a
 corner on the outline of the <span class="term">island</span>. It
 touches 1 or 2 hexes.</p>
-<p><strong>2.3.8</strong> A settlement at a corner may <span
-class="term">work</span> each hex that touches that corner: take goods
-from it in a harvest (chapter 9).</p>
+<p><strong>2.3.8</strong> A settlement may <span
+class="term">work</span> each hex that touches its corner, taking goods
+from that hex in a harvest (chapter 9).</p>
 <div class="figure-todo">
 <p>Close-up of 3 hexes meeting at 1 corner, labeled “hex”, “corner”, and
 “edge”; a second callout marks 2 coast corners on the outline, one
@@ -533,8 +548,8 @@ cubes of its color whenever they need change.</p>
 </figure>
 </div>
 <p><strong>2.5.4</strong> The <span class="term">resource market</span>
-has a column for each good: a price track of 7 spaces, and a stock bin
-at the foot.</p>
+has a column for each good: a price track of 7 spaces and a stock bin at
+the foot.</p>
 <p><strong>2.5.5</strong> The goods in the stock bins are the <span
 class="term">market stock</span>.</p>
 <p><strong>2.5.6</strong> Goods and pieces that are not on the island,
@@ -543,6 +558,7 @@ stock</span> are in the <span class="term">supply</span>.</p>
 <p><strong>2.5.7</strong> Each good has a <span class="term">price
 cube</span> on its price track: a small cube of its color that marks its
 price. A price cube is not a good.</p>
+<div class="keep">
 <p><strong>2.5.8</strong> The <span class="term">price cube</span>’s
 space shows 2 prices for its good:</p>
 <ul>
@@ -577,6 +593,7 @@ space’s row; what a company pays for 1 good it buys from the market</li>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>2.5.9</strong> Buying a good that the <span
 class="term">market stock</span> has none of is an <span
 class="term">import</span> (rule 7.2.2).</p>
@@ -586,8 +603,7 @@ the panel at the right of the board shows (chapter 12).</p>
 <p><strong>2.6.1</strong> The <span class="term">bank</span> holds
 $12,000 at the start, including the players’ starting cash.</p>
 <p><strong>2.6.2</strong> The <span class="term">bank</span> pays and
-receives all money that does not pass directly between players and
-companies.</p>
+receives all money that does not pass between players and companies.</p>
 <p><strong>2.6.3</strong> If the <span class="term">bank</span> holds $0
 or less, the <span class="term">bank breaks</span> (section 15.2).</p>
 <h3 id="setup">2.7 Setup</h3>
@@ -620,6 +636,7 @@ the <span class="term">round track</span>.</li>
 <li>Lay out the 7 privates in order of number, 0 to 6.</li>
 <li>Choose a random player to bid first on Windfall (rule 14.2.2).</li>
 </ol>
+<div class="keep">
 <p><strong>2.7.2</strong> The market starts with these prices and
 stock:</p>
 <table>
@@ -664,6 +681,8 @@ stock:</p>
 </tr>
 </tbody>
 </table>
+</div>
+<div class="keep">
 <p><strong>2.7.3</strong> Starting cash and the <span
 class="term">certificate limit</span> depend on the number of
 players:</p>
@@ -693,6 +712,7 @@ players:</p>
 </tr>
 </tbody>
 </table>
+</div>
 <div class="figure-todo">
 <p>The table after setup for 4 players, seen from above: the island of
 19 hexes in its sea frame; the stock market with no share price tokens
@@ -848,7 +868,7 @@ right.</p>
 <p><strong>4.3.2</strong> If the token is at the right end of its row, a
 move right goes to the space directly above instead.</p>
 <p><strong>4.3.3</strong> If the token is on the last space of row 1, a
-move right does not move it.</p>
+move right does not move it, and the game does not end.</p>
 <p><strong>4.3.4</strong> A move left goes to the next space to the
 left.</p>
 <p><strong>4.3.5</strong> If the token is at the left end of a row with
@@ -882,6 +902,7 @@ row 4, and a token on $450, the last space of row 1, staying put. Arrows
 as printed on the board.</p>
 </div>
 <h3 id="price-caps">4.4 Price caps</h3>
+<div class="keep">
 <p><strong>4.4.1</strong> A <span class="term">price cap</span> stops a
 <span class="term">share price token</span> from entering a space of
 $110 or more unless its company has markers in these settlements:</p>
@@ -916,6 +937,7 @@ cities</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>4.4.2</strong> Each settlement counts once. A <span
 class="term">city</span> counts as 1 of the towns or cities, not 2.</p>
 <p><strong>4.4.3</strong> Settlements count whether the company built
@@ -970,7 +992,7 @@ this SR, they may not buy shares of that company in the same SR.</p>
 <p><strong>5.2.1</strong> These count toward a player’s <span
 class="term">certificate limit</span> (rule 2.7.3):</p>
 <ul>
-<li>Each share certificate counts 1.</li>
+<li>Each 1-share certificate counts 1.</li>
 <li>Each <span class="term">president’s certificate</span> counts
 1.</li>
 <li>Each private counts 1, until it closes.</li>
@@ -1004,9 +1026,9 @@ paid at the <span class="term">share price</span> before the sale.</p>
 <p><strong>5.3.5</strong> After the sale, the company’s <span
 class="term">share price token</span> moves down 1 for each <span
 class="term">share</span> sold (section 4.3).</p>
-<p><strong>5.3.6</strong> If the <span class="term">Bank pool</span>
-would then hold more than 5 <span class="term">share</span>s of a
-company, a player may not sell shares of it.</p>
+<p><strong>5.3.6</strong> A player may not sell a <span
+class="term">share</span> that would put more than 5 shares of a company
+in the <span class="term">Bank pool</span>.</p>
 <p><strong>5.3.7</strong> Shares of a started company may be sold
 whether or not it has floated.</p>
 <p><strong>5.3.8</strong> A president may sell <span
@@ -1125,6 +1147,7 @@ same price; TW is farther right, so TW operates next, then CC.</p>
 <h3 id="company-turn">6.4 Company turn</h3>
 <p><strong>6.4.1</strong> The <span class="term">company</span> taking
 its turn is the <span class="term">operating company</span>.</p>
+<div class="keep">
 <p><strong>6.4.2</strong> A <span class="term">company</span>’s turn has
 7 <span class="term">step</span>s, in this order:</p>
 <ol type="1">
@@ -1143,6 +1166,7 @@ another <span class="term">company</span> (section 11.1)</li>
 <li><strong>Storage</strong>: return goods over the <span
 class="term">storage limit</span> (section 11.3)</li>
 </ol>
+</div>
 <p><strong>6.4.3</strong> A <span class="term">company</span> may skip
 steps 1, 2, 3, 4, and 6, except where rules 8.1.4 and 11.2.1 require it
 to build its <span class="term">home</span> or buy a harvester.</p>
@@ -1274,7 +1298,8 @@ to pay for a village.</p>
 <p>The harvester is not protected by rule 8.1.8. If the treasury cannot
 pay for a forced purchase, rule 11.2.3 applies.</p>
 </div>
-<h3 id="build-actions">8.2 Build actions</h3>
+<section id="build-actions" class="keep">
+<h3>8.2 Build actions</h3>
 <p><strong>8.2.1</strong> In step 2, the company may make 1 <span
 class="term">build action</span>:</p>
 <table>
@@ -1318,8 +1343,9 @@ class="term">build action</span>:</p>
 </tr>
 </tbody>
 </table>
-<p><strong>8.2.2</strong> The company pays for a build with goods it
-holds.</p>
+</section>
+<p><strong>8.2.2</strong> The company pays for roads, a village, or an
+upgrade with goods it holds.</p>
 <p><strong>8.2.3</strong> Goods spent on a build go to the <span
 class="term">supply</span>.</p>
 <p><strong>8.2.4</strong> A marker may be used as soon as it is placed.
@@ -1328,8 +1354,7 @@ In the same turn, its settlement may be harvested, and it counts for the
 cap</span>s.</p>
 <h3 id="network">8.3 Network</h3>
 <p><strong>8.3.1</strong> A company’s <span class="term">network</span>
-is every corner it reaches along roads, any company’s, from its
-settlements.</p>
+is every corner it reaches from its settlements along any roads.</p>
 <p><strong>8.3.2</strong> A <span class="term">blocking
 settlement</span>, for a company, is a settlement with no <span
 class="term">open slot</span> and no marker of that company.</p>
@@ -1510,8 +1535,6 @@ company’s treasury.</p>
 <p><strong>10.2.8</strong> The <span class="term">total paid out</span>
 is 10× the <span class="term">dividend</span> per share, whoever holds
 the shares.</p>
-<p><strong>10.2.9</strong> A company with no <span
-class="term">proceeds</span> pays $0.</p>
 <div class="example">
 <p>SV has $157 of proceeds and pays. The dividend is $15 per share, and
 the total paid out is $150. Its president holds 4 shares and receives
@@ -1520,35 +1543,37 @@ $60. Another player holds 2 shares and receives $30. The Bank pool holds
 shares receive nothing.</p>
 </div>
 <h3 id="share-price-move">10.3 Share price move</h3>
+<div class="keep">
 <p><strong>10.3.1</strong> After step 5, the company’s <span
 class="term">share price token</span> moves by the <span
 class="term">total paid out</span>:</p>
 <table>
 <thead>
 <tr>
-<th>Step 5</th>
+<th>Total paid out</th>
 <th>Move</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Pays $0, or withholds</td>
+<td>$0, paid or withheld</td>
 <td>left 1</td>
 </tr>
 <tr>
-<td>Pays more than $0 and less than the share price</td>
+<td>More than $0 and less than the share price</td>
 <td>none</td>
 </tr>
 <tr>
-<td>Pays the share price or more</td>
+<td>The share price or more</td>
 <td>right 1</td>
 </tr>
 <tr>
-<td>Pays 2× the share price or more</td>
+<td>2× the share price or more</td>
 <td>right 2</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>10.3.2</strong> <span class="term">Price cap</span>s apply to
 moves right (section 4.4).</p>
 <p><strong>10.3.3</strong> If the move takes the token into a <span
@@ -1584,6 +1609,7 @@ buy one. This is a <span class="term">forced purchase</span>.</p>
 <p><strong>11.2.2</strong> The company may meet a <span
 class="term">forced purchase</span> by buying a harvester from another
 company (rule 11.1.6).</p>
+<div class="keep">
 <p><strong>11.2.3</strong> If the company buys from the bank and its
 treasury cannot pay, these happen in order:</p>
 <ol type="1">
@@ -1598,6 +1624,7 @@ sold.</li>
 it.</li>
 <li>If not, the company closes (section 3.6).</li>
 </ol>
+</div>
 <p><strong>11.2.4</strong> The president may not sell shares of the
 company that is buying the harvester.</p>
 <p><strong>11.2.5</strong> If the company closes in a <span
@@ -1627,6 +1654,7 @@ of the phase in force when the turn ends applies.</p>
 applies only at the end of the company’s own turn.</p>
 <h2 id="operating-round-end">12. Operating Round end</h2>
 <h3 id="exports-and-prices">12.1 Exports and prices</h3>
+<div class="keep">
 <p><strong>12.1.1</strong> At the end of each <span
 class="term">Operating Round</span> (OR), these happen in order:</p>
 <ol type="1">
@@ -1635,11 +1663,13 @@ front.</li>
 <li>Export goods (rule 12.1.2).</li>
 <li>Change prices (rule 12.1.3).</li>
 </ol>
+</div>
+<div class="keep">
 <p><strong>12.1.2</strong> For each good, the market <span
-class="term">export</span>s goods from the <span class="term">market
-stock</span> to the <span class="term">supply</span>, by its <span
-class="term">Sell price</span> and the phase color. If the market stock
-has fewer, it exports all it has.</p>
+class="term">export</span>s from the <span class="term">market
+stock</span> to the <span class="term">supply</span> the number of goods
+this table gives for its <span class="term">Sell price</span> and the
+phase color. If the market stock has fewer, it exports all it has.</p>
 <table>
 <thead>
 <tr>
@@ -1682,11 +1712,12 @@ has fewer, it exports all it has.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <div class="note">
 <p>Each number is the color’s budget divided by the Sell price, rounded
-down: $20 in yellow, $60 in green, and $250 in brown. Above $20 in
-yellow and green, and above $25 in brown, nothing is exported.</p>
+down: $20 in yellow, $60 in green, and $250 in brown.</p>
 </div>
+<div class="keep">
 <p><strong>12.1.3</strong> After <span class="term">export</span>s, each
 good’s <span class="term">price cube</span> moves by the stock left in
 its bin:</p>
@@ -1720,6 +1751,7 @@ its bin:</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>12.1.4</strong> A price at the top of the track, $40, does
 not rise further.</p>
 <p><strong>12.1.5</strong> A price at the bottom, $10, does not fall
@@ -1728,13 +1760,13 @@ further.</p>
 last OR of the set, the next <span class="term">Stock Round</span> (SR)
 begins, unless the game ends (chapter 15).</p>
 <div class="example">
-<p>The end of an OR in green. Brick sells for $25, too high to export in
-green: it exports none, has 0 in stock, and rises 2 to $35. Lumber sells
-for $15 with 20 in stock: it exports 4, leaving 16, and would fall 2,
-but stops at $10. Meat sells for $10 with 12 in stock: it exports 6,
-leaving 6, and its price stays. Bread sells for $40 with 0 in stock and
-stays at $40. Iron sells for $20 with 4 in stock: it exports 3, leaving
-1, and its price rises 1 to $25.</p>
+<p>The end of an OR in green. Brick sells for $25 with 0 in stock. It
+exports none and rises 2 to $35. Lumber sells for $15 with 20 in stock.
+It exports 4, leaving 16, and would fall 2, but stops at $10. Meat sells
+for $10 with 12 in stock. It exports 6, leaving 6, and its price stays.
+Bread sells for $40 with 0 in stock and stays at $40. Iron sells for $20
+with 4 in stock. It exports 3, leaving 1, and its price rises 1 to
+$25.</p>
 </div>
 <div class="figure-todo">
 <p>The resource market at the end of an OR in green, with the 5 goods as
@@ -1743,8 +1775,10 @@ after (outline) with an arrow, the cubes in its bin before exports, and
 the exported cubes shown leaving to the supply. The green column of the
 export table is highlighted.</p>
 </div>
-<h2 id="phases-and-harvesters">13. Phases and harvesters</h2>
+<h2 class="newpage" id="phases-and-harvesters">13. Phases and
+harvesters</h2>
 <h3 id="phases">13.1 Phases</h3>
+<div class="keep">
 <p><strong>13.1.1</strong> Each <span class="term">phase</span> sets
 these values:</p>
 <table>
@@ -1801,12 +1835,14 @@ these values:</p>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="harvesters">13.2 Harvesters</h3>
 <p><strong>13.2.1</strong> A <span class="term">harvester</span> is a
 card showing X+Y, or a single number X, which is X+0.</p>
 <p><strong>13.2.2</strong> X is the number of settlements the <span
 class="term">harvester</span> may visit. Y is the number of extra goods
 it may take (chapter 9).</p>
+<div class="keep">
 <p><strong>13.2.3</strong> The bank has these <span
 class="term">harvester</span>s:</p>
 <table>
@@ -1871,13 +1907,14 @@ class="term">harvester</span>s:</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>13.2.4</strong> When a company buys a card with 2 faces, its
 president chooses the face. The face does not change afterward.</p>
 <p><strong>13.2.5</strong> A <span class="term">harvester</span> is on
 sale from the bank only when every harvester of a lower phase has been
 sold.</p>
-<p><strong>13.2.6</strong> The 4+4 is unlimited. If its 12 cards run
-out, players use a substitute.</p>
+<p><strong>13.2.6</strong> If the 4+4 cards run out, players use a
+substitute.</p>
 <h3 id="phase-start">13.3 Phase start</h3>
 <p><strong>13.3.1</strong> When a company buys the first harvester of a
 <span class="term">phase</span> from the bank, that phase starts at
@@ -1887,6 +1924,7 @@ starts a <span class="term">phase</span>.</p>
 <p><strong>13.3.3</strong> A harvester <span class="term">rust</span>s
 when the <span class="term">phase</span> in its “Rusts in phase” column
 starts (rule 13.2.3).</p>
+<div class="keep">
 <p><strong>13.3.4</strong> When a <span class="term">phase</span>
 starts, these happen in order:</p>
 <ol type="1">
@@ -1896,11 +1934,12 @@ removed from the game, from every company.</li>
 removes harvesters down to the limit (section 13.4). They leave the
 game.</li>
 </ol>
+</div>
 <div class="note">
 <p>Phase 3 starts green: towns may be built, and a home may be an open
 slot or an upgrade (sections 8.1 and 8.6). Phase 5 starts brown: cities
 may be built (section 8.6), and privates pay no income (rule
-14.1.5).</p>
+14.1.4).</p>
 </div>
 <h3 id="harvester-limit">13.4 Harvester limit</h3>
 <p><strong>13.4.1</strong> A company may not hold more <span
@@ -1911,10 +1950,11 @@ class="term">harvester</span>, even one whose purchase would rust some
 of its own.</p>
 <p><strong>13.4.3</strong> The company’s president chooses which <span
 class="term">harvester</span>s to remove when it is over its limit.</p>
-<h2 id="privates">14. Privates</h2>
+<h2 class="newpage" id="privates">14. Privates</h2>
 <h3 id="private-cards">14.1 Private cards</h3>
 <p><strong>14.1.1</strong> A <span class="term">private</span> is a card
 with a price, an income, and an ability.</p>
+<div class="keep">
 <p><strong>14.1.2</strong> There are 7 <span
 class="term">private</span>s:</p>
 <table>
@@ -1979,16 +2019,14 @@ class="term">private</span>s:</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>14.1.3</strong> Only players own <span
 class="term">private</span>s.</p>
-<p><strong>14.1.4</strong> At the start of each <span
-class="term">Operating Round</span> (OR), the bank pays each <span
-class="term">private</span>’s owner its income.</p>
-<p><strong>14.1.5</strong> From the start of phase 5, <span
+<p><strong>14.1.4</strong> From the start of phase 5, <span
 class="term">private</span>s pay no income.</p>
-<p><strong>14.1.6</strong> A <span class="term">private</span> closes
+<p><strong>14.1.5</strong> A <span class="term">private</span> closes
 when its ability is used, whoever uses it.</p>
-<p><strong>14.1.7</strong> A closed <span class="term">private</span>
+<p><strong>14.1.6</strong> A closed <span class="term">private</span>
 leaves the game.</p>
 <h3 id="private-auction">14.2 Private auction</h3>
 <p><strong>14.2.1</strong> The <span class="term">private</span>s are
@@ -2064,9 +2102,9 @@ each <span class="term">connected</span> to its <span
 class="term">network</span> (section 8.4).</p>
 <p><strong>14.4.6</strong> Highway Team requires the company’s <span
 class="term">home</span>.</p>
-<p><strong>14.4.7</strong> Highway Team is used in step 2, before or
-after the <span class="term">build action</span>. It is not the build
-action, and it does not end trading (rule 7.1.2).</p>
+<p><strong>14.4.7</strong> Highway Team may be used before or after the
+<span class="term">build action</span>. It is not the build action, and
+it does not end trading (rule 7.1.2).</p>
 <p><strong>14.4.8</strong> <span class="term">Settlers</span>: the <span
 class="term">operating company</span> builds a village in its <span
 class="term">network</span> at no cost (section 8.5). This is the
@@ -2094,6 +2132,7 @@ Markers are placed as in sections 8.1, 8.5, and 8.6.</p>
 <p><strong>15.1.1</strong> The island is <span class="term">fully
 colonized</span> when all 6 towns and all 3 cities are on it at the same
 time.</p>
+<div class="keep">
 <p><strong>15.1.2</strong> If the island becomes fully colonized, these
 happen in order:</p>
 <ol type="1">
@@ -2104,6 +2143,7 @@ progress.</li>
 class="term">Operating Round</span>s (ORs).</li>
 <li>The game ends.</li>
 </ol>
+</div>
 <p><strong>15.1.3</strong> After the island is fully colonized, the end
 cannot be undone.</p>
 <h3 id="broken-bank">15.2 Broken bank</h3>
@@ -2127,7 +2167,7 @@ class="term">share price</span>.</p>
 <p><strong>15.3.2</strong> Company treasuries, goods, harvesters, and
 privates count for nothing.</p>
 <p><strong>15.3.3</strong> The player with the highest worth wins.</p>
-<h2 id="variants">16. Variants</h2>
+<h2 class="newpage" id="variants">16. Variants</h2>
 <h3 id="bandit">16.1 Bandit</h3>
 <div class="variant">
 <p><strong>16.1.1</strong> The bandit is used only if all players agree
@@ -2216,7 +2256,7 @@ may hold (2.7.3, 5.2.1)</li>
 harvesters, goods, and free markers (3.5.1)</li>
 <li><strong>City</strong>: a settlement with 3 slots (2.4.3)</li>
 <li><strong>Close</strong>: of a company, returning to unstarted
-(3.6.2); of a private, leaving the game (14.1.6)</li>
+(3.6.2); of a private, leaving the game (14.1.5)</li>
 <li><strong>Coast corner</strong>: a corner on the island’s outline
 (2.3.7)</li>
 <li><strong>Company</strong>: 1 of the 8 companies players invest in
@@ -2396,7 +2436,7 @@ touches (2.3.8)</li>
 <li>network <span class="n">8.2.4, 8.3.1, 8.3.3, 8.3.4, 8.3.5, 8.4.1, 8.5.1, 8.6.1, 8.6.2, 8.6.3, 8.7.1, 14.4.5, 14.4.8, 14.4.10, 14.4.11</span></li>
 <li>open slot <span class="n">2.4.4, 3.6.2, 8.1.2, 8.3.2, 8.6.6, 8.7.1</span></li>
 <li>operating company <span class="n">6.4.1, 6.4.6, 7.3.1, 14.3.3, 14.4.1, 14.4.2, 14.4.5, 14.4.8, 14.4.10, 14.4.11</span></li>
-<li>Operating Round <span class="n">1.2.2, 2.1.5, 6.1.1, 12.1.1, 14.1.4, 15.1.2</span></li>
+<li>Operating Round <span class="n">1.2.2, 2.1.5, 6.1.1, 12.1.1, 15.1.2</span></li>
 <li>OR set <span class="n">1.2.2, 1.2.5, 5.7.8, 6.1.1, 15.1.2, 15.2.1, 15.2.2</span></li>
 <li>par disc <span class="n">2.1.4, 2.7.1, 3.6.2, 5.6.3</span></li>
 <li>par price <span class="n">2.1.4, 5.5.1, 5.6.1, 5.6.3</span></li>
@@ -2411,9 +2451,9 @@ touches (2.3.8)</li>
 <li>price cube <span class="n">2.5.7, 2.5.8, 2.7.1, 12.1.3</span></li>
 <li>priority <span class="n">5.1.1, 5.7.7, 16.1.5</span></li>
 <li>priority marker <span class="n">5.7.6, 14.2.12</span></li>
-<li>private <span class="n">14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.1.5, 14.1.6, 14.1.7, 14.2.1, 14.2.2, 14.2.5, 14.2.8, 14.2.9, 14.2.10, 14.2.11, 14.2.12, 14.3.1, 14.3.2, 14.3.3, 14.3.4, 14.3.7</span></li>
+<li>private <span class="n">14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.1.5, 14.1.6, 14.2.1, 14.2.2, 14.2.5, 14.2.8, 14.2.9, 14.2.10, 14.2.11, 14.2.12, 14.3.1, 14.3.2, 14.3.3, 14.3.4, 14.3.7</span></li>
 <li>Private auction <span class="n">1.2.1, 1.2.2</span></li>
-<li>proceeds <span class="n">6.4.2, 10.1.5, 10.2.1, 10.2.2, 10.2.3, 10.2.9</span></li>
+<li>proceeds <span class="n">6.4.2, 10.1.5, 10.2.1, 10.2.2, 10.2.3</span></li>
 <li>resource market <span class="n">2.5.4, 2.7.1</span></li>
 <li>road <span class="n">1.1.4, 2.4.2, 2.4.6, 2.4.9, 8.4.1, 8.4.2</span></li>
 <li>round marker <span class="n">2.7.1, 3.2.6</span></li>

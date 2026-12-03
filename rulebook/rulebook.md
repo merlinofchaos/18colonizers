@@ -30,7 +30,7 @@
 
 **1.2.5** The game ends at the end of an [OR set]{.term} (chapter 15).
 
-**1.2.6** The game passes through [phase]{.term}s 1–6 and 8. There is no phase 7.
+**1.2.6** The game passes through [phase]{.term}s 1–6 and 8.
 
 **1.2.7** The game starts in phase 1. Later phases start as harvesters are bought (section 13.3).
 
@@ -62,7 +62,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 **2.1.1** The game contains:
 
-- 19 terrain hexes, and 5 spares
+- 19 terrain hexes and 5 spare hexes
 - 1 sea frame, in 6 sections
 - 12 villages
 - 6 towns
@@ -93,11 +93,12 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 **2.1.5** The front of each player aid summarizes the game rounds, the [Stock Round]{.term} (SR), starting a company, the game end, and the bandit. Its back summarizes the [Operating Round]{.term} (OR) and the [forced purchase]{.term}.
 
 ::: figure-todo
-Component overview, photographed from above on a table: the assembled island in its sea frame at the center; the stock market, the shares board, and the resource market around it; 1 charter with its company's 4 markers, share price token, and certificates; a fan of harvester cards; the 7 privates; villages, towns, cities, and roads in a heap; goods cubes of all 5 colors, small and large. Label each item with its name as used in the table above.
+Component overview, photographed from above on a table: the assembled island in its sea frame at the center; the stock market, the shares board, and the resource market around it; 1 charter with its company's 4 markers, share price token, and certificates; a fan of harvester cards; the 7 privates; villages, towns, cities, and roads in a heap; goods cubes of all 5 colors, small and large. Label each item with its name as used in rule 2.1.1.
 :::
 
 ### 2.2 Companies
 
+::: keep
 **2.2.1** There are 8 companies:
 
 | Id | Name | Color | Symbol |
@@ -110,6 +111,7 @@ Component overview, photographed from above on a table: the assembled island in 
 | SV | Stargazer Venture | Purple | Star |
 | RC | Ravensport Charter | Black | Raven |
 | LP | Lantern Point Company | White | Lantern |
+:::
 
 **2.2.2** The companies differ only in name, color, and symbol.
 
@@ -131,7 +133,7 @@ Component overview, photographed from above on a table: the assembled island in 
 
 **2.3.7** A [coast corner]{.term} is a corner on the outline of the [island]{.term}. It touches 1 or 2 hexes.
 
-**2.3.8** A settlement at a corner may [work]{.term} each hex that touches that corner: take goods from it in a harvest (chapter 9).
+**2.3.8** A settlement may [work]{.term} each hex that touches its corner, taking goods from that hex in a harvest (chapter 9).
 
 ::: figure-todo
 Close-up of 3 hexes meeting at 1 corner, labeled "hex", "corner", and "edge"; a second callout marks 2 coast corners on the outline, one touching 2 hexes and one touching 1 hex, labeled "coast corner".
@@ -173,7 +175,7 @@ A village, a town, and a city side by side on the island, each on its corner wit
 ![Resource market](figures/goods.png)
 :::
 
-**2.5.4** The [resource market]{.term} has a column for each good: a price track of 7 spaces, and a stock bin at the foot.
+**2.5.4** The [resource market]{.term} has a column for each good: a price track of 7 spaces and a stock bin at the foot.
 
 **2.5.5** The goods in the stock bins are the [market stock]{.term}.
 
@@ -181,6 +183,7 @@ A village, a town, and a city side by side on the island, each on its corner wit
 
 **2.5.7** Each good has a [price cube]{.term} on its price track: a small cube of its color that marks its price. A price cube is not a good.
 
+::: keep
 **2.5.8** The [price cube]{.term}'s space shows 2 prices for its good:
 
 - [Sell price]{.term}: printed on the space; what a company receives for 1 good it sells to the market
@@ -189,6 +192,7 @@ A village, a town, and a city side by side on the island, each on its corner wit
 | Sell price | $10 | $15 | $20 | $25 | $30 | $35 | $40 |
 |---|---|---|---|---|---|---|---|
 | Buy price | $13 | $20 | $26 | $33 | $40 | $46 | $52 |
+:::
 
 **2.5.9** Buying a good that the [market stock]{.term} has none of is an [import]{.term} (rule 7.2.2).
 
@@ -198,7 +202,7 @@ A village, a town, and a city side by side on the island, each on its corner wit
 
 **2.6.1** The [bank]{.term} holds $12,000 at the start, including the players' starting cash.
 
-**2.6.2** The [bank]{.term} pays and receives all money that does not pass directly between players and companies.
+**2.6.2** The [bank]{.term} pays and receives all money that does not pass between players and companies.
 
 **2.6.3** If the [bank]{.term} holds $0 or less, the [bank breaks]{.term} (section 15.2).
 
@@ -219,6 +223,7 @@ A village, a town, and a city side by side on the island, each on its corner wit
 11. Lay out the 7 privates in order of number, 0 to 6.
 12. Choose a random player to bid first on Windfall (rule 14.2.2).
 
+::: keep
 **2.7.2** The market starts with these prices and stock:
 
 | Good | Sell price | Buy price | Stock |
@@ -228,7 +233,9 @@ A village, a town, and a city side by side on the island, each on its corner wit
 | Meat | $15 | $20 | 7 |
 | Bread | $20 | $26 | 7 |
 | Iron | $25 | $33 | 7 |
+:::
 
+::: keep
 **2.7.3** Starting cash and the [certificate limit]{.term} depend on the number of players:
 
 | Players | Starting cash | Certificate limit |
@@ -236,6 +243,7 @@ A village, a town, and a city side by side on the island, each on its corner wit
 | 3 | $800 | 20 |
 | 4 | $600 | 16 |
 | 5 | $480 | 13 |
+:::
 
 ::: figure-todo
 The table after setup for 4 players, seen from above: the island of 19 hexes in its sea frame; the stock market with no share price tokens on it; the shares board with all 8 companies' certificates in their IPO spaces and the round marker on SR; the resource market with each good's price cube on its starting space and its starting stock (5 Brick, 5 Lumber, 7 Meat, 7 Bread, and 7 Iron); the harvester stack; the 7 privates in a row; $600 in front of each player. Label the boards and the harvester stack.
@@ -354,7 +362,7 @@ The charter prints the harvester limits (rule 13.1.1), the storage limits (secti
 
 **4.3.2** If the token is at the right end of its row, a move right goes to the space directly above instead.
 
-**4.3.3** If the token is on the last space of row 1, a move right does not move it.
+**4.3.3** If the token is on the last space of row 1, a move right does not move it, and the game does not end.
 
 **4.3.4** A move left goes to the next space to the left.
 
@@ -382,6 +390,7 @@ The lower-left and upper-right corners of the stock market. Lower left: rows 7 a
 
 ### 4.4 Price caps
 
+::: keep
 **4.4.1** A [price cap]{.term} stops a [share price token]{.term} from entering a space of $110 or more unless its company has markers in these settlements:
 
 | To enter a space of | The company needs markers in |
@@ -390,6 +399,7 @@ The lower-left and upper-right corners of the stock market. Lower left: rows 7 a
 | $140 or more | 2 towns or cities |
 | $200 or more | 3 towns or cities, at least 1 of them a city |
 | $350 or more | 4 settlements: at least 3 of them towns or cities, and 2 of them cities |
+:::
 
 **4.4.2** Each settlement counts once. A [city]{.term} counts as 1 of the towns or cities, not 2.
 
@@ -438,7 +448,7 @@ The price-cap example above. The FH share price token on $125 in row 3. A red X 
 
 **5.2.1** These count toward a player's [certificate limit]{.term} (rule 2.7.3):
 
-- Each share certificate counts 1.
+- Each 1-share certificate counts 1.
 - Each [president's certificate]{.term} counts 1.
 - Each private counts 1, until it closes.
 
@@ -464,7 +474,7 @@ The price-cap example above. The FH share price token on $125 in row 3. A red X 
 
 **5.3.5** After the sale, the company's [share price token]{.term} moves down 1 for each [share]{.term} sold (section 4.3).
 
-**5.3.6** If the [Bank pool]{.term} would then hold more than 5 [share]{.term}s of a company, a player may not sell shares of it.
+**5.3.6** A player may not sell a [share]{.term} that would put more than 5 shares of a company in the [Bank pool]{.term}.
 
 **5.3.7** Shares of a started company may be sold whether or not it has floated.
 
@@ -562,6 +572,7 @@ At the start of an OR, SV is at $110, TW at $100 on its par space in row 3, and 
 
 **6.4.1** The [company]{.term} taking its turn is the [operating company]{.term}.
 
+::: keep
 **6.4.2** A [company]{.term}'s turn has 7 [step]{.term}s, in this order:
 
 1. **Trade**: buy and sell goods with the market, and make [deal]{.term}s with other companies (chapter 7)
@@ -571,6 +582,7 @@ At the start of an OR, SV is at $110, TW at $100 on its par space in row 3, and 
 5. **Pay or withhold**: pay or withhold the [proceeds]{.term} (section 10.2)
 6. **Buy harvesters**: buy harvesters from the bank or another [company]{.term} (section 11.1)
 7. **Storage**: return goods over the [storage limit]{.term} (section 11.3)
+:::
 
 **6.4.3** A [company]{.term} may skip steps 1, 2, 3, 4, and 6, except where rules 8.1.4 and 11.2.1 require it to build its [home]{.term} or buy a harvester.
 
@@ -670,6 +682,7 @@ In its next OR, TW's 1 visits its village and harvests 1 good from a hex there.
 The harvester is not protected by rule 8.1.8. If the treasury cannot pay for a forced purchase, rule 11.2.3 applies.
 :::
 
+::: keep
 ### 8.2 Build actions
 
 **8.2.1** In step 2, the company may make 1 [build action]{.term}:
@@ -681,8 +694,9 @@ The harvester is not protected by rule 8.1.8. If the treasury cannot pay for a f
 | Village to town | 1 Brick, 1 Lumber, 1 Meat, and 1 Bread | green |
 | Town to city | 2 Meat, 1 Bread, and 2 Iron | brown |
 | Open slot | $40 in a village, $100 in a town, and $200 in a city | any phase |
+:::
 
-**8.2.2** The company pays for a build with goods it holds.
+**8.2.2** The company pays for roads, a village, or an upgrade with goods it holds.
 
 **8.2.3** Goods spent on a build go to the [supply]{.term}.
 
@@ -690,7 +704,7 @@ The harvester is not protected by rule 8.1.8. If the treasury cannot pay for a f
 
 ### 8.3 Network
 
-**8.3.1** A company's [network]{.term} is every corner it reaches along roads, any company's, from its settlements.
+**8.3.1** A company's [network]{.term} is every corner it reaches from its settlements along any roads.
 
 **8.3.2** A [blocking settlement]{.term}, for a company, is a settlement with no [open slot]{.term} and no marker of that company.
 
@@ -840,22 +854,22 @@ The harvest example above. Corner A with a city holding an FH marker, touching L
 
 **10.2.8** The [total paid out]{.term} is 10× the [dividend]{.term} per share, whoever holds the shares.
 
-**10.2.9** A company with no [proceeds]{.term} pays $0.
-
 ::: example
 SV has $157 of proceeds and pays. The dividend is $15 per share, and the total paid out is $150. Its president holds 4 shares and receives $60. Another player holds 2 shares and receives $30. The Bank pool holds 1 share, so SV's treasury receives $15, plus the $7 remainder. The 3 IPO shares receive nothing.
 :::
 
 ### 10.3 Share price move
 
+::: keep
 **10.3.1** After step 5, the company's [share price token]{.term} moves by the [total paid out]{.term}:
 
-| Step 5 | Move |
+| Total paid out | Move |
 |---|---|
-| Pays $0, or withholds | left 1 |
-| Pays more than $0 and less than the share price | none |
-| Pays the share price or more | right 1 |
-| Pays 2× the share price or more | right 2 |
+| $0, paid or withheld | left 1 |
+| More than $0 and less than the share price | none |
+| The share price or more | right 1 |
+| 2× the share price or more | right 2 |
+:::
 
 **10.3.2** [Price cap]{.term}s apply to moves right (section 4.4).
 
@@ -887,6 +901,7 @@ SV has $157 of proceeds and pays. The dividend is $15 per share, and the total p
 
 **11.2.2** The company may meet a [forced purchase]{.term} by buying a harvester from another company (rule 11.1.6).
 
+::: keep
 **11.2.3** If the company buys from the bank and its treasury cannot pay, these happen in order:
 
 1. The company sells all the goods it holds to the market, at the [Sell price]{.term}.
@@ -894,6 +909,7 @@ SV has $157 of proceeds and pays. The dividend is $15 per share, and the total p
 3. If not, the president sells shares of other companies, following section 5.3, until their cash covers the rest or nothing more may be sold.
 4. If the president's cash now covers the rest, the president pays it.
 5. If not, the company closes (section 3.6).
+:::
 
 **11.2.4** The president may not sell shares of the company that is buying the harvester.
 
@@ -921,13 +937,16 @@ RC has no harvester, $30 in its treasury, and 2 Meat. The top harvester of the b
 
 ### 12.1 Exports and prices
 
+::: keep
 **12.1.1** At the end of each [Operating Round]{.term} (OR), these happen in order:
 
 1. Flip every [share price token]{.term} to its front.
 2. Export goods (rule 12.1.2).
 3. Change prices (rule 12.1.3).
+:::
 
-**12.1.2** For each good, the market [export]{.term}s goods from the [market stock]{.term} to the [supply]{.term}, by its [Sell price]{.term} and the phase color. If the market stock has fewer, it exports all it has.
+::: keep
+**12.1.2** For each good, the market [export]{.term}s from the [market stock]{.term} to the [supply]{.term} the number of goods this table gives for its [Sell price]{.term} and the phase color. If the market stock has fewer, it exports all it has.
 
 | Sell price | Yellow | Green | Brown |
 |---|---|---|---|
@@ -936,11 +955,13 @@ RC has no harvester, $30 in its treasury, and 2 Meat. The top harvester of the b
 | $20 | 1 | 3 | 12 |
 | $25 | none | none | 10 |
 | $30 or more | none | none | none |
-
-::: note
-Each number is the color's budget divided by the Sell price, rounded down: $20 in yellow, $60 in green, and $250 in brown. Above $20 in yellow and green, and above $25 in brown, nothing is exported.
 :::
 
+::: note
+Each number is the color's budget divided by the Sell price, rounded down: $20 in yellow, $60 in green, and $250 in brown.
+:::
+
+::: keep
 **12.1.3** After [export]{.term}s, each good's [price cube]{.term} moves by the stock left in its bin:
 
 | Left in stock | Price |
@@ -950,6 +971,7 @@ Each number is the color's budget divided by the Sell price, rounded down: $20 i
 | 3–7 | stays |
 | 8–14 | down 1 |
 | 15 or more | down 2 |
+:::
 
 **12.1.4** A price at the top of the track, $40, does not rise further.
 
@@ -958,17 +980,18 @@ Each number is the color's budget divided by the Sell price, rounded down: $20 i
 **12.1.6** Then the next OR of the set begins. After the last OR of the set, the next [Stock Round]{.term} (SR) begins, unless the game ends (chapter 15).
 
 ::: example
-The end of an OR in green. Brick sells for $25, too high to export in green: it exports none, has 0 in stock, and rises 2 to $35. Lumber sells for $15 with 20 in stock: it exports 4, leaving 16, and would fall 2, but stops at $10. Meat sells for $10 with 12 in stock: it exports 6, leaving 6, and its price stays. Bread sells for $40 with 0 in stock and stays at $40. Iron sells for $20 with 4 in stock: it exports 3, leaving 1, and its price rises 1 to $25.
+The end of an OR in green. Brick sells for $25 with 0 in stock. It exports none and rises 2 to $35. Lumber sells for $15 with 20 in stock. It exports 4, leaving 16, and would fall 2, but stops at $10. Meat sells for $10 with 12 in stock. It exports 6, leaving 6, and its price stays. Bread sells for $40 with 0 in stock and stays at $40. Iron sells for $20 with 4 in stock. It exports 3, leaving 1, and its price rises 1 to $25.
 :::
 
 ::: figure-todo
 The resource market at the end of an OR in green, with the 5 goods as in the example above. For each good: its price cube before (solid) and after (outline) with an arrow, the cubes in its bin before exports, and the exported cubes shown leaving to the supply. The green column of the export table is highlighted.
 :::
 
-## 13. Phases and harvesters
+## 13. Phases and harvesters {.newpage}
 
 ### 13.1 Phases
 
+::: keep
 **13.1.1** Each [phase]{.term} sets these values:
 
 | Phase | Color | Harvester limit | ORs per set |
@@ -980,6 +1003,7 @@ The resource market at the end of an OR in green, with the 5 goods as in the exa
 | 5 | Brown | 2 | 3 |
 | 6 | Brown | 2 | 3 |
 | 8 | Brown | 2 | 3 |
+:::
 
 ### 13.2 Harvesters
 
@@ -987,6 +1011,7 @@ The resource market at the end of an OR in green, with the 5 goods as in the exa
 
 **13.2.2** X is the number of settlements the [harvester]{.term} may visit. Y is the number of extra goods it may take (chapter 9).
 
+::: keep
 **13.2.3** The bank has these [harvester]{.term}s:
 
 | Phase | Harvester | Price | Copies | Rusts in phase |
@@ -998,12 +1023,13 @@ The resource market at the end of an OR in green, with the 5 goods as in the exa
 | 5 | 3+2 or 2+3 | $350 | 3 | never |
 | 6 | 4+2 or 3+3 | $500 | 2 | never |
 | 8 | 4+4 | $800 | unlimited | never |
+:::
 
 **13.2.4** When a company buys a card with 2 faces, its president chooses the face. The face does not change afterward.
 
 **13.2.5** A [harvester]{.term} is on sale from the bank only when every harvester of a lower phase has been sold.
 
-**13.2.6** The 4+4 is unlimited. If its 12 cards run out, players use a substitute.
+**13.2.6** If the 4+4 cards run out, players use a substitute.
 
 ### 13.3 Phase start
 
@@ -1013,13 +1039,15 @@ The resource market at the end of an OR in green, with the 5 goods as in the exa
 
 **13.3.3** A harvester [rust]{.term}s when the [phase]{.term} in its "Rusts in phase" column starts (rule 13.2.3).
 
+::: keep
 **13.3.4** When a [phase]{.term} starts, these happen in order:
 
 1. Each harvester that rusts in this [phase]{.term} is removed from the game, from every company.
 2. Each company over its new [harvester limit]{.term} removes harvesters down to the limit (section 13.4). They leave the game.
+:::
 
 ::: note
-Phase 3 starts green: towns may be built, and a home may be an open slot or an upgrade (sections 8.1 and 8.6). Phase 5 starts brown: cities may be built (section 8.6), and privates pay no income (rule 14.1.5).
+Phase 3 starts green: towns may be built, and a home may be an open slot or an upgrade (sections 8.1 and 8.6). Phase 5 starts brown: cities may be built (section 8.6), and privates pay no income (rule 14.1.4).
 :::
 
 ### 13.4 Harvester limit
@@ -1030,12 +1058,13 @@ Phase 3 starts green: towns may be built, and a home may be an open slot or an u
 
 **13.4.3** The company's president chooses which [harvester]{.term}s to remove when it is over its limit.
 
-## 14. Privates
+## 14. Privates {.newpage}
 
 ### 14.1 Private cards
 
 **14.1.1** A [private]{.term} is a card with a price, an income, and an ability.
 
+::: keep
 **14.1.2** There are 7 [private]{.term}s:
 
 | # | Private | Price | Income | Usable |
@@ -1047,16 +1076,15 @@ Phase 3 starts green: towns may be built, and a home may be an open slot or an u
 | 4 | Settlers | $60 | $20 | any phase |
 | 5 | Migration | $75 | $25 | from green |
 | 6 | Population Explosion | $90 | $30 | from brown |
+:::
 
 **14.1.3** Only players own [private]{.term}s.
 
-**14.1.4** At the start of each [Operating Round]{.term} (OR), the bank pays each [private]{.term}'s owner its income.
+**14.1.4** From the start of phase 5, [private]{.term}s pay no income.
 
-**14.1.5** From the start of phase 5, [private]{.term}s pay no income.
+**14.1.5** A [private]{.term} closes when its ability is used, whoever uses it.
 
-**14.1.6** A [private]{.term} closes when its ability is used, whoever uses it.
-
-**14.1.7** A closed [private]{.term} leaves the game.
+**14.1.6** A closed [private]{.term} leaves the game.
 
 ### 14.2 Private auction
 
@@ -1118,7 +1146,7 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **14.4.6** Highway Team requires the company's [home]{.term}.
 
-**14.4.7** Highway Team is used in step 2, before or after the [build action]{.term}. It is not the build action, and it does not end trading (rule 7.1.2).
+**14.4.7** Highway Team may be used before or after the [build action]{.term}. It is not the build action, and it does not end trading (rule 7.1.2).
 
 **14.4.8** [Settlers]{.term}: the [operating company]{.term} builds a village in its [network]{.term} at no cost (section 8.5). This is the company's [build action]{.term}.
 
@@ -1138,12 +1166,14 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **15.1.1** The island is [fully colonized]{.term} when all 6 towns and all 3 cities are on it at the same time.
 
+::: keep
 **15.1.2** If the island becomes fully colonized, these happen in order:
 
 1. The players finish the [OR set]{.term} in progress.
 2. They play 1 more [Stock Round]{.term} (SR).
 3. They play 1 more [OR set]{.term} of 3 [Operating Round]{.term}s (ORs).
 4. The game ends.
+:::
 
 **15.1.3** After the island is fully colonized, the end cannot be undone.
 
@@ -1167,7 +1197,7 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **15.3.3** The player with the highest worth wins.
 
-## 16. Variants
+## 16. Variants {.newpage}
 
 ### 16.1 Bandit
 
@@ -1234,7 +1264,7 @@ The bandit on a Meat hex. Two settlements touch the hex: a village with a TW mar
 - **Certificate limit**: the most certificates a player may hold (2.7.3, 5.2.1)
 - **Charter**: a company's mat for its treasury, harvesters, goods, and free markers (3.5.1)
 - **City**: a settlement with 3 slots (2.4.3)
-- **Close**: of a company, returning to unstarted (3.6.2); of a private, leaving the game (14.1.6)
+- **Close**: of a company, returning to unstarted (3.6.2); of a private, leaving the game (14.1.5)
 - **Coast corner**: a corner on the island's outline (2.3.7)
 - **Company**: 1 of the 8 companies players invest in (2.2.1)
 - **Connected**: of 2 settlements of a company, one in the network reached from the other (8.3.4)
