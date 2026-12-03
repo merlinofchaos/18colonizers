@@ -293,7 +293,7 @@ const tintOf = (v) => TINT[market.stock.ceilings.filter((x) => v >= x.from).leng
 const rowEnd = (r) => Math.max(...stockCells.filter((c) => c.row === r && !c.bankrupt).map((c) => c.col));
 const turnsDown = (c) => !c.bankrupt && c.col === 0 && !market.stock.bankruptRows.includes(c.row);
 const turnsUp = (c) => !c.bankrupt && c.row > 0 && c.col === rowEnd(c.row);
-const turnArrow = (down) => `<svg class="abs" style="${down ? "right:2px;bottom:3px" : "right:0;top:1px"}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${K.ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${down
+const turnArrow = (down) => `<svg class="abs" style="${down ? "left:2px;bottom:3px" : "right:0;top:1px"}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${K.ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${down
   ? `<path d="M21 5H7V20"/><path d="M3 16L7 20L11 16"/>` : `<path d="M3 19H17V4"/><path d="M13 8L17 4L21 8"/>`}</svg>`;
 // the empty corner holds the round tracker and the phase chart
 const RX = GX0 + PAD + 9 * CW, RW = GX0 + GRIDW - RX - PAD, RY = PAD + HEAD + 6 * CH + 14, RH = 92;
