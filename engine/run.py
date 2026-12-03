@@ -66,6 +66,8 @@ def one(job):
         r[f"{gn}: mean price"] = st.mean(s["prices"][gi] for s in ends) if ends else None
         r[f"{gn}: mean price, ORs 1-4"] = st.mean([s["prices"][gi] for s in ends[:4]]) if ends else None
         r[f"{gn}: imported"] = sum(s["n"] for s in e if s["kind"] == "import" and s["good"] == gi)
+        for lo, hi in ((1, 4), (5, 8), (9, 12), (13, 99)):
+            r[f"{gn}: imported in ORs {lo}-{hi}"] = sum(s["n"] for s in e if s["kind"] == "import" and s["good"] == gi and lo <= s["or"] <= hi)
         r[f"{gn}: harvested"] = sum(s["got"][gi] for s in e if s["kind"] == "harvest")
     w = sorted(g.worth(s) for s in range(players))
     r["winner's lead, %"] = 100 * (w[-1] - w[-2]) / max(1, w[-1])
