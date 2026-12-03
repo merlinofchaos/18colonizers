@@ -613,7 +613,7 @@ def t_the_view():
         eq(bool(listed), True, "and there is some")
     assert "Two roads" not in view.network(started(roads_per_build=1), "TW"), "not when a build is one road"
     own(g, 3, 0)
-    assert "beside the company's build" in view.ask(g, g.question()), "what the Highway Team does is said to its owner"
+    assert "The company still makes its build action" in view.ask(g, g.question()), "what the Highway Team does is said to its owner"
     g = started()
     assert "LEFT TO BUILD, for everyone: 6 towns, 3 cities." in view.table(g, 0), "the supply is shown"
     g.board.sites[g.board.markers("TW")[0]][0] = 1
@@ -636,11 +636,11 @@ def t_the_view():
     own(g, 1, 1), own(g, 3, 0)
     say = lambda: view.ask(g, g.question())
     assert "PRIVATES still unused (each pays until phase 5): private 1 Importer, of seat 1, who must agree (not in this phase: phases 3 to 8)" in say(), say()
-    assert "private 3 Highway Team, yours: Close it to lay 2 roads" in say(), say()
+    assert "private 3 Highway Team, yours: Close during the build phase of a company you control. Lay 2 roads" in say(), say()
     g.phase = 1
     assert "(not in this phase" in say(), "the 2s are yellow"
     g.phase = 2
-    assert "who must agree: Green or later" in say(), say()
+    assert "who must agree: Close during the turn of a company you control" in say(), say()
     g.phase = 4
     assert "(none pays any more)" in say(), say()
     g.private_owner[1] = g.private_owner[3] = "closed"

@@ -56,7 +56,7 @@ For every answer:
 
 The privates are sold one at a time, in order. A different seat has the first bid on each, going round the table; then bidding goes round, each raise at least $5, and a pass puts you out of that one only. The last one left gets it.
 
-Each private costs three times what it pays, so it earns back its face price in three operating rounds, and pays until phase 5. On top of that **it can be closed, once, for its ability**, even after it has stopped paying, as long as its phases allow. Companies can't buy privates: you hold it, and you use it for a company.
+Each private costs three times what it pays, so it earns back its face price in three operating rounds, and pays until phase 5. On top of that **it can be closed, once, for its ability**, even after it has stopped paying, as long as its phases allow. Companies can't buy privates: you hold it, and you use it for a company. Until you close it, it counts toward your certificate limit in every phase, even after it stops paying.
 
 **What is one worth to you?** Work out three things: what it will pay until you use it or phase 5 comes, what its ability saves or earns at the prices there will be then, and whether you will have a company that can use it in time. Phases can pass quickly. An ability can also be worth something for what it does to the market, to a company's price cap, or to a rival. Then ask what it is worth to each of the others, and how much money each will need afterward to start a company. Everyone bids on everything, so none is a gift unless you let it be one; but every dollar spent here is missing in the stock round.
 

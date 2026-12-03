@@ -737,7 +737,7 @@ def t_more_stock():
     own(g, 0, 0)
     eq(g.certs(0), 14, "a private counts")
     g.phase = 4
-    eq(g.certs(0), 13, "until phase 5")
+    eq(g.certs(0), 14, "and still in phase 5: until it is closed")
 
 
 def t_must_sell():

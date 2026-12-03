@@ -2,7 +2,11 @@
 
 Advice from a review of every printed text on the print and play design and the TTS mod, checked against rules-draft.md (release candidate 2). Nothing here is applied yet. Line lengths assume the artboards are at true scale (96 px to the inch, px × 0.75 = pt), so 12 px is the 9 pt minimum.
 
-## Waiting for opus22 to finish (rules, data and engine can't change mid-match)
+## Done after opus22 (rules-rc3)
+
+Items 1 to 6 below are done; item 7, publishing the mod, follows the mod wording update.
+
+### The list as it was
 
 1. `data/privates.json`: the decided private texts (below). Remove the "Green or later." / "Brown only." prefixes.
 2. Privates count toward the certificate limit until closed, in every phase:

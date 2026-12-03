@@ -1,4 +1,4 @@
-# 18Colonizers: rules draft 0.2 (first Tabletop Simulator playtest)
+# 18Colonizers: rules, release candidate 3
 
 **[OPEN]** marks something not decided; the value shown is a placeholder so you can play. **[CHECK]** marks a choice made to fill a gap that the designer hasn't approved. Both are gathered in `playtest-sheet.md`.
 
@@ -78,7 +78,7 @@ B   10y 20y 30y 40y
 Number per set: **1 in yellow, 2 in green, 3 in brown**, fixed when the set starts. At the start of each operating round:
 
 1. **Private income** is paid.
-2. Companies operate in descending share price order; at the same price, the one further right, then higher, then first to arrive **[CHECK]**.
+2. Companies operate in descending share price order; at the same price, the one further right, then the one on top of the stack. A share price token that moves onto a space with others goes under them.
 
 At the end of each operating round:
 
@@ -177,20 +177,20 @@ A company goes bankrupt in two ways: it fails to buy a harvester it must have (a
 
 Auctioned before the first stock round, one at a time, in order. A player chosen at random has the first bid on the first private, the player to their left the first bid on the second, and so on round the table. The first bid is at least the private's price, and each raise at least $5 more than the bid before. Bidding goes round the table; a player who passes is out of this private, and the last one left gets it for their bid. If everyone passes before anyone has bid, it gets $5 cheaper and is offered again in the same order; at $0 the player who has the first bid on it takes it. After the last one, the player who would have the first bid on the next has priority in the first stock round.
 
-| # | Private | Price | Pays | When | Close it to... |
+| # | Private | Price | Pays | Phase | Close it in the turn of a company you control (a build private: in its build phase) |
 |---|---|---|---|---|---|
-| 0 | Windfall | $15 | $5 | any time | take 1 good from the resource market's stock and give it to a company |
-| 1 | Importer | $30 | $10 | green or later | give a company any 2 goods, from outside the market |
-| 2 | Unexpected Demand | $30 | $10 | green or later | remove up to 10 goods, of any mix, from the resource market's stock |
-| 3 | Highway Team | $45 | $15 | any time | lay 2 roads for free, **beside** the company's build |
-| 4 | Settlers | $60 | $20 | any time | build a village for free, as the company's build |
-| 5 | Migration | $75 | $25 | green or later | upgrade a village to a town for free, as the company's build |
-| 6 | Population Explosion | $90 | $30 | brown only | upgrade a town to a city for free, as the company's build |
+| 0 | Windfall | $15 | $5 | any phase | Move 1 good from the market stock to that company, or to another company with a marker on the board if its president agrees. |
+| 1 | Importer | $30 | $10 | from green | Give that company, or another company with a marker on the board if its president agrees, any 2 goods from the supply. |
+| 2 | Unexpected Demand | $30 | $10 | from green | Remove up to 10 goods of your choice from the market stock and return them to the supply. |
+| 3 | Highway Team | $45 | $15 | any phase | Lay 2 roads connected to your network at no cost, one after the other. The company still makes its build action. |
+| 4 | Settlers | $60 | $20 | any phase | Build a village within your network at no cost. This counts as the company's build action. This may be the company's initial village. |
+| 5 | Migration | $75 | $25 | from green | Upgrade a village within your network to a town at no cost. This counts as the company's build action. |
+| 6 | Population Explosion | $90 | $30 | from brown | Upgrade a town within your network to a city at no cost. This counts as the company's build action. |
 
-- Each pays its owner at the start of each operating round, until phase 5 starts. From then on none pays and none counts to the certificate limit, but those whose time hasn't passed can still be used. Green or later: from phase 3. Brown: from phase 5.
+- Each pays its owner at the start of each operating round, until phase 5 starts. From then on none pays, but each still counts toward the certificate limit until it is closed, and those whose time hasn't passed can still be used. Green or later: from phase 3. Brown: from phase 5.
 - **Companies can't own or buy privates.** A player keeps a private and closes it for its ability, once.
-- It is used in a company's operating turn. The company's president uses their own, or another player's if that player agrees. Windfall and Importer may also be used by their owner, in the turn of a company they run, for any other company with a marker on the board, if its president agrees.
-- Goods and building rules apply as usual. Highway Team needs the company's home, and is used before the harvest, before or after the build: the roads are placed one after the other, so the second may extend the first. Settlers may build the home. The free village, town or city places a marker as usual, and the piece must be in the supply. Goods removed by Unexpected Demand leave for nothing.
+- It is used in a company's operating turn. You control the companies you are president of. The company's president uses their own, or another player's if that player agrees. Windfall and Importer may also be used by their owner, in the turn of a company they run, for any other company with a marker on the board, if its president agrees.
+- Goods and building rules apply as usual. Highway Team needs the company's home, and is used before the harvest, before or after the build: the roads are placed one after the other, so the second may extend the first. The free village, town or city places a marker as usual, and the piece must be in the supply. Goods removed by Unexpected Demand leave for nothing.
 - Windfall, Importer and Unexpected Demand can be used at any point of the turn.
 
 ## 11. Market prices

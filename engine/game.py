@@ -252,7 +252,7 @@ class Game:
             self.event("bank_broke")
 
     def certs(self, seat):
-        n = sum(1 for i, o in self.private_owner.items() if o == seat and isinstance(o, int)) if self.phase_number() < 5 else 0
+        n = sum(1 for i, o in self.private_owner.items() if o == seat and isinstance(o, int))   # until closed, in every phase
         for cid, c in self.co.items():
             if c.cell is None or not self.rules.cells[c.cell][1]:
                 n += self.shares[cid][seat] - (c.president == seat)
