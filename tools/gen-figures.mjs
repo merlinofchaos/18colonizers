@@ -87,7 +87,7 @@ const FIG = {};
 // 2.4.9: a village, a town, and a city on the island, with roads between them
 FIG.settlements = () => {
   const row2 = [-2, -1, 0, 1, 2].map((i) => [i * S3, 0]), row1 = [-1.5, -0.5, 0.5, 1.5].map((i) => [i * S3, 1.5]);
-  const goodsOf = ["bread", "lumber", "meat", "iron", "brick"], up = ["brick", "iron", "lumber", "bread"];
+  const goodsOf = ["bread", "lumber", "gold", "iron", "brick"], up = ["brick", "iron", "lumber", "bread"];
   const V = [-S3, 1], A = [-S3 / 2, 0.5], T = [0, 1], B = [S3 / 2, 0.5], C = [S3, 1];
   island("settlements", [-2.4, -0.25, 2.4, 2.35],
     row2.map((h, i) => hex(h, goodsOf[i])).join("") + row1.map((h, i) => hex(h, up[i])).join("") +
@@ -143,8 +143,8 @@ FIG.chips = () => {
 
 // ---------------------------------------------------------------- more pieces: the whole island, cubes, cards, arrows
 const ISLAND = (() => { const out = []; [3, 4, 5, 4, 3].forEach((w, r) => { for (let i = 0; i < w; i++) out.push([(i - (w - 1) / 2) * S3, (2 - r) * 1.5]); }); return out; })();
-// a fixed deal for the figures: 4 lumber, 4 bread, 5 meat, 3 brick, 3 iron
-const DEAL = ["lumber", "meat", "bread", "iron", "brick", "meat", "lumber", "bread", "meat", "iron", "lumber", "bread", "brick", "meat", "iron", "lumber", "meat", "bread", "brick"];
+// a fixed deal for the figures: 5 brick, 4 lumber, 4 bread, 3 iron, 3 gold (hex 9, in the middle row, is gold for the bandit)
+const DEAL = ["lumber", "brick", "bread", "iron", "iron", "brick", "lumber", "bread", "brick", "gold", "lumber", "bread", "gold", "brick", "iron", "lumber", "brick", "bread", "gold"];
 // the sea frame: the island's outline grown by the frame's width (16 of 38 mm), as one rounded band
 function seaFrame() {
   const pts = ISLAND.flatMap((h) => Array.from({ length: 6 }, (_, k) => hexCorner(h, k)));
@@ -219,23 +219,23 @@ FIG.network = () => {
 // 9.3.4: the harvest example
 FIG.harvest = () => {
   const A = [-S3, 1], B = [0.5 * S3, 0.5], mid1 = [-0.5 * S3, 0.5], mid2 = [0, 1];
-  const goodsAt = new Map([["-1.73,0", "bread"], ["-2.6,1.5", "lumber"], ["-0.87,1.5", "iron"], ["0,0", "meat"], ["1.73,0", "meat"], ["0.87,1.5", "brick"]]);
+  const goodsAt = new Map([["-1.73,0", "bread"], ["-2.6,1.5", "lumber"], ["-0.87,1.5", "iron"], ["0,0", "gold"], ["1.73,0", "gold"], ["0.87,1.5", "brick"]]);
   const key = ([x, y]) => `${(Math.round(x * 100) / 100).toString()},${y}`;
   const deal = ISLAND.map((h, i) => goodsAt.get(key(h)) ?? DEAL[i]);
   const H = (g, near) => ISLAND.find((h) => goodsAt.get(key(h)) === g && (!near || Math.hypot(h[0] - near[0], h[1] - near[1]) < 1.05));
   let s = seaFrame() + ISLAND.map((h, i) => hex(h, deal[i])).join("");
   s += road(A, mid1) + road(mid1, mid2) + road(mid2, B) + settlement(A, "city", ["FH"]) + settlement(B, "town", ["FH"]);
-  const iron = H("iron", A), lumber = H("lumber", A), meat1 = ISLAND.find((h) => key(h) === "0,0"), meat2 = ISLAND.find((h) => key(h) === "1.73,0");
+  const iron = H("iron", A), lumber = H("lumber", A), gold1 = ISLAND.find((h) => key(h) === "0,0"), gold2 = ISLAND.find((h) => key(h) === "1.73,0");
   const toward = (h, p, f = 0.62) => [h[0] + (p[0] - h[0]) * f, h[1] + (p[1] - h[1]) * f];
   s += arrowI([iron[0], iron[1] - 0.15], toward(iron, A, 0.72)) + num([iron[0] - 0.25, iron[1] - 0.3], 1);
-  s += arrowI([meat1[0], meat1[1] + 0.15], toward(meat1, B, 0.72)) + num([meat1[0] + 0.25, meat1[1] + 0.1], 2);
+  s += arrowI([gold1[0], gold1[1] + 0.15], toward(gold1, B, 0.72)) + num([gold1[0] + 0.25, gold1[1] + 0.1], 2);
   s += arrowI([lumber[0] + 0.1, lumber[1] - 0.15], toward(lumber, A, 0.75)) + num([lumber[0] + 0.35, lumber[1] - 0.25], 3);
-  s += arrowI([meat2[0] - 0.1, meat2[1] + 0.15], toward(meat2, B, 0.75)) + num([meat2[0] - 0.4, meat2[1] + 0.25], 4);
+  s += arrowI([gold2[0] - 0.1, gold2[1] + 0.15], toward(gold2, B, 0.75)) + num([gold2[0] - 0.4, gold2[1] + 0.25], 4);
   const bonus = ([x, y], text, g, n) => { const w = 0.15 * 0.56 * text.length + 0.14 + n * 0.19;
     return `<rect x="${x - w / 2}" y="${-y - 0.12}" width="${w}" height="0.24" rx="0.05" fill="${K.face}" stroke="${K.ink}" stroke-width="0.012"/>` +
       `<text x="${x - w / 2 + 0.08}" y="${-y + 0.055}" font-size="0.15" fill="${K.ink}">${text}</text>` +
       Array.from({ length: n }, (_, k) => cube(x + w / 2 - 0.13 - k * 0.19, y, g, 0.14)).join(""); };
-  s += bonus([A[0] - 0.2, A[1] + 0.95], "City bonus: 2 Iron", "iron", 2) + bonus([B[0] + 0.3, B[1] - 0.95], "Town bonus: 1 Meat", "meat", 1);
+  s += bonus([A[0] - 0.2, A[1] + 0.95], "City bonus: 2 Iron", "iron", 2) + bonus([B[0] + 0.3, B[1] - 0.95], "Town bonus: 1 Gold", "gold", 1);
   s += tag([A[0] - 0.12, A[1] - 0.42], "A", 0.16) + tag([B[0] + 0.42, B[1] + 0.12], "B", 0.16);
   const box = [-3.2, -0.9, 2.3, 2.6];
   // the arrows' order, in the circles the figure uses, so a step number never reads as a count
@@ -243,18 +243,18 @@ FIG.harvest = () => {
   const row = (cells) => `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">${cells.join("")}</div>`;
   const cell = (inner) => `<span style="display:inline-flex;align-items:center;gap:3px">${inner}</span>`;
   const total = `<div style="font:600 15px 'Barlow Semi Condensed';color:${K.ink};margin-top:8px;display:flex;flex-direction:column;gap:6px">
-    ${row([cell(`${step(1)} visit at A: ${cubePx("iron", 14)} <span style="font-weight:500;color:#6B655C">· could have been Bread or Lumber</span>`), cell(`${step(2)} visit at B: ${cubePx("meat", 14)}`)])}
+    ${row([cell(`${step(1)} visit at A: ${cubePx("iron", 14)} <span style="font-weight:500;color:#6B655C">· could have been Bread or Lumber</span>`), cell(`${step(2)} visit at B: ${cubePx("gold", 14)}`)])}
     ${row([cell(`${step(3)} extra at A: ${cubePx("lumber", 14)} <span style="font-weight:500;color:#6B655C">· a hex not yet worked from A, so Lumber or Bread</span>`)])}
-    ${row([cell(`${step(4)} extra at B: ${cubePx("meat", 14)} <span style="font-weight:500;color:#6B655C">· a hex not yet worked from B, so Brick or the other Meat</span>`)])}
+    ${row([cell(`${step(4)} extra at B: ${cubePx("gold", 14)} <span style="font-weight:500;color:#6B655C">· a hex not yet worked from B, so Brick or the other Gold</span>`)])}
     ${row([cell(`City bonus: ${cubePx("iron", 14)}${cubePx("iron", 14)} <span style="font-weight:500;color:#6B655C">· must be Iron or Lumber, the goods taken at A</span>`)])}
-    ${row([cell(`Town bonus: ${cubePx("meat", 14)} <span style="font-weight:500;color:#6B655C">· must be Meat, the only good taken at B</span>`)])}
-    <div><b>In all, 7 goods:</b> 1 Lumber ${cubePx("lumber", 14)}, 3 Meat ${cubePx("meat", 14)}${cubePx("meat", 14)}${cubePx("meat", 14)}, 3 Iron ${cubePx("iron", 14)}${cubePx("iron", 14)}${cubePx("iron", 14)}</div></div>`;
+    ${row([cell(`Town bonus: ${cubePx("gold", 14)} <span style="font-weight:500;color:#6B655C">· must be Gold, the only good taken at B</span>`)])}
+    <div><b>In all, 7 goods:</b> 1 Lumber ${cubePx("lumber", 14)}, 3 Iron ${cubePx("iron", 14)}${cubePx("iron", 14)}${cubePx("iron", 14)}, 3 Gold ${cubePx("gold", 14)}${cubePx("gold", 14)}${cubePx("gold", 14)}</div></div>`;
   shoot("harvest", 640, 590, `${islandSvg(box, arrowDefs + s, 640, "#E8E3D6")}${total}`);
 };
 
-// 16.1.14: the bandit on a Meat hex
+// 16.1.14: the bandit on a Gold hex
 FIG.bandit = () => {
-  const mh = ISLAND[9], V = hexCorner(mh, 0), T = hexCorner(mh, 2);   // a meat hex in the middle row
+  const mh = ISLAND[9], V = hexCorner(mh, 0), T = hexCorner(mh, 2);   // the gold hex in the middle row
   let s = wholeIsland();
   s += `<polygon points="${hexPath(mh)}" fill="#1E2226" opacity="0.28"/>`;
   s += `<g transform="translate(${mh[0]} ${-mh[1] + 0.05})"><ellipse cx="0" cy="0.28" rx="0.26" ry="0.07" fill="#000" opacity="0.35"/>
@@ -264,7 +264,7 @@ FIG.bandit = () => {
   const box = [-2.2, -1.2, 2.6, 2.0];
   const chart = (id, goods) => `<div style="display:flex;align-items:center;gap:6px;font:700 14px 'Barlow Semi Condensed'"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${co(id).color};border:1px solid ${K.ink}"></span>${id}: ${goods.length ? goods.map((g) => cubePx(g, 14)).join("") : "<span style='font-weight:500;color:#5A5850'>no goods</span>"}</div>`;
   shoot("bandit", 560, 480, `<div style="display:flex;flex-direction:column;gap:10px">${islandSvg(box, s, 560, "#E8E3D6")}
-    <div style="display:flex;gap:22px;align-items:center;font-size:20px;zoom:1.3">${chart("TW", ["brick", "brick"])}${chart("CC", ["meat"])}${chart("HH", [])}</div>
+    <div style="display:flex;gap:22px;align-items:center;font-size:20px;zoom:1.3">${chart("TW", ["brick", "brick"])}${chart("CC", ["gold"])}${chart("HH", [])}</div>
     <div style="font:600 22px 'Barlow Semi Condensed'">The winner takes 1 Brick from TW <span style="color:#C0392B">→</span> and gives it to AS.</div></div>`);
 };
 
@@ -300,8 +300,8 @@ FIG["market-end"] = () => {
   const col = (id) => L.goods.cols.find((c) => c.id === id);
   const stepAt = (id, price) => { const s = col(id).steps.find((q) => q.price === price); return [s.fx * W - x0 + 26, s.fy * H - y0]; };
   const bin = (id) => { const b = col(id).stock; return [b.fx * W - x0, b.fy * H - y0]; };
-  const before = { brick: 25, lumber: 15, meat: 10, bread: 40, iron: 20 }, after = { brick: 35, lumber: 10, meat: 10, bread: 40, iron: 25 };
-  const stock = { brick: [0, 0], lumber: [20, 4], meat: [12, 6], bread: [0, 0], iron: [4, 3] };
+  const before = { brick: 25, lumber: 15, bread: 40, iron: 20, gold: 10 }, after = { brick: 35, lumber: 10, bread: 40, iron: 25, gold: 10 };
+  const stock = { brick: [0, 0], lumber: [20, 4], bread: [0, 0], iron: [4, 3], gold: [12, 6] };
   let s = "";
   for (const g of Object.keys(before)) {
     const a = stepAt(g, before[g]), b = stepAt(g, after[g]), c = GOODS_ART[g].color;
@@ -345,7 +345,7 @@ FIG.components = () => {
     ${item(svgOf(settlement([0, 0], "town", []), 66, [-0.28, -0.2, 0.28, 0.2]), "Towns")}
     ${item(svgOf(settlement([0, 0], "city", []), 66, [-0.28, -0.25, 0.28, 0.25]), "Cities")}
     ${item(svgOf(road([-0.5, 0], [0.5, 0]), 72, [-0.3, -0.1, 0.3, 0.1]), "Roads")}
-    ${item(`<div>${["brick", "lumber", "meat", "bread", "iron"].map((g) => cubePx(g, 16)).join("")}<br>${["brick", "lumber", "meat", "bread", "iron"].map((g) => cubePx(g, 26)).join("")}</div>`, "Goods cubes: small 1, large 5")}
+    ${item(`<div>${["brick", "lumber", "bread", "iron", "gold"].map((g) => cubePx(g, 16)).join("")}<br>${["brick", "lumber", "bread", "iron", "gold"].map((g) => cubePx(g, 26)).join("")}</div>`, "Goods cubes: small 1, large 5")}
     ${item(`<div style="display:flex;gap:3px">${["TW", "CC", "HH", "FH"].map((id) => svgOf(marker(0, 0, id), 32, [-0.12, -0.12, 0.12, 0.12])).join("")}</div>`, "Company markers")}
     ${item(svgOf(marker(0, 0, "SV").replace(/r="[\d.]+"/, 'r="0.115"'), 44, [-0.13, -0.13, 0.13, 0.13]), "Share price and revenue tokens")}
     ${item(disc(`PAR<span style="font-size:14px">80</span>`), "Par discs")}

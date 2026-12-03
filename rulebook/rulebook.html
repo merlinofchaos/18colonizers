@@ -496,9 +496,9 @@ token</span>, in its color.</p>
 <p><strong>2.3.1</strong> The <span class="term">island</span> is 19
 terrain hexes in rows of 3, 4, 5, 4, and 3, inside the sea frame.</p>
 <p><strong>2.3.2</strong> Each <span class="term">hex</span> produces 1
-kind of good: Brick, Lumber, Meat, Bread, or Iron.</p>
-<p><strong>2.3.3</strong> The <span class="term">island</span> has 3
-Brick, 4 Lumber, 5 Meat, 4 Bread, and 3 Iron hexes.</p>
+kind of good: Brick, Lumber, Bread, Iron, or Gold.</p>
+<p><strong>2.3.3</strong> The <span class="term">island</span> has 5
+Brick, 4 Lumber, 4 Bread, 3 Iron, and 3 Gold hexes.</p>
 <p><strong>2.3.4</strong> A <span class="term">corner</span> is a point
 where hexes meet, or a point on the <span class="term">island’s</span>
 outline where 2 hex sides meet.</p>
@@ -556,7 +556,8 @@ between them. The town and the city each have an open slot.</figcaption>
 </figure>
 <h3 id="goods-and-resource-market">2.5 Goods and resource market</h3>
 <p><strong>2.5.1</strong> There are 5 <span class="term">goods</span>:
-Brick, Lumber, Meat, Bread, and Iron.</p>
+Brick, Lumber, Bread, Iron, and Gold, from the most common to the
+rarest.</p>
 <p><strong>2.5.2</strong> A small cube is 1 good. A large cube is 5
 goods of its color.</p>
 <p><strong>2.5.3</strong> Players exchange a large cube for 5 small
@@ -678,21 +679,15 @@ stock:</p>
 <tbody>
 <tr>
 <td>Brick</td>
-<td>$25</td>
-<td>$33</td>
-<td>5</td>
+<td>$15</td>
+<td>$20</td>
+<td>9</td>
 </tr>
 <tr>
 <td>Lumber</td>
 <td>$20</td>
 <td>$26</td>
 <td>5</td>
-</tr>
-<tr>
-<td>Meat</td>
-<td>$15</td>
-<td>$20</td>
-<td>7</td>
 </tr>
 <tr>
 <td>Bread</td>
@@ -705,6 +700,12 @@ stock:</p>
 <td>$25</td>
 <td>$33</td>
 <td>7</td>
+</tr>
+<tr>
+<td>Gold</td>
+<td>$25</td>
+<td>$33</td>
+<td>0</td>
 </tr>
 </tbody>
 </table>
@@ -1208,9 +1209,9 @@ class="term">share price token</span> moves left 1 (rule 10.3.1).</p>
 a par price of $80, with $800 in its treasury. It is phase 1, and the
 goods are at their starting prices.</p>
 <ol type="1">
-<li>Trade: TW buys 1 Meat for $20, 1 Bread for $26, and 1 Iron for $33,
+<li>Trade: TW buys 1 Brick for $20, 1 Bread for $26, and 1 Iron for $33,
 $79 in all. Its treasury holds $721.</li>
-<li>Build: TW spends the Meat, Bread, and Iron to build a village on an
+<li>Build: TW spends the Brick, Bread, and Iron to build a village on an
 open coast corner, with the marker from its Home space. This is its
 home.</li>
 <li>Harvest: TW has no harvester and harvests nothing.</li>
@@ -1341,17 +1342,17 @@ class="term">build action</span>:</p>
 </tr>
 <tr>
 <td>Village</td>
-<td>1 Meat, 1 Bread, and 1 Iron</td>
+<td>1 Brick, 1 Bread, and 1 Iron</td>
 <td>any phase</td>
 </tr>
 <tr>
 <td>Village to town</td>
-<td>1 Brick, 1 Lumber, 1 Meat, and 1 Bread</td>
+<td>1 Brick, 1 Lumber, 1 Bread, and 1 Gold</td>
 <td>green</td>
 </tr>
 <tr>
 <td>Town to city</td>
-<td>2 Meat, 1 Bread, and 2 Iron</td>
+<td>1 Brick, 1 Bread, 2 Iron, and 1 Gold</td>
 <td>brown</td>
 </tr>
 <tr>
@@ -1496,15 +1497,15 @@ extra goods, and 4 bonus goods, 8 goods in all.</p>
 </div>
 <div class="example">
 <p>FH has a city at corner A, touching Lumber, Bread, and Iron, and a
-town at corner B, touching Brick, Meat, and Meat. Roads connect them.
+town at corner B, touching Brick, Gold, and Gold. Roads connect them.
 Its 2+2 visits A and takes Iron; it could have taken Bread or Lumber
-instead. It visits B and takes Meat. Each extra good must come from a
+instead. It visits B and takes Gold. Each extra good must come from a
 hex not yet worked from its settlement: Lumber or Bread at A, and Brick
-or the other Meat at B. FH chooses Lumber at A and the second Meat at B.
+or the other Gold at B. FH chooses Lumber at A and the second Gold at B.
 The city’s bonus must match the goods taken at A, so each bonus good is
 Iron or Lumber; FH takes 2 Iron. The town’s bonus must match the goods
-taken at B, so it is 1 Meat. FH harvests 7 goods: 1 Lumber, 3 Meat, and
-3 Iron.</p>
+taken at B, so it is 1 Gold. FH harvests 7 goods: 1 Lumber, 3 Iron, and
+3 Gold.</p>
 </div>
 <figure>
 <img src="figures/harvest.png"
@@ -1659,8 +1660,8 @@ including money from shares they sold.</p>
 class="term">forced purchase</span> are the only shares that change
 hands in an Operating Round (OR).</p>
 <div class="example">
-<p>RC has no harvester, $30 in its treasury, and 2 Meat. The top
-harvester of the bank’s stack costs $80. RC sells its 2 Meat at $15
+<p>RC has no harvester, $30 in its treasury, and 2 Brick. The top
+harvester of the bank’s stack costs $80. RC sells its 2 Brick at $15
 each, and its treasury holds $60. Its president has $50 in cash, which
 covers the $20 left, and pays it. RC buys the harvester.</p>
 </div>
@@ -1794,11 +1795,11 @@ begins, unless the game ends (chapter 15).</p>
 <div class="example">
 <p>The end of an OR in green. Brick sells for $25 with 0 in stock. It
 exports none and rises 2 to $35. Lumber sells for $15 with 20 in stock.
-It exports 4, leaving 16, and would fall 2, but stops at $10. Meat sells
-for $10 with 12 in stock. It exports 6, leaving 6, and its price stays.
-Bread sells for $40 with 0 in stock and stays at $40. Iron sells for $20
-with 4 in stock. It exports 3, leaving 1, and its price rises 1 to
-$25.</p>
+It exports 4, leaving 16, and would fall 2, but stops at $10. Bread
+sells for $40 with 0 in stock and stays at $40. Iron sells for $20 with
+4 in stock. It exports 3, leaving 1, and its price rises 1 to $25. Gold
+sells for $10 with 12 in stock. It exports 6, leaving 6, and its price
+stays.</p>
 </div>
 <figure>
 <img src="figures/market-end.png"
@@ -2240,8 +2241,8 @@ it.</p>
 </div>
 <figure>
 <img src="figures/bandit.png"
-alt="The bandit on a Meat hex. The hex produces nothing; the winner takes 1 Brick from TW and gives it to AS." />
-<figcaption aria-hidden="true">The bandit on a Meat hex. The hex
+alt="The bandit on a Gold hex. The hex produces nothing; the winner takes 1 Brick from TW and gives it to AS." />
+<figcaption aria-hidden="true">The bandit on a Gold hex. The hex
 produces nothing; the winner takes 1 Brick from TW and gives it to
 AS.</figcaption>
 </figure>
@@ -2249,8 +2250,8 @@ AS.</figcaption>
 <div class="variant">
 <p><strong>16.2.1</strong> This variant is used only if all players
 agree to it before the game. It makes some islands short of a good.</p>
-<p><strong>16.2.2</strong> Use all 24 terrain hexes: 4 Brick, 5 Lumber,
-6 Meat, 5 Bread, and 4 Iron.</p>
+<p><strong>16.2.2</strong> Use all 24 terrain hexes: 6 Brick, 5 Lumber,
+5 Bread, 4 Iron, and 4 Gold.</p>
 <p><strong>16.2.3</strong> Shuffle them face down. Place 19 face up to
 build the <span class="term">island</span>, and set the other 5 aside
 unseen.</p>
@@ -2315,7 +2316,7 @@ one (11.2.1)</li>
 (2.4.8)</li>
 <li><strong>Fully colonized</strong>: all 6 towns and 3 cities on the
 island (15.1.1)</li>
-<li><strong>Goods</strong>: Brick, Lumber, Meat, Bread, and Iron
+<li><strong>Goods</strong>: Brick, Lumber, Bread, Iron, and Gold
 (2.5.1)</li>
 <li><strong>Green</strong>: phases 3 and 4 (1.2.8)</li>
 <li><strong>Harvested goods</strong>: goods a company harvested this

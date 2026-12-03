@@ -1,6 +1,6 @@
-# Planned: Gold replaces Meat
+# Gold replaces Meat
 
-Decided, not yet implemented. Moves the goods further from Catan's and fits the subtitle: companies can race to exploit
+Implemented on 2026-12-03, after four test matches (gold1 to gold4). Moves the goods further from Catan's and fits the subtitle: companies can race to exploit
 the island's gold, at the cost of a good that builds little.
 
 ## Economy
@@ -47,12 +47,11 @@ Meat's pink is retired. Gold gets a nugget icon (Iron's icon is already an ingot
 
 ## Testing
 
-The economy is under test with Meat standing in for Gold: `engine/changes/gold.json` overrides the numbers per match
-(`python3 engine/match.py new NAME --changes engine/changes/gold.json`), and `rules-draft.md` describes it for the AI
-players. `data/goods.json` keeps the current numbers until this is decided. Matches: gold1, gold2 (both with Brick stock 7, set before it went to 9).
-`python3 engine/run.py` compares the two economies with bots.
+Before the change, Meat stood in for Gold in four Opus matches: gold1 and gold2 with 7 Brick in stock, gold3 and gold4
+with 9. Gold rose to $35 by OR 2 or 3 in every game, then fell as companies rushed it. With 9 Brick, no company imported
+Brick in ORs 1 and 2; three or four imported one each in ORs 3 and 4. `python3 engine/compare.py` compares matches.
 
-## What changes when implemented
+## What changed
 
 - Data: `data/goods.json` (ids, names, colors, tiles, start, stock, recipes).
 - Engine: `engine/board.py`, `engine/instructions.md`, `engine/test_engine.py`, `engine/test_match.py`. Check that old

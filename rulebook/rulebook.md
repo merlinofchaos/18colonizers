@@ -123,9 +123,9 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 **2.3.1** The [island]{.term} is 19 terrain hexes in rows of 3, 4, 5, 4, and 3, inside the sea frame.
 
-**2.3.2** Each [hex]{.term} produces 1 kind of good: Brick, Lumber, Meat, Bread, or Iron.
+**2.3.2** Each [hex]{.term} produces 1 kind of good: Brick, Lumber, Bread, Iron, or Gold.
 
-**2.3.3** The [island]{.term} has 3 Brick, 4 Lumber, 5 Meat, 4 Bread, and 3 Iron hexes.
+**2.3.3** The [island]{.term} has 5 Brick, 4 Lumber, 4 Bread, 3 Iron, and 3 Gold hexes.
 
 **2.3.4** A [corner]{.term} is a point where hexes meet, or a point on the [island]{.term}'s outline where 2 hex sides meet.
 
@@ -163,7 +163,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 ### 2.5 Goods and resource market
 
-**2.5.1** There are 5 [goods]{.term}: Brick, Lumber, Meat, Bread, and Iron.
+**2.5.1** There are 5 [goods]{.term}: Brick, Lumber, Bread, Iron, and Gold, from the most common to the rarest.
 
 **2.5.2** A small cube is 1 good. A large cube is 5 goods of its color.
 
@@ -230,11 +230,11 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 | Good | Sell price | Buy price | Stock |
 |---|---|---|---|
-| Brick | $25 | $33 | 5 |
+| Brick | $15 | $20 | 9 |
 | Lumber | $20 | $26 | 5 |
-| Meat | $15 | $20 | 7 |
 | Bread | $20 | $26 | 7 |
 | Iron | $25 | $33 | 7 |
+| Gold | $25 | $33 | 0 |
 :::
 
 ::: keep
@@ -601,8 +601,8 @@ At the start of an OR, SV is at $110, TW at $100 on its par space in row 3, and 
 ::: example
 **A company's first Operating Round.** TW has floated at a par price of $80, with $800 in its treasury. It is phase 1, and the goods are at their starting prices.
 
-1. Trade: TW buys 1 Meat for $20, 1 Bread for $26, and 1 Iron for $33, $79 in all. Its treasury holds $721.
-2. Build: TW spends the Meat, Bread, and Iron to build a village on an open coast corner, with the marker from its Home space. This is its home.
+1. Trade: TW buys 1 Brick for $20, 1 Bread for $26, and 1 Iron for $33, $79 in all. Its treasury holds $721.
+2. Build: TW spends the Brick, Bread, and Iron to build a village on an open coast corner, with the marker from its Home space. This is its home.
 3. Harvest: TW has no harvester and harvests nothing.
 4. Sell: TW has no harvested goods.
 5. Pay or withhold: TW has no proceeds and pays $0. Its share price token moves left 1, from the $80 par space to $75, and its president flips it.
@@ -690,9 +690,9 @@ The harvester is not protected by rule 8.1.8. If the treasury cannot pay for a f
 | Build action | Cost | From |
 |---|---|---|
 | 1 or 2 roads | 1 Brick and 1 Lumber | any phase |
-| Village | 1 Meat, 1 Bread, and 1 Iron | any phase |
-| Village to town | 1 Brick, 1 Lumber, 1 Meat, and 1 Bread | green |
-| Town to city | 2 Meat, 1 Bread, and 2 Iron | brown |
+| Village | 1 Brick, 1 Bread, and 1 Iron | any phase |
+| Village to town | 1 Brick, 1 Lumber, 1 Bread, and 1 Gold | green |
+| Town to city | 1 Brick, 1 Bread, 2 Iron, and 1 Gold | brown |
 | Open slot | $40 in a village, $100 in a town, and $200 in a city | any phase |
 :::
 
@@ -813,7 +813,7 @@ A 2+2 harvester that visits 2 cities takes 2 goods for the visits, 2 extra goods
 :::
 
 ::: example
-FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corner B, touching Brick, Meat, and Meat. Roads connect them. Its 2+2 visits A and takes Iron; it could have taken Bread or Lumber instead. It visits B and takes Meat. Each extra good must come from a hex not yet worked from its settlement: Lumber or Bread at A, and Brick or the other Meat at B. FH chooses Lumber at A and the second Meat at B. The city's bonus must match the goods taken at A, so each bonus good is Iron or Lumber; FH takes 2 Iron. The town's bonus must match the goods taken at B, so it is 1 Meat. FH harvests 7 goods: 1 Lumber, 3 Meat, and 3 Iron.
+FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corner B, touching Brick, Gold, and Gold. Roads connect them. Its 2+2 visits A and takes Iron; it could have taken Bread or Lumber instead. It visits B and takes Gold. Each extra good must come from a hex not yet worked from its settlement: Lumber or Bread at A, and Brick or the other Gold at B. FH chooses Lumber at A and the second Gold at B. The city's bonus must match the goods taken at A, so each bonus good is Iron or Lumber; FH takes 2 Iron. The town's bonus must match the goods taken at B, so it is 1 Gold. FH harvests 7 goods: 1 Lumber, 3 Iron, and 3 Gold.
 :::
 
 ![The harvest example: FH's 2+2 visits A and B and harvests 7 goods.](figures/harvest.png)
@@ -918,7 +918,7 @@ SV has $157 of proceeds and pays. The dividend is $15 per share, and the total p
 **11.2.6** The shares sold in a [forced purchase]{.term} are the only shares that change hands in an Operating Round (OR).
 
 ::: example
-RC has no harvester, $30 in its treasury, and 2 Meat. The top harvester of the bank's stack costs $80. RC sells its 2 Meat at $15 each, and its treasury holds $60. Its president has $50 in cash, which covers the $20 left, and pays it. RC buys the harvester.
+RC has no harvester, $30 in its treasury, and 2 Brick. The top harvester of the bank's stack costs $80. RC sells its 2 Brick at $15 each, and its treasury holds $60. Its president has $50 in cash, which covers the $20 left, and pays it. RC buys the harvester.
 :::
 
 ### 11.3 Step 7 · Storage
@@ -984,7 +984,7 @@ Each number is the color's budget divided by the Sell price, rounded down: $20 i
 **12.1.6** Then the next OR of the set begins. After the last OR of the set, the next [Stock Round]{.term} (SR) begins, unless the game ends (chapter 15).
 
 ::: example
-The end of an OR in green. Brick sells for $25 with 0 in stock. It exports none and rises 2 to $35. Lumber sells for $15 with 20 in stock. It exports 4, leaving 16, and would fall 2, but stops at $10. Meat sells for $10 with 12 in stock. It exports 6, leaving 6, and its price stays. Bread sells for $40 with 0 in stock and stays at $40. Iron sells for $20 with 4 in stock. It exports 3, leaving 1, and its price rises 1 to $25.
+The end of an OR in green. Brick sells for $25 with 0 in stock. It exports none and rises 2 to $35. Lumber sells for $15 with 20 in stock. It exports 4, leaving 16, and would fall 2, but stops at $10. Bread sells for $40 with 0 in stock and stays at $40. Iron sells for $20 with 4 in stock. It exports 3, leaving 1, and its price rises 1 to $25. Gold sells for $10 with 12 in stock. It exports 6, leaving 6, and its price stays.
 :::
 
 ![The end-of-OR example: each price cube before (solid) and after (dashed), and each good's exports.](figures/market-end.png)
@@ -1233,14 +1233,14 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 **16.1.14** A [bonus good]{.term} may be the bandit hex's good only if another hex at that settlement produces it.
 :::
 
-![The bandit on a Meat hex. The hex produces nothing; the winner takes 1 Brick from TW and gives it to AS.](figures/bandit.png)
+![The bandit on a Gold hex. The hex produces nothing; the winner takes 1 Brick from TW and gives it to AS.](figures/bandit.png)
 
 ### 16.2 Resource variance
 
 ::: variant
 **16.2.1** This variant is used only if all players agree to it before the game. It makes some islands short of a good.
 
-**16.2.2** Use all 24 terrain hexes: 4 Brick, 5 Lumber, 6 Meat, 5 Bread, and 4 Iron.
+**16.2.2** Use all 24 terrain hexes: 6 Brick, 5 Lumber, 5 Bread, 4 Iron, and 4 Gold.
 
 **16.2.3** Shuffle them face down. Place 19 face up to build the [island]{.term}, and set the other 5 aside unseen.
 
@@ -1279,7 +1279,7 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 - **Forced purchase**: a company with no harvester buying one (11.2.1)
 - **Free marker**: a company's marker not on the island (2.4.8)
 - **Fully colonized**: all 6 towns and 3 cities on the island (15.1.1)
-- **Goods**: Brick, Lumber, Meat, Bread, and Iron (2.5.1)
+- **Goods**: Brick, Lumber, Bread, Iron, and Gold (2.5.1)
 - **Green**: phases 3 and 4 (1.2.8)
 - **Harvested goods**: goods a company harvested this turn, until step 4 ends (9.1.4)
 - **Harvester**: a card that harvests goods, X+Y (13.2.1)

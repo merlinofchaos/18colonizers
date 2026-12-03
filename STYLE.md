@@ -50,7 +50,7 @@ with the designer's decisions below. Where this file and the guide differ, this 
 | Private auction | auction round | |
 
 **Canonical orders** (use them wherever several appear together, including icons):
-- Goods: **Brick, Lumber, Meat, Bread, Iron**.
+- Goods: **Brick, Lumber, Bread, Iron, Gold**, from the most common to the rarest, as on the resource market.
 - Companies: the data order (TW, CC, HH, FH, AS, SV, RC, LP).
 - Phase colors: yellow, green, brown.
 
