@@ -1,0 +1,70 @@
+// 18Colonizers: the 3D-printed pieces that sit on the island.
+// Export each with  -D 'part="..."'  (see make-pieces.sh). Units are millimetres.
+//   village, town, city   settlements: a narrow base with a peg for the corner well, a wide top with marker wells
+//   road                  25 x 6 x 3 mm, square ends
+//   bandit                the pawn from the TTS mod, 25 mm tall
+//   edge_fit              a check, not a piece: two cities on the ends of one edge, a road between them
+//
+// Settlements are exported upside down (top face on the bed): the wide top then needs no support, and
+// the marker wells print as clean recesses. Roads and the bandit print as they stand.
+
+part = "city";
+
+EDGE = 38;          // hex edge: corner to corner
+MARKER = 10;        // company marker diameter
+WELL_D = 10.4;      // a marker well: a little over the marker
+WELL_DEPTH = 0.6;
+WALL = 1.8;         // rim round the wells
+GAP = 1.6;          // between two wells
+BASE_D = 12;        // the narrow base: roads only have to clear this
+BASE_H = 3.5;       // the top starts above the road
+TOP_H = 2.5;
+PEG_D = 5.6;        // fits the 6 mm corner well (3 hexes x a third each)
+PEG_H = 1.0;
+ROAD = [25, 6, 3];
+CLEAR = 0.5;        // road end to settlement base
+
+// a road must fit between two settlement bases on one edge
+assert(ROAD[0] + BASE_D + 2 * CLEAR <= EDGE, "the road is too long to fit between two settlements");
+assert(ROAD[2] < BASE_H, "the road must pass under the settlement tops");
+
+// marker well centres
+PITCH = WELL_D + GAP;
+function wells(kind) =
+  kind == "village" ? [[0, 0]] :
+  kind == "town" ? [[-PITCH / 2, 0], [PITCH / 2, 0]] :
+  [for (k = [0:2]) let(a = 90 + 120 * k, r = PITCH / sqrt(3)) [r * cos(a), r * sin(a)]];
+
+module outline(kind) offset(r = WELL_D / 2 + WALL, $fn = 72) hull() for (p = wells(kind)) translate(p) circle(r = 0.01);
+
+// modelled in play orientation: peg below z = 0, base from 0 to BASE_H, the top above it
+module settlement(kind) {
+  translate([0, 0, -PEG_H]) cylinder(d = PEG_D - 0.4, h = PEG_H + 0.01, $fn = 48);
+  cylinder(d = BASE_D, h = BASE_H + 0.01, $fn = 72);
+  difference() {
+    translate([0, 0, BASE_H]) linear_extrude(TOP_H) outline(kind);
+    for (p = wells(kind)) translate([p[0], p[1], BASE_H + TOP_H - WELL_DEPTH]) cylinder(d = WELL_D, h = 1, $fn = 72);
+  }
+}
+module print_settlement(kind) translate([0, 0, BASE_H + TOP_H]) rotate([180, 0, 0]) settlement(kind);
+
+module road() translate([-ROAD[0] / 2, -ROAD[1] / 2, 0]) cube(ROAD);
+
+// the mod's pawn profile (height 1.03), scaled to 25 mm
+PAWN = 25 / 1.03;
+pawn = concat([[0, 0], [0.34, 0], [0.34, 0.07], [0.3, 0.1], [0.27, 0.12], [0.2, 0.16], [0.15, 0.3], [0.12, 0.5], [0.11, 0.6], [0.19, 0.63], [0.19, 0.67], [0.11, 0.69]],
+              [for (i = [0:8]) let(a = -90 + 180 * (i + 1) / 10) [0.17 * cos(a), 0.86 + 0.17 * sin(a)]],
+              [[0.001, 1.03], [0, 1.03]]);
+module bandit() rotate_extrude($fn = 96) scale(PAWN) polygon(pawn);
+
+module edge_fit() {
+  color("#d8cfb8") settlement("city");
+  color("#d8cfb8") translate([EDGE, 0, 0]) rotate(60) settlement("city");
+  color("#7A5A3A") translate([EDGE / 2, 0, 0]) road();
+  color("#2F6B3A", 0.5) translate([-6, -14, -1.5]) cube([EDGE + 12, 28, 1.5]);
+}
+
+if (part == "village" || part == "town" || part == "city") print_settlement(part);
+else if (part == "road") road();
+else if (part == "bandit") bandit();
+else if (part == "edge_fit") edge_fit();

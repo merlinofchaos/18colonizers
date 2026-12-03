@@ -25,4 +25,16 @@
 - `PEG_CLR`: the peg clearance
 - `T_LOW`, `T_TOP`: the thickness of the two layers
 
+## The island pieces
+
+`make-pieces.sh` exports `pieces.scad` to `print/3d/pieces/`:
+
+| File | What it is |
+|---|---|
+| `village.stl`, `town.stl`, `city.stl` | Settlements, exported upside down (top face on the bed). A 12 mm base, 3.5 mm tall, with a peg for the corner well; a 2.5 mm top round 10.4 mm marker wells (a disc, a stadium, a rounded triangle). |
+| `road.stl` | 25 × 6 × 3 mm, square ends. |
+| `bandit.stl` | The mod's pawn, 25 mm tall. |
+
+Roads fit between two cities on one edge because only the narrow bases sit on the board: 38 mm − 2 × 12 mm leaves 26 mm, and the road runs under the overhanging tops. `pieces.scad` asserts this, and `-D 'part="edge_fit"'` renders two cities and a road on one edge. To change the sizes, edit `BASE_D`, `BASE_H`, `ROAD`, `WELL_D`, `WALL` and `PEG_D`.
+
 The font is Barlow Semi Condensed Bold, under the SIL Open Font License (`fonts/OFL.txt`).
