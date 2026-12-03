@@ -47,7 +47,7 @@ Counts are for 3 to 5 players.
 | Company markers | 32, 4 per company | 10 mm, company colour with symbol and ID | designed |
 | Share price markers | 8 | 12 mm, double-sided: the front shows the company; the back, once it has operated this OR, is pale with a bar. Flipped back at the start of the next OR. On the model of the 1889 sticker set. | designed |
 | Par discs | 24: eight each of 65\|70, 75\|80, 90\|100 | 12 mm, double-sided, "PAR" over the value. Sits on the spot left of the company's IPO space. | designed |
-| Round marker | 1 | 15 mm disc with the designer's existing round-marker sticker. The track runs right to left: SR ← OR 1 ← OR 2 ← OR 3. | decided |
+| Round marker | 1 | 12 mm disc with the round-marker art shared with 18Dragon. The track runs right to left: SR ← OR 1 ← OR 2 ← OR 3. | decided |
 | Priority marker | 1 | The one from the mod's design; the designer already has some printed | decided |
 
 ## 5. Bought
@@ -56,13 +56,13 @@ Counts are for 3 to 5 players.
 |---|---|---|---|
 | Goods cubes, ones | 130: 26 of each good (25, plus 1 for the price marker) | 8 mm wooden cubes: brick red, lumber green, meat pink, bread yellow, iron black | to buy |
 | Goods cubes, fives | 40, 8 of each good | A larger cube (about 12 mm) worth 5 goods, mostly for the market's stock bins, which have held 20 to 30 of a good. The engine sets no limit on goods; ones and fives together hold 65 of each. | to buy; size to test |
-| Blank wooden discs | 32 at 10 mm, 32 at 12 mm, 1 at 15 mm | For the markers in section 4 and the round marker | to buy |
+| Blank wooden discs | 32 at 10 mm (markers); 8 + 24 + 1 = 33 at 12 mm (share price tokens, par discs, round marker) | Stickered from section 6 | to buy |
 
 ## 6. Stickers
 
 | Sheet | For |
 |---|---|
-| Markers | 32 company markers, 8 share price markers (both faces), 24 par discs (both faces) |
+| Markers (`print/stickers/`, one Letter sheet for the Cameo's Print & Cut) | 32 company markers, 8 share price tokens front and back, 24 par discs front and back, 1 round marker: 97 stickers. Made by `node tools/stickers.mjs`. |
 | Hex faces | Only if the multi-colour hex test fails: 24 hexagons (19 + 5 spares) |
 
 ## Not in the set
