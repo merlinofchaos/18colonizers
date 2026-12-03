@@ -51,12 +51,12 @@ function buildIndex(md) {
   return `<div class="rb-index"><ul>\n${items.join("\n")}\n</ul></div>`;
 }
 
-// The cover: the full-bleed painting (rulebook/cover-art.webp, 9:16, cropped to Letter: about 330 px off the top and
-// 366 off the bottom, keeping the men's feet and the cranes) with the title in the sky. A plain title page without it.
-const COVER = p("rulebook/cover-art.webp");
+// The cover: the full-bleed painting (rulebook/cover-art.jpg, 3:4, so Letter trims only about 3% of its height) with
+// the title in the sky. A plain title page without it.
+const COVER = p("rulebook/cover-art.jpg");
 function coverHtml() {
   if (!existsSync(COVER)) return `<div class="rb-title"><p class="t">${TITLE}</p><p class="s">${SUBTITLE}</p><p class="m">Rulebook · ${DESIGNER}</p></div>`;
-  const uri = `data:image/webp;base64,${readFileSync(COVER).toString("base64")}`;
+  const uri = `data:image/jpeg;base64,${readFileSync(COVER).toString("base64")}`;
   return `<section class="rb-cover"><img class="art" src="${uri}" alt=""><div class="plate"><p class="t">${TITLE}</p><p class="s">${SUBTITLE}</p></div><p class="m">Rulebook · ${DESIGNER}</p></section>`;
 }
 
