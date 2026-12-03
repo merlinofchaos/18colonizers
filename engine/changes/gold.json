@@ -1,3 +1,3 @@
-{"tiles": [5, 4, 3, 4, 3], "start": [15, 20, 25, 20, 25], "stock": [7, 5, 0, 7, 7],
+{"tiles": [5, 4, 3, 4, 3], "start": [15, 20, 25, 20, 25], "stock": [9, 5, 0, 7, 7],
  "recipes": {"road": {"brick": 1, "lumber": 1}, "village": {"iron": 1, "bread": 1, "brick": 1},
              "town": {"lumber": 1, "brick": 1, "bread": 1, "meat": 1}, "city": {"iron": 2, "brick": 1, "meat": 1, "bread": 1}}}

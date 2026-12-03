@@ -9,8 +9,12 @@ Gold takes Brick's place as the rare good, and Brick takes Meat's place as the c
 
 | Good | Hexes (with spares) | Start price | Starting stock |
 |---|---|---|---|
-| Brick | 5 (6) | $15 | 7 |
+| Brick | 5 (6) | $15 | 9 |
 | Gold | 3 (4) | $25 | **0** |
+
+Brick, the most common good, starts with 9: enough that most companies get their first road and village without
+importing, while one or two may have to, which makes the opening a race for position. (Bots: 9 instead of 7 cuts
+Brick imports in ORs 1-4 from 3.8 to 2.8 a game; the green-phase shortage in ORs 5-8 stays, about 5 a game.)
 
 Gold starts with no stock. Nothing needs it early, so its price climbs at once, which makes it a strong early harvest
 to pay out with. If every company chases it, its price falls.
@@ -45,7 +49,8 @@ Meat's pink is retired. Gold gets a nugget icon (Iron's icon is already an ingot
 
 The economy is under test with Meat standing in for Gold: `engine/changes/gold.json` overrides the numbers per match
 (`python3 engine/match.py new NAME --changes engine/changes/gold.json`), and `rules-draft.md` describes it for the AI
-players. `data/goods.json` keeps the current numbers until this is decided. Matches: gold1, gold2.
+players. `data/goods.json` keeps the current numbers until this is decided. Matches: gold1, gold2 (both with Brick stock 7, set before it went to 9). `rules-draft.md` still says 7: change it to 9
+once those two are over.
 `python3 engine/run.py` compares the two economies with bots.
 
 ## What changes when implemented
