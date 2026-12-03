@@ -49,8 +49,7 @@ Meat's pink is retired. Gold gets a nugget icon (Iron's icon is already an ingot
 
 The economy is under test with Meat standing in for Gold: `engine/changes/gold.json` overrides the numbers per match
 (`python3 engine/match.py new NAME --changes engine/changes/gold.json`), and `rules-draft.md` describes it for the AI
-players. `data/goods.json` keeps the current numbers until this is decided. Matches: gold1, gold2 (both with Brick stock 7, set before it went to 9). `rules-draft.md` still says 7: change it to 9
-once those two are over.
+players. `data/goods.json` keeps the current numbers until this is decided. Matches: gold1, gold2 (both with Brick stock 7, set before it went to 9).
 `python3 engine/run.py` compares the two economies with bots.
 
 ## What changes when implemented

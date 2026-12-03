@@ -198,7 +198,7 @@ Auctioned before the first stock round, one at a time, in order. A player chosen
 
 ## 11. Market prices
 
-Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Goods start with **7 each of iron, bread and brick** (a village), **5 lumber** and **no meat** in stock, priced by rarity: **iron and meat $25, lumber and bread $20, brick $15** (what companies receive). Meat starts with no stock, so its price climbs from the first OR.
+Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Goods start with **9 brick**, **7 each of iron and bread**, **5 lumber** and **no meat** in stock, priced by rarity: **iron and meat $25, lumber and bread $20, brick $15** (what companies receive). Meat starts with no stock, so its price climbs from the first OR.
 
 ## 12. End of game
 
