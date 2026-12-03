@@ -102,12 +102,13 @@ At the end of each operating round:
 
 ### A company's turn
 
-1. **Trade.** Buy from and sell to the market, as much as you like, before building (a good the market has none of may be imported at $60 each): there is no trading after the build, apart from selling the new harvest in step 4. Proceeds and costs use the company treasury. Prices do not move.
+1. **Trade.** Buy from and sell to the market, as much as you like, before building (a good the market has none of may be imported at $60 each): there is no trading after the build, apart from selling harvested goods in step 4. Proceeds and costs use the company treasury. Prices do not move.
    - **Deals with other companies.** The operating company may buy, sell or swap goods with any other company if both presidents agree, including when one player is president of both. Any price, and goods for goods is allowed. Money moves between the two treasuries.
    - **[CHECK]** Only the operating company may make deals, only in this step, and never with players. Money prices are at least $1 per deal unless goods change hands both ways. Only goods and money the companies hold now may change hands: no promises that bind later turns.
 2. **Build**, one action (section 6).
 3. **Harvest** (section 7).
-4. **Sell and pay dividends.** Of the goods just harvested (not goods held from before), sell any, all or none, to the market or to other companies. Another company pays whatever its president agrees to, at least $1, from its treasury, and that is part of the proceeds. Then the company **pays all of the proceeds or withholds all of them**; it can't pay a part. Withheld proceeds all go to the treasury, and the total paid out is $0. Proceeds that are paid are divided by 10 shares, rounded down, and paid on every share players hold, and to the company for shares in the bank pool. The company keeps the remainder: from $157 it pays $150 and keeps $7. Unsold goods stay with the company. Share price moves by the total paid out, without that remainder:
+4. **Sell.** Of the harvested goods (not goods held from before), sell any, all or none, to the market or to other companies. Another company pays whatever its president agrees to, at least $1, from its treasury, and that is part of the proceeds. Unsold goods stay with the company.
+5. **Pay or withhold.** The company **pays all of the proceeds or withholds all of them**; it can't pay a part. Withheld proceeds all go to the treasury, and the total paid out is $0. Proceeds that are paid are divided by 10 shares, rounded down, and paid on every share players hold, and to the company for shares in the bank pool. The company keeps the remainder: from $157 it pays $150 and keeps $7. Share price moves by the total paid out, without that remainder:
 
    | Total paid out | Move |
    |---|---|
@@ -117,8 +118,8 @@ At the end of each operating round:
    | at least twice share price | right twice |
 
    As in 1830: unsold shares in the IPO are paid nothing, and shares in the bank pool pay the company's treasury.
-5. **Buy harvesters**, from the bank or from other companies, up to the limit (section 8). Forced purchase if you own none.
-6. **Storage.** A company holding more than **3 goods in yellow, 5 in green, 7 in brown** gives up the excess, of its choice, to the market for nothing. The limit in force when the turn ends applies, and it matters only at the end of the company's own turn: a deal on another company's turn may take it over.
+6. **Buy harvesters**, from the bank or from other companies, up to the limit (section 8). Forced purchase if you own none.
+7. **Storage.** A company holding more than **3 goods in yellow, 5 in green, 7 in brown** gives up the excess, of its choice, to the market for nothing. The limit in force when the turn ends applies, and it matters only at the end of the company's own turn: a deal on another company's turn may take it over.
 
 ## 6. Building
 
@@ -161,11 +162,11 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 
 - There is no phase 7. 5s, 6s and 8s never rust.
 - Two-sided cards: choose the side when you buy.
-- Harvesters are bought in order. A company may buy a harvester from another company at any agreed price of at least $1. Only the operating company buys, and only in step 5, after its dividend.
+- Harvesters are bought in order. A company may buy a harvester from another company at any agreed price of at least $1. Only the operating company buys, and only in step 6, after its dividend.
 
 ## 9. Forced purchase and closing
 
-A company with no harvester in step 5 must buy one, whether or not it has anywhere to use it. (Nothing in this game could force a company out of owning none, so it isn't allowed.)
+A company with no harvester in step 6 must buy one, whether or not it has anywhere to use it. (Nothing in this game could force a company out of owning none, so it isn't allowed.)
 
 1. Spend the treasury. Sell all goods the company holds, to the market only.
 2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**
