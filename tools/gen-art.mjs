@@ -3,24 +3,15 @@
 // Also writes layout.json (stock and goods cell positions, as fractions of their mats) for gen-tts.mjs.
 // Usage: node tools/gen-art.mjs
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, stockCells, icon, SEATS, SEAT, SITE, SITE_BASE, MARKER, CARD, SMALL, HARV_SLOTS, CHARTER, GOODS_ART } from "./lib.mjs";
+import { K, PHASE, PHASE_INK, EDGE, fontFaces, BASE_CSS, usable, closes, rustsIn, BUILDS, TURN_STEPS, turnStep } from "./artkit.mjs";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 mkdirSync(ART, { recursive: true });
-// The print-and-play look: chart paper, one ink, flat colour. Fonts are OFL files in tools/fonts, so renders need no network.
-const K = { paper: "#F5F2EA", face: "#FBFAF6", ink: "#1E2226", sea: "#2D5F7E", rule: "#A49E8E", quiet: "#5A5850", light: "#D8D2C3" };
-const PHASE = { yellow: "#F2D14A", green: "#6BB36B", brown: "#B07A4F" }, PHASE_INK = { yellow: K.ink, green: K.ink, brown: "#FFFFFF" };
-const EDGE = (c) => ({ HH: "#B8920E", AS: "#D46E10", LP: "#8A8577" })[c.id] ?? c.color; // a company colour that shows on paper
-const FONTS = resolve(ROOT, "tools/fonts");
-const FACES = [["Libre Caslon Display", "LibreCaslonDisplay-Regular", 400], ...[[400, "Regular"], [500, "Medium"], [600, "SemiBold"], [700, "Bold"]].map(([w, n]) => ["Barlow", `Barlow-${n}`, w]),
-  ...[[500, "Medium"], [600, "SemiBold"], [700, "Bold"]].map(([w, n]) => ["Barlow Semi Condensed", `BarlowSemiCondensed-${n}`, w])];
-for (const [, f] of FACES) if (!existsSync(resolve(FONTS, `${f}.ttf`))) throw new Error(`missing font tools/fonts/${f}.ttf`);
-const CSS = FACES.map(([fam, f, w]) => `@font-face{font-family:"${fam}";src:url("file://${FONTS}/${f}.ttf") format("truetype");font-weight:${w};font-style:normal}`).join("") +
-  `*{box-sizing:border-box;margin:0}body{font-family:Barlow,sans-serif;color:${K.ink};background:${K.paper};overflow:hidden}
-  .cas{font-family:"Libre Caslon Display",serif;font-weight:400}.sc{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700}.cap{text-transform:uppercase;letter-spacing:.12em}
-  .abs{position:absolute}.ctr{display:flex;align-items:center;justify-content:center}`;
+// The print-and-play look (palette, fonts, shared classes) lives in artkit.mjs, with the print files.
+const CSS = fontFaces() + BASE_CSS + `body{font-family:Barlow,sans-serif;color:${K.ink};background:${K.paper};overflow:hidden}`;
 
 function shoot(name, w, h, body, css = "") {
   const tmp = resolve(ART, "_tmp.html"), out = resolve(ART, `${name}.png`);
@@ -195,7 +186,6 @@ const cert = (c, pres) => card(`<div style="display:flex;height:100%">
    <div style="flex:1"></div>
    <div class="sc" style="font-size:150px;line-height:.85">${pres ? 20 : 10}%</div></div></div>`);
 // harvesters: a phase-colour band, one face, and when it rusts
-const rustsIn = (h) => harvesters.find((x) => x.rusts === h.phase)?.phase;
 const harv = (h, f) => card(`<div style="height:100%;display:flex;flex-direction:column">
   <div class="sc" style="background:${PHASE[h.color]};color:${PHASE_INK[h.color]};display:flex;justify-content:space-between;align-items:center;padding:12px 30px;border-bottom:3px solid ${K.ink}">
    <span class="cap" style="font-size:38px;letter-spacing:.06em">Phase ${h.phase}</span><span style="font-size:56px;line-height:1">$${h.price}</span></div>
@@ -203,8 +193,6 @@ const harv = (h, f) => card(`<div style="height:100%;display:flex;flex-direction
   <div class="sc" style="text-align:center;padding:12px 30px 18px;border-top:3px solid ${K.light};font-weight:600;font-size:38px">${rustsIn(h) ? `Rusts in phase ${rustsIn(h)}` : "Never rusts"}</div></div>`);
 // privates: the print card is a portrait poker card, but the mod's cards are landscape (its charter slots and table
 // spacing are measured for that), so the same parts are laid out across: dark header, phase band, centred ability, income
-const closes = harvesters.find((h) => h.closesPrivates).phase;
-const usable = (p) => (p.from >= 5 ? ["From brown", "brown"] : p.from >= 3 ? ["From green", "green"] : ["Any phase", "yellow"]);
 const priv = (p) => { const [tag, col] = usable(p); return card(`<div style="height:100%;display:flex;flex-direction:column">
   <div style="background:${K.ink};color:${K.face};padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:132px">
    <div class="cas" style="font-size:${p.name.length > 16 ? 50 : 58}px;line-height:1.02">${p.name}</div>
@@ -238,10 +226,9 @@ const limits = harvesters.reduce((a, h) => { const l = a.at(-1); if (l && l.limi
   .map((g) => `${g.from === g.to ? `phase ${g.from}` : `${g.from}–${g.to}`}: <b>${g.limit}</b>`).join(" · ");
 const storage = [...new Map(harvesters.map((h) => [h.color, h.storage])).entries()];
 const chip = (id, s = 32) => `<div class="ctr" style="width:${s}px;height:${s}px;border-radius:4px;background:${GOODS_ART[id].color}">${icon(id, GOODS_ART[id].ink, `${Math.round(s * 0.7)}px`)}</div>`;
-const builds = [["1 or 2 roads", "road", ""], ["Village", "village", ""], ["Village to town", "town", "from green"], ["Town to city", "city", "from brown"]]
+const builds = BUILDS
   .map(([name, r, when]) => `<div style="display:flex;flex-direction:column;gap:4px"><div class="sc" style="font-size:19px;line-height:1;white-space:nowrap">${name}</div><div style="display:flex;gap:4px;align-items:center">${Object.entries(goodsData.recipes[r]).flatMap(([g, n]) => Array(n).fill(chip(g, 26))).join("")}${when ? `<span style="font-size:17px;color:${K.quiet};margin-left:4px;white-space:nowrap">${when}</span>` : ""}</div></div>`).join("") +
   `<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:16px;line-height:1;white-space:nowrap"><span class="sc" style="font-size:19px">Open slot</span>&nbsp; village $${goodsData.slotFee.village} · town $${goodsData.slotFee.town} · city $${goodsData.slotFee.city}</div><div style="font-size:16px;line-height:1.2;color:${K.quiet};white-space:nowrap">to the companies there, else the bank</div></div>`;
-const TURN_STEPS = [["Trade", "with the market and companies"], ["Build", ", once"], ["Harvest", ""], ["Sell", "any or all new goods"], ["Pay", "or withhold"], ["Buy harvesters", "(forced if none)"], ["Storage", ": discard goods over the limit"]];
 const label = (t, x, y, more = "") => `<div class="sc cap abs" style="left:${x}px;top:${y}px;font-size:22px;letter-spacing:.1em;white-space:nowrap;${more}">${t}</div>`;
 for (const c of companies) {
   const edge = EDGE(c), frame = c.color === "#f4f1e8" ? edge : c.color;
@@ -266,7 +253,7 @@ for (const c of companies) {
    ${[0, 1, 2, 3].map((m) => `<div class="abs ctr sc" style="left:${CHARTER.markers.x0 + m * CHARTER.markers.dx - 44}px;top:${CHARTER.markers.y - 44}px;width:88px;height:88px;border-radius:50%;border:3px dashed ${edge};font-size:20px">${m ? "" : "Home"}</div>`).join("")}
    <div class="abs" style="left:606px;top:558px;width:580px;height:146px;border:2px solid ${K.rule};border-radius:6px;background:${K.paper};padding:8px 12px">
     <div class="sc cap" style="font-size:22px;letter-spacing:.1em">Operating turn</div>
-    <div class="sc" style="margin-top:4px;display:grid;grid-template-columns:auto auto;justify-content:space-between;grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:12px;font-weight:500;font-size:17px;line-height:1.3">${TURN_STEPS.map(([b, t], i) => `<div style="white-space:nowrap">${i + 1}. <b>${b}</b>${t && !/^[,:]/.test(t) ? " " : ""}${t}</div>`).join("")}</div></div>
+    <div class="sc" style="margin-top:4px;display:grid;grid-template-columns:auto auto;justify-content:space-between;grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:12px;font-weight:500;font-size:17px;line-height:1.3">${TURN_STEPS.map(([b, t], i) => `<div style="white-space:nowrap">${i + 1}. ${turnStep([b, t])}</div>`).join("")}</div></div>
    <div class="abs" style="left:0;top:708px;width:1200px;height:92px;background:${K.paper};border-top:2px solid ${K.rule};padding:6px 30px 10px">
     <div class="sc cap" style="font-size:15px;line-height:1;letter-spacing:.1em">One build each OR</div>
     <div style="display:flex;align-items:flex-start;gap:24px;margin-top:5px">${builds}</div></div>
