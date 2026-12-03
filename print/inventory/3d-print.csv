@@ -1,9 +1,9 @@
 Item,File,Copies,Primary color,Inlay color,Notes
-Hex: lumber,PENDING hex test (tile body + inlay per terrain),5,Green (#2F6B3A),White,4 + 1 spare. Multi-color print if the hex test passes; else one color + sticker
-Hex: bread,PENDING hex test,5,Yellow (#D9A441),Dark brown (#33240A),4 + 1 spare
-Hex: meat,PENDING hex test,6,Pink (#D98C9A),Dark red (#3F1520),5 + 1 spare
-Hex: brick,PENDING hex test,4,Red (#A8452F),White,3 + 1 spare
-Hex: iron,PENDING hex test,4,Near-black (#3D4249),White,3 + 1 spare
+Hex: lumber,PENDING hex test (tile body + inlay per terrain),5,Green (#2F6B3A),White,4 + 1 for the random-island variant. Multi-color print if the hex test passes; else one color + sticker
+Hex: bread,PENDING hex test,5,Yellow (#D9A441),Dark brown (#33240A),4 + 1 for the random-island variant
+Hex: meat,PENDING hex test,6,Pink (#D98C9A),Dark red (#3F1520),5 + 1 for the random-island variant
+Hex: brick,PENDING hex test,4,Red (#A8452F),White,3 + 1 for the random-island variant
+Hex: iron,PENDING hex test,4,Near-black (#3D4249),White,3 + 1 for the random-island variant
 Sea frame,PENDING design (6 sections),1 set,Sea blue (#2D5F7E),,Left sections carry knobs; right sections carry sockets
 Village,village.stl,12,Bone / natural (#E9E2D0),,Prints upside down (top on the bed)
 Town,town.stl,6,Bone / natural (#E9E2D0),,Prints upside down

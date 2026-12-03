@@ -214,3 +214,12 @@ Used only when the players agree to it before the game. The bandit is a piece th
 - Wherever the bandit ends, moved or left, if any company with a marker in a settlement touching that hex holds goods, the winner takes one good of their choice from one of those companies and gives it to any started company they choose: their own, or anyone's but the company robbed. If none of them holds goods, nothing is taken.
 - **The hex under the bandit produces nothing**, for every company. A town's or city's bonus good must still be one produced there, so it can't be that hex's good unless another hex there gives it.
 - A bribe is an action: priority goes to the player after the last to buy, sell or bribe.
+
+## 14. Variant: a random island (optional)
+
+Used only when the players agree to it before the game. It makes some islands short of a good, so where you build and what you trade for matter more.
+
+- Use all 24 hexes: 5 lumber, 5 bread, 6 meat, 4 brick and 4 iron.
+- Shuffle them face down, deal 19 to build the island, and set the other 5 aside unseen.
+- If any good has no hex on the island, deal again.
+- Everything else is unchanged.
