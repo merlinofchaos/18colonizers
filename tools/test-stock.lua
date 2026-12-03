@@ -264,7 +264,7 @@ for s = 1, #DATA.seats do local seat, low = DATA.seats[s], DATA.seats[s].z - 0.5
 -- yellow-zone companies don't count towards the limit; privates do
 local n = certCount(1); eq(n, 4, "four certificates"); local y; for i, c in ipairs(DATA.cells) do if c.yellow then y = i end end
 STACKS[(stackOf(DATA.companies[1].token))][1] = DATA.companies[1].token; removeFromStack(DATA.companies[1].token); STACKS[tostring(y)] = { DATA.companies[1].token }; eq(certCount(1), 3, "yellow is free")
-for _, q in ipairs(getObjects()) do if q.type == "Card" and q.name:find("^Importer") then q.pos = { x = seatPoint(1).x, y = 1, z = seatPoint(1).z }; break end end; eq(certCount(1), 4, "a private counts"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[5].x, y = 1, z = DATA.phaseSpots[5].z }; eq(certCount(1), 3, "until phase 5"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }
+for _, q in ipairs(getObjects()) do if q.type == "Card" and q.name:find("^Importer") then q.pos = { x = seatPoint(1).x, y = 1, z = seatPoint(1).z }; break end end; eq(certCount(1), 4, "a private counts"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[5].x, y = 1, z = DATA.phaseSpots[5].z }; eq(certCount(1), 4, "and still in phase 5: privates count until closed"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }
 -- saved and loaded
 local kept; JSON.encode = function(x) kept = x; return "x" end; onSave(); local par = {}; for k, x in pairs(kept.par) do par[tostring(k)] = x end
 local was = cash(1); JSON.decode = function() return { money = kept.money, par = par, floated = {}, players = 4, stock = kept.stock, goods = {}, stacks = kept.stacks, rank = kept.rank, nextRank = kept.nextRank } end
