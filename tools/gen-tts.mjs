@@ -2,7 +2,8 @@
 // Builds the Tabletop Simulator save from data/ and print/tts/art.
 // Usage: node tools/gen-tts.mjs [--base-url URL] [--install]
 //   --base-url  where the art is served from. Default: file:// paths to this folder (solo testing only).
-//   --install   copy the save into TTS's Saves folder as 18Colonizers.json.
+//   --install   copy the save into TTS's Saves folder as 18Colonizers.json, unless TTS has saved over that file
+//               (a game may be in it); --force replaces it anyway.
 import { readFileSync, writeFileSync, existsSync, copyFileSync, unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -352,6 +353,14 @@ writeFileSync(out, JSON.stringify(save, null, 1));
 console.log(`wrote ${out}: ${objects.length} objects, ${snaps.length} snap points, ${used.size} art files, art from ${BASE}`);
 if (process.argv.includes("--install")) {
   const dest = resolve(homedir(), `Library/Tabletop Simulator/Saves/18Colonizers${online ? " online" : ""}.json`);
+  // A save TTS has written over (it fills in VersionNumber and Date) may hold a game in progress: keep it unless --force.
+  if (existsSync(dest) && !process.argv.includes("--force")) {
+    const old = JSON.parse(readFileSync(dest, "utf8"));
+    if (old.VersionNumber || old.Date) {
+      console.error(`NOT INSTALLED: TTS has saved over ${dest} (a game may be in it). Move it aside, or pass --force to replace it.`);
+      process.exit(1);
+    }
+  }
   copyFileSync(out, dest);
   console.log(`installed: ${dest}`);
 }
