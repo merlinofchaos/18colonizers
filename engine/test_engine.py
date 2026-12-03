@@ -802,6 +802,40 @@ def t_cubes():
     g.check()
 
 
+def t_sell_down_and_caps():
+    """Over 60% of a company that has left yellow: sell down. A forced sale covers the shortfall and no more."""
+    g = started()
+    c = g.co["TW"]
+    yellow = next(k for k, v in g.rules.cells.items() if v[1])
+    plain = next(k for k, v in g.rules.cells.items() if not v[1] and k[1] >= 0)
+    s = c.president
+    g.shares["TW"] = [0] * g.n
+    g.shares["TW"][s], c.ipo, c.pool = 7, 3, 0
+    g.sr = 2
+    c.cell = yellow
+    eq((g.over_sixty(s), g.must_sell(s)), ([], False), "in yellow, 70% is allowed")
+    c.cell = plain
+    eq((g.over_sixty(s), g.must_sell(s)), (["TW"], True), "out of yellow, it must be sold down")
+    assert "more than 60% of TW" in g.sell_down_why(s), g.sell_down_why(s)
+    # the forced sale: at most the shares that cover the shortfall
+    g2 = started(companies=(("TW", 80), ("CC", 100)))
+    tw, p = g2.co["TW"], g2.co["TW"].president
+    i = 1
+    price = g2.rules.harvesters[i]["price"]
+    tw.cash, g2.cash[p] = 0, 0
+    most = dict(g2.forced_sales("TW", p, i)).get("CC", 0)
+    eq(most, min(g2._max_sale("CC", p), -(-price // g2.price("CC"))), "only enough shares to cover it")
+
+
+def t_bandit_stays():
+    """Once on the island, the bandit stays on it."""
+    g = started(robber=True)
+    g.board.robber = 0
+    g.pending.append({"seat": 0, "kind": "robber"})
+    refuse(g, {"do": "move", "hex": None}, "stays on it")
+    assert {"do": "move", "hex": None} not in g.legal(), "and off the island is not offered"
+
+
 def t_robber():
     """The variant: bribes set aside, the highest paid at the round's end, and a hex that produces nothing."""
     g = started(robber=True, robber_gives=False)   # the old form: the good leaves the game

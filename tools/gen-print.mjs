@@ -93,7 +93,7 @@ const priv = (p) => { const [tag, col] = usable(p); return `<div class="fill" st
   <div style="background:${K.ink};color:${K.face};padding:${pad(SB, 13)} ${pad(SB, 13)} 10px;min-height:${pad(SB, 80)};display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
    <div class="cas" style="font-size:23px;line-height:1.05">${p.name}</div>
    <div class="sc ctr" style="width:50px;height:50px;flex:none;border-radius:50%;background:${K.face};color:${K.ink};font-size:20px">$${p.face}</div></div>
-  <div class="sc cap" style="padding:6px ${pad(SB, 13)};background:${PHASE[col]};color:${PHASE_INK[col]};font-size:13px;letter-spacing:.08em">${tag}</div>
+  <div class="sc cap" style="padding:6px ${pad(SB, 13)};background:${PHASE[col]};color:${PHASE_INK[col]};font-size:13px;letter-spacing:.08em;display:flex;justify-content:space-between"><span>${tag}</span><span>P${privates.indexOf(p)}</span></div>
   <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:12px ${pad(SB, 13)} ${pad(SB, 12)}">
    <div class="ctr" style="flex:1;text-align:center"><div style="font-size:15px;line-height:1.35">${p.text}</div></div>
    <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid ${K.rule};padding-top:7px"><span style="font-size:12px;color:${K.quiet}">Pays each OR before phase ${closes}</span><span class="sc" style="font-size:20px;line-height:1">$${p.pays}</span></div></div></div>`; };

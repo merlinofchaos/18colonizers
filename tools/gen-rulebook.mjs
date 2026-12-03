@@ -62,7 +62,11 @@ function coverHtml() {
 
 const md = readFileSync(SRC, "utf8");
 const index = buildIndex(md);
-const source = md.replace("<!-- @index -->", `\`\`\`{=html}\n${index}\n\`\`\``);
+// A term with letters after it ([company]{.term}s, [share]{.term}'s) is one word: bold it whole, and spell the plural
+// properly (company + s = companies). The index has already been built from the bare terms.
+const plural = (w) => (/[^aeiou]y$/.test(w) ? w.slice(0, -1) + "ies" : /(s|x|z|ch|sh)$/.test(w) ? w + "es" : w + "s");
+const whole = (s) => s.replace(/\[([^\]]+)\]\{\.term\}(['’]s|s)\b/g, (_, w, end) => `[${end === "s" && !/^(pay)$/i.test(w) ? plural(w) : w + end}]{.term}`);
+const source = whole(md).replace("<!-- @index -->", `\`\`\`{=html}\n${index}\n\`\`\``);
 
 // 1. markdown -> HTML fragment (TOC + body)
 const frag = execFileSync("pandoc", ["-", "--toc", "--toc-depth=3", "-f", "markdown", "-t", "html5", "-s",

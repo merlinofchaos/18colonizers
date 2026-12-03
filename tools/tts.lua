@@ -258,6 +258,17 @@ function closeMarket()
 end
 
 function onObjectDrop(color, o)
+  -- once on the island, the bandit stays on it
+  if o.getGUID() == DATA.robber and ROBBER_FROM ~= nil then
+    local back = ROBBER_FROM
+    ROBBER_FROM = nil
+    Wait.frames(function()
+      if robberHex() == nil then
+        o.setPositionSmooth({ back.x, back.y, back.z }, false, true)
+        broadcastToAll("Once on the island, the bandit stays on it: move it to a hex, or leave it where it is.", { 1, 0.8, 0.5 })
+      end
+    end, 2)
+  end
   if isCertCard(o) then
     local guid = o.getGUID()
     local from = ORIGIN[guid]

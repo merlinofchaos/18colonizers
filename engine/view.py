@@ -279,11 +279,14 @@ def ask(g, q):
         return "\n".join(L) + "\nAnswers: " + show(g.legal()) + "\nA bid may be any whole amount from the one shown up to your cash."
     if k == "stock":
         L = ["YOUR STOCK ROUND TURN. Sell any shares first, then buy one or start one company, which ends your turn. pass ends it too."]
+        if g.question().get("bought"):
+            L = [f'YOUR STOCK ROUND TURN. You have bought. You may now bribe the bandit, {{"do":"bribe","total":N}}, a total above your ${g.bribe_of(s)}, from your ${g.cash[s]}, or pass to end your turn (after buying, that is not a pass).']
+            return "\n".join(L)
         if g.must_sell(s):
-            L.append("You are over the certificate limit and must sell.")
+            L.append(g.sell_down_why(s)[0].upper() + g.sell_down_why(s)[1:] + ".")
         L.append("You may: " + short_stock(g, s))
         if g.opt["robber"] and g.sr >= 2:
-            L.append(f'You may also bribe the bandit before your last action: {{"do":"bribe","total":N}}, a total above your ${g.bribe_of(s)}, from your ${g.cash[s]}.')
+            L.append(f'You may also bribe the bandit as the last action of your turn, after any sale or purchase, or instead of passing: {{"do":"bribe","total":N}}, a total above your ${g.bribe_of(s)}, from your ${g.cash[s]}. A bribe ends your turn and is not a pass.')
         return "\n".join(L)
     if k == "robber":
         hold = "; ".join(f"hex {h}: {', '.join(f'{c} ({bag(g.co[c].goods)})' for c in g.robbed(h))}" for h in range(len(g.board.tiles)) if g.robbed(h))

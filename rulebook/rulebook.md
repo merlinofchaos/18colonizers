@@ -460,9 +460,11 @@ The price-cap example above. The FH share price token on $125 in row 3. A red X 
 
 **5.2.4** Unless a company's [share price token]{.term} is in the [yellow zone]{.term}, a player may not hold more than 6 shares (60%) of it.
 
-**5.2.5** The [president's certificate]{.term} counts 2 shares toward the 60% limit.
+**5.2.5** A player who holds more than 6 shares of a company that has left the [yellow zone]{.term} must sell shares of it, on their turn in an SR, until they hold 6. They may not buy, start a company, or pass until then.
 
-**5.2.6** After the first SR, if a player is over the [certificate limit]{.term} on their turn and a sale is allowed, they must sell down to the limit before buying or passing.
+**5.2.6** The [president's certificate]{.term} counts 2 shares toward the 60% limit.
+
+**5.2.7** After the first SR, if a player is over the [certificate limit]{.term} on their turn and a sale is allowed, they must sell down to the limit before buying or passing.
 
 ### 5.3 Share sales
 
@@ -650,7 +652,7 @@ In its next OR, TW's 1 visits its village and harvests 1 good from a hex there.
 
 **7.3.6** Only goods and money the companies hold at the time may change hands.
 
-**7.3.7** A [deal]{.term} may not include a promise for a later turn.
+**7.3.7** A [deal]{.term} may include a promise about a later turn, but the promise is not binding.
 
 **7.3.8** A [deal]{.term} may be made between 2 companies with the same president. That player agrees for both.
 
@@ -790,19 +792,21 @@ A city holds CC and HH markers and has 1 open slot. TW buys the slot for $200: C
 
 **9.2.4** At each settlement it visits, the harvester takes 1 good from a hex there that the company has not yet worked from that settlement in this Operating Round (OR).
 
-**9.2.5** Then the harvester may take up to Y extra goods, spread over the settlements it visited as the president chooses.
+**9.2.5** A settlement whose hexes the company has all worked from it in this OR cannot be visited.
 
-**9.2.6** Each extra good comes from a different hex at its settlement, one the company has not yet worked from that settlement in this OR.
+**9.2.6** Then the harvester may take up to Y extra goods, spread over the settlements it visited as the president chooses.
 
-**9.2.7** Two settlements of a company may both work a hex they share.
+**9.2.7** Each extra good comes from a different hex at its settlement, one the company has not yet worked from that settlement in this OR.
 
-**9.2.8** A hex produces 1 good of its kind each time it is worked.
+**9.2.8** Two settlements of a company may both work a hex they share.
+
+**9.2.9** A hex produces 1 good of its kind each time it is worked.
 
 ### 9.3 Bonus goods
 
-**9.3.1** Each town a harvester visits gives 1 [bonus good]{.term}, matching a good produced there.
+**9.3.1** Each town a harvester visits gives 1 [bonus good]{.term}, matching a good this harvester took there.
 
-**9.3.2** Each [city]{.term} a harvester visits gives 2 [bonus good]{.term}s, the same or different, each matching a good produced there.
+**9.3.2** Each [city]{.term} a harvester visits gives 2 [bonus good]{.term}s, the same or different, each matching a good this harvester took there.
 
 **9.3.3** A village gives no [bonus good]{.term}.
 
@@ -906,7 +910,7 @@ SV has $157 of proceeds and pays. The dividend is $15 per share, and the total p
 
 1. The company sells all the goods it holds to the market, at the [Sell price]{.term}.
 2. If the treasury is still short and the president's cash covers the rest, the president pays it.
-3. If not, the president sells shares of other companies, following section 5.3, until their cash covers the rest or nothing more may be sold.
+3. If not, the president sells shares of other companies, following section 5.3: only as many as cover the rest, or all they may sell if even that is not enough.
 4. If the president's cash now covers the rest, the president pays it.
 5. If not, the company closes (section 3.6).
 :::
@@ -1073,13 +1077,13 @@ Phase 3 starts green: towns may be built, and a home may be an open slot or an u
 
 | # | Private | Price | Income | Usable |
 |---|---|---|---|---|
-| 0 | Windfall | $15 | $5 | any phase |
-| 1 | Importer | $30 | $10 | from green |
-| 2 | Unexpected Demand | $30 | $10 | from green |
-| 3 | Highway Team | $45 | $15 | any phase |
-| 4 | Settlers | $60 | $20 | any phase |
-| 5 | Migration | $75 | $25 | from green |
-| 6 | Population Explosion | $90 | $30 | from brown |
+| P0 | Windfall | $15 | $5 | any phase |
+| P1 | Importer | $30 | $10 | from green |
+| P2 | Unexpected Demand | $30 | $10 | from green |
+| P3 | Highway Team | $45 | $15 | any phase |
+| P4 | Settlers | $60 | $20 | any phase |
+| P5 | Migration | $75 | $25 | from green |
+| P6 | Population Explosion | $90 | $30 | from brown |
 :::
 
 **14.1.3** Only players own [private]{.term}s.
@@ -1148,7 +1152,7 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **14.4.4** [Unexpected Demand]{.term}: move up to 10 goods, of any kinds, from the [market stock]{.term} to the [supply]{.term}. No one is paid for them.
 
-**14.4.5** [Highway Team]{.term}: the [operating company]{.term} builds 2 roads at no cost, each [connected]{.term} to its [network]{.term} (section 8.4).
+**14.4.5** [Highway Team]{.term}: the [operating company]{.term} builds up to 2 roads at no cost, each [connected]{.term} to its [network]{.term} (section 8.4).
 
 **14.4.6** Highway Team requires the company's [home]{.term}.
 
@@ -1191,7 +1195,7 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **15.2.3** Payments from a broken [bank]{.term} are made in full.
 
-**15.2.4** The players keep a written count of the money the [bank]{.term} owes.
+**15.2.4** After it breaks, the [bank]{.term} goes on paying in full, from extra chips.
 
 **15.2.5** If the island is fully colonized and the [bank breaks]{.term}, the game ends at whichever end comes sooner.
 
@@ -1226,11 +1230,11 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **16.1.9** If 2 or more bribes tie, the player who reached that amount first wins.
 
-**16.1.10** The winner moves the bandit to any hex, or leaves it where it is.
+**16.1.10** The winner moves the bandit to any hex, or leaves it where it is. Once on the island, the bandit may not be moved off it.
 
 **16.1.11** Then, if any company with a marker in a settlement touching the bandit's hex holds goods, the winner takes 1 good from 1 of those companies.
 
-**16.1.12** The winner gives the good to any other started company.
+**16.1.12** The winner gives the good to any other floated company.
 
 **16.1.13** The hex under the bandit produces nothing.
 

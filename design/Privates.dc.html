@@ -27,7 +27,7 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
           <div style="font-family: 'Libre Caslon Display', serif; font-size: 23px; line-height: 1.05">{{p.name}}</div>
           <div style="width: 50px; height: 50px; flex: none; border-radius: 50%; background: #FBFAF6; color: #1E2226; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 20px">${{p.face}}</div>
         </div>
-        <div style="padding: 6px 14px; background: {{p.tagColor}}; color: {{p.tagInk}}; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase">{{p.tag}}</div>
+        <div style="padding: 6px 14px; background: {{p.tagColor}}; color: {{p.tagInk}}; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; display: flex; justify-content: space-between"><span>{{p.tag}}</span><span>{{p.num}}</span></div>
         <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1">
           <div style="flex: 1; display: flex; align-items: {{vAlign}}; justify-content: center; text-align: {{hAlign}}">
             <div style="font-size: 15px; line-height: 1.35">{{p.text}}</div>
@@ -58,13 +58,13 @@ class Component extends DCLogic {
       vAlign: centered ? 'center' : 'flex-start',
       hAlign: centered ? 'center' : 'left',
       privates: [
-        { name: 'Windfall', face: 15, pays: 5, ...any, text: 'Close during the turn of a company you control. Move 1 good from the market stock to that company, or to another company with a marker on the board if its president agrees.' },
-        { name: 'Importer', face: 30, pays: 10, ...green, text: 'Close during the turn of a company you control. Give that company, or another company with a marker on the board if its president agrees, any 2 goods from the supply.' },
-        { name: 'Unexpected Demand', face: 30, pays: 10, ...green, text: 'Close during the turn of a company you control. Remove up to 10 goods of your choice from the market stock and return them to the supply.' },
-        { name: 'Highway Team', face: 45, pays: 15, ...any, text: 'Close during the build step of a company you control. Lay 2 roads connected to your network at no cost, one after the other. The company still makes its build action.' },
-        { name: 'Settlers', face: 60, pays: 20, ...any, text: 'Close during the build step of a company you control. Build a village within your network at no cost. This counts as the company\u2019s build action. This may be the company\u2019s initial village.' },
-        { name: 'Migration', face: 75, pays: 25, ...green, text: 'Close during the build step of a company you control. Upgrade a village within your network to a town at no cost. This counts as the company\u2019s build action.' },
-        { name: 'Population Explosion', face: 90, pays: 30, ...brown, text: 'Close during the build step of a company you control. Upgrade a town within your network to a city at no cost. This counts as the company\u2019s build action.' }
+        { name: 'Windfall', num: 'P0', face: 15, pays: 5, ...any, text: 'Close during the turn of a company you control. Move 1 good from the market stock to that company, or to another company with a marker on the board if its president agrees.' },
+        { name: 'Importer', num: 'P1', face: 30, pays: 10, ...green, text: 'Close during the turn of a company you control. Give that company, or another company with a marker on the board if its president agrees, any 2 goods from the supply.' },
+        { name: 'Unexpected Demand', num: 'P2', face: 30, pays: 10, ...green, text: 'Close during the turn of a company you control. Remove up to 10 goods of your choice from the market stock and return them to the supply.' },
+        { name: 'Highway Team', num: 'P3', face: 45, pays: 15, ...any, text: 'Close during the build step of a company you control. Lay up to 2 roads connected to your network at no cost, one after the other. The company still makes its build action.' },
+        { name: 'Settlers', num: 'P4', face: 60, pays: 20, ...any, text: 'Close during the build step of a company you control. Build a village within your network at no cost. This counts as the company\u2019s build action. This may be the company\u2019s home.' },
+        { name: 'Migration', num: 'P5', face: 75, pays: 25, ...green, text: 'Close during the build step of a company you control. Upgrade a village within your network to a town at no cost. This counts as the company\u2019s build action. This may be the company\u2019s home.' },
+        { name: 'Population Explosion', num: 'P6', face: 90, pays: 30, ...brown, text: 'Close during the build step of a company you control. Upgrade a town within your network to a city at no cost. This counts as the company\u2019s build action. This may be the company\u2019s home.' }
       ]
     };
   }

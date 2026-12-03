@@ -394,6 +394,17 @@ local function poolShares(ci)
   return (sharesWhere(c, function(p) return inSlot(p, c.pool) end))
 end
 
+-- companies a player holds more than 60% of while their share price is out of the yellow zone (bought while it was
+-- yellow): the player must sell down before buying or ending the turn, if the pool can take a share
+function overSixty(s)
+  local out = {}
+  for ci, c in ipairs(DATA.companies) do
+    local key = stackOf(c.token)
+    if key ~= nil and not DATA.cells[tonumber(key)].yellow and sharesOf(s, ci) > 6 and poolShares(ci) < 5 then out[#out + 1] = c.name end
+  end
+  return out
+end
+
 function ask(p, title, body, options)
   PEND = p
   p.options = options
@@ -507,6 +518,10 @@ function handleCert(o, from)
     local most = DATA.certLimit[tostring(PLAYERS)]
     if CERT_SALE and most ~= nil and certCount(to.s) - 1 > most and sellableElsewhere(to.s, nil) ~= nil then -- not counting this one
       refuse(o, from, playerName(seat.color) .. " is over the certificate limit of " .. most .. ", and must sell first.")
+      return
+    end
+    if CERT_SALE and not FIRST_SR and #overSixty(to.s) > 0 then
+      refuse(o, from, playerName(seat.color) .. " holds more than 60% of " .. table.concat(overSixty(to.s), ", ") .. ", out of the yellow zone, and must sell down first.")
       return
     end
     if info.pres and from.kind == "ipo" and PAR[ci] == nil then
@@ -753,6 +768,7 @@ function onObjectLeaveContainer(container, o)
 end
 
 function onObjectPickUp(color, o)
+  if o.getGUID() == DATA.robber then ROBBER_FROM = robberHex() ~= nil and o.getPosition() or nil end
   cardLifted(o, nil)
   if not isCertCard(o) then return end
   local guid = o.getGUID()

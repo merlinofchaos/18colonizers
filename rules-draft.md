@@ -41,7 +41,7 @@ Stock market: 1889's with two more rows on top (to $450), with a zone (B, below)
 
 Each settlement counts once: a city is one of the towns or cities, not two. Each step is checked by itself: one that isn't allowed isn't taken, and the rest of that move is lost. A cap never moves a price down.
 
-Certificate limit: 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy, sell or bribe the bandit.
+Certificate limit: 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold at most 60% of a company outside the yellow zone; in the yellow zone there is no limit. A player who holds more than 60% of a company that has left the yellow zone must sell it down to 60% on their turn in a stock round, before buying or passing. Priority goes to the player after the last to buy, sell or bribe the bandit.
 
 Shares are bought from the IPO at par or from the pool at the market price. Any number may be sold together: all are paid at the price before the sale, and then it falls one space for each share. A block may include the presidency, if someone else has 20% to take over.
 
@@ -104,7 +104,7 @@ At the end of each operating round:
 
 1. **Trade.** Buy from and sell to the market, as much as you like, before building (a good the market has none of may be imported at $60 each): there is no trading after the build, apart from selling harvested goods in step 4. Proceeds and costs use the company treasury. Prices do not move.
    - **Deals with other companies.** The operating company may buy, sell or swap goods with any other company if both presidents agree, including when one player is president of both. Any price, and goods for goods is allowed. Money moves between the two treasuries.
-   - **[CHECK]** Only the operating company may make deals, only in this step, and never with players. Money prices are at least $1 per deal unless goods change hands both ways. Only goods and money the companies hold now may change hands: no promises that bind later turns.
+   - **[CHECK]** Only the operating company may make deals, only in this step, and never with players. Money prices are at least $1 per deal unless goods change hands both ways. Only goods and money the companies hold now may change hands. A promise about a later turn may be made, but it is not binding.
 2. **Build**, one action (section 6).
 3. **Harvest** (section 7).
 4. **Sell.** Of the harvested goods (not goods held from before), sell any, all or none, to the market or to other companies. Another company pays whatever its president agrees to, at least $1, from its treasury, and that is part of the proceeds. Unsold goods stay with the company.
@@ -140,10 +140,10 @@ One action per company per OR, paid with goods the company already holds. Goods 
 
 ## 7. Harvest
 
-Each harvester X+Y visits up to X of your settlements, all connected to each other (as above), each settlement only once per harvester. It must harvest one good, from a hex that settlement hasn't worked this OR, at each settlement it visits **[CHECK]**, then up to Y extra goods spread over those settlements as you choose, each from a different hex at that settlement.
+Each harvester X+Y visits up to X of your settlements, all connected to each other (as above), each settlement only once per harvester. It must harvest one good, from a hex that settlement hasn't worked this OR, at each settlement it visits (so a settlement whose hexes have all been worked this OR cannot be visited), then up to Y extra goods spread over those settlements as you choose, each from a different hex at that settlement.
 
 - Each settlement works each of its hexes at most once per company per OR. Two settlements of a company may both work a hex they share, and what other companies harvest doesn't matter.
-- **Bonus**: each town visited gives 1 extra good matching one produced there; each city gives 2, the same or different, both produced there. Several harvesters visiting the same settlement each collect the bonus, if they each take a hex there.
+- **Bonus**: each town visited gives 1 extra good matching one this harvester produced there; each city gives 2, the same or different, both matching goods this harvester produced there. Several harvesters visiting the same settlement each collect the bonus, if they each take a hex there.
 - Example: a 2+2 visiting two cities makes 2 + 2 + 4 = 8 goods.
 
 ## 8. Harvesters and phases
@@ -169,7 +169,7 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 A company with no harvester in step 6 must buy one, whether or not it has anywhere to use it. (Nothing in this game could force a company out of owning none, so it isn't allowed.)
 
 1. Spend the treasury. Sell all goods the company holds, to the market only.
-2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**
+2. If still short, the president pays the rest, first from cash, then by selling shares: only as many as cover the purchase, or all the president can sell if even that is not enough. These are the only shares that change hands in an operating round. **The company's own shares may not be sold for this.**
 3. If still short, the company closes. The president keeps all their own cash.
 
 A company closes in two ways: it can't buy a harvester it must have (above), or its share price token enters **B** on the stock market. ("Fails" and "goes bankrupt" mean the same.) Doing nothing in a turn is allowed.
@@ -185,7 +185,7 @@ Auctioned before the first stock round, one at a time, in order. A player chosen
 | 0 | Windfall | $15 | $5 | any phase | Move 1 good from the market stock to that company, or to another company with a marker on the board if its president agrees. |
 | 1 | Importer | $30 | $10 | from green | Give that company, or another company with a marker on the board if its president agrees, any 2 goods from the supply. |
 | 2 | Unexpected Demand | $30 | $10 | from green | Remove up to 10 goods of your choice from the market stock and return them to the supply. |
-| 3 | Highway Team | $45 | $15 | any phase | Lay 2 roads connected to your network at no cost, one after the other. The company still makes its build action. |
+| 3 | Highway Team | $45 | $15 | any phase | Lay up to 2 roads connected to your network at no cost, one after the other. The company still makes its build action. |
 | 4 | Settlers | $60 | $20 | any phase | Build a village within your network at no cost. This counts as the company's build action. This may be the company's initial village. |
 | 5 | Migration | $75 | $25 | from green | Upgrade a village within your network to a town at no cost. This counts as the company's build action. |
 | 6 | Population Explosion | $90 | $30 | from brown | Upgrade a town within your network to a city at no cost. This counts as the company's build action. |
@@ -193,7 +193,7 @@ Auctioned before the first stock round, one at a time, in order. A player chosen
 - Each pays its owner at the start of each operating round, until phase 5 starts. From then on none pays, but each still counts toward the certificate limit until it is closed, and those whose time hasn't passed can still be used. Green or later: from phase 3. Brown: from phase 5.
 - **Companies can't own or buy privates.** A player keeps a private and closes it for its ability, once.
 - It is used in a company's operating turn. You control the companies you are president of. The company's president uses their own, or another player's if that player agrees. Windfall and Importer may also be used by their owner, in the turn of a company they run, for any other company with a marker on the board, if its president agrees.
-- Goods and building rules apply as usual. Highway Team needs the company's home, and is used before the harvest, before or after the build: the roads are placed one after the other, so the second may extend the first. The free village, town or city places a marker as usual, and the piece must be in the supply. Goods removed by Unexpected Demand leave for nothing.
+- Goods and building rules apply as usual. Highway Team lays up to 2 roads. It needs the company's home, and is used in the build step, before or after the company's build, which it does not use: the roads are placed one after the other, so the second may extend the first. The free village, town or city places a marker as usual, and the piece must be in the supply. Goods removed by Unexpected Demand leave for nothing.
 - Windfall, Importer and Unexpected Demand can be used at any point of the turn.
 
 ## 11. Market prices
@@ -204,15 +204,15 @@ Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 
 
 The game ends when the island is **fully colonized**: when all **6 towns and 3 cities** are on it at once. Finish the set of operating rounds in progress, then play **one more stock round and one full set of 3 operating rounds**, and the game is over. Once set off this can't be undone.
 
-As a backstop, if the $12,000 bank breaks first, finish the current set of operating rounds (if it breaks in a stock round, play the whole set that follows) and the game is over. If both happen, whichever ends sooner counts. Reaching the top of the stock market does not end the game.
+As a backstop, if the $12,000 bank breaks first, finish the current set of operating rounds (if it breaks in a stock round, play the whole set that follows) and the game is over. The bank goes on paying in full: bring out more chips. If both happen, whichever ends sooner counts. Reaching the top of the stock market does not end the game.
 
 ## 13. Variant: the bandit (optional)
 
-Used only when the players agree to it before the game. The bandit is a piece that stands on one hex, or off the island, where it starts.
+Used only when the players agree to it before the game. The bandit is a piece that stands on one hex, or off the island, where it starts. Once on the island it stays on it.
 
 - In every stock round but the first, on your turn, after you sell or buy, or instead of passing, you may bribe the bandit, or raise your bribe, to any higher total. The bribe is the last action of your turn, and it is an action, not a pass. The money is set aside and can't be spent meanwhile.
 - At the end of the stock round the highest bribe is paid to the bank, and every other bribe goes back to its player. On a tie, whoever reached that amount first wins. The winner moves the bandit to any hex, or leaves it where it is.
-- Wherever the bandit ends, moved or left, if any company with a marker in a settlement touching that hex holds goods, the winner takes one good of their choice from one of those companies and gives it to any started company they choose: their own, or anyone's but the company robbed. If none of them holds goods, nothing is taken.
+- Wherever the bandit ends, moved or left, if any company with a marker in a settlement touching that hex holds goods, the winner takes one good of their choice from one of those companies and gives it to any floated company they choose: their own, or anyone's but the company robbed. If none of them holds goods, nothing is taken.
 - **The hex under the bandit produces nothing**, for every company. A town's or city's bonus good must still be one produced there, so it can't be that hex's good unless another hex there gives it.
 - A bribe is an action: priority goes to the player after the last to buy, sell or bribe.
 

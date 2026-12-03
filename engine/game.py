@@ -26,7 +26,7 @@ OPTIONS = {
     "robber": False,             # the robber variant: bribes in stock rounds, a hex that produces nothing
     "robber_gives": True,        # the good the bandit takes goes to a company of the winner's choice (False: it leaves the game, as before opus21)
     "rebuy_same_round": False,   # True: a player may buy back a company they sold this stock round
-    "must_sell_down": True,      # a player over the certificate limit must sell before passing or buying
+    "must_sell_down": True,      # a player over the certificate limit, or over 60% of a company out of yellow, must sell before passing or buying
     "roads_per_build": 2,        # roads in one build, for one brick and one lumber together
     "max_ors": 80,               # a game that is still going then is stopped, and says so
 }
@@ -448,10 +448,23 @@ class Game:
         else:
             s["seat"] = (s["seat"] + 1) % self.n
 
+    def over_sixty(self, seat):
+        """Companies out of the yellow zone of which this seat holds more than 60% (bought while they were yellow)."""
+        return [cid for cid, c in self.co.items() if c.cell is not None and not self.rules.cells[c.cell][1] and self.shares[cid][seat] > 6]
+
+    def sell_down_why(self, seat):
+        over = self.over_sixty(seat)
+        if over and not (self.certs(seat) > self.cert_limit):
+            return f"you hold more than 60% of {', '.join(over)}, which has left the yellow zone, and must sell down"
+        return "you are over the certificate limit and must sell"
+
     def must_sell(self, seat):
-        """Over the certificate limit, with something that can be sold, in a round that allows it."""
-        return (self.opt["must_sell_down"] and self.sr > 1 and self.certs(seat) > self.cert_limit
-                and any(self._max_sale(c, seat) for c in self.co))
+        """Over the certificate limit, or over 60% of a company out of yellow, with something that can be sold,
+        in a round that allows it."""
+        if not (self.opt["must_sell_down"] and self.sr > 1):
+            return False
+        over_limit = self.certs(seat) > self.cert_limit and any(self._max_sale(c, seat) for c in self.co)
+        return over_limit or any(self._max_sale(c, seat) for c in self.over_sixty(seat))
 
     def may_bribe(self, seat):
         return self.opt["robber"] and self.sr >= 2 and self.cash[seat] > 0
@@ -472,7 +485,7 @@ class Game:
             self._next_sr()
             return
         if self.must_sell(q["seat"]):
-            raise Illegal("you are over the certificate limit and must sell")
+            raise Illegal(self.sell_down_why(q["seat"]))
         self._next_sr()
 
     def _max_sale(self, cid, seat):
@@ -525,7 +538,7 @@ class Game:
     def why_not_buy(self, cid, seat, src):
         c = self.co[cid]
         if self.must_sell(seat):
-            return "you are over the certificate limit and must sell"
+            return self.sell_down_why(seat)
         if c.par is None:
             return "it hasn't been started"
         if src not in ("ipo", "pool") or getattr(c, src) < 1:
@@ -556,7 +569,7 @@ class Game:
     def why_not_par(self, cid, seat, par):
         c = self.co[cid]
         if self.must_sell(seat):
-            return "you are over the certificate limit and must sell"
+            return self.sell_down_why(seat)
         if c.par is not None:
             return "it has been started"
         if par not in PAR_VALUES:
@@ -631,6 +644,8 @@ class Game:
 
     def _robber_move(self, act, q):
         h = act.get("hex")
+        if h is None and self.board.robber is not None:
+            raise Illegal("once on the island, the bandit stays on it: move it to a hex or leave it where it is")
         if h is not None:
             h = whole(h)
             if not 0 <= h < len(self.board.tiles):
@@ -1200,8 +1215,19 @@ class Game:
         self.from_bank(cid=cid, n=n)
         self._forced(cid, i, h["faces"].index(face))
 
-    def forced_sales(self, cid, seat):
-        return [(k, self._max_sale(k, seat)) for k in self.co if k != cid and self._max_sale(k, seat) > 0]
+    def forced_sales(self, cid, seat, i=None):
+        """What the president may sell toward a forced purchase: per company, at most the shares that cover the
+        shortfall (shares sold together go at the price before the sale)."""
+        out = []
+        for k in self.co:
+            m = self._max_sale(k, seat) if k != cid else 0
+            if m <= 0:
+                continue
+            if i is not None:
+                short = self.rules.harvesters[i]["price"] - self.co[cid].cash - self.cash[seat]
+                m = min(m, max(1, -(-short // self.price(k))))
+            out.append((k, m))
+        return out
 
     def _forced(self, cid, i, face):
         c, price = self.co[cid], self.rules.harvesters[i]["price"]
@@ -1223,8 +1249,9 @@ class Game:
 
     def _forced_sell(self, act, q):
         cid, n = act["co"], whole(act["n"])
-        if cid == q["co"] or not 1 <= n <= self._max_sale(cid, q["seat"]):
-            raise Illegal("those shares can't be sold")
+        most = dict(self.forced_sales(q["co"], q["seat"], q["harvester"])).get(cid, 0)
+        if not 1 <= n <= most:
+            raise Illegal(f"at most {most} of {cid}: only enough to cover the purchase" if most else "those shares can't be sold")
         self.pending.pop(0)
         self._do_sale(cid, q["seat"], n)
         self.event("forced_sale", co=q["co"], sold=cid, n=n, seat=q["seat"])
@@ -1329,7 +1356,7 @@ class Game:
         return [{"do": "pass"}] + ([{"do": "bid", "bid": n}] if n <= self.cash[q["seat"]] else [])
 
     def _legal_robber(self, q):
-        out = [{"do": "move", "hex": None}]
+        out = [] if self.board.robber is not None else [{"do": "move", "hex": None}]
         for h in range(len(self.board.tiles)):
             victims = self.robbed(h)
             if not victims:
@@ -1364,7 +1391,7 @@ class Game:
         return [{"do": "discard", "n": k} for k in range(len(self.co[q["co"]].harvesters))]
 
     def _legal_forced(self, q):
-        return [{"do": "sell", "co": k, "n": n} for k, m in self.forced_sales(q["co"], q["seat"]) for n in range(1, m + 1)]
+        return [{"do": "sell", "co": k, "n": n} for k, m in self.forced_sales(q["co"], q["seat"], q["harvester"]) for n in range(1, m + 1)]
 
     def _legal_operate(self, q):
         """Every kind of thing that can be done, with each built thing at each place; trades one good at a time."""

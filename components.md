@@ -15,7 +15,7 @@ Counts are for 3 to 5 players.
 | Stock market | 1 | 10.2 x 7.7 in, one Letter sheet. The market grid, with the title, operating order, phase chart, key and price moves in the staircase. | designed; print file made |
 | Shares | 1 | 10.2 x 15.4 in, two Letter sheets folded once. Top: the IPO, 8 card-size spaces with par spots, the round track and the cash and certificate limits. Bottom: the bank pool, 8 spaces with room to fan a stack, and its rules. | designed; print file made |
 | Resource market | 1 | 10.2 x 7.7 in, one Letter sheet. Price tracks, stock bins, import price, exports by phase, price moves. | designed; print file made |
-| Charters | 8 | Half letter. Treasury, harvester limit, 7 storage spaces by phase, markers, slot fees, build costs. Harvesters lie above the charter. | designed |
+| Charters | 8 | Half letter. Treasury, harvester limit, 7 storage spaces by phase, markers, slot fees, build costs. Harvesters go on its Harvester spaces. | designed |
 | Player aid | 5 | Half letter, two-sided. Front: game rounds, the stock round with the bandit (optional rule) at its end, parring a company, game end. Back: the operating round in the charter's seven steps, the network, harvesting, dividends, forced harvester purchase. | designed |
 | Rules | 1 | | rules-draft.md; layout to do |
 
@@ -38,7 +38,7 @@ Counts are for 3 to 5 players.
 | Villages | 12 | A disc round one marker well. Every settlement's base is as wide as its top, with three road channels (6.8 × 3.4 mm) along the corner's edges, and a 5.8 mm peg for the corner well. Marker wells are 10.8 mm across and 2 mm deep, so markers sit loose. The rules don't limit villages; playtests never had more than 7. | modeled (`pieces.scad`); reprinting |
 | Towns | 6 | A stadium round two marker wells, on the same base. The rules fix 6. | modeled |
 | Cities | 3 | A rounded triangle round three marker wells, on the same base. The rules fix 3. | modeled |
-| Roads | 30 | 25 × 6 × 3 mm, square ends, one neutral color. Fits between two cities on one edge: each road stops 0.5 mm short of a settlement's 12 mm core and runs under its top in a channel. The rules don't limit roads; playtests never used more than 24. | modeled |
+| Roads | 40 | 25 × 6 × 3 mm, square ends, one neutral color. Fits between two cities on one edge: each road stops 0.5 mm short of a settlement's 12 mm core and runs under its top in a channel. The rules don't limit roads; playtests used up to 32 at once. | modeled |
 | Bandit | 1 | The mod's pawn, 25 mm tall and 16.5 mm across the base, printed in black | modeled |
 | Goods cubes | 130 ones at 8 mm (26 per good: 25 + 1 price marker); 40 fives at 12 mm (8 per good) | Chamfered edges. Brick red, lumber green, meat pink, bread yellow, iron black. `goods_ones_plate.stl` and `goods_fives_plate.stl` print one color's set each. | modeled |
 | Discs for the stickers | 32 at 10 × 5 mm (company markers); 33 at 12 × 5 mm (8 share price tokens, 24 par discs, 1 round marker) | Stickered from section 6. `company_plate.stl` prints one company's 4 markers and its share price token, once per company in its color; `tokens_plate.stl` prints the 24 par discs and the round marker, in white. | modeled |

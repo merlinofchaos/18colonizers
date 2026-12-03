@@ -239,6 +239,11 @@ function endTurn()
       syncTurns()
       return
     end
+    if CERT_SALE and not FIRST_SR and not BOUGHT and #overSixty(TURN) > 0 then
+      broadcastToAll(playerName(color) .. " holds more than 60% of " .. table.concat(overSixty(TURN), ", ") .. ", out of the yellow zone: some must be sold.", { 1, 0.8, 0.5 })
+      syncTurns()
+      return
+    end
     if not ACTED then
       PASSES = PASSES + 1
       say(color .. " passes.")
