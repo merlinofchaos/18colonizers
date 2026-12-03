@@ -30,7 +30,7 @@ end
 -- ---------------------------------------------------------------- reading the table
 local function company(i) return DATA.companies[i] end
 
--- a point on a charter: lx across, lz up, from its centre, whichever way the charter is turned
+-- a point on a charter: lx across, lz up, from its center, whichever way the charter is turned
 function charterFrame(c)
   local o = getObjectFromGUID(c.charter)
   if o == nil then return nil end

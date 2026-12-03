@@ -30,7 +30,7 @@ CLEAR = 0.5;        // road end to settlement base
 assert(ROAD[0] + BASE_D + 2 * CLEAR <= EDGE, "the road is too long to fit between two settlements");
 assert(ROAD[2] < BASE_H, "the road must pass under the settlement tops");
 
-// marker well centres
+// marker well centers
 PITCH = WELL_D + GAP;
 function wells(kind) =
   kind == "village" ? [[0, 0]] :
@@ -39,7 +39,7 @@ function wells(kind) =
 
 module outline(kind) offset(r = WELL_D / 2 + WALL, $fn = 72) hull() for (p = wells(kind)) translate(p) circle(r = 0.01);
 
-// modelled in play orientation: peg below z = 0, base from 0 to BASE_H, the top above it
+// modeled in play orientation: peg below z = 0, base from 0 to BASE_H, the top above it
 module settlement(kind) {
   translate([0, 0, -PEG_H]) cylinder(d = PEG_D - 0.4, h = PEG_H + 0.01, $fn = 48);
   cylinder(d = BASE_D, h = BASE_H + 0.01, $fn = 72);

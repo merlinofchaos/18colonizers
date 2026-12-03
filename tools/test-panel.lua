@@ -151,7 +151,7 @@ do -- a town's or city's fee is paid when the marker is put on it, to the compan
   click("op_slot_city"); put(markerOf(1, 2), city, 2); eq(counterValue(A.counter), 300, "a city: $200"); eq(counterValue(B.counter), b + 100, "half"); eq(counterValue(DATA.companies[3].counter), c3 + 100, "and half"); click("op_undo")
   markerOf(3, 1).pos = { x = 40, y = 1, z = 40 }; click("op_slot_city"); put(markerOf(1, 2), city, 2); eq(counterValue(B.counter), b + 200, "one company there: all of it"); click("op_undo")
   markerOf(2, 1).pos = { x = 40, y = 1, z = 42 }; local bank = bankValue(); click("op_slot_town"); put(markerOf(1, 1), town); eq(bankValue(), bank + 100, "an empty town: to the bank"); click("op_undo")
-  click("op_slot_town"); click("op_slot_town"); eq(OP.slotWait, nil, "clicked again: cancelled"); put(markerOf(1, 1), town); eq(counterValue(A.counter), 500, "so nothing is paid")
+  click("op_slot_town"); click("op_slot_town"); eq(OP.slotWait, nil, "clicked again: canceled"); put(markerOf(1, 1), town); eq(counterValue(A.counter), 500, "so nothing is paid")
   for _, m in pairs(made) do objs[m.guid] = nil end
   objs[town.getGUID()], objs[city.getGUID()] = nil, nil; setCounter(A.counter, money)
 end
@@ -261,7 +261,7 @@ for _, c in ipairs({ A, B }) do setFace(objs[c.token], false) end; OPS = {}; OP 
 -- transfers
 local function tclick(id, who) trClick(who or red, "-1", id) end
 openOperate(1); click("op_transfer"); eq(dealProblem(), "Choose a company.", "no partner yet")
-eq(#dealPartners(), 1, "only the other floated company is offered"); eq(ui["tr_pick_1.text"], "CC", "labelled"); eq(ui["tr_pick_2.active"], "false", "no second button"); trPick(red, "-1", "tr_pick_2"); eq(TR.b, nil, "no such company"); trPick(red, "-1", "tr_pick_1"); eq(TR.b, 2, "picked")
+eq(#dealPartners(), 1, "only the other floated company is offered"); eq(ui["tr_pick_1.text"], "CC", "labeled"); eq(ui["tr_pick_2.active"], "false", "no second button"); trPick(red, "-1", "tr_pick_2"); eq(TR.b, nil, "no such company"); trPick(red, "-1", "tr_pick_1"); eq(TR.b, 2, "picked")
 eq(dealProblem(), "Nothing to transfer yet.", "empty deal")
 for _ = 1, 9 do tclick("tr_step_g1_p1") end; eq(TR.n[1], have(A, 1), "can't give more than it has"); tclick("tr_step_g2_m1"); eq(TR.n[2], 0, "can't take what the other hasn't got")
 assert(dealProblem():find("must pay at least"), "goods for nothing refused"); tclick("tr_step_c_m50"); eq(TR.cash, -50, "taking cash"); for _ = 1, 9 do tclick("tr_step_c_m50") end; eq(TR.cash, -counterValue(B.counter), "limited to the other's cash")
@@ -281,7 +281,7 @@ click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_p1"); t
 -- the other president isn't at the table: one confirmation is enough
 seated = { "Red" }; click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_c_p10"); tclick("tr_confirm"); eq(TR, nil, "absent president needn't confirm"); eq(have(B, 1), 1, "goods taken back")
 -- goods for goods needs no cash
-click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_g2_p1"); eq(dealProblem(), nil, "a swap"); tclick("tr_cancel"); eq(TR, nil, "cancelled"); eq(have(B, 1), 1, "and nothing moved")
+click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); tclick("tr_step_g2_p1"); eq(dealProblem(), nil, "a swap"); tclick("tr_cancel"); eq(TR, nil, "canceled"); eq(have(B, 1), 1, "and nothing moved")
 -- harvesters: only to the company operating, only after its dividend; loose and inside a deck, and the limit
 local function at(c) local p = charterPoint(c, DATA.harvX, DATA.harvZ, 0.3); return { x = p[1], z = p[3] } end
 local function deal(paid) OPS = {}; setFace(objs[A.token], paid); openOperate(1); TR = nil; click("op_transfer"); trPick(red, "-1", "tr_pick_1") end

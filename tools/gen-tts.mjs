@@ -208,7 +208,7 @@ const plate = put(block("new game plate", { x: 22.2, y: 1.05, z: 4.9 }, { x: 2.6
 // ---------------------------------------------------------------- script and save
 // what New Game leaves alone. Everything else (charters too, though they are locked) is laid out afresh.
 const isFixed = (o) => (o.Locked || o.Name === "HandTrigger") && !o.GMNotes.startsWith("charter:");
-// harvesters and privates on a charter are drawn small: measured from the charter's centre
+// harvesters and privates on a charter are drawn small: measured from the charter's center
 // a player's area, across: a charter, then the president's certificate, then the other shares
 const CERT_W = CARD.w * (CERT_SCALE / CARD_SCALE), GAP = 0.1;
 const PRES_X = -SEAT.w / 2 + 0.15 + CH_W + GAP + CERT_W / 2, SHARE_X = PRES_X + CERT_W + GAP;

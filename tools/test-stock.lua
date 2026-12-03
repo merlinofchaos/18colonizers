@@ -160,13 +160,13 @@ eq(getObjectFromGUID(DATA.seats[1].plate).buttons[1].label, "Red\n$600", "shown 
 local riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "four markers on the charter")
 drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(#DATA.pars, 6, "six pars"); eq(ui["sd_opt_1.text"], "$65", "from 65"); eq(ui["sd_opt_6.text"], "$100", "to 100"); eq(ui["sd_opt_6.interactable"], "true", "can afford 100")
 local held = PEND.o; assert(objs[held].locked, "held in the air while the question is open")
-cancel(); eq(where(1, "ipo"), 10, "cancelled: back in the IPO"); eq(cash(1), 600, "nothing paid"); eq(PAR[1], nil, "not parred"); assert(not open(), "closed"); noneLocked()
+cancel(); eq(where(1, "ipo"), 10, "canceled: back in the IPO"); eq(cash(1), 600, "nothing paid"); eq(PAR[1], nil, "not parred"); assert(not open(), "closed"); noneLocked()
 drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); eq(PAR[1], 80, "par 80"); eq(cash(1), 440, "paid twice par"); eq(sh(1, 1), 2, "has 20%"); everything(); noneLocked()
 eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value, 80, "token on the market"); assert(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].par, "on the par space")
 -- the par disc: a 75|80 disc, flipped to 80, on Tidewater's par spot
 local pd = parDiscAt(1); assert(pd, "a par disc on the par spot"); eq(parShown(pd), 80, "it shows 80"); assert(isFlipped(pd), "80 is the back of 75|80")
 do local in75 = false; for _, d in ipairs(DATA.parDiscs) do for _, g in ipairs(d.guids) do if g == pd.getGUID() then in75 = d.values[1] == 75 end end end; assert(in75, "from the 75|80 discs") end
-eq(math.abs(pd.pos.x - DATA.companies[1].parSpot.x) < 0.01 and math.abs(pd.pos.z - DATA.companies[1].parSpot.z) < 0.01, true, "centred on the spot")
+eq(math.abs(pd.pos.x - DATA.companies[1].parSpot.x) < 0.01 and math.abs(pd.pos.z - DATA.companies[1].parSpot.z) < 0.01, true, "centered on the spot")
 do -- another company at 80 takes another disc; re-placing one company's par swaps its disc and sends the old one home
   local a = placeParDisc(2, 80); assert(a and a ~= pd, "a second disc"); eq(parShown(a), 80, "also 80"); eq(parDiscAt(1), pd, "Tidewater's disc stays")
   local b = placeParDisc(2, 65); eq(parShown(b), 65, "now 65"); assert(not isFlipped(b), "65 is face up"); eq(parDiscAt(2), b, "on its spot")
@@ -189,7 +189,7 @@ buy(1, 3); eq(co(1), 800, "floats only once")
 eq(sh(1, 1) .. sh(2, 1) .. sh(3, 1), "322", "holdings"); eq(where(1, "ipo"), 3, "left in the IPO")
 -- the certificates of one company pile up in one place, the president on top
 local p = pileAt(homeP(1, 1)); eq(p.type, "Card", "the president lies by itself"); assert(isPresident(p.name), "and is the president"); p = pileAt(home(1, 1)); assert(not isPresident(p.name), "ordinary shares beside it"); p = pileAt(home(2, 1)); eq(p.type, "Deck", "piled"); eq(#p.cards, 2, "two in the pile")
--- cancelling a purchase
+-- canceling a purchase
 drag(DATA.companies[1].ipo, seatPoint(4)); cancel(); eq(where(1, "ipo"), 3, "back in the IPO"); eq(cash(4), 600, "not charged"); noneLocked()
 -- selling: price falls a space a share, the pool pays
 local function offers() local r = {}; for k = 1, 7 do if ui["sd_opt_" .. k .. ".active"] == "true" then r[#r + 1] = ui["sd_opt_" .. k .. ".text"] end end return table.concat(r, " | ") end
@@ -208,7 +208,7 @@ assert(isPresident(pileAt(homeP(2, 1)).name), "Blue has the president in its spo
 sell(1, 2); choose(1)
 eq(sh(2, 1), 3, "Blue down to 30%"); eq(presidentOf(DATA.companies[1]), "Blue", "a tie keeps the president")
 local fallFrom = tonumber((stackOf(DATA.companies[1].token))); before = cash(2); local price = DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value
-dump(1, 2); eq(offers(), "1 for $" .. price .. " | 2 for $" .. 2 * price .. " | 3 for $" .. 3 * price, "dragging the president's certificate offers everything"); assert(ui["sd_body"]:find("Selling more than 1 makes Red president", 1, true), ui["sd_body"]); cancel(); eq(presidentOf(DATA.companies[1]), "Blue", "cancelled"); eq(sh(2, 1), 3, "kept"); noneLocked()
+dump(1, 2); eq(offers(), "1 for $" .. price .. " | 2 for $" .. 2 * price .. " | 3 for $" .. 3 * price, "dragging the president's certificate offers everything"); assert(ui["sd_body"]:find("Selling more than 1 makes Red president", 1, true), ui["sd_body"]); cancel(); eq(presidentOf(DATA.companies[1]), "Blue", "canceled"); eq(sh(2, 1), 3, "kept"); noneLocked()
 sell(1, 2); eq(offers(), "1 for $" .. price .. " | 2 for $" .. 2 * price .. " | 3 for $" .. 3 * price, "and so does dragging an ordinary one"); choose(2)
 eq(cash(2), before + 2 * price, "two shares sold"); eq(presidentOf(DATA.companies[1]), "Red", "Red takes over"); eq(sh(2, 1), 1, "Blue has 10% left"); eq(where(1, "pool"), 3, "pool 30%"); everything(); noneLocked()
 -- two shares sold at once fall two spaces (the dump above sold two from $75: 70 and then 65)
@@ -290,7 +290,7 @@ do
   local function toSR() while roundIndex() ~= 1 do endRound(); settleTable() end end
   toSR(); drag(DATA.companies[1].ipo, seatPoint(1)); choose(1); endRound(); settleTable(); eq(holder(), 2, "Red acted last: Blue")
   toSR(); buy(1, 3); endRound(); settleTable(); eq(holder(), 1, "Green acted last of three players: round to Red")
-  toSR(); buy(1, 2); drag(DATA.companies[1].ipo, seatPoint(3)); cancel(); endRound(); settleTable(); eq(holder(), 3, "a cancelled purchase isn't acting: Blue was last")
+  toSR(); buy(1, 2); drag(DATA.companies[1].ipo, seatPoint(3)); cancel(); endRound(); settleTable(); eq(holder(), 3, "a canceled purchase isn't acting: Blue was last")
   toSR(); sell(1, 3); choose(1); endRound(); settleTable(); eq(holder(), 1, "selling is acting")
   local o = objs[DATA.priority]; o.pos = { x = DATA.seats[2].x, y = 3, z = -14 }; onObjectDrop("Red", o); settleTable(); eq(holder(), 2, "moved by hand: beside Blue's money")
 end
@@ -371,12 +371,12 @@ end
 -- one purchase a turn, after any selling; a new turn, or somebody else, may buy
 do
   ONE_PURCHASE = true; newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end; setTurn(1)
-  drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "a cancelled purchase isn't one"); choose(5); said = {}; drag(DATA.companies[1].ipo, seatPoint(1)); assert(not open(), "no second"); assert(heard("already bought this turn"), "explained"); eq(where(1, "ipo"), 8, "sent back"); drag(DATA.companies[2].ipo, seatPoint(1)); assert(not open(), "parring counts too"); noneLocked()
+  drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "a canceled purchase isn't one"); choose(5); said = {}; drag(DATA.companies[1].ipo, seatPoint(1)); assert(not open(), "no second"); assert(heard("already bought this turn"), "explained"); eq(where(1, "ipo"), 8, "sent back"); drag(DATA.companies[2].ipo, seatPoint(1)); assert(not open(), "parring counts too"); noneLocked()
   SELL_FIRST = true
   setTurn(1); buy(1, 1); said = {}; sell(1, 1); assert(not open(), "no selling after buying"); assert(heard("selling comes first"), "explained"); eq(sh(1, 1), 3, "sent back"); noneLocked()
   said = {}; dump(1, 1); assert(not open() and heard("selling comes first"), "nor the president's certificate"); drag(DATA.companies[1].ipo, seatPoint(1)); cancel()
   setTurn(2); buy(1, 2); setTurn(1); sell(1, 1); assert(open(), "a new turn: sell"); choose(1); buy(1, 1); eq(sh(1, 1), 3, "then buy"); sell(1, 2); assert(open(), "Red having bought is no concern of Blue's"); cancel(); said = {}; sell(1, 1); assert(not open(), "and that is the end of the selling")
-  setTurn(1); drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); sell(1, 1); assert(open(), "a cancelled purchase doesn't end it"); cancel(); everything(); noneLocked()
+  setTurn(1); drag(DATA.companies[1].ipo, seatPoint(1)); cancel(); sell(1, 1); assert(open(), "a canceled purchase doesn't end it"); cancel(); everything(); noneLocked()
   ONE_PURCHASE, SELL_FIRST = false, false
 end
 -- turns: the seated players, whichever seats they are in
@@ -475,7 +475,7 @@ do
   local touched, real = {}, { enable = true, turn_color = "Red", order = {} }
   Turns = setmetatable({}, { __index = real, __newindex = function(_, k, x) touched[#touched + 1] = k; real[k] = x end })
   for _, c in ipairs(seated) do steam[c] = "me" end
-  assert(isHotseat(), "recognised"); said = {}; newGameSeated(); settleTable(); assert(heard("Hotseat"), "said so"); eq(real.enable, false, "TTS's turns off")
+  assert(isHotseat(), "recognized"); said = {}; newGameSeated(); settleTable(); assert(heard("Hotseat"), "said so"); eq(real.enable, false, "TTS's turns off")
   touched = {}; for _ = 1, 3 do endTurnNow(); onPlayerChangeColor(); settleTable() end; eq(#touched, 0, "and never touched again: " .. table.concat(touched, ",")); eq(PASSES, 3, "the bar passes")
   steam = {}; assert(not isHotseat(), "different people aren't hotseat")
 end

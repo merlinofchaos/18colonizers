@@ -41,7 +41,7 @@ local function flip(i, v) objs[T[i]].rot.z = v and 180 or 0 end
 drop(1, 20, 0.3, -0.3); drop(2, 20); drop(3, 20, -0.2, 0.2)
 eq(order(20), "1,2,3", "face-up arrivals go underneath")
 assert(objs[T[1]].pos.y > objs[T[2]].pos.y and objs[T[2]].pos.y > objs[T[3]].pos.y, "heights disagree with order")
-for i = 1, 3 do eq(objs[T[i]].pos.x, DATA.cells[20].x, "token centred") end
+for i = 1, 3 do eq(objs[T[i]].pos.x, DATA.cells[20].x, "token centered") end
 drop(3, 20, 0.1); eq(order(20), "1,2,3", "face up and put back: keeps its place")
 -- an OR: 1 operates and moves right, then 2, then 3. Each is flipped and lands on top.
 flip(1, true); drop(1, 21); flip(2, true); drop(2, 21); flip(3, true); drop(3, 21)
@@ -69,8 +69,8 @@ flipStack(nil, nil, objs[T[5]]); eq(order(30), "6,5,7", "and it comes out first"
 objs[T[6]].pos = { x = 0, y = 1, z = -20 }; onObjectDrop("Red", objs[T[6]])
 eq(order(30), "5,7", "dropped off the market"); eq(objs[T[7]].pos.y, DATA.tokenY, "stack closed up")
 objs[T[5]] = nil; tidy("30"); eq(order(30), "7", "deleted token forgotten")
--- every cell claims its own centre, and no point is claimed by a cell it is not over
-for i, c in ipairs(DATA.cells) do eq(cellAt({ x = c.x, z = c.z }), i, "cell centre") end
+-- every cell claims its own center, and no point is claimed by a cell it is not over
+for i, c in ipairs(DATA.cells) do eq(cellAt({ x = c.x, z = c.z }), i, "cell center") end
 printToAll = function() end
 -- rounds (no certificates on the table yet, so every company here counts as sold out)
 function getObjects() return {} end
@@ -105,7 +105,7 @@ end
 function getObjects() local r = {}; for _, o in pairs(objs) do if o.type then r[#r + 1] = o end end; return r end
 local A, B, C = DATA.companies[1], DATA.companies[2], DATA.companies[3]
 local c1 = cert(A.name, "Card", { x = A.pool.x + 0.6, z = A.pool.z - 0.5 }); onObjectDrop("Red", c1)
-eq(c1.pos.x, A.pool.x, "certificate centred in the pool place"); eq(c1.pos.z, A.pool.z, "and in depth")
+eq(c1.pos.x, A.pool.x, "certificate centered in the pool place"); eq(c1.pos.z, A.pool.z, "and in depth")
 onObjectDrop("Red", cert(A.name, "Card", { x = A.pool.x - 0.4, z = A.pool.z })); eq(c1.held, 1, "a second certificate joins the first")
 local wrong = cert(B.name, "Card", { x = A.ipo.x + 0.3, z = A.ipo.z }); onObjectDrop("Red", wrong)
 eq(wrong.pos.x, A.ipo.x + 0.3, "another company's certificate is left alone"); assert(said:find("not a"), "and reported")

@@ -3,7 +3,7 @@
 //   tile_body, tile_inlay   a full-size lumber hex: two layers, hidden knobs, corner wells, inlaid icon and name
 //   ladder_body, ladder_inlay   text and line sizes, to find what the printer resolves
 //   village   a village piece with a peg for the corner well, printed top down
-// Units are millimetres. The tile is modelled face up; print it face down for the crispest colors.
+// Units are millimetres. The tile is modeled face up; print it face down for the crispest colors.
 
 part = "tile_body";
 
@@ -19,10 +19,10 @@ WELL_R = 3;        // corner well radius (three hexes make one round well)
 WELL_D = 1.2;      // corner well depth
 PEG_CLR = 0.2;     // peg is this much smaller in radius than the well
 
-AP = L * cos(30);                  // centre to edge midpoint
+AP = L * cos(30);                  // center to edge midpoint
 KN = 0.09 * L;     // knob neck half-width
 KR = 0.13 * L;     // knob head radius
-KH = 0.17 * L;     // knob head centre, out from the edge
+KH = 0.17 * L;     // knob head center, out from the edge
 
 module hex2d() rotate(30) circle(r = L, $fn = 6);
 
@@ -40,7 +40,7 @@ module lower2d() difference() {
 module icon2d(name, size) scale(size / 24) translate([-12, -12]) import(str("icons/", name, ".svg"));
 
 module art2d() {
-  translate([0, 5.6]) icon2d("lumber", 16);   // icon and name centred together on the hex
+  translate([0, 5.6]) icon2d("lumber", 16);   // icon and name centered together on the hex
   translate([0, -10.2]) text("Lumber", size = 7, font = FONT, halign = "center", valign = "baseline");
 }
 
@@ -62,7 +62,7 @@ module ladder_body() difference() { cube([LW, LH, LT]); translate([0, 0, LT - IN
 module ladder_inlay() translate([0, 0, LT - INLAY]) linear_extrude(INLAY) ladder2d();
 
 // a village: a 14 mm disc, a shallow seat for one 10 mm marker, a peg for the corner well.
-// Modelled upside down (top on the bed) so the peg needs no support.
+// Modeled upside down (top on the bed) so the peg needs no support.
 module village() {
   H = 4;
   difference() {

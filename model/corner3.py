@@ -41,7 +41,7 @@ def attack(store,to,limit,buildonly,who):
     best=None; best1=None
     rivals=[c for c in range(4) if c not in who]
     P1=[(k,b) for k in k1 for b in b1]; P2=[(k,b) for k in k2 for b in b2]
-    # the two ORs need different goods, so each is optimised alone; two companies use the two strongest plans each
+    # the two ORs need different goods, so each is optimized alone; two companies use the two strongest plans each
     def score(plans):
         r=run(store,to,limit,buildonly,plans)
         h=[sum(r[0][c][i]-base[0][c][i] for c in rivals)/len(rivals) for i in (0,1)]

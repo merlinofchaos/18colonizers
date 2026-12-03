@@ -75,7 +75,7 @@ For each private, A is as short as possible and B is a little longer but harder 
 
 | Now | Proposed | Why |
 |---|---|---|
-| "Charter · TW · floats at 60%" | "TW · Floats at 60% · Treasury 10× par" | adds full capitalisation (§3) |
+| "Charter · TW · floats at 60%" | "TW · Floats at 60% · Treasury 10× par" | adds full capitalization (§3) |
 | "Harvesters go above this charter" | "Harvesters go above" | shorter |
 | harvester limit table | keep; add "At the limit, buy none. Over it after a phase change: discard at once." | the discard rule is missing |
 | TTS "· limit 1–3: 4 · phase 4: 3 · 5–8: 2" | the print table, or "Limit: phases 1–3: 4 · phase 4: 3 · phases 5–8: 2" | mixed formats; print wins |

@@ -10,7 +10,7 @@
 // Print at 100% (actual size) on Letter; duplex files two-sided, flipping on the LONG edge.
 //
 // Bleed: the cards run color to the edge, so every card is drawn 2 mm (charters 3 mm) beyond its trim on every
-// side, and neighbours sit a double bleed apart. Each card edge is cut separately on a trimmer, so crop marks in
+// side, and neighbors sit a double bleed apart. Each card edge is cut separately on a trimmer, so crop marks in
 // the page margins mark both edges of every gutter. Text and symbols stay at least 3 mm inside the trim (SAFE), and
 // clear of the corners the small cards have rounded off.
 //
@@ -33,7 +33,7 @@ const pad = (b, px) => `calc(${b}mm + ${px}px)`; // a bleed plus canvas pixels
 function geometry(d) {
   const pw = d.w + 2 * d.bleed, ph = d.h + 2 * d.bleed; // pitch: a card with its bleed
   const gw = d.cols * pw, gh = d.rows * ph;
-  const ml = (PAGE.w - gw) / 2, mt = (PAGE.h - gh) / 2;  // centred, so a mirrored back lines up with its front
+  const ml = (PAGE.w - gw) / 2, mt = (PAGE.h - gh) / 2;  // centered, so a mirrored back lines up with its front
   if (ml < TICK_GAP + 1 || mt < TICK_GAP + 1) throw new Error(`${d.name}: no margin left for crop marks`);
   // the trim lines: both edges of every card
   const xs = [], ys = [];
@@ -88,7 +88,7 @@ const harv = ({ h, f }) => { const r = rustsIn(h); return `<div class="fill" sty
    <span class="cap" style="font-size:14px;letter-spacing:.06em">Phase ${h.phase}</span><span style="font-size:20px;line-height:1">$${h.price}</span></div>
   <div class="sc ctr" style="flex:1;font-size:66px;line-height:1">${f}</div>
   <div class="sc" style="text-align:center;padding:4px ${pad(SB, 13)} ${pad(SB, 12)};border-top:1px solid ${K.light};font-weight:600;font-size:13px">${r ? `Rusts in phase ${r}` : "Never rusts"}</div></div>`; };
-// private: dark header with the name and face value, the phase band, the ability centred, income at the foot
+// private: dark header with the name and face value, the phase band, the ability centered, income at the foot
 const priv = (p) => { const [tag, col] = usable(p); return `<div class="fill" style="display:flex;flex-direction:column;background:${K.face}">
   <div style="background:${K.ink};color:${K.face};padding:${pad(SB, 13)} ${pad(SB, 13)} 10px;min-height:${pad(SB, 80)};display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
    <div class="cas" style="font-size:23px;line-height:1.05">${p.name}</div>

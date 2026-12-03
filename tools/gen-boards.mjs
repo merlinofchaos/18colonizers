@@ -60,7 +60,7 @@ function checkFold(board, y) {
   return out;
 }
 
-// one board (or a horizontal band of one, y0 to y0 + h px) on a landscape sheet, centred, its bleed cut from the board itself
+// one board (or a horizontal band of one, y0 to y0 + h px) on a landscape sheet, centered, its bleed cut from the board itself
 function boardSheet(board, label, y0 = 0, h = board.h) {
   const pg = LETTER.landscape, w = pxmm(board.w), th = pxmm(h);
   const box = { width: w + 2 * BLEED, height: th + 2 * BLEED };

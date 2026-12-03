@@ -31,7 +31,7 @@ fresh(); eq(supplyCount(1), 8, "eight 1s"); eq(supply(), "6,4,4,2,3,2,12", "supp
 tryBuy(1, 1); sentBack("bought in operating rounds"); eq(supply(), "6,4,4,2,3,2,12", "back on its pile")
 toOR(); eq(NOW, 2, "Cinder Cape at $100 operates first"); tryBuy(1, 3); sentBack("hasn't floated")
 tryBuy(2, 2); sentBack("bought in order: the 1 comes first"); eq(supply(), "6,4,4,2,3,2,12", "all back")
-tryBuy(1, 2); assert(open(), "asked"); assert(ui["sd_title"]:find("$80", 1, true), ui["sd_title"]); cancel(); eq(hs(2), "", "cancelled"); eq(co(2), 1000, "free"); eq(supply(), "6,4,4,2,3,2,12", "back"); noneLocked()
+tryBuy(1, 2); assert(open(), "asked"); assert(ui["sd_title"]:find("$80", 1, true), ui["sd_title"]); cancel(); eq(hs(2), "", "canceled"); eq(co(2), 1000, "free"); eq(supply(), "6,4,4,2,3,2,12", "back"); noneLocked()
 buyH(1, 2); eq(hs(2), "1", "has it"); eq(co(2), 920, "paid"); eq(supply(), "5,4,4,2,3,2,12", "taken"); eq(phase(), 1, "still phase 1"); everything(); noneLocked()
 -- only on its own turn, after its dividend; the turn can't end without a harvester
 tryBuy(1, 1, true); sentBack("on its own turn: it is Cinder Cape Company's"); setFace(objs[DATA.companies[2].token], false); tryBuy(1, 2, true); sentBack("after paying its dividend"); openOperate(2); pay(); tryBuy(1, 2, true); assert(open(), "now it may"); cancel()
@@ -65,7 +65,7 @@ buyH(4, 2, 1); eq(hs(2), "3,3,4", "Cinder Cape at the limit of 3"); drain(4); tr
 eq(phase(), 5, "phase 5"); eq(hs(1), "3,4,5", "3s don't rust yet"); for i in ipairs(DATA.privates) do assert(privateCard(i), "private " .. i .. " stays") end; assert(heard("privates stop paying"), "said")
 eq(#overLimit(), 2, "both over the limit of 2"); assert(heard("Cinder Cape Company has 3 harvesters and the limit is 2"), "told"); tryBuy(5, 2); sentBack("at its limit of 2")
 pay(); said = {}; endTurnNow(); eq(NOW, 2, "can't end the turn"); sentBack("over its harvester limit"); local three; for _, o in ipairs(cardsOn(2)) do if o.name:find("^3:") then three = o end end
-letgo(lift(three), { x = 0, z = 3 }); assert(open(), "asked to discard"); cancel(); eq(hs(2), "3,3,4", "cancelled"); letgo(lift(three), { x = 0, z = 3 }); choose(1); eq(hs(2), "3,4", "discarded"); noneLocked()
+letgo(lift(three), { x = 0, z = 3 }); assert(open(), "asked to discard"); cancel(); eq(hs(2), "3,3,4", "canceled"); letgo(lift(three), { x = 0, z = 3 }); choose(1); eq(hs(2), "3,4", "discarded"); noneLocked()
 letgo(lift(cardsOn(2)[1]), { x = 0, z = 3 }); sentBack("only be discarded when"); setFace(objs[DATA.companies[1].token], false); endTurnNow(); eq(NOW, 2, "Tidewater must discard too, and at once"); sentBack("Tidewater Company is over its harvester limit"); for _, o in ipairs(cardsOn(1)) do if o.name:find("^3:") then letgo(lift(o), { x = 0, z = 3 }); choose(1) break end end; eq(#overLimit(), 0, "both have"); endTurnNow(); eq(NOW, 1, "now it can end")
 -- 6 rusts the 3s; 8 the 4s; permanents stay
 for _, o in ipairs(cardsOn(1)) do if o.name:find("^3:") then letgo(lift(o), { x = 0, z = 3 }); choose(1) end end; eq(hs(1), "4,5", "Tidewater down to two")

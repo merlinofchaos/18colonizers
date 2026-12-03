@@ -8,7 +8,7 @@
 |---|---|
 | `tile_body.stl` + `tile_inlay.stl` | A full-size lumber hex (38 mm edge). It has two 1.5 mm layers: knobs on the right-hand edges of the lower layer and sockets on the left, under the face. There's a third-circle well at each corner, and a 0.6 mm inlaid icon and name. |
 | `ladder_body.stl` + `ladder_inlay.stl` | Text at sizes 3 to 6 mm, lines 0.3 / 0.4 / 0.5 / 0.6 / 0.8 / 1.0 mm wide (left to right), and the bread and brick icons at 8 and 12 mm. |
-| `village.stl` | A 14 mm village with a seat for a 10 mm marker and a peg for the corner well. It is modelled upside down, so the peg prints without support. |
+| `village.stl` | A 14 mm village with a seat for a 10 mm marker and a peg for the corner well. It is modeled upside down, so the peg prints without support. |
 
 **Printing the tile face down** puts the colors on the first layers, against the bed, which gives the crispest edges. Use **Place on face** in PrusaSlicer to flip it.
 

@@ -334,7 +334,7 @@ function cardAnswer(p, op, o)
   return true
 end
 
-function cardCancelled(p, o)
+function cardCanceled(p, o)
   if p.kind == "harvester" or p.kind == "forced" or p.kind == "discard" then
     if o ~= nil then cardBack(o, p.from) end
     return true

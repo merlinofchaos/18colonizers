@@ -35,13 +35,13 @@ Counts are for 3 to 5 players.
 | Terrain hexes | 19: lumber 4, bread 4, meat 5, brick 3, iron 3 | Pointy-top, 38 mm edge (65.8 mm flat to flat). Two 1.5 mm layers: hidden knobs on the right-hand edges, sockets on the left. A third-circle well at each corner (6 mm across, 1.2 mm deep). Face: terrain color with icon and name, multi-color print (stickers as the fallback). | designed; to test |
 | Spare hexes | 5, one of each good | For replacements and other island shapes later | to make |
 | Sea frame | 6 sections | One per side. Left sections carry knobs and go down first; right sections carry sockets and go down last. Supplies the outer third of each coastal corner's well. | to design |
-| Villages | 12 | A disc round one marker well. Every settlement stands on a narrow 12 mm base, 3.5 mm tall, with a peg for the corner well; its wide top overhangs the base, so roads pass underneath. The rules don't limit villages; playtests never had more than 7. | modelled (`pieces.scad`) |
-| Towns | 6 | A stadium round two marker wells, on the same base. The rules fix 6. | modelled |
-| Cities | 3 | A rounded triangle round three marker wells, on the same base. The rules fix 3. | modelled |
-| Roads | 30 | 25 × 6 × 3 mm, square ends, one neutral color. Fits between two cities on one edge: 38 mm less two 12 mm bases leaves 26 mm, and the road runs under the overhanging tops. The rules don't limit roads; playtests never used more than 24. | modelled |
-| Bandit | 1 | The mod's pawn, 25 mm tall and 16.5 mm across the base, printed in black | modelled |
-| Goods cubes | 130 ones at 8 mm (26 per good: 25 + 1 price marker); 40 fives at 12 mm (8 per good) | Chamfered edges. Brick red, lumber green, meat pink, bread yellow, iron black. `goods_ones_plate.stl` and `goods_fives_plate.stl` print one color's set each. | modelled |
-| Discs for the stickers | 32 at 10 × 5 mm (company markers); 33 at 12 × 5 mm (8 share price tokens, 24 par discs, 1 round marker) | Stickered from section 6. `company_plate.stl` prints one company's 4 markers and its share price token, once per company in its color; `tokens_plate.stl` prints the 24 par discs and the round marker, in white. | modelled |
+| Villages | 12 | A disc round one marker well. Every settlement stands on a narrow 12 mm base, 3.5 mm tall, with a peg for the corner well; its wide top overhangs the base, so roads pass underneath. The rules don't limit villages; playtests never had more than 7. | modeled (`pieces.scad`) |
+| Towns | 6 | A stadium round two marker wells, on the same base. The rules fix 6. | modeled |
+| Cities | 3 | A rounded triangle round three marker wells, on the same base. The rules fix 3. | modeled |
+| Roads | 30 | 25 × 6 × 3 mm, square ends, one neutral color. Fits between two cities on one edge: 38 mm less two 12 mm bases leaves 26 mm, and the road runs under the overhanging tops. The rules don't limit roads; playtests never used more than 24. | modeled |
+| Bandit | 1 | The mod's pawn, 25 mm tall and 16.5 mm across the base, printed in black | modeled |
+| Goods cubes | 130 ones at 8 mm (26 per good: 25 + 1 price marker); 40 fives at 12 mm (8 per good) | Chamfered edges. Brick red, lumber green, meat pink, bread yellow, iron black. `goods_ones_plate.stl` and `goods_fives_plate.stl` print one color's set each. | modeled |
+| Discs for the stickers | 32 at 10 × 5 mm (company markers); 33 at 12 × 5 mm (8 share price tokens, 24 par discs, 1 round marker) | Stickered from section 6. `company_plate.stl` prints one company's 4 markers and its share price token, once per company in its color; `tokens_plate.stl` prints the 24 par discs and the round marker, in white. | modeled |
 
 ## 4. Discs and markers (wooden discs with stickers, or printed)
 

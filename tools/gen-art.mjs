@@ -135,9 +135,9 @@ token("token.obj", 48, 0.5, 1);
 
 // ---------------------------------------------------------------- hexes, 512 square, hex radius fills the frame (pointy top)
 // In TTS the face is all that's needed: terrain color, icon and name. No knobs or wells.
-// The icon and name, as one group, are centred on the hex: measured from the icon's drawn top (not its 24-unit box)
-// to the name's baseline, and each centred across by its drawn extent. The page measures itself before the shot.
-const centreGroup = `<script>(()=>{const g=document.getElementById("g"),i=g.querySelector("path"),b=document.getElementById("base");
+// The icon and name, as one group, are centered on the hex: measured from the icon's drawn top (not its 24-unit box)
+// to the name's baseline, and each centered across by its drawn extent. The page measures itself before the shot.
+const centerGroup = `<script>(()=>{const g=document.getElementById("g"),i=g.querySelector("path"),b=document.getElementById("base");
   const r=i.getBoundingClientRect(),n=document.getElementById("name").getBoundingClientRect(),y=b.getBoundingClientRect().top;
   g.style.transform="translateY("+(256-(r.top+y)/2)+"px)";
   i.closest("svg").style.transform="translateX("+(256-(r.left+r.right)/2)+"px)";
@@ -145,7 +145,7 @@ const centreGroup = `<script>(()=>{const g=document.getElementById("g"),i=g.quer
 for (const g of goods) {
   const a = GOODS_ART[g.id];
   shoot(`hex-${g.id}`, 512, 512, `<div style="width:512px;height:512px;background:${a.color};color:${a.ink}"><div id="g" style="position:absolute;left:0;top:0;width:512px;display:flex;flex-direction:column;align-items:center;gap:10px">
-    ${icon(g.id, a.ink, "200px")}<div id="name" class="sc" style="font-size:66px;line-height:1;display:inline-block">${g.name}<span id="base" style="display:inline-block;width:0;height:0;vertical-align:baseline"></span></div></div></div>${centreGroup}`);
+    ${icon(g.id, a.ink, "200px")}<div id="name" class="sc" style="font-size:66px;line-height:1;display:inline-block">${g.name}<span id="base" style="display:inline-block;width:0;height:0;vertical-align:baseline"></span></div></div></div>${centerGroup}`);
 }
 
 // ---------------------------------------------------------------- discs: markers, par and price tokens, settlements
@@ -192,7 +192,7 @@ const harv = (h, f) => card(`<div style="height:100%;display:flex;flex-direction
   <div class="sc ctr" style="flex:1;font-size:200px;line-height:1">${f}</div>
   <div class="sc" style="text-align:center;padding:12px 30px 18px;border-top:3px solid ${K.light};font-weight:600;font-size:38px">${rustsIn(h) ? `Rusts in phase ${rustsIn(h)}` : "Never rusts"}</div></div>`);
 // privates: the print card is a portrait poker card, but the mod's cards are landscape (its charter slots and table
-// spacing are measured for that), so the same parts are laid out across: dark header, phase band, centred ability, income
+// spacing are measured for that), so the same parts are laid out across: dark header, phase band, centered ability, income
 const priv = (p) => { const [tag, col] = usable(p); return card(`<div style="height:100%;display:flex;flex-direction:column">
   <div style="background:${K.ink};color:${K.face};padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:132px">
    <div class="cas" style="font-size:${p.name.length > 16 ? 50 : 58}px;line-height:1.02">${p.name}</div>
@@ -269,7 +269,7 @@ const GRIDW = PAD * 2 + cols * CW, GRIDH = PAD * 2 + HEAD + rowsN * CH;
 // IPO and bank pool columns down the right (one row per company)
 // the IPO and bank pool boxes: in pairs of columns, as many companies down each as eight used to take
 const IPO_W = 290, PER = Math.ceil(companies.length / Math.ceil(companies.length / 8)), PAIRS = Math.ceil(companies.length / PER), SH = PAD * 2 + 8 * (198 + 6);
-// each company: its par disc spot, to the left of its IPO space and centred on it, then the IPO space, then its bank pool space
+// each company: its par disc spot, to the left of its IPO space and centered on it, then the IPO space, then its bank pool space
 const SPOTW = 84, PAIRW = SPOTW + 2 * (IPO_W + PAD);
 const IPO = { w: IPO_W, h: Math.floor((SH - 2 * PAD) / PER) - 6, gap: 6 }, SW = GX0 + GRIDW + PAIRS * PAIRW;
 const ipoXY = (i, col = 0) => ({ x: GX0 + GRIDW + Math.floor(i / PER) * PAIRW + SPOTW + col * (IPO.w + PAD), y: PAD + (i % PER) * (IPO.h + IPO.gap) });
