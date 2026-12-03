@@ -18,7 +18,7 @@ with the designer's decisions below. Where this file and the guide differ, this 
 
 ## The game
 
-- Title: **18Colonizers**. Subtitle: **Robber Barons of the South Seas**.
+- Title: **18Colonizers**. Subtitle: **Robber Barons of Isla Dorada**.
 - The bandit is a minor variant, never central; it is "the bandit" in all text ("robber" only in code).
 
 ## Vocabulary: one term, one meaning

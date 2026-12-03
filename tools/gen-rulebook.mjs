@@ -29,7 +29,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const p = (...s) => resolve(ROOT, ...s);
 const DIR = p("rulebook"), SRC = p("rulebook/rulebook.md");
 const noPdf = process.argv.includes("--no-pdf");
-const TITLE = "18Colonizers", SUBTITLE = "Robber Barons of the South Seas", DESIGNER = "E. Halsey Miles";
+const TITLE = "18Colonizers", SUBTITLE = "Robber Barons of Isla Dorada", DESIGNER = "E. Halsey Miles";
 
 // ---- the rules index: every [term]{.term}, with the rule numbers it appears under
 function buildIndex(md) {

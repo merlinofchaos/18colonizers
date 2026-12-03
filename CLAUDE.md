@@ -1,4 +1,4 @@
-# 18Colonizers: Robber Barons of the South Seas
+# 18Colonizers: Robber Barons of Isla Dorada
 
 An 18xx game of settling an island, designed by E. Halsey Miles.
 

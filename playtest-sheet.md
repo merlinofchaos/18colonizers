@@ -1,6 +1,6 @@
 # 18Colonizers playtest sheet
 
-Thank you for testing 18Colonizers: Robber Barons of the South Seas. This sheet lists what the designer most wants to
+Thank you for testing 18Colonizers: Robber Barons of Isla Dorada. This sheet lists what the designer most wants to
 learn from your game. Read it before you start, keep it open while you play, and send your notes afterward.
 
 ## Before you play
