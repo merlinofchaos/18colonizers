@@ -493,6 +493,7 @@ function handleCert(o, from)
   end
   if PEND ~= nil then refuse(o, from, "Answer the question on screen first.") return end
   if AUC ~= nil then refuse(o, from, "The stock round starts when the auction is over.") return end
+  if BRIBED and roundIndex() == 1 then refuse(o, from, "A bribe is the last action of a turn: buy and sell before bribing.") return end
   if to == nil then refuse(o, from, "Drop a certificate in a player's area, the IPO or the bank pool.") return end
   if to.kind == from.kind and (to.kind ~= "seat" or to.s == from.s) then putBack(o, from) return end
   if to.kind ~= "seat" and to.c ~= ci then refuse(o, from, "That is not " .. c.name .. "'s space.") return end

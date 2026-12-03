@@ -555,11 +555,14 @@ class="term">market stock</span>.</p>
 <p><strong>2.5.6</strong> Goods and pieces that are not on the island,
 not held by a company, and not in the <span class="term">market
 stock</span> are in the <span class="term">supply</span>.</p>
-<p><strong>2.5.7</strong> Each good has a <span class="term">price
+<p><strong>2.5.7</strong> The cubes are a limit. If every cube of a good
+is in play, no more of that good can be produced until some return to
+the supply.</p>
+<p><strong>2.5.8</strong> Each good has a <span class="term">price
 cube</span> on its price track: a small cube of its color that marks its
 price. A price cube is not a good.</p>
 <div class="keep">
-<p><strong>2.5.8</strong> The <span class="term">price cube</span>’s
+<p><strong>2.5.9</strong> The <span class="term">price cube</span>’s
 space shows 2 prices for its good:</p>
 <ul>
 <li><span class="term">Sell price</span>: printed on the space; what a
@@ -594,10 +597,10 @@ space’s row; what a company pays for 1 good it buys from the market</li>
 </tbody>
 </table>
 </div>
-<p><strong>2.5.9</strong> Buying a good that the <span
+<p><strong>2.5.10</strong> Buying a good that the <span
 class="term">market stock</span> has none of is an <span
 class="term">import</span> (rule 7.2.2).</p>
-<p><strong>2.5.10</strong> Prices change only at the end of an OR, as
+<p><strong>2.5.11</strong> Prices change only at the end of an OR, as
 the panel at the right of the board shows (chapter 12).</p>
 <h3 id="bank">2.6 Bank</h3>
 <p><strong>2.6.1</strong> The <span class="term">bank</span> holds
@@ -859,7 +862,8 @@ price token</span> stands on.</p>
 <p><strong>4.2.2</strong> Several <span class="term">share price
 token</span>s may share a space.</p>
 <p><strong>4.2.3</strong> A token that moves onto a space with others
-goes under them.</p>
+goes on top of them if it is face down (it has operated in this OR), and
+under them if it is face up.</p>
 <p><strong>4.2.4</strong> On the <span class="term">stock market</span>,
 “right” is toward higher prices in a row, and “up” is toward row 1.</p>
 <h3 id="token-moves">4.3 Token moves</h3>
@@ -1282,9 +1286,11 @@ upgrade must take the new slot.</p>
 class="term">home</span>, a <span class="term">coast corner</span> is
 open for a home village, and the company can pay for a village, it must
 build its home in step 2.</p>
-<p><strong>8.1.5</strong> If no <span class="term">coast corner</span>
-is open for a <span class="term">home</span> village, or the company
-cannot pay for a village, it goes on with its turn without a home.</p>
+<p><strong>8.1.5</strong> If a company without a <span
+class="term">home</span> has no way to place one (no <span
+class="term">coast corner</span> is open for a home village, and before
+green no open slot or upgrade is possible), it closes at once (section
+3.6).</p>
 <p><strong>8.1.6</strong> A company with no <span
 class="term">home</span> may build only its home.</p>
 <p><strong>8.1.7</strong> A company with no <span
@@ -1658,11 +1664,18 @@ applies only at the end of the company’s own turn.</p>
 <p><strong>12.1.1</strong> At the end of each <span
 class="term">Operating Round</span> (OR), these happen in order:</p>
 <ol type="1">
-<li>Flip every <span class="term">share price token</span> to its
-front.</li>
+<li>Turn each stack of <span class="term">share price token</span>s over
+as a whole. The order reverses: the first token to arrive is on top, and
+every token is face up.</li>
 <li>Export goods (rule 12.1.2).</li>
 <li>Change prices (rule 12.1.3).</li>
 </ol>
+</div>
+<div class="example">
+<p>HH sits on top of CC at $65, so HH operates first. HH moves to $70
+and is flipped face down. CC operates, moves to $70, and goes on top of
+HH. At the end of the OR the $70 stack is turned over: HH is on top,
+face up, and CC is under it. In the next OR, HH operates before CC.</p>
 </div>
 <div class="keep">
 <p><strong>12.1.2</strong> For each good, the market <span
@@ -2028,6 +2041,8 @@ class="term">private</span>s pay no income.</p>
 when its ability is used, whoever uses it.</p>
 <p><strong>14.1.6</strong> A closed <span class="term">private</span>
 leaves the game.</p>
+<p><strong>14.1.7</strong> Privates cannot be traded or sold between
+players.</p>
 <h3 id="private-auction">14.2 Private auction</h3>
 <p><strong>14.2.1</strong> The <span class="term">private</span>s are
 sold one at a time, in order of number, starting with Windfall.</p>
@@ -2166,7 +2181,8 @@ is their cash plus the value of their shares at the current <span
 class="term">share price</span>.</p>
 <p><strong>15.3.2</strong> Company treasuries, goods, harvesters, and
 privates count for nothing.</p>
-<p><strong>15.3.3</strong> The player with the highest worth wins.</p>
+<p><strong>15.3.3</strong> The player with the highest worth wins.
+Players with the same worth tie.</p>
 <h2 class="newpage" id="variants">16. Variants</h2>
 <h3 id="bandit">16.1 Bandit</h3>
 <div class="variant">
@@ -2176,30 +2192,33 @@ to it before the game.</p>
 piece that stands on 1 hex, or off the island. It starts off the
 island.</p>
 <p><strong>16.1.3</strong> In each <span class="term">Stock Round</span>
-(SR) except the first, after buying, starting a company, selling, or
-passing on their turn, a player may <span class="term">bribe</span> the
-bandit, or raise their bribe to any higher total.</p>
-<p><strong>16.1.4</strong> A bribe is at least $1. The money is set
+(SR) except the first, a player may <span class="term">bribe</span> the
+bandit on their turn, or raise their bribe to any higher total. The
+bribe comes after any sale, purchase, or start of a company, or in place
+of passing.</p>
+<p><strong>16.1.4</strong> A bribe is the last action of the player’s
+turn.</p>
+<p><strong>16.1.5</strong> A bribe is at least $1. The money is set
 aside and may not be spent during the SR.</p>
-<p><strong>16.1.5</strong> <span class="term">Priority</span> goes to
+<p><strong>16.1.6</strong> <span class="term">Priority</span> goes to
 the player to the left of the last player to buy a share, start a
 company, sell shares, or bribe (rule 5.7.6).</p>
-<p><strong>16.1.6</strong> A turn with a bribe and no purchase, start,
-or sale is a pass (rule 5.7.1).</p>
-<p><strong>16.1.7</strong> At the end of the SR, the highest bribe is
+<p><strong>16.1.7</strong> A bribe is an action, not a pass (rule
+5.7.1).</p>
+<p><strong>16.1.8</strong> At the end of the SR, the highest bribe is
 paid to the bank. Each other bribe goes back to its player.</p>
-<p><strong>16.1.8</strong> If 2 or more bribes tie, the player who
+<p><strong>16.1.9</strong> If 2 or more bribes tie, the player who
 reached that amount first wins.</p>
-<p><strong>16.1.9</strong> The winner moves the bandit to any hex, or
+<p><strong>16.1.10</strong> The winner moves the bandit to any hex, or
 leaves it where it is.</p>
-<p><strong>16.1.10</strong> Then, if any company with a marker in a
+<p><strong>16.1.11</strong> Then, if any company with a marker in a
 settlement touching the bandit’s hex holds goods, the winner takes 1
 good from 1 of those companies.</p>
-<p><strong>16.1.11</strong> The winner gives the good to any other
+<p><strong>16.1.12</strong> The winner gives the good to any other
 started company.</p>
-<p><strong>16.1.12</strong> The hex under the bandit produces
+<p><strong>16.1.13</strong> The hex under the bandit produces
 nothing.</p>
-<p><strong>16.1.13</strong> A <span class="term">bonus good</span> may
+<p><strong>16.1.14</strong> A <span class="term">bonus good</span> may
 be the bandit hex’s good only if another hex at that settlement produces
 it.</p>
 </div>
@@ -2246,7 +2265,7 @@ harvester visits (9.3.1)</li>
 <li><strong>Build action</strong>: the 1 build a company may make in
 step 2 (8.2.1)</li>
 <li><strong>Buy price</strong>: the price a company pays the market for
-1 good (2.5.8)</li>
+1 good (2.5.9)</li>
 <li><strong>Cash</strong>: a player’s money (1.3.2)</li>
 <li><strong>Certificate</strong>: a card for 1 or 2 shares of a company
 (3.1.1)</li>
@@ -2296,7 +2315,7 @@ Settlers, Unexpected Demand, Windfall</strong>: the 7 privates (14.1.2,
 <li><strong>Home</strong>: a company’s first marker on the island
 (8.1.1)</li>
 <li><strong>Import</strong>: buying a good the market stock has none of,
-at $60 (2.5.9)</li>
+at $60 (2.5.10)</li>
 <li><strong>IPO</strong>: a company’s shares board space for unsold
 shares (3.2.1)</li>
 <li><strong>IPO shares</strong>: shares in the IPO (3.2.2)</li>
@@ -2331,7 +2350,7 @@ shares (3.1.1)</li>
 <li><strong>Price cap</strong>: a limit on how high a share price may go
 (4.4.1)</li>
 <li><strong>Price cube</strong>: the cube marking a good’s price on the
-resource market (2.5.7)</li>
+resource market (2.5.8)</li>
 <li><strong>Priority</strong>: the first turn in an SR (5.1.1,
 5.7.6)</li>
 <li><strong>Priority marker</strong>: the marker of the player with
@@ -2349,7 +2368,7 @@ for the round marker (3.2.6)</li>
 <li><strong>Rust</strong>: a harvester’s removal at the start of a later
 phase (13.3.3)</li>
 <li><strong>Sell price</strong>: the price a company receives from the
-market for 1 good (2.5.8)</li>
+market for 1 good (2.5.9)</li>
 <li><strong>Settlement</strong>: a village, town, or city (2.4.1)</li>
 <li><strong>Share</strong>: 10% of a company (3.1.1)</li>
 <li><strong>Share price</strong>: the value of the space under a
@@ -2394,11 +2413,11 @@ touches (2.3.8)</li>
 <li>bank breaks <span class="n">2.6.3, 15.2.1, 15.2.2, 15.2.5</span></li>
 <li>Bank pool <span class="n">3.2.1, 3.2.3, 3.2.4, 3.2.5, 3.6.2, 5.3.1, 5.3.6, 5.4.5, 5.5.2, 5.7.3</span></li>
 <li>blocking settlement <span class="n">8.3.2, 8.3.3, 8.4.1, 8.6.3</span></li>
-<li>bonus good <span class="n">9.3.1, 9.3.2, 9.3.3, 16.1.13</span></li>
+<li>bonus good <span class="n">9.3.1, 9.3.2, 9.3.3, 16.1.14</span></li>
 <li>bribe <span class="n">16.1.3</span></li>
 <li>brown <span class="n">1.2.8</span></li>
 <li>build action <span class="n">6.4.2, 7.1.2, 8.2.1, 14.4.7, 14.4.8, 14.4.10, 14.4.11</span></li>
-<li>Buy price <span class="n">2.5.8, 7.2.1, 7.2.3</span></li>
+<li>Buy price <span class="n">2.5.9, 7.2.1, 7.2.3</span></li>
 <li>cash <span class="n">1.1.5, 1.3.2</span></li>
 <li>certificate <span class="n">3.1.1</span></li>
 <li>certificate limit <span class="n">2.7.3, 5.2.1, 5.2.2, 5.2.3, 5.2.6</span></li>
@@ -2425,13 +2444,13 @@ touches (2.3.8)</li>
 <li>hex <span class="n">2.3.2</span></li>
 <li>Highway Team <span class="n">14.4.5</span></li>
 <li>home <span class="n">6.4.3, 8.1.1, 8.1.2, 8.1.3, 8.1.4, 8.1.5, 8.1.6, 8.1.7, 8.1.8, 14.4.6, 14.4.9, 14.4.12</span></li>
-<li>import <span class="n">2.5.9, 7.2.2, 7.2.3</span></li>
+<li>import <span class="n">2.5.10, 7.2.2, 7.2.3</span></li>
 <li>Importer <span class="n">14.4.2</span></li>
 <li>IPO <span class="n">2.7.1, 3.2.1, 3.2.2, 3.4.2, 3.6.2, 5.5.1, 5.6.3, 5.7.3</span></li>
 <li>IPO shares <span class="n">3.2.2, 10.2.6</span></li>
 <li>island <span class="n">1.1.4, 2.3.1, 2.3.3, 2.3.4, 2.3.7, 16.2.1, 16.2.3, 16.2.4</span></li>
 <li>marker <span class="n">2.4.3, 2.4.4, 2.4.7, 2.4.8</span></li>
-<li>market stock <span class="n">2.5.5, 2.5.6, 2.5.9, 7.2.1, 7.2.2, 7.2.3, 7.2.4, 11.3.2, 12.1.2, 14.4.1, 14.4.4</span></li>
+<li>market stock <span class="n">2.5.5, 2.5.6, 2.5.10, 7.2.1, 7.2.2, 7.2.3, 7.2.4, 11.3.2, 12.1.2, 14.4.1, 14.4.4</span></li>
 <li>Migration <span class="n">14.4.10</span></li>
 <li>network <span class="n">8.2.4, 8.3.1, 8.3.3, 8.3.4, 8.3.5, 8.4.1, 8.5.1, 8.6.1, 8.6.2, 8.6.3, 8.7.1, 14.4.5, 14.4.8, 14.4.10, 14.4.11</span></li>
 <li>open slot <span class="n">2.4.4, 3.6.2, 8.1.2, 8.3.2, 8.6.6, 8.7.1</span></li>
@@ -2448,8 +2467,8 @@ touches (2.3.8)</li>
 <li>president <span class="n">1.1.2, 3.3.1, 3.3.2, 3.3.3, 5.4.1, 5.4.2, 5.4.3, 5.4.4, 5.4.5</span></li>
 <li>president's certificate <span class="n">3.1.1, 3.2.5, 3.3.1, 3.4.1, 5.2.1, 5.2.5, 5.4.4, 5.6.2</span></li>
 <li>price cap <span class="n">4.1.2, 4.4.1, 4.4.6, 5.7.4, 8.2.4, 10.3.2</span></li>
-<li>price cube <span class="n">2.5.7, 2.5.8, 2.7.1, 12.1.3</span></li>
-<li>priority <span class="n">5.1.1, 5.7.7, 16.1.5</span></li>
+<li>price cube <span class="n">2.5.8, 2.5.9, 2.7.1, 12.1.3</span></li>
+<li>priority <span class="n">5.1.1, 5.7.7, 16.1.6</span></li>
 <li>priority marker <span class="n">5.7.6, 14.2.12</span></li>
 <li>private <span class="n">14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.1.5, 14.1.6, 14.2.1, 14.2.2, 14.2.5, 14.2.8, 14.2.9, 14.2.10, 14.2.11, 14.2.12, 14.3.1, 14.3.2, 14.3.3, 14.3.4, 14.3.7</span></li>
 <li>Private auction <span class="n">1.2.1, 1.2.2</span></li>
@@ -2459,7 +2478,7 @@ touches (2.3.8)</li>
 <li>round marker <span class="n">2.7.1, 3.2.6</span></li>
 <li>round track <span class="n">2.7.1, 3.2.1, 3.2.6</span></li>
 <li>rust <span class="n">13.3.3</span></li>
-<li>Sell price <span class="n">2.5.8, 7.2.4, 10.1.3, 11.2.3, 12.1.2</span></li>
+<li>Sell price <span class="n">2.5.9, 7.2.4, 10.1.3, 11.2.3, 12.1.2</span></li>
 <li>settlement <span class="n">1.1.4, 2.4.1, 2.4.2, 2.4.3, 2.4.7, 2.4.9</span></li>
 <li>Settlers <span class="n">14.4.8</span></li>
 <li>share <span class="n">1.1.2, 1.1.5, 3.1.1, 3.2.4, 5.3.1, 5.3.2, 5.3.3, 5.3.5, 5.3.6, 5.3.8, 5.5.1, 5.5.2, 5.5.4</span></li>

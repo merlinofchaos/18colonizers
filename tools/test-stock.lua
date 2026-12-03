@@ -568,6 +568,8 @@ do
   setTurn(2); refreshRobber(); eq(ui["rb_go.text"], "Bribe $20", "the next must beat it by $5"); rb("rb_up"); rb("rb_go"); eq(bribeOf(2), 25, "Blue $25"); eq(cash(2), 475, "set aside")
   setTurn(1); refreshRobber(); eq(ui["rb_go.text"], "Raise to $30", "a raise"); rb("rb_go"); eq(cash(1), 470, "only the difference is set aside")
   setTurn(3); refreshRobber(); rb("rb_go"); eq(bribeOf(3), 35, "Green $35")
+  eq((ACTED and PASSES == 0), true, "a bribe is an action, not a pass")
+  drag(DATA.companies[1].ipo, seatPoint(3)); eq(open(), false, "and the last action of the turn: no buying after it")
   local bank = bankValue(); said = {}; endRound(); settleTable()
   eq(cash(3), 465, "the highest is spent"); eq(cash(1), 500, "Red's comes back"); eq(cash(2), 500, "Blue's too"); eq(bankValue(), bank - 30 - 25, "the bank pays back only the others")
   assert(heard("wins the bandit for $35"), "announced"); eq(#BRIBES, 0, "and cleared")

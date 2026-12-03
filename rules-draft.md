@@ -4,7 +4,7 @@
 
 ## 1. Object
 
-The player with the most cash plus shares at their market price at game end wins **[CHECK]** (company treasuries and goods count for nothing). Companies build settlements on an island, harvest goods with harvesters, and sell them into a shared market.
+The player with the most cash plus shares at their market price at game end wins **[CHECK]** (company treasuries and goods count for nothing). Players with the same total tie. Companies build settlements on an island, harvest goods with harvesters, and sell them into a shared market.
 
 Players: 3 to 5. Test with 4 players. All 8 companies are used at every player count.
 
@@ -15,7 +15,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 - **Settlements** (generic, no owner) on corners, **roads** (generic, no owner) on edges.
 - **Company markers**, 4 per company. Each company holds nothing on the map but markers.
 - Harvester cards, share certificates, charters, resource market, stock market, private cards.
-- **Goods** are cubes in five colors: small cubes are one good, large cubes five.
+- **Goods** are cubes in five colors: small cubes are one good, large cubes five. The cubes are a limit: when every cube of a good is in play, no more of that good can be produced until some return to the supply.
 - **Money** is not included: use poker chips, about $12,000 in all, including $1s.
 
 ## 3. Companies
@@ -78,11 +78,11 @@ B   10y 20y 30y 40y
 Number per set: **1 in yellow, 2 in green, 3 in brown**, fixed when the set starts. At the start of each operating round:
 
 1. **Private income** is paid.
-2. Companies operate in descending share price order; at the same price, the one further right, then the one on top of the stack. A share price token that moves onto a space with others goes under them.
+2. Companies operate in descending share price order; at the same price, the one further right, then the one on top of the stack. A share price token that has just operated is flipped face down, and if it moves onto a space with others it goes on top of them. A token moved face up (a share sale in a stock round, or a new company placed at par) goes under the tokens already there.
 
 At the end of each operating round:
 
-1. Turn the share price stacks over.
+1. Turn each share price stack over as a whole: the order reverses, so the first to arrive is on top, and every token is face up again. Example: HH sits on top of MB at $65. HH operates first, moves to $70 and is flipped. MB operates, moves to $70 and goes on top of HH. Turning the $70 stack over puts HH on top and MB under it.
 2. **Exports.** For each good, the market exports floor(budget / price) goods, if the price is at or below the ceiling:
 
    | Phase | Budget per good | Ceiling |
@@ -135,7 +135,7 @@ One action per company per OR, paid with goods the company already holds. Goods 
 
 - **Upgrade** (by anyone connected to it): you may put a free marker in the new slot if you have none there. If you already have one, the slot stays open.
 - **Connection**: along roads from a settlement with your marker. A settlement with no open slot, where you have no marker, blocks: you may end there but not pass through. An empty slot does not block.
-- **Home**: a new company has no network. Its first build **must** be its home, in its first operating round, and it may do nothing after the Trade step until then. Until it has a marker on the board other companies can't deal with it. On its own turn it may make deals with companies that have a home, but no deal, purchase, sale or payment may leave it unable to pay for a village. (The harvester isn't protected: if the treasury can't pay for one, the president must.) The home is: a village on any legal edge-of-island corner, including those touching one hex **[CHECK]** (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price.
+- **Home**: a new company has no network. Its first build **must** be its home, in its first operating round, and it may do nothing after the Trade step until then. Until it has a marker on the board other companies can't deal with it. On its own turn it may make deals with companies that have a home, but no deal, purchase, sale or payment may leave it unable to pay for a village. (The harvester isn't protected: if the treasury can't pay for one, the president must.) The home is: a village on any legal edge-of-island corner, including those touching one hex **[CHECK]** (the first phase's only choice), or from green an open slot (pay the fee), or an upgrade of an existing settlement (pay the goods, free marker). It pays the normal price. A company that has no home and no way to place one (no legal coastal corner free, and before green no open slot or upgrade either) closes at once. Migration and Population Explosion may make the home by upgrading a settlement.
 - A marker may be used as soon as it is placed.
 
 ## 7. Harvest
@@ -178,7 +178,7 @@ A company closes in two ways: it can't buy a harvester it must have (above), or 
 
 ## 10. Privates
 
-Auctioned before the first stock round, one at a time, in order. A player chosen at random has the first bid on the first private, the player to their left the first bid on the second, and so on round the table. The first bid is at least the private's price, and each raise at least $5 more than the bid before. Bidding goes round the table; a player who passes is out of this private, and the last one left gets it for their bid. If everyone passes before anyone has bid, it gets $5 cheaper and is offered again in the same order; at $0 the player who has the first bid on it takes it. After the last one, the player who would have the first bid on the next has priority in the first stock round.
+Auctioned before the first stock round, one at a time, in order. A player chosen at random has the first bid on the first private, the player to their left the first bid on the second, and so on round the table. The first bid is at least the private's price, and each raise at least $5 more than the bid before. Bidding goes round the table; a player who passes is out of this private, and the last one left gets it for their bid. If everyone passes before anyone has bid, it gets $5 cheaper and is offered again in the same order; at $0 the player who has the first bid on it takes it. After the last one, the player who would have the first bid on the next has priority in the first stock round. Privates cannot be traded or sold between players.
 
 | # | Private | Price | Pays | Phase | Close it in the turn of a company you control (a build private: in its build step) |
 |---|---|---|---|---|---|
@@ -210,7 +210,7 @@ As a backstop, if the $12,000 bank breaks first, finish the current set of opera
 
 Used only when the players agree to it before the game. The bandit is a piece that stands on one hex, or off the island, where it starts.
 
-- In every stock round but the first, on your turn, after you buy, sell or pass, you may bribe the bandit, or raise your bribe, to any higher total. The money is set aside and can't be spent meanwhile.
+- In every stock round but the first, on your turn, after you sell or buy, or instead of passing, you may bribe the bandit, or raise your bribe, to any higher total. The bribe is the last action of your turn, and it is an action, not a pass. The money is set aside and can't be spent meanwhile.
 - At the end of the stock round the highest bribe is paid to the bank, and every other bribe goes back to its player. On a tie, whoever reached that amount first wins. The winner moves the bandit to any hex, or leaves it where it is.
 - Wherever the bandit ends, moved or left, if any company with a marker in a settlement touching that hex holds goods, the winner takes one good of their choice from one of those companies and gives it to any started company they choose: their own, or anyone's but the company robbed. If none of them holds goods, nothing is taken.
 - **The hex under the bandit produces nothing**, for every company. A town's or city's bonus good must still be one produced there, so it can't be that hex's good unless another hex there gives it.

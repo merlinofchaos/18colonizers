@@ -5,6 +5,7 @@ ACTIVE = { 1, 2, 3, 4 } -- the seats playing, in order round the table
 TURN = nil              -- the seat whose turn it is
 ACTED = false           -- has that player bought or sold this turn
 BOUGHT = false          -- and have they bought
+BRIBED = false          -- and have they bribed the bandit: the last action of a turn
 NO_REBUY = true         -- a company sold in a stock round can't be bought back in it
 SOLD = {}               -- "seat:company" for each, this stock round
 CERT_SALE = true        -- a player over the certificate limit must sell on their turn of a stock round
@@ -153,7 +154,7 @@ function checkTurns(tries)
 end
 
 function setTurn(s)
-  TURN, ACTED, BOUGHT = s, false, false
+  TURN, ACTED, BOUGHT, BRIBED = s, false, false, false
   syncTurns()
   showTurn()
 end

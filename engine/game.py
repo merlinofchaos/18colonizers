@@ -288,6 +288,10 @@ class Game:
             ok = [c for c in ok if len(self.rules.geo.touch[c]) > 1]
         return ok
 
+    def home_possible(self, cid):
+        """A home can still be placed: a coastal village, or from green an open slot or an upgrade."""
+        return bool(self.home_sites(cid) or self.slot_sites(cid) or self.upgrade_sites(cid))
+
     def must_build_home(self, cid):
         return not self.has_home(cid) and not self.turn["built"] and bool(self.home_sites(cid)) and self.co[cid].cash >= self.village_cost(cid)
 
@@ -324,7 +328,7 @@ class Game:
         if self.mode == "auction":
             return {"seat": self.auc["seat"], "kind": "auction"}
         if self.mode == "sr":
-            return {"seat": self.srs["seat"], "kind": "stock"}
+            return {"seat": self.srs["seat"], "kind": "stock", **({"bought": True} if self.srs.get("bought") else {})}
         return {"seat": self.co[self.turn["co"]].president, "kind": "operate", "co": self.turn["co"]}
 
     def apply(self, action):
@@ -415,7 +419,7 @@ class Game:
     # ------------------------------------------------------------ stock rounds
     def _start_sr(self):
         self.sr += 1
-        self.srs = {"seat": self.priority, "passes": 0, "acted": False, "last": None, "sold": []}
+        self.srs = {"seat": self.priority, "passes": 0, "acted": False, "last": None, "sold": [], "bought": False}
         self.say(f"Stock round {self.sr}.")
 
     def _next_sr(self):
@@ -424,7 +428,7 @@ class Game:
             s["passes"] = 0
         else:
             s["passes"] += 1
-        s["acted"] = False
+        s["acted"], s["bought"] = False, False
         if s["passes"] >= self.n:
             self._end_sr()
         else:
@@ -435,7 +439,24 @@ class Game:
         return (self.opt["must_sell_down"] and self.sr > 1 and self.certs(seat) > self.cert_limit
                 and any(self._max_sale(c, seat) for c in self.co))
 
+    def may_bribe(self, seat):
+        return self.opt["robber"] and self.sr >= 2 and self.cash[seat] > 0
+
+    def _after_buying(self, seat):
+        """A buy or a start ends the turn, unless a bribe may still follow it (the bribe comes last)."""
+        if self.may_bribe(seat):
+            self.srs["bought"] = True
+        else:
+            self._next_sr()
+
+    def _not_after_buying(self):
+        if self.srs.get("bought"):
+            raise Illegal("after buying, the turn ends; only a bribe may follow")
+
     def _stock_pass(self, act, q):
+        if self.srs.get("bought"):   # ending the turn after a buy: the player acted, so this is not a pass
+            self._next_sr()
+            return
         if self.must_sell(q["seat"]):
             raise Illegal("you are over the certificate limit and must sell")
         self._next_sr()
@@ -466,6 +487,7 @@ class Game:
             self.stats[-1]["dumped"] = True
 
     def _stock_sell(self, act, q):
+        self._not_after_buying()
         cid, n, s = act["co"], whole(act["n"]), q["seat"]
         if self.sr == 1:
             raise Illegal("nothing may be sold in the first stock round")
@@ -502,6 +524,7 @@ class Game:
         return self._may_hold(cid, seat, 1, 1)
 
     def _stock_buy(self, act, q):
+        self._not_after_buying()
         cid, src, s = act["co"], act["from"], q["seat"]
         why = self.why_not_buy(cid, s, src)
         if why:
@@ -514,7 +537,7 @@ class Game:
         self.say(f"Seat {s} buys {cid} from the {src} for ${cost}.")
         self._after_trade(cid)
         self.srs["acted"], self.srs["last"] = True, s
-        self._next_sr()
+        self._after_buying(s)
 
     def why_not_par(self, cid, seat, par):
         c = self.co[cid]
@@ -529,6 +552,7 @@ class Game:
         return self._may_hold(cid, seat, 2, 1)
 
     def _stock_par(self, act, q):
+        self._not_after_buying()
         cid, par, s = act["co"], whole(act["par"]), q["seat"]
         why = self.why_not_par(cid, s, par)
         if why:
@@ -536,7 +560,7 @@ class Game:
         self.from_bank(seat=s, n=-2 * par)
         self._start_company(cid, s, par)
         self.srs["acted"], self.srs["last"] = True, s
-        self._next_sr()
+        self._after_buying(s)
 
     def _after_trade(self, cid):
         c = self.co[cid]
@@ -567,8 +591,10 @@ class Game:
         self.cash[s] -= total - mine
         self.bribes = [b for b in self.bribes if b[0] != s] + [[s, total, len(self.actions)]]
         self.srs["last"] = s   # a bribe is an action: priority goes to the player after the last to buy, sell or bribe
+        self.srs["acted"] = True   # and it is not a pass
         self.say(f"Seat {s} bribes the robber: ${total} in all.")
         self.event("bribe", seat=s, total=total)
+        self._next_sr()   # the bribe is the last action of the turn
 
     def _settle_bribes(self):
         if not self.bribes:
@@ -655,10 +681,14 @@ class Game:
         self._next_company()
 
     def _next_company(self):
-        c = next((c for c in self.order() if not c.operated), None)
-        if c is None:
-            self._end_or()
-            return
+        while True:
+            c = next((c for c in self.order() if not c.operated), None)
+            if c is None:
+                self._end_or()
+                return
+            if self.has_home(c.id) or self.home_possible(c.id):
+                break
+            self._fail(c.id, "it has nowhere to place its home")   # closing leaves the order, so the next is chosen
         self.turn = {"co": c.id, "step": "trade", "built": False, "harvested": 0, "got": [0] * 5, "sold": 0, "offers": 0, "free": 0,
                      "done_harvest": False}
 
@@ -1290,6 +1320,9 @@ class Game:
         return out
 
     def _legal_stock(self, q):
+        if self.srs.get("bought"):   # after a buy: a bribe, or end the turn
+            s = q["seat"]
+            return [{"do": "pass"}] + ([{"do": "bribe", "total": self.bribe_of(s) + min(self.cash[s], 10)}] if self.may_bribe(s) else [])
         s, out = q["seat"], [] if self.must_sell(q["seat"]) else [{"do": "pass"}]
         if self.opt["robber"] and self.sr >= 2 and self.cash[s] > 0:
             out.append({"do": "bribe", "total": self.bribe_of(s) + min(self.cash[s], 10)})

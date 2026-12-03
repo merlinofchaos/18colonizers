@@ -792,19 +792,31 @@ def t_robber():
     refuse(g, {"do": "bribe", "total": 0}, "at least $1")
     refuse(g, {"do": "bribe", "total": cash[s] + 1}, f"you have ${cash[s]}")
     do(g, {"do": "bribe", "total": 30})
-    eq((g.cash[s], g.question()["seat"], g.worth(s)), (cash[s] - 30, s, g.worth(s)), "set aside, still your turn, still yours")
-    refuse(g, {"do": "bribe", "total": 30}, "raised above your $30")
-    do(g, {"do": "bribe", "total": 40}, PASS)
-    eq(g.cash[s], cash[s] - 40, "a raise adds only the difference")
+    eq((g.cash[s], g.worth(s)), (cash[s] - 30, g.worth(s)), "set aside, and still yours")
+    assert g.question()["seat"] != s, "a bribe is the last action of a turn"
+    eq((g.srs["passes"], g.srs["last"]), (0, s), "and it is an action, not a pass")
     t = g.question()["seat"]
-    do(g, {"do": "bribe", "total": 40}, PASS)
+    do(g, {"do": "bribe", "total": 40})   # a rival raises; the turn goes on round
+    while g.question()["seat"] != s:
+        do(g, PASS)
+    refuse(g, {"do": "bribe", "total": 30}, "raised above your $30")
+    # a bribe comes after a buy: the buyer's turn stays open for it, and nothing else
+    buy = next((a for a in g.legal() if a.get("do") == "buy"), None)
+    if buy is not None:
+        do(g, buy)
+        eq((g.question()["seat"], g.question().get("bought")), (s, True), "after a buy, the turn waits for a bribe")
+        refuse(g, buy, "only a bribe may follow")
+    before = g.cash[s]
+    do(g, {"do": "bribe", "total": 40})
+    eq(g.cash[s], before - 10, "a raise adds only the difference")
+    s_back, t_now = g.cash[s] + 40, g.cash[t]
     g.check()
     while g.mode == "sr" and g.question()["kind"] == "stock":
         do(g, PASS)
     q = g.question()
-    eq((q["kind"], q["seat"]), ("robber", s), "a tie goes to whoever reached it first")
-    eq((g.cash[s], g.cash[t]), (cash[s] - 40, cash[t]), "the winner pays, the other is paid back")
-    eq(g.priority, (t + 1) % g.n, "a bribe counts as an action for priority")
+    eq((q["kind"], q["seat"]), ("robber", t), "a tie goes to whoever reached it first")
+    eq((g.cash[s], g.cash[t]), (s_back, t_now), "the winner pays, the other is paid back")
+    eq(g.priority, (s + 1) % g.n, "a bribe counts as an action for priority")
     g.check()
     home = g.board.markers("TW")[0]
     h = R.geo.touch[home][0]

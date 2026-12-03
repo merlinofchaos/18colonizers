@@ -181,10 +181,12 @@ A village, a town, and a city side by side on the island, each on its corner wit
 
 **2.5.6** Goods and pieces that are not on the island, not held by a company, and not in the [market stock]{.term} are in the [supply]{.term}.
 
-**2.5.7** Each good has a [price cube]{.term} on its price track: a small cube of its color that marks its price. A price cube is not a good.
+**2.5.7** The cubes are a limit. If every cube of a good is in play, no more of that good can be produced until some return to the supply.
+
+**2.5.8** Each good has a [price cube]{.term} on its price track: a small cube of its color that marks its price. A price cube is not a good.
 
 ::: keep
-**2.5.8** The [price cube]{.term}'s space shows 2 prices for its good:
+**2.5.9** The [price cube]{.term}'s space shows 2 prices for its good:
 
 - [Sell price]{.term}: printed on the space; what a company receives for 1 good it sells to the market
 - [Buy price]{.term}: printed at the left end of the space's row; what a company pays for 1 good it buys from the market
@@ -194,9 +196,9 @@ A village, a town, and a city side by side on the island, each on its corner wit
 | Buy price | $13 | $20 | $26 | $33 | $40 | $46 | $52 |
 :::
 
-**2.5.9** Buying a good that the [market stock]{.term} has none of is an [import]{.term} (rule 7.2.2).
+**2.5.10** Buying a good that the [market stock]{.term} has none of is an [import]{.term} (rule 7.2.2).
 
-**2.5.10** Prices change only at the end of an OR, as the panel at the right of the board shows (chapter 12).
+**2.5.11** Prices change only at the end of an OR, as the panel at the right of the board shows (chapter 12).
 
 ### 2.6 Bank
 
@@ -352,7 +354,7 @@ The charter prints the harvester limits (rule 13.1.1), the storage limits (secti
 
 **4.2.2** Several [share price token]{.term}s may share a space.
 
-**4.2.3** A token that moves onto a space with others goes under them.
+**4.2.3** A token that moves onto a space with others goes on top of them if it is face down (it has operated in this OR), and under them if it is face up.
 
 **4.2.4** On the [stock market]{.term}, "right" is toward higher prices in a row, and "up" is toward row 1.
 
@@ -670,7 +672,7 @@ In its next OR, TW's 1 visits its village and harvests 1 good from a hex there.
 
 **8.1.4** If a company has no [home]{.term}, a [coast corner]{.term} is open for a home village, and the company can pay for a village, it must build its home in step 2.
 
-**8.1.5** If no [coast corner]{.term} is open for a [home]{.term} village, or the company cannot pay for a village, it goes on with its turn without a home.
+**8.1.5** If a company without a [home]{.term} has no way to place one (no [coast corner]{.term} is open for a home village, and before green no open slot or upgrade is possible), it closes at once (section 3.6).
 
 **8.1.6** A company with no [home]{.term} may build only its home.
 
@@ -940,9 +942,13 @@ RC has no harvester, $30 in its treasury, and 2 Meat. The top harvester of the b
 ::: keep
 **12.1.1** At the end of each [Operating Round]{.term} (OR), these happen in order:
 
-1. Flip every [share price token]{.term} to its front.
+1. Turn each stack of [share price token]{.term}s over as a whole. The order reverses: the first token to arrive is on top, and every token is face up.
 2. Export goods (rule 12.1.2).
 3. Change prices (rule 12.1.3).
+:::
+
+::: example
+HH sits on top of CC at $65, so HH operates first. HH moves to $70 and is flipped face down. CC operates, moves to $70, and goes on top of HH. At the end of the OR the $70 stack is turned over: HH is on top, face up, and CC is under it. In the next OR, HH operates before CC.
 :::
 
 ::: keep
@@ -1086,6 +1092,8 @@ Phase 3 starts green: towns may be built, and a home may be an open slot or an u
 
 **14.1.6** A closed [private]{.term} leaves the game.
 
+**14.1.7** Privates cannot be traded or sold between players.
+
 ### 14.2 Private auction
 
 **14.2.1** The [private]{.term}s are sold one at a time, in order of number, starting with Windfall.
@@ -1195,7 +1203,7 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **15.3.2** Company treasuries, goods, harvesters, and privates count for nothing.
 
-**15.3.3** The player with the highest worth wins.
+**15.3.3** The player with the highest worth wins. Players with the same worth tie.
 
 ## 16. Variants {.newpage}
 
@@ -1206,27 +1214,29 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **16.1.2** The [bandit]{.term} is a piece that stands on 1 hex, or off the island. It starts off the island.
 
-**16.1.3** In each [Stock Round]{.term} (SR) except the first, after buying, starting a company, selling, or passing on their turn, a player may [bribe]{.term} the bandit, or raise their bribe to any higher total.
+**16.1.3** In each [Stock Round]{.term} (SR) except the first, a player may [bribe]{.term} the bandit on their turn, or raise their bribe to any higher total. The bribe comes after any sale, purchase, or start of a company, or in place of passing.
 
-**16.1.4** A bribe is at least $1. The money is set aside and may not be spent during the SR.
+**16.1.4** A bribe is the last action of the player's turn.
 
-**16.1.5** [Priority]{.term} goes to the player to the left of the last player to buy a share, start a company, sell shares, or bribe (rule 5.7.6).
+**16.1.5** A bribe is at least $1. The money is set aside and may not be spent during the SR.
 
-**16.1.6** A turn with a bribe and no purchase, start, or sale is a pass (rule 5.7.1).
+**16.1.6** [Priority]{.term} goes to the player to the left of the last player to buy a share, start a company, sell shares, or bribe (rule 5.7.6).
 
-**16.1.7** At the end of the SR, the highest bribe is paid to the bank. Each other bribe goes back to its player.
+**16.1.7** A bribe is an action, not a pass (rule 5.7.1).
 
-**16.1.8** If 2 or more bribes tie, the player who reached that amount first wins.
+**16.1.8** At the end of the SR, the highest bribe is paid to the bank. Each other bribe goes back to its player.
 
-**16.1.9** The winner moves the bandit to any hex, or leaves it where it is.
+**16.1.9** If 2 or more bribes tie, the player who reached that amount first wins.
 
-**16.1.10** Then, if any company with a marker in a settlement touching the bandit's hex holds goods, the winner takes 1 good from 1 of those companies.
+**16.1.10** The winner moves the bandit to any hex, or leaves it where it is.
 
-**16.1.11** The winner gives the good to any other started company.
+**16.1.11** Then, if any company with a marker in a settlement touching the bandit's hex holds goods, the winner takes 1 good from 1 of those companies.
 
-**16.1.12** The hex under the bandit produces nothing.
+**16.1.12** The winner gives the good to any other started company.
 
-**16.1.13** A [bonus good]{.term} may be the bandit hex's good only if another hex at that settlement produces it.
+**16.1.13** The hex under the bandit produces nothing.
+
+**16.1.14** A [bonus good]{.term} may be the bandit hex's good only if another hex at that settlement produces it.
 :::
 
 ::: figure-todo
@@ -1258,7 +1268,7 @@ The bandit on a Meat hex. Two settlements touch the hex: a village with a TW mar
 - **Bribe**: money a player sets aside for the bandit (16.1.3)
 - **Brown**: phases 5, 6, and 8 (1.2.8)
 - **Build action**: the 1 build a company may make in step 2 (8.2.1)
-- **Buy price**: the price a company pays the market for 1 good (2.5.8)
+- **Buy price**: the price a company pays the market for 1 good (2.5.9)
 - **Cash**: a player's money (1.3.2)
 - **Certificate**: a card for 1 or 2 shares of a company (3.1.1)
 - **Certificate limit**: the most certificates a player may hold (2.7.3, 5.2.1)
@@ -1285,7 +1295,7 @@ The bandit on a Meat hex. Two settlements touch the hex: a village with a TW mar
 - **Hex**: 1 of the island's terrain tiles (2.3.2)
 - **Highway Team, Importer, Migration, Population Explosion, Settlers, Unexpected Demand, Windfall**: the 7 privates (14.1.2, 14.4)
 - **Home**: a company's first marker on the island (8.1.1)
-- **Import**: buying a good the market stock has none of, at $60 (2.5.9)
+- **Import**: buying a good the market stock has none of, at $60 (2.5.10)
 - **IPO**: a company's shares board space for unsold shares (3.2.1)
 - **IPO shares**: shares in the IPO (3.2.2)
 - **Island**: the 19 hexes in the sea frame (2.3.1)
@@ -1305,7 +1315,7 @@ The bandit on a Meat hex. Two settlements touch the hex: a village with a TW mar
 - **President**: the holder of a company's president's certificate (3.3.1)
 - **President's certificate**: the certificate for 2 shares (3.1.1)
 - **Price cap**: a limit on how high a share price may go (4.4.1)
-- **Price cube**: the cube marking a good's price on the resource market (2.5.7)
+- **Price cube**: the cube marking a good's price on the resource market (2.5.8)
 - **Priority**: the first turn in an SR (5.1.1, 5.7.6)
 - **Priority marker**: the marker of the player with priority (5.7.6)
 - **Private**: a card with a price, an income, and an ability (14.1.1)
@@ -1315,7 +1325,7 @@ The bandit on a Meat hex. Two settlements touch the hex: a village with a TW mar
 - **Road**: a piece on an edge (2.4.6)
 - **Round track**: the row of spaces on the shares board for the round marker (3.2.6)
 - **Rust**: a harvester's removal at the start of a later phase (13.3.3)
-- **Sell price**: the price a company receives from the market for 1 good (2.5.8)
+- **Sell price**: the price a company receives from the market for 1 good (2.5.9)
 - **Settlement**: a village, town, or city (2.4.1)
 - **Share**: 10% of a company (3.1.1)
 - **Share price**: the value of the space under a company's share price token (4.2.1)
