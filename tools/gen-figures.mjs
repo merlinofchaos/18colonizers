@@ -30,6 +30,10 @@ function shoot(name, w, h, body, scale = 3) {
   console.log(`wrote rulebook/figures/${name}.png`);
 }
 
+const fitFrame = (w, h, inner) => `<div style="width:${w}px;height:${h}px;background:#E8E3D6;display:flex;justify-content:center;align-items:center">
+  <div id="fit" style="width:${w - 36}px;display:flex;flex-direction:column;gap:20px;align-items:center">${inner}</div></div>
+  <script>addEventListener("load", () => { const f = document.getElementById("fit"); const s = Math.min(1, ${h - 36} / f.scrollHeight); f.style.zoom = s; f.style.width = (${w - 36} / s) + "px"; });</script>`;
+
 // (headless Chrome's viewport is shorter than its window: clip in a div, never on the body, or the foot is lost)
 
 // ---------------------------------------------------------------- island pieces (units: hex edges, +y up)
@@ -94,7 +98,7 @@ FIG.settlements = () => {
 };
 
 // 4.3.11: the stock market's corners, cropped from the board, with the moves at the edges
-function stockCrop(name, [x0, y0, x1, y1], marks, side = "") {
+function stockCrop(name, [x0, y0, x1, y1], marks, side = "", below = false) {
   const W = L.stock.w, H = L.stock.h, w = x1 - x0, h = y1 - y0, px = 2;
   const at = (row, col) => { const c = L.stock.cells.find((q) => q.row === row && q.col === col); return [c.fx * W - x0 + 15, (c.fy - 0.0065) * H - y0 + 9]; };
   const tok = (p, id, dx = 0) => { const c = co(id), [x, y] = [p[0] + dx, p[1]];
@@ -102,11 +106,11 @@ function stockCrop(name, [x0, y0, x1, y1], marks, side = "") {
   const arrow = (a, b, bend = 0) => { const mx = (a[0] + b[0]) / 2 + bend, my = (a[1] + b[1]) / 2 - Math.abs(bend);
     return `<path d="M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}" fill="none" stroke="#C0392B" stroke-width="3" marker-end="url(#ah)"/>`; };
   const svg = marks({ at, tok, arrow });
-  const sideW = side ? 230 : 0;
-  shoot(name, w * px + sideW, h * px, `<div style="display:flex;align-items:center;gap:0"><div style="position:relative;width:${w * px}px;height:${h * px}px;overflow:hidden;flex:none">
+  const sideW = side && !below ? 230 : 0, sideH = side && below ? 150 : 0;
+  shoot(name, w * px + sideW, h * px + sideH, `<div style="display:flex;flex-direction:${below ? "column" : "row"};align-items:${below ? "flex-start" : "center"};gap:${below ? 12 : 0}px"><div style="position:relative;width:${w * px}px;height:${h * px}px;overflow:hidden;flex:none">
     <img src="file://${ART}/stock.png" style="position:absolute;left:${-x0 * px}px;top:${-y0 * px}px;width:${W * px}px;height:${H * px}px">
     <svg style="position:absolute;left:0;top:0" width="${w * px}" height="${h * px}" viewBox="0 0 ${w} ${h}">
-      <defs><marker id="ah" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker></defs>${svg}</svg></div>${side ? `<div style="width:${sideW}px;padding:0 0 0 18px">${side}</div>` : ""}</div>`);
+      <defs><marker id="ah" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker></defs>${svg}</svg></div>${side ? `<div style="${below ? `width:${w * px}px` : `width:${sideW}px;padding:0 0 0 18px`}">${side}</div>` : ""}</div>`);
 }
 FIG["stock-corners"] = () => {
   // lower left: a move left at the end of row 7 turns down to row 8; a move left from row 8's first space enters B
@@ -207,7 +211,7 @@ FIG.network = () => {
                   : label(c[2], "Blocking settlement", [0.2, 0.72], SITE.village / TU / 2);
     return islandSvg(box, s, 520, "#E8E3D6");
   };
-  shoot("network", 1070, 300, `<div style="display:flex;gap:30px;padding:0 0 0 0">
+  shoot("network", 520, 640, `<div style="display:flex;flex-direction:column;gap:18px">
     <div>${panelTitle("B is full and holds no TW marker: TW's network ends at B")}${panel(false)}</div>
     <div>${panelTitle("B upgraded, with an open slot: TW's network runs on to C and D")}${panel(true)}</div></div>`);
 };
@@ -234,9 +238,15 @@ FIG.harvest = () => {
   s += bonus([A[0] - 0.2, A[1] + 0.95], "City bonus: 2 Iron", "iron", 2) + bonus([B[0] + 0.3, B[1] - 0.95], "Town bonus: 1 Meat", "meat", 1);
   s += tag([A[0] - 0.12, A[1] - 0.42], "A", 0.16) + tag([B[0] + 0.42, B[1] + 0.12], "B", 0.16);
   const box = [-3.2, -0.9, 2.3, 2.6];
-  const total = `<div style="font:600 15px 'Barlow Semi Condensed';color:${K.ink};margin-top:8px">1 Iron (visit at A) · 2 Meat (visit at B) · 3 Lumber (extra at A) · 4 Meat (extra at B) · bonus 2 Iron and 1 Meat
-    <br><b>7 goods:</b> ${cubePx("lumber")} ${cubePx("meat")}${cubePx("meat")}${cubePx("meat")} ${cubePx("iron")}${cubePx("iron")}${cubePx("iron")}</div>`;
-  shoot("harvest", 640, 478, `${islandSvg(box, arrowDefs + s, 640, "#E8E3D6")}${total}`);
+  // the arrows' order, in the circles the figure uses, so a step number never reads as a count
+  const step = (n) => `<span style="display:inline-flex;width:18px;height:18px;border-radius:50%;border:2px solid #C0392B;color:#C0392B;font:700 12px 'Barlow Semi Condensed';align-items:center;justify-content:center;vertical-align:middle;margin-right:3px">${n}</span>`;
+  const row = (cells) => `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">${cells.join("")}</div>`;
+  const cell = (inner) => `<span style="display:inline-flex;align-items:center;gap:3px">${inner}</span>`;
+  const total = `<div style="font:600 15px 'Barlow Semi Condensed';color:${K.ink};margin-top:8px;display:flex;flex-direction:column;gap:6px">
+    ${row([cell(`${step(1)} visit at A: ${cubePx("iron", 14)}`), cell(`${step(2)} visit at B: ${cubePx("meat", 14)}`), cell(`${step(3)} extra at A: ${cubePx("lumber", 14)}`), cell(`${step(4)} extra at B: ${cubePx("meat", 14)}`)])}
+    ${row([cell(`City bonus: ${cubePx("iron", 14)}${cubePx("iron", 14)}`), cell(`Town bonus: ${cubePx("meat", 14)}`)])}
+    <div><b>In all, 7 goods:</b> 1 Lumber ${cubePx("lumber", 14)}, 3 Meat ${cubePx("meat", 14)}${cubePx("meat", 14)}${cubePx("meat", 14)}, 3 Iron ${cubePx("iron", 14)}${cubePx("iron", 14)}${cubePx("iron", 14)}</div></div>`;
+  shoot("harvest", 640, 500, `${islandSvg(box, arrowDefs + s, 640, "#E8E3D6")}${total}`);
 };
 
 // 16.1.14: the bandit on a Meat hex
@@ -278,7 +288,7 @@ FIG["share-sale"] = () => {
     return `<circle cx="${a[0]}" cy="${a[1]}" r="11" fill="none" stroke="${cc.color}" stroke-width="2" stroke-dasharray="4 3"/>` +
       arrow([a[0] + 14, a[1] + 8], [at(4, 3)[0] + 14, at(4, 3)[1] - 8], 8) + arrow([at(4, 3)[0] + 14, at(4, 3)[1] + 8], [at(5, 3)[0] + 14, at(5, 3)[1] - 8], 8) +
       arrow([at(5, 3)[0] + 14, at(5, 3)[1] + 8], [at(6, 3)[0] + 14, at(6, 3)[1] - 8], 8) + tok(at(6, 3), "CC");
-  }, side);
+  }, side, true);
 };
 
 // 12.1.6: the resource market at the end of an OR in green (the example in chapter 12)
@@ -315,31 +325,32 @@ FIG.components = () => {
   const disc = (inner, bg = "#fff") => `<div style="width:38px;height:38px;border-radius:50%;background:${bg};border:1.5px solid ${K.ink};display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10px 'Barlow Semi Condensed';line-height:1">${inner}</div>`;
   const board = (f, w) => `<img src="file://${ART}/${f}.png" style="width:${w}px;box-shadow:0 1px 4px #0006">`;
   const fan = (sheet, idx, w, step) => `<div style="display:flex">${idx.map((x, k) => `<div style="margin-left:${k ? -step : 0}px">${cardImg(sheet, x, w)}</div>`).join("")}</div>`;
-  const row1 = `<div style="display:flex;gap:26px;align-items:flex-end;justify-content:center">
-    ${item(board("stock", 360), "Stock market")}${item(board("shares", 180), "Shares board: IPO, Bank pool, round track")}${item(board("goods", 360), "Resource market")}</div>`;
-  const row2 = `<div style="display:flex;gap:26px;align-items:center;justify-content:center">
-    ${item(islandSvg([-5.2, -4.6, 5.2, 4.6], wholeIsland(), 300), "19 terrain hexes in the sea frame")}
+  const row1 = `<div style="display:flex;gap:22px;align-items:flex-end;justify-content:center">
+    ${item(board("stock", 560), "Stock market")}${item(board("shares", 250), "Shares board: IPO, Bank pool, round track")}</div>`;
+  const row2 = `<div style="display:flex;gap:22px;align-items:flex-end;justify-content:center">
+    ${item(board("goods", 470), "Resource market")}${item(board("charter-HH", 340), "Charters (8)")}</div>`;
+  const row3 = `<div style="display:flex;gap:22px;align-items:center;justify-content:center">
+    ${item(islandSvg([-5.2, -4.6, 5.2, 4.6], wholeIsland(), 330), "19 terrain hexes in the sea frame")}
     <div style="display:flex;flex-direction:column;gap:14px;align-items:center">
-      ${item(board("charter-HH", 300), "Charters (8)")}
-      ${item(`<div style="display:flex;gap:6px">${cardImg("certs", 4, 96)}${cardImg("certs", 5, 96)}</div>`, "Share certificates: president's (20%) and 10%")}</div>
-    <div style="display:flex;flex-direction:column;gap:14px;align-items:center">
-      ${item(fan("harvesters", [0, 1, 2, 3, 4, 5, 6], 110, 82), "Harvester cards")}
-      ${item(fan("privates", [0, 1, 2, 3, 4, 5, 6], 104, 74), "Privates (7)")}
-      ${item(`<img src="file://${OUT}/_aid.png" style="width:220px;box-shadow:0 1px 4px #0006">`, "Player aids (5)")}</div></div>`;
-  const row3 = `<div style="display:flex;gap:22px;align-items:flex-end;justify-content:center;flex-wrap:nowrap">
-    ${item(svgOf(settlement([0, 0], "village", []), 40, [-0.2, -0.2, 0.2, 0.2]), "Villages")}
-    ${item(svgOf(settlement([0, 0], "town", []), 56, [-0.28, -0.2, 0.28, 0.2]), "Towns")}
-    ${item(svgOf(settlement([0, 0], "city", []), 56, [-0.28, -0.25, 0.28, 0.25]), "Cities")}
-    ${item(svgOf(road([-0.5, 0], [0.5, 0]), 60, [-0.3, -0.1, 0.3, 0.1]), "Roads")}
-    ${item(`<div>${["brick", "lumber", "meat", "bread", "iron"].map((g) => cubePx(g, 14)).join("")}<br>${["brick", "lumber", "meat", "bread", "iron"].map((g) => cubePx(g, 22)).join("")}</div>`, "Goods cubes: small 1, large 5")}
-    ${item(`<div style="display:flex;gap:3px">${["TW", "CC", "HH", "FH"].map((id) => svgOf(marker(0, 0, id), 28, [-0.12, -0.12, 0.12, 0.12])).join("")}</div>`, "Company markers")}
-    ${item(svgOf(marker(0, 0, "SV").replace(/r="[\d.]+"/, 'r="0.115"'), 38, [-0.13, -0.13, 0.13, 0.13]), "Share price token")}
+      ${item(`<div style="display:flex;gap:6px">${cardImg("certs", 4, 110)}${cardImg("certs", 5, 110)}</div>`, "Share certificates: president's (20%) and 10%")}
+      ${item(fan("harvesters", [0, 1, 2, 3, 4, 5, 6], 120, 92), "Harvester cards")}
+      ${item(fan("privates", [0, 1, 2, 3, 4, 5, 6], 116, 86), "Privates (7)")}</div>
+    ${item(`<img src="file://${OUT}/_aid.png" style="width:150px;box-shadow:0 1px 4px #0006">`, "Player aids (5)")}</div>`;
+  const row4 = `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px 10px;align-items:end;justify-items:center">
+    ${item(svgOf(settlement([0, 0], "village", []), 48, [-0.2, -0.2, 0.2, 0.2]), "Villages")}
+    ${item(svgOf(settlement([0, 0], "town", []), 66, [-0.28, -0.2, 0.28, 0.2]), "Towns")}
+    ${item(svgOf(settlement([0, 0], "city", []), 66, [-0.28, -0.25, 0.28, 0.25]), "Cities")}
+    ${item(svgOf(road([-0.5, 0], [0.5, 0]), 72, [-0.3, -0.1, 0.3, 0.1]), "Roads")}
+    ${item(`<div>${["brick", "lumber", "meat", "bread", "iron"].map((g) => cubePx(g, 16)).join("")}<br>${["brick", "lumber", "meat", "bread", "iron"].map((g) => cubePx(g, 26)).join("")}</div>`, "Goods cubes: small 1, large 5")}
+    ${item(`<div style="display:flex;gap:3px">${["TW", "CC", "HH", "FH"].map((id) => svgOf(marker(0, 0, id), 32, [-0.12, -0.12, 0.12, 0.12])).join("")}</div>`, "Company markers")}
+    ${item(svgOf(marker(0, 0, "SV").replace(/r="[\d.]+"/, 'r="0.115"'), 44, [-0.13, -0.13, 0.13, 0.13]), "Share price token")}
     ${item(disc(`PAR<span style="font-size:14px">80</span>`), "Par discs")}
     ${item(disc("SR"), "Round marker")}
     ${item(disc("P", "#26262B").replace("color", "x").replace(`font:700 10px`, `color:#fff;font:700 14px`), "Priority marker")}
-    ${item(pawn, "Bandit (variant)")}</div>`;
+    ${item(pawn, "Bandit (variant)")}
+    ${item(`<svg width="150" height="44" viewBox="0 0 150 44">${chipStack(20, 30, 100, 3, 14)}${chipStack(56, 30, 20, 2, 14)}${chipStack(92, 30, 10, 2, 14)}${chipStack(128, 30, 1, 1, 14)}</svg>`, "Poker chips (not included)")}</div>`;
   shootBoard(artboard("PlayerAidFront"), resolve(OUT, "_aid.png"), 1);
-  shoot("components", 1240, 900, `<div style="padding:18px;background:#E8E3D6;width:1240px;height:900px;display:flex;flex-direction:column;gap:22px;justify-content:center">${row1}${row2}${row3}</div>`, 2);
+  shoot("components", 900, 1000, fitFrame(900, 1000, row1 + row2 + row3 + row4), 2);
   rmSync(resolve(OUT, "_aid.png"));
 };
 
@@ -347,21 +358,21 @@ FIG.components = () => {
 FIG.setup = () => {
   const lab = (t) => `<div style="font:700 14px 'Barlow Semi Condensed';color:${K.ink};text-align:center;margin-top:4px">${t}</div>`;
   const harvStack = `<div style="position:relative;width:96px;height:72px">${[0, 1, 2, 3].map((k) => `<div style="position:absolute;left:${k * 2}px;top:${k * 2}px">${cardImg("harvesters", 0, 90)}</div>`).join("")}</div>`;
-  const privs = `<div style="display:flex;gap:3px">${[0, 1, 2, 3, 4, 5, 6].map((i) => cardImg("privates", i, 57)).join("")}</div>`;
+  const privs = `<div style="display:flex;gap:3px">${[0, 1, 2, 3, 4, 5, 6].map((i) => cardImg("privates", i, 66)).join("")}</div>`;
   const cash = (who) => `<div style="display:flex;flex-direction:column;align-items:center"><svg width="150" height="62" viewBox="0 0 150 62">
       ${chipStack(22, 46, 100, 5, 16)}${chipStack(60, 46, 20, 4, 16)}${chipStack(98, 46, 10, 1, 16)}${chipStack(132, 46, 5, 2, 16)}</svg>
       <div style="font:700 13px 'Barlow Semi Condensed'">${who}: $600</div></div>`;
-  shoot("setup", 1200, 900, `<div style="padding:14px;background:#E8E3D6;width:1200px;height:900px;display:flex;flex-direction:column;gap:12px">
-    <div style="display:flex;gap:16px;justify-content:center;align-items:flex-start">
-      <div>${`<img src="file://${ART}/shares.png" style="width:230px;box-shadow:0 1px 3px #0005">`}${lab("Shares board: certificates in the IPO, round marker on SR")}</div>
-      <div>${`<img src="file://${ART}/stock.png" style="width:420px;box-shadow:0 1px 3px #0005">`}${lab("Stock market: no tokens yet")}
-        <div style="display:flex;justify-content:center;gap:24px;margin-top:14px">${islandSvg([-5.2, -4.6, 5.2, 4.6], wholeIsland(), 360)}</div></div>
-      <div>${`<img src="file://${ART}/goods.png" style="width:420px;box-shadow:0 1px 3px #0005">`}${lab("Resource market: price cubes on their starting spaces, starting stock in the bins")}
-        <div style="display:flex;gap:26px;margin-top:18px;align-items:flex-end;justify-content:center"><div>${harvStack}${lab("Harvester stack, phase 1 on top")}</div></div>
-        <div style="margin-top:16px">${privs}${lab("Privates, P0 to P6")}</div></div>
-    </div>
-    <div style="display:flex;justify-content:space-around;margin-top:auto">${["Player 1", "Player 2", "Player 3", "Player 4"].map(cash).join("")}</div>
-  </div>`, 2);
+  shoot("setup", 900, 1180, fitFrame(900, 1180, `
+    <div style="display:flex;gap:18px;align-items:flex-start">
+      <div>${`<img src="file://${ART}/shares.png" style="width:250px;box-shadow:0 1px 3px #0005">`}${lab("Shares board: certificates in the IPO, round marker on SR")}</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>${`<img src="file://${ART}/stock.png" style="width:560px;box-shadow:0 1px 3px #0005">`}${lab("Stock market: no tokens yet")}</div>
+        <div>${`<img src="file://${ART}/goods.png" style="width:560px;box-shadow:0 1px 3px #0005">`}${lab("Resource market: price cubes on their starting spaces, starting stock in the bins")}</div></div></div>
+    <div style="display:flex;gap:26px;align-items:center">${islandSvg([-5.2, -4.6, 5.2, 4.6], wholeIsland(), 330)}
+      <div style="display:flex;flex-direction:column;gap:16px;align-items:center"><div>${harvStack}${lab("Harvester stack, phase 1 on top")}</div>
+        <div>${privs}${lab("Privates, P0 to P6")}</div></div></div>
+    <div style="display:flex;justify-content:space-around;width:100%;margin-top:10px">${["Player 1", "Player 2", "Player 3", "Player 4"].map(cash).join("")}</div>
+  `), 2);
 };
 
 const want = process.argv.slice(2);

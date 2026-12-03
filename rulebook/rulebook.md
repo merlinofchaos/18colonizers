@@ -56,7 +56,11 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 **1.3.6** "Rounded down" means a fraction of a dollar is dropped.
 
-## 2. Components and setup
+## 2. Components and setup {.newpage}
+
+::: wide
+![The components (rule 2.1.1).](figures/components.png)
+:::
 
 ### 2.1 Components
 
@@ -91,10 +95,6 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 **2.1.4** Each [par disc]{.term} shows a [par price]{.term} on each side: 8 discs show $65 and $70, 8 show $75 and $80, and 8 show $90 and $100.
 
 **2.1.5** The front of each player aid summarizes the game rounds, the [Stock Round]{.term} (SR), starting a company, the game end, and the bandit. Its back summarizes the [Operating Round]{.term} (OR) and the [forced purchase]{.term}.
-
-::: wide
-![The components (rule 2.1.1).](figures/components.png)
-:::
 
 ### 2.2 Companies
 
@@ -385,7 +385,7 @@ The board's Price moves panel lists every cause of a move: the dividend in step 
 ::: pair
 ![](figures/stock-lower-left.png) ![](figures/stock-upper-right.png)
 
-Moves at the edges. Left: a move left from $55 turns down to $50; a move left from $45 enters B. Right: a move right from $200 turns up to $225; a token on $450 does not move right.
+Moves at the edges. Top: a move left from $55 turns down to $50; a move left from $45 enters B. Bottom: a move right from $200 turns up to $225; a token on $450 does not move right.
 :::
 
 ### 4.4 Price caps
@@ -418,7 +418,7 @@ FH's share price token is on $125 in row 3. FH has markers in 1 town and 2 villa
 ::: pair
 ![](figures/price-cap-stopped.png) ![](figures/price-cap-moves.png)
 
-Left: FH has 1 town, so it may not enter $140 and stays on $125. Right: a company with markers in 2 towns moves right 2, to $155.
+Top: FH has 1 town, so it may not enter $140 and stays on $125. Bottom: a company with markers in 2 towns moves right 2, to $155.
 :::
 
 ### 4.5 B spaces
@@ -714,9 +714,7 @@ The harvester is not protected by rule 8.1.8. If the treasury cannot pay for a f
 
 **8.3.5** A company with no marker on the island has no [network]{.term}.
 
-::: wide
-![TW's network (shaded). Left: B is full and holds no TW marker, so the network ends at B. Right: with B a town with an open slot, the network runs on to C and D.](figures/network.png)
-:::
+![TW's network (shaded). Top: B is full and holds no TW marker, so the network ends at B. Bottom: with B a town with an open slot, the network runs on to C and D.](figures/network.png)
 
 ### 8.4 Roads
 
@@ -1235,10 +1233,10 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 ![The bandit on a Meat hex. The hex produces nothing; the winner takes 1 Brick from TW and gives it to AS.](figures/bandit.png)
 
-### 16.2 Random island
+### 16.2 Resource variance
 
 ::: variant
-**16.2.1** The random [island]{.term} is used only if all players agree to it before the game.
+**16.2.1** This variant is used only if all players agree to it before the game. It makes some islands short of a good.
 
 **16.2.2** Use all 24 terrain hexes: 4 Brick, 5 Lumber, 6 Meat, 5 Bread, and 4 Iron.
 

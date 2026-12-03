@@ -216,7 +216,7 @@ Used only when the players agree to it before the game. The bandit is a piece th
 - **The hex under the bandit produces nothing**, for every company. A town's or city's bonus good must still be one produced there, so it can't be that hex's good unless another hex there gives it.
 - A bribe is an action: priority goes to the player after the last to buy, sell or bribe.
 
-## 14. Variant: a random island (optional)
+## 14. Variant: resource variance (optional)
 
 Used only when the players agree to it before the game. It makes some islands short of a good, so where you build and what you trade for matter more.
 

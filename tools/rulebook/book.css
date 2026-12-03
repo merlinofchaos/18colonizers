@@ -122,8 +122,8 @@ th{ background:var(--example); font-family:"Barlow Semi Condensed",sans-serif; f
 
 /* figures */
 .pair{ break-inside:avoid; margin:3mm 0; }
-.pair p:first-child{ display:flex; gap:2mm; margin:0 0 1mm; }
-.pair img{ width:calc(50% - 1mm); height:auto; border:0.5pt solid var(--rule); }
+.pair p:first-child{ display:flex; flex-direction:column; gap:2mm; margin:0 0 1mm; }
+.pair img{ width:100%; height:auto; border:0.5pt solid var(--rule); }
 .pair p:last-child{ font-family:"Barlow Semi Condensed",sans-serif; font-size:8pt; color:var(--muted); }
 figure{ break-inside:avoid; margin:3mm 0; }
 figure img{ width:100%; height:auto; border:0.5pt solid var(--rule); }
