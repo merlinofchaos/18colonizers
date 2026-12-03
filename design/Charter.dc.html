@@ -113,8 +113,8 @@ class Component extends DCLogic {
     const G = {
       brick: { name: 'Brick', color: '#A8452F', ink: '#FFFFFF', path: 'M2 5h9v6H2zM13 5h9v6h-9zM2 13h5v6H2zM9 13h8v6H9zM19 13h3v6h-3z' },
       lumber: { name: 'Lumber', color: '#2F6B3A', ink: '#FFFFFF', path: 'M3 8a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3zM3 16a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3z' },
-      meat: { name: 'Meat', color: '#D98C9A', ink: '#3F1520', path: 'M14 3c5 0 8 4 7 8s-6 7-10 6l-5 5-3-3 5-5C7 8 9 3 14 3z' },
-      bread: { name: 'Bread', color: '#D9A441', ink: '#33240A', path: 'M3 10c0-4 4-6 9-6s9 2 9 6c0 2-1 3-2 3v7H5v-7c-1 0-2-1-2-3z' },
+      bread: { name: 'Bread', color: '#AE875C', ink: '#FFFFFF', path: 'M3 10c0-4 4-6 9-6s9 2 9 6c0 2-1 3-2 3v7H5v-7c-1 0-2-1-2-3z' },
+      gold: { name: 'Gold', color: '#F7C700', ink: '#2A2003', path: 'M4 16l2.5-6.5L12 6l5.5 2.5L21 15l-3.5 4.5h-11z' },
       iron: { name: 'Iron', color: '#3D4249', ink: '#FFFFFF', path: 'M6 8h12l4 9H2z' }
     };
     const list = (...ks) => ks.map((k) => G[k]);
@@ -127,9 +127,9 @@ class Component extends DCLogic {
         : { n, bg: '#B07A4F', edge: '#7A5032', ink: '#FFFFFF' }),
       builds: [
         { name: '1 or 2 roads', items: list('brick', 'lumber') },
-        { name: 'Village', items: list('meat', 'bread', 'iron') },
-        { name: 'Village to town', when: 'from green', items: list('brick', 'lumber', 'meat', 'bread') },
-        { name: 'Town to city', when: 'from brown', items: list('meat', 'meat', 'bread', 'iron', 'iron') }
+        { name: 'Village', items: list('brick', 'bread', 'iron') },
+        { name: 'Village to town', when: 'from green', items: list('brick', 'lumber', 'bread', 'gold') },
+        { name: 'Town to city', when: 'from brown', items: list('brick', 'bread', 'iron', 'iron', 'gold') }
       ]
     };
   }

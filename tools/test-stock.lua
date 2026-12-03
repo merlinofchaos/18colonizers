@@ -144,8 +144,8 @@ newGame(firstSeats(4)); settleTable()
 eq(spawned, #DATA.companies + #DATA.harvesters, "only decks are respawned: one of certificates per company, and of harvesters"); local took = tonumber(said[#said]:match("Ready in ([%d.]+)")); assert(took and took < 0.6, "setup should follow the last piece, took " .. tostring(took))
 eq(#getObjects(), count, "same number of pieces"); everything()
 for s = 1, 4 do eq(cash(s), 600, "starting cash") end; eq(cash(5), 0, "nobody in seat 5"); eq(bankValue(), 9600, "bank")
-for gi, want in ipairs({ 5, 5, 7, 7, 7 }) do eq(STOCK[gi], want, "opening stock") end
-for gi, want in ipairs({ 25, 20, 15, 20, 25 }) do local g = DATA.goods[gi]; eq(g.steps[nearest(g.marker, g.steps)].price, want, g.name .. " starts by rarity") end
+for gi, want in ipairs({ 9, 5, 7, 7, 0 }) do eq(STOCK[gi], want, "opening stock") end
+for gi, want in ipairs({ 15, 20, 20, 25, 25 }) do local g = DATA.goods[gi]; eq(g.steps[nearest(g.marker, g.steps)].price, want, g.name .. " starts by rarity") end
 local TWc = getObjectFromGUID(DATA.companies[1].charter); assert(TWc and #TWc.buttons == 7, "charter buttons: " .. (TWc and #TWc.buttons or "no charter"))
 
 -- money: only ever transfers

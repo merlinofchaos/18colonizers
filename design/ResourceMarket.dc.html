@@ -99,11 +99,11 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
 class Component extends DCLogic {
   renderVals() {
     const goods = [
-      { name: 'Brick', color: '#A8452F', ink: '#FFFFFF', start: 25, stock: 5, path: 'M2 5h9v6H2zM13 5h9v6h-9zM2 13h5v6H2zM9 13h8v6H9zM19 13h3v6h-3z' },
+      { name: 'Brick', color: '#A8452F', ink: '#FFFFFF', start: 15, stock: 9, path: 'M2 5h9v6H2zM13 5h9v6h-9zM2 13h5v6H2zM9 13h8v6H9zM19 13h3v6h-3z' },
       { name: 'Lumber', color: '#2F6B3A', ink: '#FFFFFF', start: 20, stock: 5, path: 'M3 8a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3zM3 16a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3z' },
-      { name: 'Meat', color: '#D98C9A', ink: '#3F1520', start: 15, stock: 7, path: 'M14 3c5 0 8 4 7 8s-6 7-10 6l-5 5-3-3 5-5C7 8 9 3 14 3z' },
-      { name: 'Bread', color: '#D9A441', ink: '#33240A', start: 20, stock: 7, path: 'M3 10c0-4 4-6 9-6s9 2 9 6c0 2-1 3-2 3v7H5v-7c-1 0-2-1-2-3z' },
-      { name: 'Iron', color: '#3D4249', ink: '#FFFFFF', start: 25, stock: 7, path: 'M6 8h12l4 9H2z' }
+      { name: 'Bread', color: '#AE875C', ink: '#FFFFFF', start: 20, stock: 7, path: 'M3 10c0-4 4-6 9-6s9 2 9 6c0 2-1 3-2 3v7H5v-7c-1 0-2-1-2-3z' },
+      { name: 'Iron', color: '#3D4249', ink: '#FFFFFF', start: 25, stock: 7, path: 'M6 8h12l4 9H2z' },
+      { name: 'Gold', color: '#F7C700', ink: '#2A2003', start: 25, stock: 0, path: 'M4 16l2.5-6.5L12 6l5.5 2.5L21 15l-3.5 4.5h-11z' }
     ];
     const receive = [40, 35, 30, 25, 20, 15, 10], pay = [52, 46, 40, 33, 26, 20, 13];
     const rows = receive.map((v, i) => ({

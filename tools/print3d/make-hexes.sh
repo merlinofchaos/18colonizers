@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 OS=/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD
 OUT=../../print/3d/hexes
 mkdir -p "$OUT"
-for g in lumber bread meat brick iron; do
+for g in brick lumber bread iron gold; do
   for p in body inlay; do
     "$OS" -q -D "good=\"$g\"" -D "part=\"$p\"" -o "$OUT/hex_${g}_$p.stl" hexes.scad
     echo "$OUT/hex_${g}_$p.stl"

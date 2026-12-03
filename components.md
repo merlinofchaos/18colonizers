@@ -33,15 +33,15 @@ Counts are for 3 to 5 players.
 
 | Piece | Count | Spec | Status |
 |---|---|---|---|
-| Terrain hexes | 19: lumber 4, bread 4, meat 5, brick 3, iron 3 | Pointy-top, 38 mm edge (65.8 mm flat to flat). Two 1.5 mm layers: hidden knobs on the right-hand edges, sockets on the left. A third-circle well at each corner (6 mm across, 1.2 mm deep). Face: terrain color with the icon and name inlaid in a second color, 0.6 mm deep. `hexes.scad` / `make-hexes.sh` export a body and an inlay STL per good. | modeled; tested (the lumber hex) |
-| Spare hexes | 5, one of each good | For the random-island variant (rules §14) and replacements | modeled (same files) |
+| Terrain hexes | 19: brick 5, lumber 4, bread 4, iron 3, gold 3 | Pointy-top, 38 mm edge (65.8 mm flat to flat). Two 1.5 mm layers: hidden knobs on the right-hand edges, sockets on the left. A third-circle well at each corner (6 mm across, 1.2 mm deep). Face: terrain color with the icon and name inlaid in a second color, 0.6 mm deep. `hexes.scad` / `make-hexes.sh` export a body and an inlay STL per good. | modeled; tested (the lumber hex) |
+| Spare hexes | 5, one of each good | For the resource variance variant (rules §14) and replacements | modeled (same files) |
 | Sea frame | 6 sections | One per side of the island, each 168 mm long and 3 mm thick in the hexes' two layers. It carries knobs where the coastal hexes have sockets and sockets (hidden under its top) where they have knobs, and the outer part of every coastal corner well. Cut through the outermost corners, clear of every joint; the sections butt together and are held by the hexes. `sea-frame.scad` / `make-sea-frame.sh`. | modeled |
 | Villages | 12 | A disc round one marker well. Every settlement's base is as wide as its top, with three road channels (6.8 × 3.4 mm) along the corner's edges, and a 5.8 mm peg for the corner well. Marker wells are 10.8 mm across and 2 mm deep, so markers sit loose. The rules don't limit villages; playtests never had more than 7. | modeled (`pieces.scad`); reprinting |
 | Towns | 6 | A stadium round two marker wells, on the same base. The rules fix 6. | modeled |
 | Cities | 3 | A rounded triangle round three marker wells, on the same base. The rules fix 3. | modeled |
 | Roads | 40 | 25 × 6 × 3 mm, square ends, one neutral color. Fits between two cities on one edge: each road stops 0.5 mm short of a settlement's 12 mm core and runs under its top in a channel. The rules don't limit roads; playtests used up to 32 at once. | modeled |
 | Bandit | 1 | The mod's pawn, 25 mm tall and 16.5 mm across the base, printed in black | modeled |
-| Goods cubes | 130 ones at 8 mm (26 per good: 25 + 1 price marker); 40 fives at 12 mm (8 per good) | Chamfered edges. Brick red, lumber green, meat pink, bread yellow, iron black. `goods_ones_plate.stl` and `goods_fives_plate.stl` print one color's set each. | modeled |
+| Goods cubes | 130 ones at 8 mm (26 per good: 25 + 1 price marker); 40 fives at 12 mm (8 per good) | Chamfered edges. Brick red, lumber green, bread toasted brown, iron black, gold bright gold. `goods_ones_plate.stl` and `goods_fives_plate.stl` print one color's set each. | modeled |
 | Discs for the stickers | 32 at 10 × 5 mm (company markers); 41 at 12 × 5 mm (8 share price tokens, 8 revenue tokens, 24 par discs, 1 round marker) | Stickered from section 6. `company_plate.stl` prints one company's 4 markers and its share price token, once per company in its color; `tokens_plate.stl` prints the 24 par discs and the round marker, in white. | modeled |
 
 ## 4. Discs and markers (wooden discs with stickers, or printed)

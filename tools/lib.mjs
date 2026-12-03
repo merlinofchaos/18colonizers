@@ -34,8 +34,8 @@ export const HARV_SLOTS = [[-1.98, -0.12], [-0.72, -0.12], [-1.98, -0.97], [-0.7
 export const CHARTER = { w: 1200, h: 800, d: 3.6, markers: { x0: 677, dx: 134, y: 505 }, goods: { x0: 676, dx: 110, y: 290 }, tokens: { price: 0.1, fy: 0.68 } };
 // the print design's goods colors (they match the wooden cubes); data/goods.json keeps the engine's own
 export const GOODS_ART = {
-  brick: { color: "#A8452F", ink: "#FFFFFF" }, lumber: { color: "#2F6B3A", ink: "#FFFFFF" }, meat: { color: "#D98C9A", ink: "#3F1520" },
-  bread: { color: "#D9A441", ink: "#33240A" }, iron: { color: "#3D4249", ink: "#FFFFFF" },
+  brick: { color: "#A8452F", ink: "#FFFFFF" }, lumber: { color: "#2F6B3A", ink: "#FFFFFF" }, bread: { color: "#AE875C", ink: "#FFFFFF" },
+  iron: { color: "#3D4249", ink: "#FFFFFF" }, gold: { color: "#F7C700", ink: "#2A2003" },
 };
 
 // ---- island geometry, in hex-edge units, pointy-top, origin at the center, +y up the table ----
@@ -90,9 +90,9 @@ export const ICONS = {
   lantern: `<path d="M9 2h6v3h2v3h-1l1 10H7L8 8H7V5h2zM8 19h8v3H8z"/>`,
   brick: `<path d="M2 5h9v6H2zM13 5h9v6h-9zM2 13h5v6H2zM9 13h8v6H9zM19 13h3v6h-3z"/>`,
   lumber: `<path d="M3 8a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3zM3 16a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3z"/>`,
-  meat: `<path d="M14 3c5 0 8 4 7 8s-6 7-10 6l-5 5-3-3 5-5C7 8 9 3 14 3z"/>`,
   bread: `<path d="M3 10c0-4 4-6 9-6s9 2 9 6c0 2-1 3-2 3v7H5v-7c-1 0-2-1-2-3z"/>`,
   iron: `<path d="M6 8h12l4 9H2z"/>`,
+  gold: `<path d="M4 16l2.5-6.5L12 6l5.5 2.5L21 15l-3.5 4.5h-11z"/>`,   // a nugget (iron is the ingot)
 };
 export const icon = (id, fill, size = "1em") =>
   `<svg viewBox="0 0 24 24" style="width:${size};height:${size};fill:${fill};display:block">${ICONS[id]}</svg>`;

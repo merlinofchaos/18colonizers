@@ -2,7 +2,7 @@
 
 ## The hexes
 
-`make-hexes.sh` exports `hexes.scad` to `print/3d/hexes/`: `hex_<good>_body.stl` and `hex_<good>_inlay.stl` for lumber, bread, meat, brick and iron. In PrusaSlicer, load a good's body and inlay together as one multi-part object (they share coordinates), body in the terrain color and inlay in the inlay color (see `print/inventory/3d-print.csv`). The geometry is the passed hex test's.
+`make-hexes.sh` exports `hexes.scad` to `print/3d/hexes/`: `hex_<good>_body.stl` and `hex_<good>_inlay.stl` for brick, lumber, bread, iron and gold. In PrusaSlicer, load a good's body and inlay together as one multi-part object (they share coordinates), body in the terrain color and inlay in the inlay color (see `print/inventory/3d-print.csv`). The geometry is the passed hex test's.
 
 # 3D-printed pieces
 

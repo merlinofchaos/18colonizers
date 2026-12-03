@@ -23,7 +23,7 @@ KN = 0.09 * L;     // knob neck half-width
 KR = 0.13 * L;     // knob head radius
 KH = 0.17 * L;     // knob head center, out from the edge
 
-NAMES = [["lumber", "Lumber"], ["bread", "Bread"], ["meat", "Meat"], ["brick", "Brick"], ["iron", "Iron"]];
+NAMES = [["brick", "Brick"], ["lumber", "Lumber"], ["bread", "Bread"], ["iron", "Iron"], ["gold", "Gold"]];
 function name_of(g) = [for (n = NAMES) if (n[0] == g) n[1]][0];
 assert(name_of(good) != undef, str("unknown good: ", good));
 
@@ -54,8 +54,8 @@ module inlay(g) translate([0, 0, T_LOW + T_TOP - INLAY]) linear_extrude(INLAY) a
 module body(g) difference() { tile_full(); wells(); translate([0, 0, T_LOW + T_TOP - INLAY]) linear_extrude(INLAY + 1) art2d(g); }
 
 // the print colors, as in print/inventory/3d-print.csv
-COLORS = [["lumber", "#2F6B3A", "white"], ["bread", "#D9A441", "#33240A"], ["meat", "#D98C9A", "#3F1520"],
-          ["brick", "#A8452F", "white"], ["iron", "#3D4249", "white"]];
+COLORS = [["brick", "#A8452F", "white"], ["lumber", "#2F6B3A", "white"], ["bread", "#AE875C", "#F0DEC4"],
+          ["iron", "#3D4249", "white"], ["gold", "#F7C700", "#7A5C00"]];
 
 if (part == "body") body(good);
 else if (part == "inlay") inlay(good);
