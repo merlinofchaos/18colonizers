@@ -12,8 +12,9 @@ Counts are for 3 to 5 players.
 
 | Item | Count | Size | Status |
 |---|---|---|---|
-| Stock market | 1 | Tabloid, 11 × 17 in. Grid with cap bands, yellow zone and par spaces. Under the staircase: round track, phase chart, key, price moves. On the right: eight IPO spaces at card size, a par disc spot left of each, and the bank pool. | designed |
-| Resource market | 1 | Letter. Price tracks, stock bins, import price, exports by phase, price moves. | designed |
+| Stock market | 1 | 10.2 x 7.7 in, one Letter sheet. The market grid, with the title, operating order, phase chart, key and price moves in the staircase. | designed; print file made |
+| Shares | 1 | 10.2 x 15.4 in, two Letter sheets folded once. Top: the IPO, 8 card-size spaces with par spots, the round track and the cash and certificate limits. Bottom: the bank pool, 8 spaces with room to fan a stack, and its rules. | designed; print file made |
+| Resource market | 1 | 10.2 x 7.7 in, one Letter sheet. Price tracks, stock bins, import price, exports by phase, price moves. | designed; print file made |
 | Charters | 8 | Half letter. Treasury, harvester limit, 7 storage spaces by phase, markers, slot fees, build costs. Harvesters lie above the charter. | designed |
 | Player aid | 5 | Half letter, two-sided. Front: game rounds, the stock round with the bandit (optional rule) at its end, parring a company, game end. Back: the operating round in the charter's seven steps, the network, harvesting, dividends, forced harvester purchase. | designed |
 | Rules | 1 | | rules-draft.md; layout to do |

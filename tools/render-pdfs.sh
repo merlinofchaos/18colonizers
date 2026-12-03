@@ -8,7 +8,7 @@
 #   tools/render-pdfs.sh [dir/name ...]     # e.g. cards/charters; default: every file below
 #
 # Print settings: US Letter, scale 100% / actual size (NOT fit to page).
-#   cards/cards-single, cards/charters, boards/stock-market, boards/bank-pool, boards/resource-market: single-sided
+#   cards/cards-single, cards/charters, boards/stock-market, boards/shares, boards/resource-market: single-sided
 #   cards/harvesters-duplex, cards/privates-duplex, boards/player-aid: two-sided, flip on the LONG edge
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -18,7 +18,7 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 DECKS=("$@")
 [ ${#DECKS[@]} -gt 0 ] || DECKS=(cards/cards-single cards/harvesters-duplex cards/privates-duplex cards/charters
-  boards/stock-market boards/bank-pool boards/resource-market boards/player-aid)
+  boards/stock-market boards/shares boards/resource-market boards/player-aid)
 
 status=0
 for name in "${DECKS[@]}"; do

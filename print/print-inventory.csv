@@ -26,8 +26,8 @@ Type,Item,File,Copies,Colour(s),Notes
 3D print,TEST: resolution ladder,print/3d/hex-test/ladder_body.stl + ladder_inlay.stl,1,#2F6B3A green + white,Print face down
 Stickers,Marker sheet,print/stickers/stickers_print_and_cut.svg,1,Full colour,Silhouette Cameo Print & Cut; 97 stickers
 Paper,Charters,print/cards/charters.pdf,4 sheets (8 charters),"Full colour, single-sided","190 x 123 mm, two per Letter sheet, 3 mm bleed; sharp corners"
-Paper,Stock market,print/boards/stock-market.pdf,2 sheets (two halves),"Full colour, single-sided","10.2 x 15.4 in in two 10.2 x 7.7 in halves, landscape Letter, 3 mm bleed; glue to board and hinge with vinyl along the fold"
-Paper,Bank pool,print/boards/bank-pool.pdf,1 sheet,"Full colour, single-sided","10.2 x 7.7 in, landscape Letter, 3 mm bleed; glue to board"
+Paper,Stock market,print/boards/stock-market.pdf,1 sheet,"Full colour, single-sided","10.2 x 7.7 in, landscape Letter, 3 mm bleed; glue to board"
+Paper,Shares (IPO and bank pool),print/boards/shares.pdf,2 sheets (two halves),"Full colour, single-sided","10.2 x 15.4 in in two 10.2 x 7.7 in halves (IPO above, bank pool below), landscape Letter, 3 mm bleed; glue to board and hinge with vinyl along the fold"
 Paper,Resource market,print/boards/resource-market.pdf,1 sheet,"Full colour, single-sided","10.2 x 7.7 in, landscape Letter, 3 mm bleed; glue to board"
 Paper,Player aid,print/boards/player-aid.pdf,"3 sheets, duplex (5 aids)","Full colour, two-sided","Flip on the long edge; half letter scaled to 190 x 123 mm, two per Letter sheet, 3 mm bleed; sea-blue frame"
 Cards,Share certificates,print/cards/cards-single.pdf,5 sheets (72 cards),"Full colour, single-sided","63 x 44 mm, 15 per Letter sheet, 2 mm bleed; round the corners"

@@ -1,5 +1,5 @@
 {
- "stock-market": {
+ "shares": {
   "pages": 2,
   "trimX": [
    10.186458333333348,
@@ -10,7 +10,7 @@
    205.71354166666666
   ]
  },
- "bank-pool": {
+ "stock-market": {
   "pages": 1,
   "trimX": [
    10.186458333333348,

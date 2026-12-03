@@ -4,9 +4,9 @@
 // Usage: node tools/gen-boards.mjs   then   tools/render-pdfs.sh   (the PDFs are the files to print)
 //
 // Writes print/boards/*.html:
-//   stock-market     the tall stock market (979 x 1478 px, 10.2 x 15.4 in) as two halves, one landscape Letter
-//                    sheet each; they are glued to card and hinged along the fold at y = 739 px
-//   bank-pool        979 x 739 px, one landscape sheet
+//   stock-market     979 x 739 px (10.2 x 7.7 in), one landscape sheet
+//   shares           the IPO and bank pool board (979 x 1478 px, 10.2 x 15.4 in) as two halves, one landscape
+//                    Letter sheet each; they are glued to card and hinged along the fold at y = 739 px
 //   resource-market  979 x 739 px, one landscape sheet
 //   player-aid       816 x 528 px (half letter), 5 copies, two-sided: scaled to 190 mm wide, two a portrait sheet
 // Every piece has 3 mm of bleed and crop marks on its trim lines, inside the printable area (no borderless printing).
@@ -83,18 +83,18 @@ function write(name, title, orient, sheets, comment) {
 }
 
 const made = [], geometry = {};
-// the stock market, in two halves along the fold
+// the shares board (IPO above, bank pool below), in two halves along the fold
 {
-  const b = artboard("StockMarketTall"), fold = b.h / 2;
-  if (b.w !== 979 || b.h !== 1478) throw new Error(`StockMarketTall is ${b.w} x ${b.h} px, expected 979 x 1478`);
+  const b = artboard("SharesBoard"), fold = b.h / 2;
+  if (b.w !== 979 || b.h !== 1478) throw new Error(`SharesBoard is ${b.w} x ${b.h} px, expected 979 x 1478`);
   checkFold(b, fold);
-  const top = boardSheet(b, "Stock market · page 1 of 2 · top half (the fold is its bottom edge)", 0, fold);
-  const bottom = boardSheet(b, "Stock market · page 2 of 2 · bottom half (the fold is its top edge)", fold, b.h - fold);
-  made.push(write("stock-market", "Stock market (two halves)", "landscape", [top.sheet, bottom.sheet],
+  const top = boardSheet(b, "Shares · page 1 of 2 · top half, the IPO (the fold is its bottom edge)", 0, fold);
+  const bottom = boardSheet(b, "Shares · page 2 of 2 · bottom half, the bank pool (the fold is its top edge)", fold, b.h - fold);
+  made.push(write("shares", "Shares: IPO and bank pool (two halves)", "landscape", [top.sheet, bottom.sheet],
     `Two halves of the 979 x 1478 px board, cut along the fold at y = ${fold} px. ${top.geo} Single-sided, 100%.`));
-  geometry["stock-market"] = { trimX: top.xs, trimY: top.ys };
+  geometry["shares"] = { trimX: top.xs, trimY: top.ys };
 }
-for (const [src, name, title] of [["BankPool", "bank-pool", "Bank pool"], ["ResourceMarket", "resource-market", "Resource market"]]) {
+for (const [src, name, title] of [["StockMarketSheet", "stock-market", "Stock market"], ["ResourceMarket", "resource-market", "Resource market"]]) {
   const b = artboard(src), s = boardSheet(b, `${title} · page 1 of 1`);
   made.push(write(name, title, "landscape", [s.sheet], `${s.geo} Single-sided, 100%.`));
   geometry[name] = { trimX: s.xs, trimY: s.ys };
