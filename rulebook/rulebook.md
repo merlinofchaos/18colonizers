@@ -813,7 +813,7 @@ A 2+2 harvester that visits 2 cities takes 2 goods for the visits, 2 extra goods
 :::
 
 ::: example
-FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corner B, touching Brick, Meat, and Meat. Roads connect them. Its 2+2 visits A and takes Iron; it could have taken Bread or Lumber instead. It visits B and takes Meat. Its 2 extra goods are Lumber at A and the second Meat at B. The city's bonus must match the goods taken at A, so each bonus good is Iron or Lumber; FH takes 2 Iron. The town's bonus must match the goods taken at B, so it is 1 Meat. FH harvests 7 goods: 1 Lumber, 3 Meat, and 3 Iron.
+FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corner B, touching Brick, Meat, and Meat. Roads connect them. Its 2+2 visits A and takes Iron; it could have taken Bread or Lumber instead. It visits B and takes Meat. Each extra good must come from a hex not yet worked from its settlement: Lumber or Bread at A, and Brick or the other Meat at B. FH chooses Lumber at A and the second Meat at B. The city's bonus must match the goods taken at A, so each bonus good is Iron or Lumber; FH takes 2 Iron. The town's bonus must match the goods taken at B, so it is 1 Meat. FH harvests 7 goods: 1 Lumber, 3 Meat, and 3 Iron.
 :::
 
 ![The harvest example: FH's 2+2 visits A and B and harvests 7 goods.](figures/harvest.png)

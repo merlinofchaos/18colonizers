@@ -244,11 +244,12 @@ FIG.harvest = () => {
   const cell = (inner) => `<span style="display:inline-flex;align-items:center;gap:3px">${inner}</span>`;
   const total = `<div style="font:600 15px 'Barlow Semi Condensed';color:${K.ink};margin-top:8px;display:flex;flex-direction:column;gap:6px">
     ${row([cell(`${step(1)} visit at A: ${cubePx("iron", 14)} <span style="font-weight:500;color:#6B655C">· could have been Bread or Lumber</span>`), cell(`${step(2)} visit at B: ${cubePx("meat", 14)}`)])}
-    ${row([cell(`${step(3)} extra at A: ${cubePx("lumber", 14)}`), cell(`${step(4)} extra at B: ${cubePx("meat", 14)}`)])}
+    ${row([cell(`${step(3)} extra at A: ${cubePx("lumber", 14)} <span style="font-weight:500;color:#6B655C">· a hex not yet worked from A, so Lumber or Bread</span>`)])}
+    ${row([cell(`${step(4)} extra at B: ${cubePx("meat", 14)} <span style="font-weight:500;color:#6B655C">· a hex not yet worked from B, so Brick or the other Meat</span>`)])}
     ${row([cell(`City bonus: ${cubePx("iron", 14)}${cubePx("iron", 14)} <span style="font-weight:500;color:#6B655C">· must be Iron or Lumber, the goods taken at A</span>`)])}
     ${row([cell(`Town bonus: ${cubePx("meat", 14)} <span style="font-weight:500;color:#6B655C">· must be Meat, the only good taken at B</span>`)])}
     <div><b>In all, 7 goods:</b> 1 Lumber ${cubePx("lumber", 14)}, 3 Meat ${cubePx("meat", 14)}${cubePx("meat", 14)}${cubePx("meat", 14)}, 3 Iron ${cubePx("iron", 14)}${cubePx("iron", 14)}${cubePx("iron", 14)}</div></div>`;
-  shoot("harvest", 640, 560, `${islandSvg(box, arrowDefs + s, 640, "#E8E3D6")}${total}`);
+  shoot("harvest", 640, 590, `${islandSvg(box, arrowDefs + s, 640, "#E8E3D6")}${total}`);
 };
 
 // 16.1.14: the bandit on a Meat hex
