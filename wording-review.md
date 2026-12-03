@@ -7,7 +7,7 @@ Advice from a review of every printed text on the print and play design and the 
 1. **Charter build strip, print and TTS: "1 or 2 roads, each"** with brick and lumber. Rules §6: one or two roads cost "one brick and one lumber together". "Each" doubles the price. Use **"1 or 2 roads"**.
 2. **Resource market, print footnote: "A company buys only what it builds with, at the pay price."** Rules §5 step 1: "Buy from and sell to the market, as much as you like, before building." "Sells any of its own goods" is also wrong: after the build only the new harvest may be sold.
 3. **The TTS charter has three "Private" slots** (gen-art.mjs, harvest.lua `placePrivate`). Rules §10: "Companies can't own or buy privates." The print charter has none; the print should win.
-4. **Operating order, print and TTS: "ties: right-most, then top of stack".** Rules §5: "further right, then higher, then first to arrive [CHECK]". The board leaves out "higher".
+4. ~~Operating order~~ **Not an error.** Equal prices always sit in different columns, so "right-most, then top of stack" is complete. The rules' "then higher" can never decide anything. The designer's wording stands; the rules will be trimmed to match (after opus22).
 5. **The private band "Any time".** Highway Team is used before the harvest and Settlers as the company's build; only Windfall, Importer and Unexpected Demand work at any point of the turn. The band means "in any phase": **"Any phase"**.
 6. **Bankrupt cells are tagged "closes"** (print and TTS). The rules say bankrupt and mark them **B**; "close" is the privates' verb. Use **"Bankrupt"**.
 
@@ -66,7 +66,6 @@ Clear and correct; no change.
 
 | Now | Proposed | Why |
 |---|---|---|
-| operating order line | "Operating order: highest price first. Ties: right-most, then higher row, then first to arrive." | error 4 |
 | round note (11 px) | "After each SR, put the round marker on the OR of the phase's colour. Move it left after each OR." (12 px or more) | clearer; "15 mm" is a production note |
 | phase headers "Cost · Count · Limit · Store · ORs · Rusts" | "Price · Copies · Limit · Storage · ORs · Rusts" | the rules' terms |
 | phase note | "Bought in order; the first of a row starts its phase. Two-sided cards: choose a side when buying. Phase 3: towns, homes in open slots or by upgrade. Phase 5: cities; privates stop paying." | missing information (TTS already has towns and cities) |
@@ -129,4 +128,4 @@ The text is fine. Call the share price disc the **price token** everywhere, sinc
 6. The order of payment in a forced purchase.
 7. Tokens missing from the print sheet: the round marker, phase marker, priority marker and bandit.
 8. Text below 9 pt: "Home", the stock market notes, the "par" and "bankrupt" tags, and "start".
-9. A rules question: §10 says only that Settlers may build the home. Can Migration or Population Explosion make a home upgrade from green?
+9. ~~The home question~~ Settled by the designer: "home" only names the obligatory first build. Once a marker is on the board, no rule refers to the home, so any build private applies to that build as to any other.
