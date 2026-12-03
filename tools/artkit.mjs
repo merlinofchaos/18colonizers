@@ -14,12 +14,14 @@ export const EDGE = (c) => ({ HH: "#B8920E", AS: "#D46E10", LP: "#8A8577" })[c.i
 export const FONTS = resolve(ROOT, "tools/fonts");
 const FACES = [["Libre Caslon Display", "LibreCaslonDisplay-Regular", 400],
   ...[[400, "Regular"], [500, "Medium"], [600, "SemiBold"], [700, "Bold"]].map(([w, n]) => ["Barlow", `Barlow-${n}`, w]),
-  ...[[500, "Medium"], [600, "SemiBold"], [700, "Bold"]].map(([w, n]) => ["Barlow Semi Condensed", `BarlowSemiCondensed-${n}`, w])];
+  ...[[500, "Medium"], [600, "SemiBold"], [700, "Bold"]].map(([w, n]) => ["Barlow Semi Condensed", `BarlowSemiCondensed-${n}`, w]),
+  // the cover: variable fonts, so one file covers every weight
+  ["Playfair Display", "PlayfairDisplay-Variable", "400 900"], ["Playfair Display", "PlayfairDisplay-Italic-Variable", "400 900", "italic"]];
 for (const [, f] of FACES) if (!existsSync(resolve(FONTS, `${f}.ttf`))) throw new Error(`missing font tools/fonts/${f}.ttf`);
 
 // @font-face rules; base is where the page finds tools/fonts (a file:// URL, or a path relative to the page)
 export const fontFaces = (base = `file://${FONTS}`) =>
-  FACES.map(([fam, f, w]) => `@font-face{font-family:"${fam}";src:url("${base}/${f}.ttf") format("truetype");font-weight:${w};font-style:normal}`).join("");
+  FACES.map(([fam, f, w, style = "normal"]) => `@font-face{font-family:"${fam}";src:url("${base}/${f}.ttf") format("truetype");font-weight:${w};font-style:${style}}`).join("");
 
 // .cas: names and titles. .sc: numbers and labels. .cap: spaced capitals. Plain text is Barlow.
 export const BASE_CSS = `*{box-sizing:border-box;margin:0}
