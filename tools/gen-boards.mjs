@@ -18,24 +18,13 @@ import { resolve } from "node:path";
 import { ROOT } from "./lib.mjs";
 import { K, fontFaces } from "./artkit.mjs";
 import { LETTER, PX, pxmm, mm, cropMarks, printDoc, chunk, mirror } from "./printkit.mjs";
+import { artboard } from "./designkit.mjs";
 
 const OUT = resolve(ROOT, "print/boards");
 const TMP = resolve(OUT, "_expand.html");
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BLEED = 3; // mm
 mkdirSync(OUT, { recursive: true });
-
-// an artboard as plain HTML: the expander runs its data and unrolls its repeats; keep the root element only
-function artboard(name) {
-  execFileSync("node", [resolve(ROOT, "tools/expand-design.mjs"), resolve(ROOT, `design/${name}.dc.html`), TMP]);
-  const t = readFileSync(TMP, "utf8");
-  rmSync(TMP);
-  // the root starts at the first <div> of the body (the artboard's own <style> and font links come before it)
-  const from = t.indexOf("<div", t.indexOf("<body>")), body = t.slice(from, t.indexOf("<script>window.onload")).trim();
-  const size = /^<div style="width: (\d+)px; height: (\d+)px/.exec(body);
-  if (!size) throw new Error(`${name}: the artboard's root has no px size`);
-  return { html: body, w: +size[1], h: +size[2] };
-}
 
 // The fold: no box with a background, border or text of its own may cross it. Measured in the browser, with our fonts.
 function checkFold(board, y) {

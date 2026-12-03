@@ -54,3 +54,6 @@ if (part == "frame_preview") {
   for (c = CENTERS) translate(c) color("#d8d0b8", 0.6) linear_extrude(T_LOW + T_TOP) offset(delta = -0.3) hex2d();
 }
 if (part == "sections_preview") for (s = SIDES) translate(concat(8 * dir(s[1]), [0])) color(s[1] % 120 == 0 ? "#2D5F7E" : "#4C7FA0") section(s[1]);
+
+// the mod's sea frame (tools/gen-art.mjs): the band alone, flat, in hex-edge units, 1 unit thick and centered on z = 0
+if (part == "tts_band") scale([1 / L, 1 / L, 1]) linear_extrude(1, center = true) frame_top2d();

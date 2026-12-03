@@ -69,7 +69,7 @@ const tile = (k, img, p, depth, o = {}) => make("Custom_Tile", k, p, {
 const block = (k, p, size, o = {}) => make("BlockSquare", k, p, { ...o, rotY: o.rotY ?? 0, scale: { x: size.x / BLOCK, y: size.y / BLOCK, z: size.z / BLOCK } });
 const model = (k, mesh, img, p, scale, o = {}) => make("Custom_Model", k, p, {
   ...o, rotY: o.rotY ?? 0, scale,
-  extra: { ...(o.extra ?? {}), CustomMesh: { MeshURL: url(mesh), DiffuseURL: url(img), NormalURL: "", ColliderURL: url(mesh), Convex: true, MaterialIndex: 1, TypeIndex: 0, CastShadows: true } },
+  extra: { ...(o.extra ?? {}), CustomMesh: { MeshURL: url(mesh), DiffuseURL: url(img), NormalURL: "", ColliderURL: url(mesh), Convex: o.convex ?? true, MaterialIndex: 1, TypeIndex: 0, CastShadows: true } },
 });
 const bag = (k, p, name, color, content) => put(make("Infinite_Bag", k, p, { name, color: rgb(color), locked: true, scale: 0.6, extra: { MaterialIndex: -1, MeshIndex: -1, Bag: { Order: 0 }, ContainedObjects: [content] } }));
 // a point on a mat, from fractions of its image (origin top left)
@@ -85,37 +85,45 @@ const spots = hexes.map(spot);
 const goodsList = goods.flatMap((g) => Array(g.tiles).fill(g));
 const hexGuids = goodsList.map((g, i) => put(model(`hex:${g.id}:${i}`, "hex.obj", `hex-${g.id}.png`, { x: spots[i].x, y: HEX_Y, z: spots[i].z },
   { x: EDGE * 0.985, y: 1, z: EDGE * 0.985 }, { name: g.name, locked: true, snap: false })).GUID);
+// the sea frame: the print frame's band, flush with the hex tops
+put(model("sea frame", "sea-frame.obj", "blank.png", { x: IS.x, y: HEX_Y, z: IS.z }, { x: EDGE, y: 0.12, z: EDGE }, { name: "Sea", color: rgb("#2D5F7E"), locked: true, snap: false, convex: false }));
+const FRAME = (16 / 38) * EDGE; // its width beyond the island's outermost corners
 for (const c of corners) { const s = spot(c); snap({ x: s.x, y: TOP, z: s.z }, "site"); }
 for (const e of edges) { const s = spot(e); snap({ x: s.x, y: TOP, z: s.z }, "road", (360 - e.deg) % 180); }
 
 // ---------------------------------------------------------------- mats
 const mat = (k, img, x, z, d, size) => { put(tile(k, img, { x, y: 1, z }, d, { locked: true, name: k })); return { k, x, z, d, w: (d * size.w) / size.h, y: MAT_Y }; };
-const stockMat = mat("Stock market", "stock.png", -8.4, 18.0, 15.4, L.stock);
-const goodsMat = mat("Resource market", "goods.png", 15.5, 16.6, 14.5, L.goods);
+// The three print boards at one scale, left to right: shares, stock market, resource market, their top edges in line.
+const BOARD = 0.0175, BOARD_TOP = 26, BOARD_GAP = 0.3; // table units per design pixel
+const boardAt = (k, img, size, x) => mat(k, img, x, BOARD_TOP - (size.h * BOARD) / 2, size.h * BOARD, size);
+const sharesMat = boardAt("Shares", "shares.png", L.shares, -(L.stock.w * BOARD) / 2 - BOARD_GAP - (L.shares.w * BOARD) / 2);
+const stockMat = boardAt("Stock market", "stock.png", L.stock, 0);
+const goodsMat = boardAt("Resource market", "goods.png", L.goods, (L.stock.w * BOARD) / 2 + BOARD_GAP + (L.goods.w * BOARD) / 2);
 // no snap points on the price cells: the script seats and stacks market tokens itself
 const cellSpots = L.stock.cells.map((c) => { const p = onMat(stockMat, c.fx, c.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4), value: c.value, bankrupt: !!c.bankrupt, row: c.row, col: c.col, par: !!c.par, yellow: !!c.yellow }; });
 const TOKEN_H = 0.1;
-const roundSpots = L.stock.rounds.map((r) => onMat(stockMat, r.fx, r.fy));
+const roundSpots = L.shares.rounds.map((r) => onMat(sharesMat, r.fx, r.fy));
 const phaseSpots = L.stock.phases.map((p) => onMat(stockMat, p.fx, p.fy));
 roundSpots.forEach((p) => snap(p, "round"));
 phaseSpots.forEach((p) => snap(p, "phase"));
 // a par disc spot beside each company's IPO space; the script puts the disc there, a snap point catches a hand-placed one
-const at2 = (f) => { const p = onMat(stockMat, f.fx, f.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4) }; };
-const parSpots = L.stock.parSpots.map(at2);
+const at2 = (f) => { const p = onMat(sharesMat, f.fx, f.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4) }; };
+const parSpots = L.shares.parSpots.map(at2);
 parSpots.forEach((p) => snap({ ...p, y: MAT_Y }, "par"));
-const ipoSpots = L.stock.ipo.map((s) => onMat(stockMat, s.fx, s.fy));
-const poolSpots = L.stock.pool.map((s) => onMat(stockMat, s.fx, s.fy)); // certificates are seated by the script
+const ipoSpots = L.shares.ipo.map((s) => onMat(sharesMat, s.fx, s.fy));
+const poolSpots = L.shares.pool.map((s) => onMat(sharesMat, s.fx, s.fy)); // certificates are seated by the script
 const seatMats = SEATS.map(([n], i) => mat(`seat:${n}`, `seat-${n}.png`, (i - 2) * 10.4, -15, SEAT.d, { w: SEAT.w, h: SEAT.d }));
 
 // ---------------------------------------------------------------- settlements and roads: endless bags
-const tray = { x: 15.4, z: 2.2 };
+// in a row right above the island, between it and the stock market
+const tray = { x: 0, z: (IS.z + 4 * EDGE + FRAME + stockMat.z - stockMat.d / 2) / 2 };
 Object.entries(SITE).forEach(([kind, dia], i) => {
   const wells = L.wells[kind].map(([x, y]) => ({ Position: { x: x, y: 0.6, z: -y }, Tags: ["marker"] }));
   const item = model(`piece:${kind}`, `site-${kind}.obj`, `site-${kind}.png`, { x: 0, y: 0, z: 0 }, { x: dia, y: SITE_H, z: dia },
     { name: kind[0].toUpperCase() + kind.slice(1), tags: ["site"], extra: { AttachedSnapPoints: wells } });
-  bag(`bag:${kind}`, { x: tray.x - 5 + i * 2.2, y: 1.2, z: tray.z }, `${kind}${{ town: " (6 in all)", city: " (3 in all; its town goes back)" }[kind] ?? " (endless)"}`, "#8d8472", item);
+  bag(`bag:${kind}`, { x: tray.x - 3.3 + i * 2.2, y: 1.2, z: tray.z }, `${kind}${{ town: " (6 in all)", city: " (3 in all; its town goes back)" }[kind] ?? " (endless)"}`, "#8d8472", item);
 });
-bag("bag:road", { x: tray.x + 1.8, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4632",
+bag("bag:road", { x: tray.x + 3.3, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4632",
   block("piece:road", { x: 0, y: 0, z: 0 }, { x: ROAD.len, y: ROAD.h, z: ROAD.wid }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
 const goodsOut = goods.map((g, i) => {
   const col = L.goods.cols[i];
@@ -154,9 +162,12 @@ function pile(k, deck, cards, p) {
   return put(make("Deck", k, p, { scale: { x: cs, y: 1, z: cs }, snap: deck === "certs", tags: deck === "certs" ? ["cert"] : ["harv"],
     extra: { SidewaysCard: false, DeckIDs: inside.map((c) => c.CardID), CustomDeck: inside[0].CustomDeck, ContainedObjects: inside } }));
 }
+// the right-hand column, under the resource market: harvesters in phase order, then the privates
+const COLX = goodsMat.x - 5.4, COLZ = goodsMat.z - goodsMat.d / 2 - 1.3;
+const harvAt = (i) => ({ x: COLX + (i % 4) * 3.6, z: COLZ - Math.floor(i / 4) * 2.2 });
 harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Array.from({ length: h.count }, () => ({ i, n: `${h.phase}: ${h.faces.join(" / ")}, $${h.price}` })),
-  { x: -23 + (i % 4) * 3.6, y: 1.2, z: 8.6 - Math.floor(i / 4) * 2.2 }));
-privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { ...[[10.4, 7.8], [14, 7.8], [17.6, 7.8], [21.2, 7.8], [10.4, 5.2], [14, 5.2], [24.8, 7.8], [14, 2.6]].map(([x, z]) => ({ x, z }))[i], y: 1.2 })));
+  { ...harvAt(i), y: 1.2 }));
+privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: COLX + (i % 4) * 3.6, z: COLZ - 5 - Math.floor(i / 4) * 2.2, y: 1.2 })));
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
 const priceTokens = [];
@@ -182,28 +193,28 @@ companies.forEach((c, i) => {
 
 // ---------------------------------------------------------------- par discs: eight of each pair, stacked in the supply
 // The same size as the share price token, so bigger than a marker. Face up shows the lower par, flipped the higher.
-const PARDISC = { x: 19.6, dx: 0.8, z: 2.2, n: 8 };
+const PARDISC = { x: COLX - 0.6, dx: 0.8, z: COLZ - 10, n: 8 };
 const parDiscs = L.stock.parPairs.map((values, k) => ({ values, guids: Array.from({ length: PARDISC.n }, (_, j) =>
   put(model(`pardisc:${values.join("-")}:${j}`, "token.obj", `pardisc-${values.join("-")}.png`, { x: PARDISC.x + k * PARDISC.dx, y: 1.2 + j * (TOKEN_H + 0.02), z: PARDISC.z }, { x: 0.5, y: TOKEN_H, z: 0.5 },
     { name: `Par disc ${values.join(" | ")}`, tags: ["par"] })).GUID) }));
 for (const v of L.stock.pars) if (!parDiscs.some((d) => d.values.includes(v))) throw new Error(`no par disc shows ${v}`);
 
 // ---------------------------------------------------------------- the bandit (a variant; "robber" in the code): beside the island when in use, on the shelf when not
-const ROBBER_HOME = { x: -9.6, y: 1.4, z: 8.6 }, ROBBER_AWAY = { x: 13.5, y: 1.5, z: 34 };
+const ROBBER_HOME = { x: IS.x - 4.4 * EDGE, y: 1.4, z: IS.z + 4 * EDGE }, ROBBER_AWAY = { x: 13.5, y: 1.5, z: 34 };
 const robberPiece = put(model("robber", "pawn.obj", "robber.png", ROBBER_AWAY, { x: 1.1, y: 1.1, z: 1.1 }, { name: "Bandit (variant)", tags: ["robber"] }));
 
 // ---------------------------------------------------------------- money, round marker, plate
 const seatPlates = SEATS.map(([n, c], i) => put(block(`cash plate:${n}`, { x: seatMats[i].x, y: 1.12, z: seatMats[i].z + SEAT.d / 2 - 0.95 }, { x: 2.6, y: 0.08, z: 1 }, { name: `${n} player's cash`, color: rgb(c), locked: true })));
 SEATS.forEach(([n, c], i) => put(make("HandTrigger", `hand:${n}`, { x: seatMats[i].x, y: 2.5, z: -30 }, { rotY: 0, locked: true, color: { ...rgb(c), a: 0 }, scale: { x: 4, y: 3, z: 4 }, extra: { FogColor: n } })));
 // a TTS counter shows four digits, and the bank needs five; the script works it out from everyone else's money
-const flipAt = onMat(stockMat, 0.43, 0.034);
-const flipPlate = put(block("flip plate", { x: flipAt.x, y: MAT_Y + 0.03, z: flipAt.z }, { x: 5, y: 0.06, z: 0.7 }, { name: "End of OR", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
-const bankPlate = put(block("bank plate", { x: 18.2, y: 1.05, z: 4.9 }, { x: 2.4, y: 0.1, z: 1.4 }, { name: "Bank", color: { r: 0.1, g: 0.1, b: 0.1 }, locked: true }));
+const flipAt = { x: COLX + 7.4, z: COLZ - 11.6 }; // under the privates
+const flipPlate = put(block("flip plate", { x: flipAt.x, y: 1.05, z: flipAt.z }, { x: 5, y: 0.06, z: 0.7 }, { name: "End of OR", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
+const bankPlate = put(block("bank plate", { x: COLX + 2.6, y: 1.05, z: COLZ - 10 }, { x: 2.4, y: 0.1, z: 1.4 }, { name: "Bank", color: { r: 0.1, g: 0.1, b: 0.1 }, locked: true }));
 const roundMarker = put(block("round marker", { x: roundSpots[0].x, y: 1.25, z: roundSpots[0].z }, { x: 0.5, y: 0.3, z: 0.5 }, { name: "Round", color: { r: 0.8, g: 0.2, b: 0.15 }, tags: ["round"] }));
 const phaseMarker = put(block("phase marker", { x: phaseSpots[0].x, y: 1.25, z: phaseSpots[0].z }, { x: 0.36, y: 0.3, z: 0.36 }, { name: "Phase", color: { r: 0.1, g: 0.1, b: 0.1 }, tags: ["phase"] }));
 const prioritySpots = seatMats.map((m) => ({ x: m.x - 3.6, z: m.z + SEAT.d / 2 - 0.95 })); // beside the player's money
 const priority = put(model("priority", "train.obj", "blank.png", { x: prioritySpots[0].x, y: 1.35, z: prioritySpots[0].z }, 1, { name: "Priority deal", color: { r: 0.12, g: 0.12, b: 0.14 }, tags: ["priority"] }));
-const plate = put(block("new game plate", { x: 22.2, y: 1.05, z: 4.9 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
+const plate = put(block("new game plate", { x: COLX + 9.6, y: 1.05, z: COLZ - 9.6 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
 
 // ---------------------------------------------------------------- script and save
 // what New Game leaves alone. Everything else (charters too, though they are locked) is laid out afresh.
@@ -219,7 +230,7 @@ const data = {
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
   bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, pars: L.stock.pars.map((value) => ({ value })), parDiscs, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
   goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, effect: p.effect, from: p.from, upto: p.until, text: p.text })),
-  harvesters: harvesters.map((h, i) => ({ phase: h.phase, color: h.color, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, x: -23 + (i % 4) * 3.6, z: 8.6 - Math.floor(i / 4) * 2.2 })),
+  harvesters: harvesters.map((h, i) => ({ phase: h.phase, color: h.color, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, ...harvAt(i) })),
   fullCard: CARD_SCALE, smallCard: SMALL, harvSlots: HARV_SLOTS,
   charterW: CH_W, charterD: CH_D, certRow: 1.45, certD: 1.63 * (CERT_SCALE / CARD_SCALE), certW: CERT_W, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
   fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
@@ -275,7 +286,7 @@ const CARD_W = CARD.w, CARD_D = CARD.d; // measured in game at CARD_SCALE, again
 const foot = objects.flatMap((o) => {
   const t = o.Transform, s = (w, d) => [{ k: o.GMNotes, x0: t.posX - w / 2, x1: t.posX + w / 2, z0: t.posZ - d / 2, z1: t.posZ + d / 2 }];
   if (o.GMNotes.startsWith("charter:")) return s(CH_W, CH_D);
-  if (o.Name === "Custom_Tile") { const m = [stockMat, goodsMat, ...seatMats].find((q) => q.k === o.GMNotes); return s(m.w, m.d); }
+  if (o.Name === "Custom_Tile") { const m = [sharesMat, stockMat, goodsMat, ...seatMats].find((q) => q.k === o.GMNotes); return s(m.w, m.d); }
   if (o.GMNotes.startsWith("deck:certs:")) return []; // they lie on the stock market; checked below
   if (o.Name === "Deck" || o.Name === "Card") return s(CARD_W, CARD_D);
   if (o.Name === "Infinite_Bag") return s(1.8, 1.8);
@@ -283,7 +294,23 @@ const foot = objects.flatMap((o) => {
   if (o.GMNotes === "bank plate") return s(2.4, 1.4);
   return [];
 });
-foot.push({ k: "island", x0: IS.x - 2.5 * Math.sqrt(3) * EDGE, x1: IS.x + 2.5 * Math.sqrt(3) * EDGE, z0: IS.z - 4 * EDGE, z1: IS.z + 4 * EDGE });
+// the island and its frame, as a box (the frame reaches FRAME past the outermost corners)
+foot.push({ k: "island", x0: IS.x - 2.5 * Math.sqrt(3) * EDGE - FRAME, x1: IS.x + 2.5 * Math.sqrt(3) * EDGE + FRAME, z0: IS.z - 4 * EDGE - FRAME, z1: IS.z + 4 * EDGE + FRAME });
+foot.push({ k: "flip plate", x0: flipAt.x - 2.5, x1: flipAt.x + 2.5, z0: flipAt.z - 0.35, z1: flipAt.z + 0.35 });
+// the bandit waits in the corner beside the island's slanted edge: clear of the frame's true outline (the island's
+// hull grown by FRAME), not of the box round it
+{
+  const pts = corners.map(spot), hull = [];
+  for (const p of [...pts].sort((a, b) => a.x - b.x || a.z - b.z)) hull.push(p); // monotone chain
+  const cross = (o, a, b) => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
+  const half = (list) => { const h = []; for (const p of list) { while (h.length >= 2 && cross(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+  const ring = [...half(hull), ...half([...hull].reverse())];
+  const r = ROBBER_HOME, segDist = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((r.x - a.x) * dx + (r.z - a.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(r.x - a.x - k * dx, r.z - a.z - k * dz); };
+  const inside = ring.every((a, i) => cross(a, ring[(i + 1) % ring.length], r) >= 0);
+  const d = Math.min(...ring.map((a, i) => segDist(a, ring[(i + 1) % ring.length])));
+  if (inside || d < FRAME + 0.6) problems.push(`the bandit's home is on the island or its frame (${d.toFixed(2)} from the coast)`);
+}
+foot.push({ k: "par discs", x0: PARDISC.x - 0.3, x1: PARDISC.x + 2 * PARDISC.dx + 0.3, z0: PARDISC.z - 0.3, z1: PARDISC.z + 0.3 });
 for (const a of foot.filter((f) => f.z0 < SHELF.z - SHELF.d / 2)) if (Math.max(Math.abs(a.x0), Math.abs(a.x1), Math.abs(a.z0), Math.abs(a.z1)) > 26.25) problems.push(`off the felt: ${a.k} x ${a.x0.toFixed(1)}..${a.x1.toFixed(1)} z ${a.z0.toFixed(1)}..${a.z1.toFixed(1)}`);
 foot.forEach((a, i) => foot.slice(i + 1).forEach((b) => {
   if (a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.z0 < b.z1 - 0.01 && b.z0 < a.z1 - 0.01) problems.push(`overlap: ${a.k} / ${b.k}`);
