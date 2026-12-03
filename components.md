@@ -52,12 +52,7 @@ Counts are for 3 to 5 players.
 | Round marker | 1 | 12 mm disc with the round-marker art shared with 18Dragon. The track runs right to left: SR ← OR 1 ← OR 2 ← OR 3. | decided |
 | Priority marker | 1 | The one from the mod's design; the designer already has some printed | decided |
 
-## 5. Bought
-
-| Piece | Count | Spec | Status |
-|---|---|---|---|
-
-## 6. Stickers
+## 5. Stickers
 
 | Sheet | For |
 |---|---|
@@ -77,7 +72,7 @@ Counts are for 3 to 5 players.
 | **Interlock fit** | Three or more tiles: knob clearance (`CLR`, 0.15 mm), the snap, lifting apart, and whether the joint stays hidden | to print (more tile_body copies) |
 | **Corner well and peg** | Three tiles round one corner, with a village, town and city on it: peg clearance (`PEG_CLR`, 0.2 mm), and whether the pieces sit square and stay put | to make (only the village exists) |
 | **Settlement pieces and roads** | `print/3d/pieces/`: whether 10 mm markers seat in the wells, whether the pegs hold in the corner wells, and whether two cities and a road fit on one edge (the model says yes, with 0.5 mm at each end; `part="edge_fit"` shows it) | ready to print |
-| **Cube colours and sizes** | Wooden cubes held against the printed hexes, market and charters, to match colours (iron especially), and whether a five reads at a glance beside the ones | to buy |
+| **Cube colours and sizes** | The printed cubes held against the printed hexes, markets and charters, to match colours (iron especially), and whether a 12 mm five reads at a glance beside the 8 mm ones | to print |
 | **Card print** | Duplex alignment for the harvesters, readable text at 63 × 44 mm, and sleeve fit | to make |
 | **Stock market spacing** | Whether a stack of share price markers fits a market cell, and whether the IPO spaces hold the certificates | after the markers are chosen |
 
