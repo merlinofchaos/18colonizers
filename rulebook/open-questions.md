@@ -16,8 +16,9 @@ Written into rules-draft.md, the rulebook, the engine and the mod.
   turned over as a whole (12.1.1, with the HH and CC example). The engine and the mod already ordered stacks this way.
 - **Ties.** Players with the same worth tie (15.3.3).
 - **Privates** cannot be traded or sold between players (14.1.7).
-- **Goods cubes** are a limit: when every cube of a good is in play, no more of it can be produced (2.5.7). Not yet in
-  the engine. Playtests (25 matches) peaked at 57 Brick, 54 Lumber, 91 Meat, 76 Bread, 60 Iron in play at once, nearly
+- **Goods cubes** are a limit: when every cube of a good is in play, no more of it can be produced or imported (2.5.7).
+  65 of each is enough (the designer). Engine: a harvest, an import or Importer beyond the supply is refused, and a
+  best harvest takes only what the supply holds. Playtests (25 matches) peaked at 57 Brick, 54 Lumber, 91 Meat, 76 Bread, 60 Iron in play at once, nearly
   all in the market stock; a set is 65 of each (25 small + 8 large + the price cube). The 91 and 76 are from early
   matches (opus2, opus4); since opus14 the peak is 56.
 

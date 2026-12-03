@@ -181,7 +181,7 @@ A village, a town, and a city side by side on the island, each on its corner wit
 
 **2.5.6** Goods and pieces that are not on the island, not held by a company, and not in the [market stock]{.term} are in the [supply]{.term}.
 
-**2.5.7** The cubes are a limit. If every cube of a good is in play, no more of that good can be produced until some return to the supply.
+**2.5.7** The cubes are a limit. If every cube of a good is in play, no more of that good can be produced or imported until some return to the supply.
 
 **2.5.8** Each good has a [price cube]{.term} on its price track: a small cube of its color that marks its price. A price cube is not a good.
 

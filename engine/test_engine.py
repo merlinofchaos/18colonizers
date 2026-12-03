@@ -782,6 +782,26 @@ def t_order():
     eq([x.split(",")[0] for x in g.log if x.startswith("OR ")], ["OR 1 (1.1)", "OR 2 (2.1)", "OR 3 (2.2)"], "each by its number, its stock round and its place in the set")
 
 
+def t_cubes():
+    """The cubes are a limit: no harvest, import or Importer beyond what is left in the supply."""
+    g = started()
+    eq(g.rules.cubes, 65, "65 of each good in the box")
+    eq(sum(g.supply(x) for x in range(5)), 5 * 65 - sum(g.stock), "the market stock is out of the supply")
+    g.stock[2] = 64   # meat: 1 cube left
+    for c in g.co.values():
+        c.goods[2] = 0
+    eq(g.supply(2), 1, "1 meat left")
+    refuse_fn = lambda: g._from_supply([0, 0, 2, 0, 0])
+    try:
+        refuse_fn()
+        raise AssertionError("2 meat should not come out of a supply of 1")
+    except Illegal as e:
+        assert "only 1 meat left" in str(e), e
+    g._from_supply([0, 0, 1, 0, 0])   # 1 is fine
+    g.stock[2] = 7
+    g.check()
+
+
 def t_robber():
     """The variant: bribes set aside, the highest paid at the round's end, and a hex that produces nothing."""
     g = started(robber=True, robber_gives=False)   # the old form: the good leaves the game

@@ -70,6 +70,7 @@ class Rules:
         self.fees = [gd["slotFee"][x] for x in LEVELS]
         # how many there are of each level; a town that becomes a city goes back to the supply. None: no limit
         self.pieces = ch.get("pieces", [None, gd["pieces"]["town"], gd["pieces"]["city"]])
+        self.cubes = ch.get("cubes", gd.get("cubes"))   # goods of each kind in the box; None: no limit
         self.storage = ch.get("storage")
         self.bank = ch.get("bank", mk["bank"])
         self.players = {int(k): v for k, v in mk["players"].items()}
@@ -287,6 +288,19 @@ class Game:
         if not self.opt["one_hex_homes"]:
             ok = [c for c in ok if len(self.rules.geo.touch[c]) > 1]
         return ok
+
+    def supply(self, g):
+        """Goods of this kind still in the supply: the cubes are a limit. None if there is no limit."""
+        if self.rules.cubes is None:
+            return None
+        return self.rules.cubes - self.stock[g] - sum(c.goods[g] for c in self.co.values())
+
+    def _from_supply(self, got):
+        """Goods coming out of the supply (a harvest, an import, Importer): refused if the cubes have run out."""
+        for g, n in enumerate(got):
+            left = self.supply(g)
+            if n and left is not None and n > left:
+                raise Illegal(f"only {left} {GOODS[g]} left in the supply")
 
     def home_possible(self, cid):
         """A home can still be placed: a coastal village, or from green an open slot or an upgrade."""
@@ -738,6 +752,7 @@ class Game:
         if cost > c.cash:
             raise Illegal(f"that costs ${cost} and {c.id} has ${c.cash}")
         taken = min(n, self.stock[g])
+        self._from_supply([n - taken if x == g else 0 for x in range(5)])
         extra, after = [0] * 5, list(self.stock)
         extra[g], after[g] = n, self.stock[g] - taken
         if self.must_build_home(c.id) and c.cash - cost < self.village_cost(c.id, extra, after):
@@ -1045,6 +1060,7 @@ class Game:
             take = basket(act["take"])
             if sum(take) != 2:
                 raise Illegal("take exactly 2 goods")
+            self._from_supply(take)
             to.goods = [a + b for a, b in zip(to.goods, take)]
             said = f"{bag_of(take)} for {to.id}"
         elif what == "demand":
@@ -1099,8 +1115,14 @@ class Game:
         why, got = self.board.check_harvest(cid, hs, visits, must)
         if why:
             raise Illegal(why)
+        if "visits" not in act:   # the best harvest: no more of a good than the supply holds (the cubes are a limit)
+            short = [max(0, n - self.supply(g)) if self.supply(g) is not None else 0 for g, n in enumerate(got)]
+            if any(short):
+                got = [n - s for n, s in zip(got, short)]
+                self.say(f"{cid} cannot produce " + ", ".join(f"{s} {GOODS[g]}" for g, s in enumerate(short) if s) + ": the cubes have run out.")
         if not sum(got):
             raise Illegal("there is nothing it can harvest: pay nothing instead")
+        self._from_supply(got)
         c = self.co[cid]
         c.goods = [a + b for a, b in zip(c.goods, got)]
         self.turn.update(step="sell", got=got, harvested=sum(got))
@@ -1436,6 +1458,7 @@ class Game:
             if not any(p["kind"] == "discard" for p in self.pending):
                 assert len(c.harvesters) <= self.limit(), ("limit", c.id)
         assert all(x >= 0 for x in self.stock), ("stock", self.stock)
+        assert all(self.supply(g) is None or self.supply(g) >= 0 for g in range(5)), ("cubes", [self.supply(g) for g in range(5)])
         for lv in (1, 2):
             assert self.pieces_left(lv) is None or self.pieces_left(lv) >= 0, ("pieces", LEVELS[lv])
         for at, (lv, ms) in self.board.sites.items():
