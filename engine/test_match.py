@@ -675,7 +675,7 @@ def t_the_view():
         eq([R_.steps(x, p) for x in (0, low, high, right_at, twice_at - 10, twice_at)], [-1, 0, 0, 1, 1, 2], f"at exactly these payouts ({line})")
     assert "Share price $" in view.ask(g, g.question()), "shown when trading"
     g.co["TW"].cell = (7, 0)
-    assert "left to B, bankrupt" in view.price_moves(g, "TW"), "and the edge"
+    assert "left to B: the company closes" in view.price_moves(g, "TW"), "and the edge"
     # caps, in the table and in what a payout would do
     g = started((("TW", 100),))
     site = g.board.markers("TW")[0]

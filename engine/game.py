@@ -1249,7 +1249,7 @@ class Game:
 
     def _fail(self, cid, why):
         c = self.co[cid]
-        self.say(f"{cid} is bankrupt ({why}).")
+        self.say(f"{cid} closes ({why}).")
         self.event("failed", co=cid, why=why, president=c.president, cash=c.cash, harvesters=len(c.harvesters))
         self.from_bank(cid=cid, n=-c.cash)
         for s in self.board.sites.values():

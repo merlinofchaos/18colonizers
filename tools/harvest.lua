@@ -213,8 +213,8 @@ local function askForced(o, from, ci, i)
     if other ~= nil then
       body = body .. "Shares of other companies must be sold: cancel, drag them to the pool, and try again."
     else
-      body = body .. who .. " has nothing left that can be sold, so the company fails."
-      options[1] = { label = "It fails", act = "fail" }
+      body = body .. who .. " has nothing left that can be sold, so the company closes."
+      options[1] = { label = "It closes", act = "fail" }
     end
   end
   askCard({ kind = "forced", o = o.getGUID(), from = from, ci = ci, i = i, s = s }, c.name .. " must buy a harvester", body, options)
@@ -347,7 +347,7 @@ end
 -- again. Roads and settlements stay. Its own pieces go back to where the game began.
 function failCompany(ci)
   local c = company(ci)
-  broadcastToAll(c.name .. " is bankrupt. Its shares are worthless, its markers come off the board, and it may be started again.", { 1, 0.5, 0.4 })
+  broadcastToAll(c.name .. " closes. Its markers come off the board, its harvesters and goods are discarded, its shares return to the IPO, and it may be parred again.", { 1, 0.5, 0.4 })
   transfer(c.counter, "bank", counterValue(c.counter))
   for gi in ipairs(DATA.goods) do addGoods(ci, gi, -goodsOf(ci, gi)) end
   local key = stackOf(c.token)

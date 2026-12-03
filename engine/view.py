@@ -314,7 +314,7 @@ def ask(g, q):
         return f"{q['co']} is over its limit of {g.limit()}. Discard one: " + ", ".join(f"n={i} is a {faces(g, [h])}" for i, h in enumerate(hs)) + '\nAnswers: {"do":"discard","n":0}'
     if k == "forced":
         short = R.harvesters[q["harvester"]]["price"] - g.co[q["co"]].cash - g.cash[s]
-        return (f"{q['co']} must buy a harvester and you, its president, are ${short} short. Sell shares of other companies (if you can't raise it, {q['co']} fails): "
+        return (f"{q['co']} must buy a harvester and you, its president, are ${short} short. Sell shares of other companies (if you can't raise it, {q['co']} closes): "
                 + ", ".join(f"{c} up to {m} at ${g.price(c)}" for c, m in g.forced_sales(q["co"], s)) + '\nAnswers: {"do":"sell","co":"XX","n":1}')
     cid, t = q["co"], g.turn
     c = g.co[cid]
@@ -361,7 +361,7 @@ def price_moves(g, cid):
 
     def to(n):
         there = g.moved(cid, n)
-        return "B, bankrupt" if there[1] < 0 else f"${R.cells[there][0]}" + (" (held by its cap)" if R.moved(c.cell, n) != there else "")
+        return "B: the company closes" if there[1] < 0 else f"${R.cells[there][0]}" + (" (held by its cap)" if R.moved(c.cell, n) != there else "")
     up = lambda x: -(-x // 10) * 10
     return (f"Share price ${p}. Paying nothing or withholding moves it left to {to(-1)}, even if goods are kept to sell later; paying $10 to ${up(p) - 10} leaves it; "
             f"${up(p)} or more moves it right to {to(1)}; ${up(2 * p)} or more, twice, to {to(2)}.")

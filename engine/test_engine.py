@@ -93,7 +93,7 @@ def t_geometry():
 def t_stock_market():
     from pathlib import Path
     draft = (Path(__file__).parent.parent / "rules-draft.md").read_text()
-    drawn = [[int(w.rstrip("py")) for w in line.replace("B", " ").split()] for line in draft.split("**B** is bankrupt.")[1].split("```")[1].strip("\n").split("\n")]
+    drawn = [[int(w.rstrip("py")) for w in line.replace("B", " ").split()] for line in draft.split("enters **B** closes.")[1].split("```")[1].strip("\n").split("\n")]
     eq(drawn, [[R.cells[(r, k)][0] for k in range(20) if (r, k) in R.cells] for r in range(13)], "the draft draws the market the engine plays")
     # cases from test-panel.lua and test-market.lua
     c = lambda r, k: (r, k)

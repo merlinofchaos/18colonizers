@@ -109,7 +109,7 @@ def words(g, kind, a):
         sold = g.turn["sold"]
         c, paid = g.co[co], g.rules.paid_out(sold) if k == "pay" else 0
         to = g.moved(co, g.rules.steps(paid, g.price(co)))
-        move = "goes BANKRUPT" if to[1] < 0 else f"stays ${g.price(co)}" if to == c.cell else f"${g.price(co)} to ${g.rules.cells[to][0]}"
+        move = "enters B and CLOSES" if to[1] < 0 else f"stays ${g.price(co)}" if to == c.cell else f"${g.price(co)} to ${g.rules.cells[to][0]}"
         return (f"{co} withholds ${sold}" if k == "withhold" else f"{co} pays ${paid}" if paid else f"{co} pays nothing") + f": price {move}"
     if k == "harvester":
         return f"{co} buys a {a.get('face') or g.rules.harvesters[g.on_sale()]['faces'][0]}"
@@ -156,7 +156,7 @@ def set_off(g, a, stats, kind, bribes=()):
             h = next(h for h in g.rules.harvesters if h["phase"] == e["number"])
             out.append([None, f"phase {e['number']} begins" + (f"; the {h['rusts']}s rust: {lost or 'nobody had one'}" if h["rusts"] else "") + ("; the privates stop paying" if h.get("closesPrivates") else "")])
         elif k == "failed":
-            out.append([None, f"{co} is bankrupt ({e['why']})"])
+            out.append([None, f"{co} closes ({e['why']})"])
         elif k == "forced":
             out.append([e["seat"], f"pays ${e['paid']} towards {co}'s harvester"])
         elif k == "robber_won":

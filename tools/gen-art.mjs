@@ -324,7 +324,7 @@ const notesHtml = `<div class="abs" style="left:${RX}px;top:${NY}px;width:${RW}p
 const moves = [["Pays $0 or withholds", "left 1"], ["Pays under the price", "stay"], ["Pays the price or more", "right 1"], ["Pays twice the price or more", "right 2"], ["Each share sold", "down 1"], ["Sold out, end of SR", "up 1"]];
 const capText = (c) => (c.all > c.towns ? `${c.all} settlements: ${c.towns} towns or cities, ${c.cities} of them cities` : `${c.towns} town${c.towns > 1 ? "s" : ""} or cit${c.towns > 1 ? "ies" : "y"}${c.cities ? `, at least ${c.cities} a city` : ""}`);
 const key = [...market.stock.ceilings.map((c, i) => [TINT[i + 1], `$${c.from}`, capText(c)]),
-  [YELLOW_ZONE, "", "Yellow: these shares don't count toward the certificate limit. Max 60% of a company outside yellow."], [K.face, "par", "Par space"], [K.ink, "B", "Bankrupt"]];
+  [YELLOW_ZONE, "", "Yellow: these shares don't count toward the certificate limit. Max 60% of a company outside yellow."], [K.face, "par", "Par space"], [K.ink, "B", "The company closes"]];
 const chipKey = (bg, t) => `<div class="sc ctr" style="width:84px;height:40px;flex:none;border-radius:4px;background:${bg};color:${bg === K.ink ? K.face : K.ink};border:${t === "par" ? `4px solid ${K.ink}` : `1px solid ${K.rule}`};font-size:${t === "par" ? 24 : 30}px">${t === "par" ? "PAR" : t}</div>`;
 const sideHtml = `<div class="abs" style="left:${PAD + 4}px;top:${PAD + HEAD + 4}px;width:${LPW - 2 * PAD - 8}px;display:flex;flex-direction:column;gap:12px;${T30}">
   <div class="sc cap" style="${HEAD30}">Price moves</div>

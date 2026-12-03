@@ -342,7 +342,7 @@ local function payDividend(withhold)
   if to ~= from then tidy(key) end
   local a, b = DATA.cells[from], DATA.cells[to]
   say(c.name .. (total > 0 and (" pays $" .. paidOut(total) .. (total > paidOut(total) and (" and keeps $" .. (total - paidOut(total))) or "") .. ", $" .. d.per .. " a share: " .. table.concat(parts, ", ")) or sold > 0 and (" withholds $" .. sold) or " pays nothing")
-    .. ". Share price " .. (b.bankrupt and "is BANKRUPT" or to == from and ("stays $" .. a.value) or ("$" .. a.value .. " to $" .. b.value)) .. ".",
+    .. ". Share price " .. (b.bankrupt and "enters B: the company CLOSES" or to == from and ("stays $" .. a.value) or ("$" .. a.value .. " to $" .. b.value)) .. ".",
     { 1, 0.95, 0.7 })
   if marketMove(from, marketSteps(paidOut(total), a.value)) ~= to then say(c.name .. " is held by its price cap: it needs " .. capNeeds(priceCap(OP.c)) .. ".", { 1, 0.95, 0.7 }) end
   if b.bankrupt then
@@ -450,11 +450,11 @@ function refreshOperate()
   if cell ~= nil then
     local from = tonumber((stackOf(c.token)))
     local b = DATA.cells[marketMove(from, marketSteps(paidOut(OP.sold), cell.value), OP.c)]
-    move = b.bankrupt and "BANKRUPT" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
+    move = b.bankrupt and "B: CLOSES" or b == cell and ("stays $" .. cell.value) or ("$" .. cell.value .. " to $" .. b.value)
     if marketMove(from, marketSteps(paidOut(OP.sold), cell.value)) ~= marketMove(from, marketSteps(paidOut(OP.sold), cell.value), OP.c) then move = move .. " (capped: it needs " .. capNeeds(priceCap(OP.c)) .. ")" end
     if OP.sold > 0 then
       local w = DATA.cells[marketMove(from, marketSteps(0, cell.value))]
-      held = w.bankrupt and "BANKRUPT" or "$" .. w.value
+      held = w.bankrupt and "B: CLOSES" or "$" .. w.value
     end
   end
   btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)

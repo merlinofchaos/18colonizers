@@ -30,7 +30,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 
 In turn, a player may sell any number of shares, and **then** buy one share or start (par) one company. Buying ends the selling. A company a player has sold in a stock round can't be bought back by them in that round. A player over the certificate limit must sell down to it on their turn, if they can, before buying or passing (not in the first stock round, when nothing may be sold). Round ends when all pass in succession. Nothing may be sold in the first stock round.
 
-Stock market: 1889's with two more rows on top (to $450), with a bankruptcy zone (below). **Price caps:** to enter a space of this price or more, by paying or by selling out, a company needs markers in (its own settlements or anyone's):
+Stock market: 1889's with two more rows on top (to $450), with a zone (B, below) where a company closes. **Price caps:** to enter a space of this price or more, by paying or by selling out, a company needs markers in (its own settlements or anyone's):
 
 | Price | Needs |
 |---|---|
@@ -51,7 +51,7 @@ At the end of a stock round, each company whose shares are all in players' hands
 
 Starting cash **$2,400 in total** ($600 each with 4 players).
 
-Par spaces are marked *p*. Yellow (*y*) is kept from 1889: those certificates don't count against the certificate limit. **B** is bankrupt.
+Par spaces are marked *p*. Yellow (*y*) is kept from 1889: those certificates don't count against the certificate limit. A company whose token enters **B** closes.
 
 ```
     90 100 110 125  140 155 175 200 225 255 285 315 350 390 450
@@ -71,7 +71,7 @@ B   10y 20y 30y 40y
 
 - **[CHECK]** B sits left of the rows that start at $50 or less. In the rows above, a left move from the left edge goes down a row instead, as in 1889. A right move from the end of a row goes up a row instead; from the top row's last space it stays. The board shows both turns with arrows.
 - **[CHECK]** 1889's orange zone is dropped: its spaces (30, 20 and 10) are yellow.
-- A company whose token enters B goes bankrupt as in section 9, except that no harvester purchase is involved.
+- A company whose token enters B closes (section 9).
 
 ## 5. Operating rounds
 
@@ -163,15 +163,17 @@ A harvester's number is X+Y, the same on both faces, and buying the first one of
 - Two-sided cards: choose the side when you buy.
 - Harvesters are bought in order. A company may buy a harvester from another company at any agreed price of at least $1. Only the operating company buys, and only in step 5, after its dividend.
 
-## 9. Forced purchase and bankruptcy
+## 9. Forced purchase and closing
 
 A company with no harvester in step 5 must buy one, whether or not it has anywhere to use it. (Nothing in this game could force a company out of owning none, so it isn't allowed.)
 
 1. Spend the treasury. Sell all goods the company holds, to the market only.
 2. If still short, the president pays the rest, first from cash, then by selling shares (all the president is able to sell). These are the only shares that change hands in an operating round **[CHECK]**. **The company's own shares may not be sold for this.**
-3. If still short, the company fails: the president keeps all cash, the company's markers come off the board (reopening their slots), its goods and cash go to the bank, its shares are worthless and go back to the IPO, its harvesters leave the game **[CHECK]**, and it may be parred again later by anyone. Roads and settlements stay.
+3. If still short, the company closes. The president keeps all their own cash.
 
-A company goes bankrupt in two ways: it fails to buy a harvester it must have (above), or its share price token enters **B** on the stock market. Doing nothing in a turn is allowed.
+A company closes in two ways: it can't buy a harvester it must have (above), or its share price token enters **B** on the stock market. ("Fails" and "goes bankrupt" mean the same.) Doing nothing in a turn is allowed.
+
+**Closing a company:** its markers come off the board, reopening their slots. Its harvesters, goods and cash are discarded to the supply, so none of them can be bought. Its certificates are returned to the IPO, worthless, and its charter to the unstarted charters: anyone may par it again later. Roads and settlements stay.
 
 ## 10. Privates
 

@@ -82,7 +82,7 @@ The privates are not equal, and the bidding sets what each is worth. Value an ab
 
 **When every share on the table is held,** money can only go into new companies. Selling a share of your own to start one costs the drop on the shares you keep, and perhaps a sold-out rise; weigh that against what a new company of yours could earn over the rest of the game.
 
-**Getting rid of a bad company.** You can dump it on a player who has 20%. Or you can sell down to the bare presidency and hold until its price falls into B, the bankrupt spaces: selling moves the price down, and paying nothing moves it left. However, another player may see opportunity and take the company over from you. While you wait it can still be forced to buy a harvester, at your expense.
+**Getting rid of a bad company.** You can dump it on a player who has 20%. Or you can sell down to the bare presidency and hold until its price falls into B, where the company closes: selling moves the price down, and paying nothing moves it left. However, another player may see opportunity and take the company over from you. While you wait it can still be forced to buy a harvester, at your expense.
 
 ## Placing the home
 
