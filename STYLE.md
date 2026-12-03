@@ -37,13 +37,15 @@ with the designer's decisions below. Where this file and the guide differ, this 
 | closes, close | goes bankrupt, fails, folds | A company closes; a private closes |
 | IPO shares, Pool shares | bank pool shares | "Pool" capitalized in "Pool shares"; the board heading is "Bank pool" |
 | harvester | train | |
+| price cube | price marker | The cube marking a good's price on the resource market |
+| remove (harvesters) | discard | A rusted or excess harvester is removed from the game |
 | harvested goods | new goods, goods just harvested | |
 | Buy price, Sell price | pay price, receive price | The resource market's two prices |
 | import | | Buying a good the market has none of, at $60 |
 | return (goods to the market) | discard | "Discard" is only for cards from a hand, which this game does not have |
 | bribe | bid (for the bandit) | |
 | take, give | steal | The bandit's winner takes a good from one company and gives it to another |
-| settlement | | Village, town and city are kinds of settlement |
+| settlement | | Village, town, and city are kinds of settlement |
 | network | | A company's network: everywhere roads reach from settlements with its marker |
 | Private auction | auction round | |
 
