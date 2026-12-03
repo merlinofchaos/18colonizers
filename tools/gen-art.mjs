@@ -210,7 +210,7 @@ const priv = (p) => { const [tag, col] = usable(p); return card(`<div style="hei
    <div class="cas" style="font-size:${p.name.length > 16 ? 50 : 58}px;line-height:1.02">${p.name}</div>
    <div class="sc ctr" style="width:104px;height:104px;flex:none;border-radius:50%;background:${K.face};color:${K.ink};font-size:44px">$${p.face}</div></div>
   <div class="sc cap" style="padding:8px 26px;background:${PHASE[col]};color:${PHASE_INK[col]};font-size:28px;border-bottom:2px solid ${K.ink}">${tag}</div>
-  <div class="ctr" style="flex:1;text-align:center;padding:8px 40px;font-size:28px;line-height:1.28">${p.text}</div>
+  <div class="ctr" style="flex:1;text-align:center;padding:6px 36px;font-size:26px;line-height:1.25">${p.text}</div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid ${K.rule};margin:0 26px;padding:6px 0 12px"><span style="font-size:27px;color:${K.quiet}">Pays each OR before phase ${closes}</span><span class="sc" style="font-size:50px;line-height:1">$${p.pays}</span></div></div>`); };
 const back = card(`<div class="ctr" style="height:100%;background:${K.sea}"><div class="abs" style="left:22px;top:22px;right:22px;bottom:22px;border:3px solid ${K.face}88"></div><div class="cas" style="color:${K.face};font-size:86px">18Colonizers</div></div>`, K.sea);
 function sheet(name, faces, cols) {
