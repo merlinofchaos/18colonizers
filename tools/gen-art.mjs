@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { artboard, shootBoard, measureSpots } from "./designkit.mjs";
+import { wells } from "./gen-art-wells.mjs";
 import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, stockCells, icon, SEATS, SEAT, SITE, SITE_BASE, MARKER, CARD, SMALL, HARV_SLOTS, CHARTER, GOODS_ART } from "./lib.mjs";
 import { K, PHASE, PHASE_INK, EDGE, fontFaces, BASE_CSS, usable, closes, rustsIn, BUILDS, TURN_STEPS, turnStep } from "./artkit.mjs";
 
@@ -50,8 +51,7 @@ prism("disc.obj", ring(48, 0.5, 0), 1);
 // Settlements are drawn round their wells, as in the print design: a disc, a stadium, a rounded triangle.
 // Each outline is the wells' hull grown by a radius that keeps it inside the unit disc, so the road clearance
 // gen-tts checks against the disc still holds. Wells are in fractions of the piece's diameter, image y down.
-const WELLS = { village: [[0, 0]], town: [[-0.23, 0], [0.23, 0]], city: [[0, -0.25], [-0.22, 0.14], [0.22, 0.14]] };
-export const wells = WELLS;
+const WELLS = wells;
 const hullRadius = (ws) => 0.5 - Math.max(...ws.map(([x, y]) => Math.hypot(x, y)));
 // sampled by outward direction, angle rising from +x to +z: the support well plus the radius (mesh coordinates, z = -y)
 const outline = (ws, r, n = 96) => Array.from({ length: n }, (_, i) => {
