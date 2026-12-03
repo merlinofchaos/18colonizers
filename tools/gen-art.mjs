@@ -239,7 +239,7 @@ for (const c of companies) {
   shoot(`charter-${c.id}`, CHARTER.w, CHARTER.h, `<div style="width:1200px;height:800px;background:${K.face}">
    <div class="abs" style="left:0;top:0;width:1200px;height:112px;background:${c.color};color:${c.ink};display:flex;align-items:center;gap:22px;padding:8px 34px 0">
     <div class="ctr" style="width:78px;height:78px;border-radius:50%;border:4px solid ${c.ink};flex:none">${icon(c.symbol, c.ink, "46px")}</div>
-    <div style="display:flex;flex-direction:column;gap:4px"><div class="cas" style="font-size:54px;line-height:1">${c.name}</div>
+    <div style="display:flex;flex-direction:column;gap:12px"><div class="cas" style="font-size:54px;line-height:1">${c.name}</div>
      <div class="sc cap" style="font-weight:600;font-size:19px;opacity:.85">${c.id} · ${floatPct}% to float · Treasury 10× par</div></div></div>
    <div class="abs" style="left:24px;top:124px;width:556px;height:170px;border:2px solid ${K.ink};border-radius:6px;background:${K.paper}"></div>
    ${label("Treasury", 38, 134)}
@@ -251,7 +251,6 @@ for (const c of companies) {
      <div class="ctr" style="height:126px;opacity:.12">${icon(g.id, a.color, "64px")}</div></div>`; }).join("")}
    <div class="abs sc" style="left:612px;top:342px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:19px"><span class="cap" style="color:${K.quiet};letter-spacing:.08em">Storage</span>${storage.map(([col, n]) => `<span style="background:${PHASE[col]};color:${PHASE_INK[col]};border-radius:3px;padding:2px 10px">${col[0].toUpperCase() + col.slice(1)}: ${n}</span>`).join("")}</div>
    <div class="abs" style="left:612px;top:374px;width:570px;font-size:17px;line-height:1.25;color:${K.quiet}">At the end of the company's turn, goods beyond its storage go to the market unpaid.</div>
-   ${label("Markers", 612, 426)}
    ${[0, 1, 2, 3].map((m) => `<div class="abs ctr sc" style="left:${CHARTER.markers.x0 + m * CHARTER.markers.dx - 44}px;top:${CHARTER.markers.y - 44}px;width:88px;height:88px;border-radius:50%;border:3px dashed ${edge};font-size:20px">${m ? "" : "Home"}</div>`).join("")}
    <div class="abs" style="left:606px;top:558px;width:580px;height:146px;border:2px solid ${K.rule};border-radius:6px;background:${K.paper};padding:8px 12px">
     <div class="sc cap" style="font-size:22px;letter-spacing:.1em">Operating turn</div>
