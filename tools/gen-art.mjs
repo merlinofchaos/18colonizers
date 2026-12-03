@@ -204,14 +204,14 @@ const harv = (h, f) => card(`<div style="height:100%;display:flex;flex-direction
 // privates: the print card is a portrait poker card, but the mod's cards are landscape (its charter slots and table
 // spacing are measured for that), so the same parts are laid out across: dark header, phase band, centred ability, income
 const closes = harvesters.find((h) => h.closesPrivates).phase;
-const usable = (p) => (p.from >= 5 ? ["Brown only", "brown"] : p.from >= 3 ? ["Green or later", "green"] : ["Any time", "yellow"]);
+const usable = (p) => (p.from >= 5 ? ["From brown", "brown"] : p.from >= 3 ? ["From green", "green"] : ["Any phase", "yellow"]);
 const priv = (p) => { const [tag, col] = usable(p); return card(`<div style="height:100%;display:flex;flex-direction:column">
   <div style="background:${K.ink};color:${K.face};padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:132px">
    <div class="cas" style="font-size:${p.name.length > 16 ? 50 : 58}px;line-height:1.02">${p.name}</div>
    <div class="sc ctr" style="width:104px;height:104px;flex:none;border-radius:50%;background:${K.face};color:${K.ink};font-size:44px">$${p.face}</div></div>
   <div class="sc cap" style="padding:8px 26px;background:${PHASE[col]};color:${PHASE_INK[col]};font-size:28px;border-bottom:2px solid ${K.ink}">${tag}</div>
-  <div class="ctr" style="flex:1;text-align:center;padding:8px 40px;font-size:34px;line-height:1.3">${p.text.replace(/^(Green or later|Brown only)\.\s*/, "")}</div>
-  <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid ${K.rule};margin:0 26px;padding:6px 0 12px"><span style="font-size:27px;color:${K.quiet}">Pays each OR, until phase ${closes}</span><span class="sc" style="font-size:50px;line-height:1">$${p.pays}</span></div></div>`); };
+  <div class="ctr" style="flex:1;text-align:center;padding:8px 40px;font-size:28px;line-height:1.28">${p.text}</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid ${K.rule};margin:0 26px;padding:6px 0 12px"><span style="font-size:27px;color:${K.quiet}">Pays each OR before phase ${closes}</span><span class="sc" style="font-size:50px;line-height:1">$${p.pays}</span></div></div>`); };
 const back = card(`<div class="ctr" style="height:100%;background:${K.sea}"><div class="abs" style="left:22px;top:22px;right:22px;bottom:22px;border:3px solid ${K.face}88"></div><div class="cas" style="color:${K.face};font-size:86px">18Colonizers</div></div>`, K.sea);
 function sheet(name, faces, cols) {
   const rows = Math.ceil(faces.length / cols);
