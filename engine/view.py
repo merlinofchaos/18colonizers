@@ -258,7 +258,10 @@ def robber(g):
             f"to any higher total; the money is set aside. At the end of the round the highest bribe is paid and the rest returned (a tie goes to whoever reached it first), "
             f"and the winner moves the bandit to any hex, or leaves it, and then takes one good of their choice from a company with a marker in a settlement touching that hex, if any of them holds goods"
             + (", and gives it to any started company of their choice (their own, or anyone's but the one robbed)" if g.opt["robber_gives"] else "; it is removed from the game")
-            + f". Bribes this round: {bids}.")
+            + f". Bribes this round: {bids}. "
+            "There are two reasons to bid on the bandit. One is to deny a rival a key good and gain one for yourself, though you must read the board to see whether a hex actually does that. "
+            "The other is to protect yourself from having a key good taken and a hex's production denied. Weigh both when deciding whether and how much to bid, "
+            "along with the cost: a bribe is set aside and can't buy shares this round.")
 
 
 def ask(g, q):
