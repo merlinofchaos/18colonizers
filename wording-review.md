@@ -2,6 +2,20 @@
 
 Advice from a review of every printed text on the print and play design and the TTS mod, checked against rules-draft.md (release candidate 2). Nothing here is applied yet. Line lengths assume the artboards are at true scale (96 px to the inch, px × 0.75 = pt), so 12 px is the 9 pt minimum.
 
+## Waiting for opus22 to finish (rules, data and engine can't change mid-match)
+
+1. `data/privates.json`: the decided private texts (below). Remove the "Green or later." / "Brown only." prefixes.
+2. Privates count toward the certificate limit until closed, in every phase:
+   - `engine/game.py` `certs()`: drop the phase-5 exception
+   - rules §10: "From then on none pays and none counts…" becomes "From then on none pays; each still counts toward the certificate limit until it is closed…"
+   - `engine/instructions.md`: say that a held private costs a certificate
+   - the mod (`tools/stock.lua`) already does this
+3. Rules §5, tie order: "further right, then higher, then first to arrive [CHECK]" becomes "further right, then the top of the stack". Add that a token joining an occupied space goes under the stack.
+4. Rules §10: drop "Settlers may build the home".
+5. Rules: define that a player controls the companies they are president of. The private cards say "a company you control".
+6. Rules title: "rules draft 0.2 (first Tabletop Simulator playtest)" becomes "release candidate".
+7. Then publish the mod: the private texts, bands and footer are already in tools/gen-art.mjs.
+
 ## Errors to fix first (text that contradicts the rules)
 
 1. **Charter build strip, print and TTS: "1 or 2 roads, each"** with brick and lumber. Rules §6: one or two roads cost "one brick and one lumber together". "Each" doubles the price. Use **"1 or 2 roads"**.
