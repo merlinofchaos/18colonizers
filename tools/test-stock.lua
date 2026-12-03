@@ -223,7 +223,7 @@ do
   newGame(firstSeats(4)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end
   drag(DATA.companies[1].ipo, seatPoint(1)); choose(7); for _ = 1, 3 do buy(1, 1) end; for _ = 1, 3 do buy(1, 2) end; eq(sh(1, 1) .. sh(2, 1), "53", "Red 50%, Blue 30%")
   local k = tonumber((stackOf(DATA.companies[1].token))); local a = cash(1); sell(1, 1); eq(offers(), "1 for $100 | 2 for $200 | 3 for $300 | 4 for $400 | 5 for $500", "all five"); choose(5)
-  eq(cash(1), a + 500, "full value for all five"); eq(sh(1, 1), 0, "sold out"); eq(where(1, "pool"), 5, "in the pool"); eq(presidentOf(DATA.companies[1]), "Blue", "Blue is president"); eq(sh(2, 1), 3, "with 30%"); eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].row, DATA.cells[k].row + 5, "down five spaces, afterwards"); everything(); noneLocked()
+  eq(cash(1), a + 500, "full value for all five"); eq(sh(1, 1), 0, "sold out"); eq(where(1, "pool"), 5, "in the pool"); eq(presidentOf(DATA.companies[1]), "Blue", "Blue is president"); eq(sh(2, 1), 3, "with 30%"); eq(DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].row, DATA.cells[k].row + 5, "down five spaces, afterward"); everything(); noneLocked()
   sell(1, 2); assert(not open(), "pool full"); assert(heard("at most 50%"), "explained"); eq(sh(2, 1), 3, "kept")
   -- dragging the pile itself sells the pile, no more and no less
   buy(1, 3, "pool"); buy(1, 3, "pool"); buy(1, 3, "pool"); local pl = pileAt(home(3, 1)); eq(#pl.cards, 3, "a pile of three"); a = cash(3); local price = DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value
@@ -261,7 +261,7 @@ eq(#STACKS[(stackOf(DATA.companies[1].token))], 4, "four tokens share the $60 sp
 for s = 1, #DATA.seats do local seat, low = DATA.seats[s], DATA.seats[s].z - 0.5 * DATA.seats[s].d + 0.95 + 1.75 + 1.63 / 2
   for ci = 1, #DATA.companies do for _, p in ipairs({ home(s, ci), homeP(s, ci) }) do
     assert(p.z - DATA.certD / 2 > low, "company " .. ci .. "'s pile lies on the privates"); assert(p.z + DATA.certD / 2 < seat.z + 0.5 * seat.d - 1.6, "or on the cash plate"); assert(math.abs(p.x - seat.x) + DATA.certW / 2 < 0.5 * seat.w, "or out of the area") end end end
--- yellow-zone companies don't count towards the limit; privates do
+-- yellow-zone companies don't count toward the limit; privates do
 local n = certCount(1); eq(n, 4, "four certificates"); local y; for i, c in ipairs(DATA.cells) do if c.yellow then y = i end end
 STACKS[(stackOf(DATA.companies[1].token))][1] = DATA.companies[1].token; removeFromStack(DATA.companies[1].token); STACKS[tostring(y)] = { DATA.companies[1].token }; eq(certCount(1), 3, "yellow is free")
 for _, q in ipairs(getObjects()) do if q.type == "Card" and q.name:find("^Importer") then q.pos = { x = seatPoint(1).x, y = 1, z = seatPoint(1).z }; break end end; eq(certCount(1), 4, "a private counts"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[5].x, y = 1, z = DATA.phaseSpots[5].z }; eq(certCount(1), 4, "and still in phase 5: privates count until closed"); objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }
@@ -294,7 +294,7 @@ do
   toSR(); sell(1, 3); choose(1); endRound(); settleTable(); eq(holder(), 1, "selling is acting")
   local o = objs[DATA.priority]; o.pos = { x = DATA.seats[2].x, y = 3, z = -14 }; onObjectDrop("Red", o); settleTable(); eq(holder(), 2, "moved by hand: beside Blue's money")
 end
--- nothing is sold in the first stock round, however the sale is tried; afterwards it is, also when loaded from a save
+-- nothing is sold in the first stock round, however the sale is tried; afterward it is, also when loaded from a save
 do
   NO_FIRST_SALES = true; newGame(firstSeats(3)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end; beginTurns()
   drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); for _ = 1, 4 do buy(1, 1) end; for _ = 1, 2 do buy(1, 2) end; local a = cash(1)

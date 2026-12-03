@@ -158,7 +158,7 @@ def set_off(g, a, stats, kind, bribes=()):
         elif k == "failed":
             out.append([None, f"{co} closes ({e['why']})"])
         elif k == "forced":
-            out.append([e["seat"], f"pays ${e['paid']} towards {co}'s harvester"])
+            out.append([e["seat"], f"pays ${e['paid']} toward {co}'s harvester"])
         elif k == "robber_won":
             back = [f"seat {s}'s ${n}" for s, n, _ in bribes if s != e["seat"]]
             out.append([e["seat"], f"wins the bandit for ${e['price']}, paid to the bank" + (f"; {' and '.join(back)} come{'s' if len(back) == 1 else ''} back" if back else ", unopposed")])

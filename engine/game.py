@@ -1160,7 +1160,7 @@ class Game:
             need = price - c.cash
             self.cash[seat] -= need
             c.cash += need
-            self.say(f"Seat {seat} pays ${need} towards {cid}'s harvester.")
+            self.say(f"Seat {seat} pays ${need} toward {cid}'s harvester.")
             self.event("forced", co=cid, seat=seat, paid=need)
             self._buy_harvester(cid, i, face)
         elif self.forced_sales(cid, seat):

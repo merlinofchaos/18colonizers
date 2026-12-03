@@ -1,6 +1,7 @@
 // 18Colonizers: the 3D-printed pieces that sit on the island.
 // Export each with  -D 'part="..."'  (see make-pieces.sh). Units are millimetres.
-//   village, town, city   settlements: a narrow base with a peg for the corner well, a wide top with marker wells
+//   village, town, city   settlements: a base as wide as the top, with three road channels, a peg for the corner well,
+//                         and marker wells on top
 //   road                  25 x 6 x 3 mm, square ends
 //   bandit                the pawn from the TTS mod, 25 mm tall
 //   good_one, good_five   8 mm and 12 mm goods cubes; goods_ones_plate (26), goods_fives_plate (8): one color each
@@ -14,21 +15,23 @@ part = "city";
 
 EDGE = 38;          // hex edge: corner to corner
 MARKER = 10;        // company marker diameter
-WELL_D = 10.4;      // a marker well: a little over the marker
-WELL_DEPTH = 0.6;
+WELL_D = 10.8;      // a marker well: 0.4 mm a side over the 10 mm marker, so it drops in loose
+WELL_DEPTH = 2.0;   // deep enough to hold a 5 mm marker
 WALL = 1.8;         // rim round the wells
 GAP = 1.6;          // between two wells
-BASE_D = 12;        // the narrow base: roads only have to clear this
+BASE_D = 12;        // the solid core round the peg; roads stop just short of it
 BASE_H = 3.5;       // the top starts above the road
-TOP_H = 2.5;
-PEG_D = 5.6;        // fits the 6 mm corner well (3 hexes x a third each)
-PEG_H = 1.0;
+TOP_H = 3.2;        // leaves a 1.2 mm floor under the wells
+PEG_D = 5.8;        // fits the 6 mm corner well (3 hexes x a third each) with 0.1 mm a side
+PEG_H = 1.1;        // the well is 1.2 deep
+CHANNEL = [6.8, 3.4];   // road channels under the top: width, height (a road is 6 x 3)
 ROAD = [25, 6, 3];
 CLEAR = 0.5;        // road end to settlement base
 
 // a road must fit between two settlement bases on one edge
 assert(ROAD[0] + BASE_D + 2 * CLEAR <= EDGE, "the road is too long to fit between two settlements");
 assert(ROAD[2] < BASE_H, "the road must pass under the settlement tops");
+assert(CHANNEL[0] > ROAD[1] && CHANNEL[1] > ROAD[2] && CHANNEL[1] < BASE_H, "a road must fit its channel");
 
 // marker well centers
 PITCH = WELL_D + GAP;
@@ -40,12 +43,17 @@ function wells(kind) =
 module outline(kind) offset(r = WELL_D / 2 + WALL, $fn = 72) hull() for (p = wells(kind)) translate(p) circle(r = 0.01);
 
 // modeled in play orientation: peg below z = 0, base from 0 to BASE_H, the top above it
+// the three edges leave a corner 120 degrees apart; the channels run along them, between the city's lobes
+function channels(kind) = [for (k = [0:2]) (kind == "city" ? 30 : 90) + 120 * k];
 module settlement(kind) {
-  translate([0, 0, -PEG_H]) cylinder(d = PEG_D - 0.4, h = PEG_H + 0.01, $fn = 48);
-  cylinder(d = BASE_D, h = BASE_H + 0.01, $fn = 72);
+  translate([0, 0, -PEG_H]) cylinder(d = PEG_D, h = PEG_H + 0.01, $fn = 48);
+  difference() {
+    linear_extrude(BASE_H + 0.01) outline(kind);
+    for (a = channels(kind)) rotate(a) translate([BASE_D / 2, -CHANNEL[0] / 2, -1]) cube([40, CHANNEL[0], CHANNEL[1] + 1]);
+  }
   difference() {
     translate([0, 0, BASE_H]) linear_extrude(TOP_H) outline(kind);
-    for (p = wells(kind)) translate([p[0], p[1], BASE_H + TOP_H - WELL_DEPTH]) cylinder(d = WELL_D, h = 1, $fn = 72);
+    for (p = wells(kind)) translate([p[0], p[1], BASE_H + TOP_H - WELL_DEPTH]) cylinder(d = WELL_D, h = WELL_DEPTH + 1, $fn = 72);
   }
 }
 module print_settlement(kind) translate([0, 0, BASE_H + TOP_H]) rotate([180, 0, 0]) settlement(kind);
@@ -78,8 +86,8 @@ module cube_c(s, c = CHAMFER) hull() {
 module cube_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3), floor(i / cols) * (s + 3), 0]) cube_c(s);
 
 module edge_fit() {
-  color("#d8cfb8") settlement("city");
-  color("#d8cfb8") translate([EDGE, 0, 0]) rotate(60) settlement("city");
+  color("#d8cfb8") rotate(-30) settlement("city");                       // turned so a channel lies along the edge
+  color("#d8cfb8") translate([EDGE, 0, 0]) rotate(30) settlement("city");
   color("#7A5A3A") translate([EDGE / 2, 0, 0]) road();
   color("#2F6B3A", 0.5) translate([-6, -14, -1.5]) cube([EDGE + 12, 28, 1.5]);
 }

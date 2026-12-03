@@ -157,7 +157,7 @@ do
   do -- a company without a home is nobody to deal with, and may not spend its home's money on anything else
     fresh(); found(1, 1); found(2, 2, 7); toOR(); HOME = { [1] = true }; NOW = 1; OPS = {}; openOperate(1); opClick({}, "-1", "op_transfer"); eq(#dealPartners(), 0, "Cinder Cape can't be dealt with"); assert(dealProblem():find("built its home"), dealProblem()); HOME[2] = true; eq(#dealPartners(), 1, "until it has one"); trClick({}, "-1", "tr_cancel")
     HOME = { [1] = true }; opClick({}, "-1", "op_harv_1"); opClick({}, "-1", "op_transfer"); eq(#dealPartners(), 0, "nor sold the harvest"); trClick({}, "-1", "tr_cancel"); setFace(objs[DATA.companies[1].token], true); OPS = {}; openOperate(1); opClick({}, "-1", "op_transfer"); eq(#dealPartners(), 0, "nor bought from"); trClick({}, "-1", "tr_cancel"); setFace(objs[DATA.companies[1].token], false)
-    NOW = 2; OPS = {}; openOperate(2); -- on its own turn it may deal, if it can still build its home afterwards
+    NOW = 2; OPS = {}; openOperate(2); -- on its own turn it may deal, if it can still build its home afterward
     eq(ui["op_transfer.interactable"], "true", "on its own turn it may deal"); local function deal(n, cash) opClick({}, "-1", "op_transfer"); TR.b, TR.n, TR.cash = 1, n, cash; local p = dealProblem(); return p end
     addGoods(1, 5, 2); addGoods(1, 1, 1); setCounter("co:CC", 110)
     local p = deal({ 0, 0, 0, 0, -1 }, 59); assert(p and p:find("couldn't pay for its home"), p); trClick({}, "-1", "tr_confirm"); eq(co(2), 110, "iron for $59 leaves 51, and the rest costs 52"); trClick({}, "-1", "tr_cancel")

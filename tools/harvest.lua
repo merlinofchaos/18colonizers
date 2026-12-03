@@ -317,7 +317,7 @@ function cardAnswer(p, op, o)
       local need = h.price - counterValue(c.counter)
       transfer(DATA.seats[p.s].counter, c.counter, need)
       transfer(c.counter, "bank", h.price)
-      say(playerName(DATA.seats[p.s].color) .. " pays $" .. need .. " towards it.")
+      say(playerName(DATA.seats[p.s].color) .. " pays $" .. need .. " toward it.")
       finishBuy(o, p.ci, p.i, op.face)
     else
       cardBack(o, p.from)

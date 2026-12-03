@@ -112,7 +112,7 @@ function syncTurns()
   local order = activeColors()
   local key, want = table.concat(order, ","), DATA.seats[TURN].color
   -- Setting the type or order, or turning turns on, makes TTS restart the order and announce it, late. So do it
-  -- only when something changed, and don't listen for a moment afterwards.
+  -- only when something changed, and don't listen for a moment afterward.
   local touched = false
   if ORDER_SET ~= key or not Turns.enable then
     ORDER_SET, touched = key, true
