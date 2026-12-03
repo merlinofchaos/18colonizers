@@ -34,6 +34,8 @@
 | `village.stl`, `town.stl`, `city.stl` | Settlements, exported upside down (top face on the bed). A 12 mm base, 3.5 mm tall, with a peg for the corner well; a 2.5 mm top round 10.4 mm marker wells (a disc, a stadium, a rounded triangle). |
 | `road.stl` | 25 × 6 × 3 mm, square ends. |
 | `bandit.stl` | The mod's pawn, 25 mm tall. |
+| `marker.stl`, `token.stl` | 10 × 5 mm and 12 × 5 mm discs for the stickers (`MARKER_DISC`, `TOKEN_DISC`). |
+| `markers_plate.stl`, `tokens_plate.stl` | A full set of each: 32 markers; 33 tokens (8 share price, 24 par, 1 round). |
 
 Roads fit between two cities on one edge because only the narrow bases sit on the board: 38 mm − 2 × 12 mm leaves 26 mm, and the road runs under the overhanging tops. `pieces.scad` asserts this, and `-D 'part="edge_fit"'` renders two cities and a road on one edge. To change the sizes, edit `BASE_D`, `BASE_H`, `ROAD`, `WELL_D`, `WALL` and `PEG_D`.
 

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 OS=/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD
 OUT=../../print/3d/pieces
 mkdir -p "$OUT"
-for p in village town city road bandit; do
+for p in village town city road bandit marker token markers_plate tokens_plate; do
   "$OS" -q -D "part=\"$p\"" -o "$OUT/$p.stl" pieces.scad
   echo "$OUT/$p.stl"
 done

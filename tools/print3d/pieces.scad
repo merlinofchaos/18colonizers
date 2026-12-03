@@ -3,6 +3,7 @@
 //   village, town, city   settlements: a narrow base with a peg for the corner well, a wide top with marker wells
 //   road                  25 x 6 x 3 mm, square ends
 //   bandit                the pawn from the TTS mod, 25 mm tall
+//   marker, token         a 10 x 5 mm and a 12 x 5 mm disc for the stickers; markers_plate (32), tokens_plate (33)
 //   edge_fit              a check, not a piece: two cities on the ends of one edge, a road between them
 //
 // Settlements are exported upside down (top face on the bed): the wide top then needs no support, and
@@ -57,6 +58,13 @@ pawn = concat([[0, 0], [0.34, 0], [0.34, 0.07], [0.3, 0.1], [0.27, 0.12], [0.2, 
               [[0.001, 1.03], [0, 1.03]]);
 module bandit() rotate_extrude($fn = 96) scale(PAWN) polygon(pawn);
 
+// discs for the stickers (print/stickers): 10 mm company markers, 12 mm share price tokens, par discs and the round marker.
+// The sticker is 1 mm smaller across than its disc.
+MARKER_DISC = [10, 5];      // diameter, height
+TOKEN_DISC = [12, 5];
+module disc(dh) cylinder(d = dh[0], h = dh[1], $fn = 96);
+module plate(dh, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (dh[0] + 3), floor(i / cols) * (dh[0] + 3), 0]) disc(dh);
+
 module edge_fit() {
   color("#d8cfb8") settlement("city");
   color("#d8cfb8") translate([EDGE, 0, 0]) rotate(60) settlement("city");
@@ -68,3 +76,7 @@ if (part == "village" || part == "town" || part == "city") print_settlement(part
 else if (part == "road") road();
 else if (part == "bandit") bandit();
 else if (part == "edge_fit") edge_fit();
+else if (part == "marker") disc(MARKER_DISC);
+else if (part == "token") disc(TOKEN_DISC);
+else if (part == "markers_plate") plate(MARKER_DISC, 32, 8);   // 4 per company x 8 companies
+else if (part == "tokens_plate") plate(TOKEN_DISC, 33, 8);     // 8 share price tokens + 24 par discs + 1 round marker
