@@ -3,6 +3,7 @@
 //   village, town, city   settlements: a narrow base with a peg for the corner well, a wide top with marker wells
 //   road                  25 x 6 x 3 mm, square ends
 //   bandit                the pawn from the TTS mod, 25 mm tall
+//   good_one, good_five   8 mm and 12 mm goods cubes; goods_ones_plate (26), goods_fives_plate (8): one colour each
 //   marker, token         a 10 x 5 mm and a 12 x 5 mm disc for the stickers; markers_plate (32), tokens_plate (33)
 //   edge_fit              a check, not a piece: two cities on the ends of one edge, a road between them
 //
@@ -65,6 +66,17 @@ TOKEN_DISC = [12, 5];
 module disc(dh) cylinder(d = dh[0], h = dh[1], $fn = 96);
 module plate(dh, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (dh[0] + 3), floor(i / cols) * (dh[0] + 3), 0]) disc(dh);
 
+// goods: a small cube is 1 good, a large cube 5. Edges chamfered so they print cleanly and feel like wooden cubes.
+CUBE_ONE = 8;
+CUBE_FIVE = 12;
+CHAMFER = 0.6;
+module cube_c(s, c = CHAMFER) hull() {
+  translate([c, c, 0]) cube([s - 2 * c, s - 2 * c, s]);
+  translate([c, 0, c]) cube([s - 2 * c, s, s - 2 * c]);
+  translate([0, c, c]) cube([s, s - 2 * c, s - 2 * c]);
+}
+module cube_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3), floor(i / cols) * (s + 3), 0]) cube_c(s);
+
 module edge_fit() {
   color("#d8cfb8") settlement("city");
   color("#d8cfb8") translate([EDGE, 0, 0]) rotate(60) settlement("city");
@@ -79,4 +91,8 @@ else if (part == "edge_fit") edge_fit();
 else if (part == "marker") disc(MARKER_DISC);
 else if (part == "token") disc(TOKEN_DISC);
 else if (part == "markers_plate") plate(MARKER_DISC, 32, 8);   // 4 per company x 8 companies
+else if (part == "good_one") cube_c(CUBE_ONE);
+else if (part == "good_five") cube_c(CUBE_FIVE);
+else if (part == "goods_ones_plate") cube_plate(CUBE_ONE, 26, 7);    // one colour: 25 + 1 price marker
+else if (part == "goods_fives_plate") cube_plate(CUBE_FIVE, 8, 4);   // one colour
 else if (part == "tokens_plate") plate(TOKEN_DISC, 33, 8);     // 8 share price tokens + 24 par discs + 1 round marker

@@ -1,19 +1,29 @@
 Type,Item,File,Copies,Colour(s),Notes
-3D print,Hex: lumber,PENDING hex test (tile body + inlay per terrain),5,"Body #2F6B3A green; inlay white","4 + 1 spare. Multi-colour print if the hex test passes; else one colour + sticker"
-3D print,Hex: bread,PENDING hex test,5,"Body #D9A441 yellow; inlay #33240A dark brown",4 + 1 spare
-3D print,Hex: meat,PENDING hex test,6,"Body #D98C9A pink; inlay #3F1520 dark red",5 + 1 spare
-3D print,Hex: brick,PENDING hex test,4,"Body #A8452F red; inlay white",3 + 1 spare
-3D print,Hex: iron,PENDING hex test,4,"Body #3D4249 near-black; inlay white",3 + 1 spare
+3D print,Hex: lumber,PENDING hex test (tile body + inlay per terrain),5,Body #2F6B3A green; inlay white,4 + 1 spare. Multi-colour print if the hex test passes; else one colour + sticker
+3D print,Hex: bread,PENDING hex test,5,Body #D9A441 yellow; inlay #33240A dark brown,4 + 1 spare
+3D print,Hex: meat,PENDING hex test,6,Body #D98C9A pink; inlay #3F1520 dark red,5 + 1 spare
+3D print,Hex: brick,PENDING hex test,4,Body #A8452F red; inlay white,3 + 1 spare
+3D print,Hex: iron,PENDING hex test,4,Body #3D4249 near-black; inlay white,3 + 1 spare
 3D print,Sea frame,PENDING design (6 sections),1 set,#2D5F7E sea blue,Left sections carry knobs; right sections carry sockets
 3D print,Village,print/3d/pieces/village.stl,12,Bone / natural (#E9E2D0),Prints upside down (top on the bed)
 3D print,Town,print/3d/pieces/town.stl,6,Bone / natural (#E9E2D0),Prints upside down
 3D print,City,print/3d/pieces/city.stl,3,Bone / natural (#E9E2D0),Prints upside down
 3D print,Road,print/3d/pieces/road.stl,30,Dark brown (#7A5A3A),25 x 6 x 3 mm
 3D print,Bandit,print/3d/pieces/bandit.stl,1,Black,Variant only
-3D print,Company marker discs,print/3d/pieces/markers_plate.stl,1 plate (32 discs),White,"10 x 5 mm; stickered. Or marker.stl x 4 per company in company colours"
+3D print,Company marker discs,print/3d/pieces/markers_plate.stl,1 plate (32 discs),White,10 x 5 mm; stickered. Or marker.stl x 4 per company in company colours
 3D print,Token discs,print/3d/pieces/tokens_plate.stl,1 plate (33 discs),White,"12 x 5 mm: 8 share price, 24 par, 1 round marker; stickered"
-3D print,TEST: hex tile,print/3d/hex-test/tile_body.stl + tile_inlay.stl,1 (3 for the fit tests),"#2F6B3A green + white",Print face down
-3D print,TEST: resolution ladder,print/3d/hex-test/ladder_body.stl + ladder_inlay.stl,1,"#2F6B3A green + white",Print face down
+3D print,"Goods cubes, ones: brick",print/3d/pieces/goods_ones_plate.stl,1 plate (26 cubes),Red (#A8452F),8 mm; 25 + 1 for the price marker
+3D print,"Goods cubes, ones: lumber",print/3d/pieces/goods_ones_plate.stl,1 plate (26 cubes),Green (#2F6B3A),8 mm; 25 + 1 for the price marker
+3D print,"Goods cubes, ones: meat",print/3d/pieces/goods_ones_plate.stl,1 plate (26 cubes),Pink (#D98C9A),8 mm; 25 + 1 for the price marker
+3D print,"Goods cubes, ones: bread",print/3d/pieces/goods_ones_plate.stl,1 plate (26 cubes),Yellow (#D9A441),8 mm; 25 + 1 for the price marker
+3D print,"Goods cubes, ones: iron",print/3d/pieces/goods_ones_plate.stl,1 plate (26 cubes),Black (#3D4249),8 mm; 25 + 1 for the price marker
+3D print,"Goods cubes, fives: brick",print/3d/pieces/goods_fives_plate.stl,1 plate (8 cubes),Red (#A8452F),12 mm; each is 5 goods
+3D print,"Goods cubes, fives: lumber",print/3d/pieces/goods_fives_plate.stl,1 plate (8 cubes),Green (#2F6B3A),12 mm; each is 5 goods
+3D print,"Goods cubes, fives: meat",print/3d/pieces/goods_fives_plate.stl,1 plate (8 cubes),Pink (#D98C9A),12 mm; each is 5 goods
+3D print,"Goods cubes, fives: bread",print/3d/pieces/goods_fives_plate.stl,1 plate (8 cubes),Yellow (#D9A441),12 mm; each is 5 goods
+3D print,"Goods cubes, fives: iron",print/3d/pieces/goods_fives_plate.stl,1 plate (8 cubes),Black (#3D4249),12 mm; each is 5 goods
+3D print,TEST: hex tile,print/3d/hex-test/tile_body.stl + tile_inlay.stl,1 (3 for the fit tests),#2F6B3A green + white,Print face down
+3D print,TEST: resolution ladder,print/3d/hex-test/ladder_body.stl + ladder_inlay.stl,1,#2F6B3A green + white,Print face down
 Stickers,Marker sheet,print/stickers/stickers_print_and_cut.svg,1,Full colour,Silhouette Cameo Print & Cut; 97 stickers
 Paper,Charters,PENDING print file,8,Full colour,Half letter
 Paper,Stock market,PENDING print file,1,Full colour,Tabloid (11 x 17 in)
@@ -22,5 +32,3 @@ Paper,Player aid,PENDING print file,5,Full colour,"Half letter, two-sided"
 Cards,Share certificates,PENDING print file,72,Full colour,63 x 44 mm
 Cards,Harvesters,PENDING print file,35,Full colour,"63 x 44 mm, duplex"
 Cards,Privates,PENDING print file,7,Full colour,63 x 88 mm (poker)
-Bought,Goods cubes: ones,,130,"Red, green, pink, yellow, black (26 each)",8 mm wooden cubes
-Bought,Goods cubes: fives,,40,"Red, green, pink, yellow, black (8 each)",About 12 mm
