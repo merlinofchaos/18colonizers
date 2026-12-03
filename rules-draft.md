@@ -1,6 +1,6 @@
 # 18Colonizers: rules, release candidate 3
 
-**[OPEN]** marks something not decided; the value shown is a placeholder so you can play. **[CHECK]** marks a choice made to fill a gap that the designer hasn't approved. Both are gathered in `playtest-sheet.md`.
+**[OPEN]** marks something not decided; the value shown is a placeholder so you can play. **[CHECK]** marks a choice made to fill a gap that the designer hasn't approved. Open questions for the designer are gathered in `rulebook/open-questions.md`.
 
 ## 1. Object
 
