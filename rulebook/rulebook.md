@@ -221,7 +221,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 11. Lay out the 7 privates in order of number, P0 to P6.
 12. Choose a random player to bid first on Windfall (rule 14.2.2).
 
-![Step 1: the island, in rows of 3, 4, 5, 4, and 3 hexes, with the 5 spare hexes set aside.](figures/island-setup.png)
+![Step 1: the island, in rows of 3, 4, 5, 4, and 3 hexes.](figures/island-setup.png)
 
 ::: keep
 **2.7.2** The market starts with these prices and stock:

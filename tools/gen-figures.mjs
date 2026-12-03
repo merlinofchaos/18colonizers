@@ -357,16 +357,13 @@ FIG.components = () => {
   rmSync(resolve(OUT, "_aid.png"));
 };
 
-// 2.7.1: building the island, rows of 3, 4, 5, 4, and 3 in the sea frame, 5 spare hexes aside
+// 2.7.1: building the island, rows of 3, 4, 5, 4, and 3 in the sea frame
 FIG["island-setup"] = () => {
   const txt = ([x, y], t, size = 0.42, anchor = "middle", weight = 700) =>
     `<text x="${x}" y="${-y}" font-family="Barlow Semi Condensed" font-weight="${weight}" font-size="${size}" fill="${K.ink}" text-anchor="${anchor}" dominant-baseline="central">${t}</text>`;
   const rows = [3, 4, 5, 4, 3].map((w, r) => txt([-5.3, (2 - r) * 1.5], w)).join("");
-  const back = (h) => `<polygon points="${hexPath(h)}" fill="#B8AD9A" stroke="${K.face}" stroke-width="0.04"/>`;
-  const spares = [[6.6, 3], [6.6, 0], [6.6, -3], [8.4, 1.5], [8.4, -1.5]];
-  const inner = wholeIsland() + rows + txt([-5.3, 3.75], "Hexes per row", 0.3, "middle", 600) +
-    spares.map(back).join("") + txt([7.5, -4.45], "5 spare hexes,", 0.32, "middle", 600) + txt([7.5, -4.85], "set aside face down", 0.32, "middle", 600);
-  shoot("island-setup", 640, 397, islandSvg([-6.2, -5.2, 9.6, 4.6], inner, 640, "#E8E3D6"));
+  const inner = wholeIsland() + rows + txt([-5.3, 3.75], "Hexes per row", 0.3, "middle", 600);
+  shoot("island-setup", 560, 475, islandSvg([-6.2, -4.8, 5.0, 4.7], inner, 560, "#E8E3D6"));
 };
 
 const want = process.argv.slice(2);
