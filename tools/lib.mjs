@@ -34,7 +34,7 @@ export const HARV_SLOTS = [[-1.98, -0.12], [-0.72, -0.12], [-1.98, -0.97], [-0.7
 export const CHARTER = { w: 1200, h: 800, d: 3.6, markers: { x0: 677, dx: 134, y: 505 }, goods: { x0: 676, dx: 110, y: 290 }, tokens: { price: 0.1, fy: 0.68 } };
 // the print design's goods colors (they match the wooden cubes); data/goods.json keeps the engine's own
 export const GOODS_ART = {
-  brick: { color: "#A8452F", ink: "#FFFFFF" }, lumber: { color: "#2F6B3A", ink: "#FFFFFF" }, bread: { color: "#AE875C", ink: "#FFFFFF" },
+  brick: { color: "#A7675D", ink: "#FFFFFF" }, lumber: { color: "#2F6B3A", ink: "#FFFFFF" }, bread: { color: "#D7A86A", ink: "#2E1F0E" },
   iron: { color: "#2A2B2E", ink: "#FFFFFF" }, gold: { color: "#F7C700", ink: "#2A2003" },
 };
 

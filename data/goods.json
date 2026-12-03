@@ -1,8 +1,8 @@
 {
   "goods": [
-    {"id": "brick",  "name": "Brick",  "color": "#a8452f", "tiles": 5, "start": 15, "stock": 9},
+    {"id": "brick",  "name": "Brick",  "color": "#A7675D", "tiles": 5, "start": 15, "stock": 9},
     {"id": "lumber", "name": "Lumber", "color": "#2f6b3a", "tiles": 4, "start": 20, "stock": 5},
-    {"id": "bread",  "name": "Bread",  "color": "#ae875c", "tiles": 4, "start": 20, "stock": 7},
+    {"id": "bread",  "name": "Bread",  "color": "#D7A86A", "tiles": 4, "start": 20, "stock": 7},
     {"id": "iron",   "name": "Iron",   "color": "#2A2B2E", "tiles": 3, "start": 25, "stock": 7},
     {"id": "gold",   "name": "Gold",   "color": "#f7c700", "tiles": 3, "start": 25, "stock": 0}
   ],

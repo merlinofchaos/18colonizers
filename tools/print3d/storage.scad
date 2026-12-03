@@ -109,7 +109,7 @@ else if (part == "lid_goods") lid(GOODS[0], GOODS[1]);
 else if (part == "lid_settlements") lid(SETTLE[0], SETTLE[1]);
 else if (part == "layout") {
   color("#B8AD9A") place("island") trimmed(ISLAND[0], ISLAND[1], lid = false);
-  color("#A8452F") place("cards") trimmed(CARDS[0], CARDS[1], notch = true);
+  color("#A7675D") place("cards") trimmed(CARDS[0], CARDS[1], notch = true);
   color("#2F6B3A") place("tokens") trimmed(TOKENS[0], TOKENS[1], ramps = 1);
   color("#F7C700") place("goods") trimmed(GOODS[0], GOODS[1], ramps = 2);
   color("#2A2B2E") place("settlements") trimmed(SETTLE[0], SETTLE[1], ramps = 1, r = 16);

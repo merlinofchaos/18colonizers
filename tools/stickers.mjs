@@ -27,7 +27,7 @@ const EDGE_MM = (200 / DPI) * 25.4, CORNER_MM = (422 / DPI) * 25.4; // the Cameo
 
 // ---- the tokens ----
 const K = { face: "#FBFAF6", ink: "#1E2226", quiet: "#5A5850", pale: "#CFC9BB" };
-const EDGE = (c) => ({ HH: "#8A6E00", AS: "#B35A0B", LP: "#8A8577" })[c.id] ?? c.color; // a company color that shows on the pale back
+const EDGE = (c) => ({ HH: "#8A6E00", AS: "#B35A0B", LP: "#8A8577", FH: "#0E8A5C" })[c.id] ?? c.color; // a company color that shows on the pale back
 const tokens = [];
 for (const c of companies) for (let i = 0; i < 4; i++) tokens.push({ kind: "marker", c, d: D_SMALL });
 for (const c of companies) tokens.push({ kind: "price", c, d: D_LARGE }, { kind: "priceBack", c, d: D_LARGE });

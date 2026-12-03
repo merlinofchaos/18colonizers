@@ -124,7 +124,7 @@ FIG["stock-corners"] = () => {
 };
 
 // poker chips: money is not in the box; figures show it as plain chips, one color a value
-export const CHIPS = { 1: ["#FFFEFA", K.ink], 5: ["#B3261E", "#FFFFFF"], 10: ["#1056C6", "#FFFFFF"], 20: ["#F2C230", K.ink], 100: ["#2A292B", "#FFFFFF"], 500: ["#8350A5", "#FFFFFF"] };
+export const CHIPS = { 1: ["#FFFEFA", K.ink], 5: ["#FF0505", "#FFFFFF"], 10: ["#1056C6", "#FFFFFF"], 20: ["#F2C230", K.ink], 100: ["#2A292B", "#FFFFFF"], 500: ["#8350A5", "#FFFFFF"] };
 function chip(x, y, v, r = 22) {
   const [fill, ink] = CHIPS[v];
   const notches = Array.from({ length: 8 }, (_, k) =>

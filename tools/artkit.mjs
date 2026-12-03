@@ -9,7 +9,7 @@ export const PHASE = { yellow: "#F2D14A", green: "#6BB36B", brown: "#B07A4F" };
 export const PHASE_INK = { yellow: K.ink, green: K.ink, brown: "#FFFFFF" };
 export const PHASE_EDGE = { yellow: "#A88A14", green: "#3E7A3E", brown: "#7A5032" }; // a darker rim for phase-colored boxes
 // a company color that shows on paper (the pale and bright ones darkened)
-export const EDGE = (c) => ({ HH: "#B8920E", AS: "#D46E10", LP: "#8A8577" })[c.id] ?? c.color;
+export const EDGE = (c) => ({ HH: "#B8920E", AS: "#D46E10", LP: "#8A8577", FH: "#14A874" })[c.id] ?? c.color;
 
 export const FONTS = resolve(ROOT, "tools/fonts");
 const FACES = [["Libre Caslon Display", "LibreCaslonDisplay-Regular", 400],

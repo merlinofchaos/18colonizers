@@ -39,9 +39,9 @@ Chosen from the samples (option C): https://claude.ai/artifact/UDCeXCsqbr5T4DnyS
 | Good | Color | Icon/inlay ink | Label ink | Filament |
 |---|---|---|---|---|
 | Gold | #F7C700 bright gold | #8A5C45 | #2A2003 | bright yellow PLA |
-| Bread | #AE875C toasted brown | #E6DEDE | #FFFFFF | light brown or khaki PLA |
+| Bread | #D7A86A toasted brown | #E6DEDE | #FFFFFF | light brown or khaki PLA |
 
-Brick red (#A8452F) stays. A darker crust brown for Bread was liked but came too close to Brick.
+Brick red (#A7675D) stays. A darker crust brown for Bread was liked but came too close to Brick.
 Meat's pink is retired. Gold gets a nugget icon (Iron's icon is already an ingot):
 `M4 16l2.5-6.5L12 6l5.5 2.5L21 15l-3.5 4.5h-11z`.
 

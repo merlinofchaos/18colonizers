@@ -54,7 +54,7 @@ module inlay(g) translate([0, 0, T_LOW + T_TOP - INLAY]) linear_extrude(INLAY) a
 module body(g) difference() { tile_full(); wells(); translate([0, 0, T_LOW + T_TOP - INLAY]) linear_extrude(INLAY + 1) art2d(g); }
 
 // the print colors, as in print/inventory/3d-print.csv
-COLORS = [["brick", "#A8452F", "white"], ["lumber", "#2F6B3A", "white"], ["bread", "#AE875C", "#E6DEDE"],
+COLORS = [["brick", "#A7675D", "white"], ["lumber", "#2F6B3A", "white"], ["bread", "#D7A86A", "#50311E"],
           ["iron", "#2A2B2E", "white"], ["gold", "#F7C700", "#8A5C45"]];
 
 if (part == "body") body(good);

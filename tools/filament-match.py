@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Match the game's print colors to the filaments on hand.
 
-  python3 tools/filament-match.py [tracker.tsv]
+  python3 tools/filament-match.py [tracker.csv]
 
-Reads the filament tracker (a paste of the spreadsheet: Color, adjective, Type, Brand, hex code, amount, Specialty, notes)
+Reads the filament tracker (tracker.csv: Color, Adjective, Type, Brand, Hex, Amount %, Specialty, Notes)
 and the colors in print/inventory/3d-print.csv, and prints, for each color the game needs, the closest filaments by
 CIEDE2000 (how different two colors look: under 2 hard to tell apart, 2 to 5 close, 5 to 10 clearly different but the
 same family, over 10 a different color). Specialty filaments (glow, glitter, silk, color change, multi-color) and
@@ -72,13 +72,13 @@ def blend(c1, c2, w):
 
 def spools(path):
     out = []
-    for r in csv.DictReader(open(path), delimiter="\t"):
-        hexes = re.findall(r"[0-9A-Fa-f]{6}", r.get("hex code") or "")
+    for r in csv.DictReader(open(path)):
+        hexes = re.findall(r"[0-9A-Fa-f]{6}", r.get("Hex") or "")
         if not hexes:
             continue
-        amt = re.findall(r"\d+", r.get("approx amt %") or "")
+        amt = re.findall(r"\d+", r.get("Amount %") or "")
         spec = (r.get("Specialty") or "").strip().lower()
-        name = " ".join(x for x in (r.get("Color", "").strip(), r.get("adjective", "").strip()) if x)
+        name = " ".join(x for x in (r.get("Color", "").strip(), r.get("Adjective", "").strip()) if x)
         out.append({"name": f"{name} ({r.get('Brand', '').strip()} {r.get('Type', '').strip().upper()})", "hex": "#" + hexes[0].upper(),
                     "plain": len(hexes) == 1 and spec in ("", "matte", "translucent", "sparkle"), "spec": spec,
                     "translucent": spec == "translucent", "amt": int(amt[0]) if amt else 100})
@@ -120,4 +120,4 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else ROOT / "tracker.tsv")
+    main(sys.argv[1] if len(sys.argv) > 1 else ROOT / "tracker.csv")
