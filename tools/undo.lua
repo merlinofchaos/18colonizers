@@ -35,6 +35,7 @@ end
 local function thingGuids()
   local list = { DATA.priority, DATA.roundMarker, DATA.phaseMarker, DATA.robber }
   for _, g in ipairs(DATA.priceTokens) do list[#list + 1] = g end
+  for _, g in ipairs(DATA.revenueTokens) do list[#list + 1] = g end
   for _, d in ipairs(DATA.parDiscs) do for _, g in ipairs(d.guids) do list[#list + 1] = g end end
   return list
 end

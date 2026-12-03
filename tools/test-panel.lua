@@ -43,6 +43,7 @@ for i, c in ipairs(DATA.companies) do
   local s = DATA.seats[(i - 1) % 5 + 1]
   obj({ guid = c.charter, type = "Tile", pos = { x = s.x - 1.5, y = 1.2, z = s.z + 4 - 5 * ((i - 1) // 5) }, rot = { x = 0, y = ({ 180, 90, 0, 135 })[i] or 180, z = 0 } })
   obj({ guid = c.token, tag = "price", rot = { x = 0, y = 0, z = 0 } })
+  obj({ guid = DATA.revenueTokens[i], tag = "revenue", pos = { x = 0, y = 1, z = 40 }, rot = { x = 0, y = 0, z = 0 } })
 end
 local function marker(g, s) obj({ guid = g, pos = { x = s.x, y = 1, z = s.z } }) end
 for _, g in ipairs(DATA.goods) do
@@ -170,7 +171,10 @@ click("op_undo"); eq(OP.sold, 60, "undo a dividend sale"); click("op_div_5"); eq
 -- $80 on an $80 share: $8 a share; Red 5, Blue 2, pool 1 to the company, IPO nothing; exactly the price moves right once
 click("op_pay"); eq(counterValue(DATA.seats[1].counter), 40, "Red paid"); eq(counterValue(DATA.seats[2].counter), 16, "Blue paid"); eq(counterValue(DATA.seats[3].counter), 0, "no shares, no pay")
 eq(counterValue(A.counter), money + 8, "pool share pays the company"); eq(stackOf(A.token), tostring(cell(4, 4)), "right once"); assert(isFlipped(objs[A.token]), "token flipped")
+local rv, sp = objs[DATA.revenueTokens[OP.c]].pos, DATA.revenueSpots[9]; eq(rv.x, sp.x, "revenue token on 8"); eq(rv.z, sp.z, "revenue token on 8 (z)")
 click("op_pay"); eq(counterValue(DATA.seats[1].counter), 40, "can't pay twice"); eq(#OP.undo, 0, "a dividend can't be undone")
+placeRevenue(2, 8); eq(objs[DATA.revenueTokens[2]].pos.y, DATA.tokenY + DATA.tokenH, "a second token on 8 stacks")
+placeRevenue(3, 64); eq(objs[DATA.revenueTokens[3]].pos.x, DATA.revenueSpots[51].x, "over 50 waits on 50")
 -- rounding: $87 pays $8 a share, the odd $7 goes to the treasury
 local d = dividendSplit(A, 87); eq(d.per, 8, "rounded down"); eq(d.company, 8 + 7, "remainder to treasury")
 -- every step of the payout rule, and the edges of the market

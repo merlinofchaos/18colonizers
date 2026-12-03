@@ -365,7 +365,7 @@ function failCompany(ci)
     end
   end
   for _, s in ipairs(START) do
-    if s.key == "charter:" .. c.id or s.key == "price:" .. c.id or s.key:sub(1, #("marker:" .. c.id .. ":")) == "marker:" .. c.id .. ":" then
+    if s.key == "charter:" .. c.id or s.key == "price:" .. c.id or s.key == "revenue:" .. c.id or s.key:sub(1, #("marker:" .. c.id .. ":")) == "marker:" .. c.id .. ":" then
       local o = getObjectFromGUID(s.guid)
       if o ~= nil then
         o.setLock(s.lock)

@@ -392,6 +392,7 @@ setup</h2>
 <li>130 small and 40 large goods cubes, in 5 colors</li>
 <li>32 company markers, 4 per company</li>
 <li>8 share price tokens, 1 per company</li>
+<li>8 revenue tokens, 1 per company</li>
 <li>24 par discs</li>
 <li>1 round marker</li>
 <li>1 priority marker</li>
@@ -400,6 +401,7 @@ setup</h2>
 <li>1 shares board, with the IPO, the Bank pool, and the round
 track</li>
 <li>1 resource market</li>
+<li>1 revenue track</li>
 <li>8 charters</li>
 <li>72 share certificates</li>
 <li>35 harvester cards</li>
@@ -485,8 +487,9 @@ class="term">forced purchase</span>.</p>
 <p><strong>2.2.2</strong> The companies differ only in name, color, and
 symbol.</p>
 <p><strong>2.2.3</strong> Each company has a <span
-class="term">charter</span>, 9 certificates, 4 markers, and a <span
-class="term">share price token</span>, in its color.</p>
+class="term">charter</span>, 9 certificates, 4 markers, a <span
+class="term">share price token</span>, and a <span class="term">revenue
+token</span>, in its color.</p>
 <h3 id="island">2.3 Island</h3>
 <p><strong>2.3.1</strong> The <span class="term">island</span> is 19
 terrain hexes in rows of 3, 4, 5, 4, and 3, inside the sea frame.</p>
@@ -638,8 +641,9 @@ its color, and put its starting stock in its bin (rule 2.7.2).</li>
 <li>Put the other goods in the <span class="term">supply</span>.</li>
 <li>For each company, place its 9 certificates in its <span
 class="term">IPO</span> space on the shares board and its 4 markers on
-its <span class="term">charter’s</span> marker spaces. Put its charter
-and its <span class="term">share price token</span> on the table.</li>
+its <span class="term">charter’s</span> marker spaces. Put its charter,
+its <span class="term">share price token</span>, and its <span
+class="term">revenue token</span> on the table.</li>
 <li>Put the <span class="term">par discs</span> on the table.</li>
 <li>Sort the harvester cards by phase into a stack, phase 1 on top. This
 is the bank’s harvester stack.</li>
@@ -833,8 +837,9 @@ class="term">open slots</span>.</li>
 from the players and the <span class="term">Bank pool</span>. Players
 receive nothing for them.</li>
 <li>Its <span class="term">share price token</span> leaves the <span
-class="term">stock market</span>, and its <span class="term">par
-disc</span> leaves the shares board.</li>
+class="term">stock market</span>, its <span class="term">revenue
+token</span> leaves the <span class="term">revenue track</span>, and its
+<span class="term">par disc</span> leaves the shares board.</li>
 <li>It becomes <span class="term">unstarted</span>. Any player may start
 it again (section 5.6).</li>
 </ol>
@@ -1547,12 +1552,18 @@ company’s treasury.</p>
 <p><strong>10.2.8</strong> The <span class="term">total paid out</span>
 is 10× the <span class="term">dividend</span> per share, whoever holds
 the shares.</p>
+<p><strong>10.2.9</strong> The company then moves its <span
+class="term">revenue token</span> to the space of the <span
+class="term">revenue track</span> equal to its <span
+class="term">dividend</span> per share, or to 0 if it withholds. The
+token shows the <span class="term">total paid out</span> ÷ 10 until the
+company next operates.</p>
 <div class="example">
 <p>SV has $157 of proceeds and pays. The dividend is $15 per share, and
 the total paid out is $150. Its president holds 4 shares and receives
 $60. Another player holds 2 shares and receives $30. The Bank pool holds
 1 share, so SV’s treasury receives $15, plus the $7 remainder. The 3 IPO
-shares receive nothing.</p>
+shares receive nothing. SV’s revenue token moves to 15.</p>
 </div>
 <h3 id="share-price-move">10.3 Share price move</h3>
 <div class="keep">
@@ -2365,6 +2376,10 @@ the first SR (14.2.1)</li>
 <li><strong>Proceeds</strong>: the money from step 4 sales (10.1.5)</li>
 <li><strong>Resource market</strong>: the board with the goods’ prices
 and stock (2.5.4)</li>
+<li><strong>Revenue token</strong>: a company’s token on the revenue
+track, showing its last dividend per share (10.2.9)</li>
+<li><strong>Revenue track</strong>: the board where each company’s
+revenue token records its last dividend per share, 0 to 50 (10.2.9)</li>
 <li><strong>Road</strong>: a piece on an edge (2.4.6)</li>
 <li><strong>Round track</strong>: the row of spaces on the shares board
 for the round marker (3.2.6)</li>
@@ -2432,7 +2447,7 @@ touches (2.3.8)</li>
 <li>connected <span class="n">8.3.4, 9.2.2, 14.4.5</span></li>
 <li>corner <span class="n">2.3.4</span></li>
 <li>deal <span class="n">6.4.2, 6.4.6, 7.1.1, 7.1.4, 7.3.1, 7.3.2, 7.3.4, 7.3.5, 7.3.7, 7.3.8, 8.1.8</span></li>
-<li>dividend <span class="n">10.2.3, 10.2.4, 10.2.5, 10.2.8</span></li>
+<li>dividend <span class="n">10.2.3, 10.2.4, 10.2.5, 10.2.8, 10.2.9</span></li>
 <li>edge <span class="n">2.3.5, 2.3.6, 2.4.6, 2.4.9, 8.4.1</span></li>
 <li>export <span class="n">12.1.2, 12.1.3</span></li>
 <li>float <span class="n">3.4.2</span></li>
@@ -2477,6 +2492,8 @@ touches (2.3.8)</li>
 <li>Private auction <span class="n">1.2.1, 1.2.2</span></li>
 <li>proceeds <span class="n">6.4.2, 10.1.5, 10.2.1, 10.2.2, 10.2.3</span></li>
 <li>resource market <span class="n">2.5.4, 2.7.1</span></li>
+<li>revenue token <span class="n">2.2.3, 2.7.1, 3.6.2, 10.2.9</span></li>
+<li>revenue track <span class="n">3.6.2, 10.2.9</span></li>
 <li>road <span class="n">1.1.4, 2.4.2, 2.4.6, 2.4.9, 8.4.1, 8.4.2</span></li>
 <li>round marker <span class="n">2.7.1, 3.2.6</span></li>
 <li>round track <span class="n">2.7.1, 3.2.1, 3.2.6</span></li>
@@ -2494,7 +2511,7 @@ touches (2.3.8)</li>
 <li>Stock Round <span class="n">1.2.2, 2.1.5, 3.2.6, 5.1.1, 12.1.6, 14.2.12, 15.1.2, 16.1.3</span></li>
 <li>storage limit <span class="n">6.4.2, 7.1.4, 11.3.1, 11.3.2, 11.3.4, 11.3.5</span></li>
 <li>supply <span class="n">2.5.6, 2.7.1, 3.6.2, 7.2.2, 8.2.3, 8.6.4, 8.6.5, 9.1.3, 12.1.2, 14.4.2, 14.4.4, 14.4.13</span></li>
-<li>total paid out <span class="n">10.2.2, 10.2.8, 10.3.1</span></li>
+<li>total paid out <span class="n">10.2.2, 10.2.8, 10.2.9, 10.3.1</span></li>
 <li>town <span class="n">2.4.1, 2.4.3</span></li>
 <li>treasury <span class="n">1.3.3</span></li>
 <li>Unexpected Demand <span class="n">14.4.4</span></li>

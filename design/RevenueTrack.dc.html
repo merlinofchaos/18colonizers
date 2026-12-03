@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Revenue track</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Barlow:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D5F7E}a:hover{color:#1E4258}
+</style>
+</helmet>
+<div style="width: 816px; height: 528px; box-sizing: border-box; padding: 28px 32px; background: #F5F2EA; color: #1E2226; font-family: Barlow, sans-serif; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid #1E2226; padding-bottom: 8px">
+    <h1 style="margin: 0; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 36px; line-height: 1">Revenue</h1>
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 16px">Each company's last payout ÷ 10</div>
+  </div>
+  <div style="display: flex; gap: 5px; flex: 1">
+    <div data-spot="revenue" style="width: 78px; box-sizing: border-box; border: 2px solid #1E2226; border-radius: 4px; background: #FBFAF6; display: flex; flex-direction: column; align-items: flex-start; padding: 4px 6px; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 20px; line-height: 1">0<span style="font-weight: 600; font-size: 13px; color: #5A5850; margin-top: 4px">Withheld</span></div>
+    <div style="display: flex; flex-direction: column; gap: 5px; flex: 1">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+        <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; flex: 1">
+          <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="10">
+            <div data-spot="revenue" style="box-sizing: border-box; border: 1.5px solid {{c.bd}}; border-radius: 4px; background: {{c.bg}}; color: {{c.ink}}; padding: 4px 6px; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 20px; line-height: 1">{{c.n}}</div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":816,"height":528}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 1 to 50 in rows of ten; tens dark, fives tinted, as on an 18xx revenue track
+    const cell = (n) => n % 10 === 0 ? { n, bg: '#1E2226', ink: '#F5F2EA', bd: '#1E2226' }
+      : n % 5 === 0 ? { n, bg: '#E9E4D6', ink: '#1E2226', bd: '#A49E8E' } : { n, bg: '#FBFAF6', ink: '#1E2226', bd: '#A49E8E' };
+    return { rows: [0, 1, 2, 3, 4].map((r) => ({ cells: Array.from({ length: 10 }, (_, i) => cell(r * 10 + i + 1)) })) };
+  }
+}
+</script>
+</body>
+</html>

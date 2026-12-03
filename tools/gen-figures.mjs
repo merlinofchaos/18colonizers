@@ -331,7 +331,8 @@ FIG.components = () => {
   const row1 = `<div style="display:flex;gap:22px;align-items:flex-end;justify-content:center">
     ${item(board("stock", 560), "Stock market")}${item(board("shares", 250), "Shares board: IPO, Bank pool, round track")}</div>`;
   const row2 = `<div style="display:flex;gap:22px;align-items:flex-end;justify-content:center">
-    ${item(board("goods", 470), "Resource market")}${item(board("charter-HH", 340), "Charters (8)")}</div>`;
+    ${item(board("goods", 470), "Resource market")}
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:center">${item(board("revenue", 300), "Revenue track")}${item(board("charter-HH", 300), "Charters (8)")}</div></div>`;
   const row3 = `<div style="display:flex;gap:22px;align-items:center;justify-content:center">
     ${item(islandSvg([-5.2, -4.6, 5.2, 4.6], wholeIsland(), 330), "19 terrain hexes in the sea frame")}
     <div style="display:flex;flex-direction:column;gap:14px;align-items:center">
@@ -346,7 +347,7 @@ FIG.components = () => {
     ${item(svgOf(road([-0.5, 0], [0.5, 0]), 72, [-0.3, -0.1, 0.3, 0.1]), "Roads")}
     ${item(`<div>${["brick", "lumber", "meat", "bread", "iron"].map((g) => cubePx(g, 16)).join("")}<br>${["brick", "lumber", "meat", "bread", "iron"].map((g) => cubePx(g, 26)).join("")}</div>`, "Goods cubes: small 1, large 5")}
     ${item(`<div style="display:flex;gap:3px">${["TW", "CC", "HH", "FH"].map((id) => svgOf(marker(0, 0, id), 32, [-0.12, -0.12, 0.12, 0.12])).join("")}</div>`, "Company markers")}
-    ${item(svgOf(marker(0, 0, "SV").replace(/r="[\d.]+"/, 'r="0.115"'), 44, [-0.13, -0.13, 0.13, 0.13]), "Share price token")}
+    ${item(svgOf(marker(0, 0, "SV").replace(/r="[\d.]+"/, 'r="0.115"'), 44, [-0.13, -0.13, 0.13, 0.13]), "Share price and revenue tokens")}
     ${item(disc(`PAR<span style="font-size:14px">80</span>`), "Par discs")}
     ${item(disc("SR"), "Round marker")}
     ${item(disc("P", "#26262B").replace("color", "x").replace(`font:700 10px`, `color:#fff;font:700 14px`), "Priority marker")}

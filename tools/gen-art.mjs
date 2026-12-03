@@ -291,6 +291,7 @@ for (const c of companies) {
 const BOARD_PX = 3;
 const boardOf = (name, file) => { const b = artboard(name); shootBoard(b, resolve(ART, `${file}.png`), BOARD_PX); return { b, s: measureSpots(b) }; };
 const SM = boardOf("StockMarketSheet", "stock"), SB = boardOf("SharesBoard", "shares"), RM = boardOf("ResourceMarket", "goods");
+const RV = boardOf("RevenueTrack", "revenue");   // 0, then 1 to 50 in rows of ten
 const at = (o) => ({ fx: +o.fx.toFixed(5), fy: +o.fy.toFixed(5) });
 // market cells: 13 rows of 16, the first column the bankrupt one
 const ROWS = market.stock.rows.length, PER_ROW = SM.s.cell.length / ROWS;
@@ -314,6 +315,9 @@ const goodsLayout = goods.map((g, i) => ({
   steps: M.receive.map((r) => { const m = RM.s.price[recv.indexOf(r) * goods.length + i]; if (m.text.split(" ")[0] !== String(r)) throw new Error(`${g.name} $${r} cell reads "${m.text}"`); return { price: r, ...at(m) }; }),
   stock: (() => { const m = RM.s.stock[i]; if (!m.text.endsWith(String(g.stock))) throw new Error(`${g.name} stock box reads "${m.text}"`); return { ...at(m), box: { ...at(m), fw: m.fw, fh: m.fh } }; })(),
 }));
+// the revenue track: one space for each dividend per share, 0 to 50
+if (RV.s.revenue.length !== 51) throw new Error(`the revenue track has ${RV.s.revenue.length} spaces, not 51`);
+RV.s.revenue.forEach((s, i) => { if (parseInt(s.text, 10) !== i) throw new Error(`revenue space ${i} reads "${s.text}"`); });
 // player areas
 const SPX = 60;
 for (const [n, c] of SEATS) {
@@ -328,6 +332,7 @@ writeFileSync(resolve(ART, "layout.json"), JSON.stringify({
   shares: { w: SB.b.w, h: SB.b.h, ipo: SB.s.ipo.map((s, i) => ({ id: companies[i].id, ...at(s) })), pool: SB.s.pool.map((s, i) => ({ id: companies[i].id, ...at(s) })),
     parSpots: SB.s.par.map((s, i) => ({ id: companies[i].id, ...at(s) })), rounds: SB.s.round.map(at) },
   goods: { w: RM.b.w, h: RM.b.h, cols: goodsLayout },
+  revenue: { w: RV.b.w, h: RV.b.h, spaces: RV.s.revenue.map(at) },
   charter: { w: CHARTER.w, h: CHARTER.h }, card: { w: W, h: H },
 }, null, 1));
 console.log(`art written to print/tts/art: ${goods.length} hexes, ${companies.length} companies, ${stockCells.length} stock cells`);

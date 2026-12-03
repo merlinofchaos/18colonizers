@@ -330,6 +330,24 @@ function dividendSplit(c, total)
   return d
 end
 
+-- The revenue token goes to the space of the dividend per share (0 if withheld), stacked on any already there.
+-- A dividend over 50 waits on 50.
+function placeRevenue(ci, per)
+  local t = getObjectFromGUID(DATA.revenueTokens[ci])
+  local spot = DATA.revenueSpots[math.min(per, 50) + 1]
+  if t == nil or spot == nil then return end
+  local under = 0
+  for i, g in ipairs(DATA.revenueTokens) do
+    local o = i ~= ci and getObjectFromGUID(g) or nil
+    if o ~= nil then
+      local p = o.getPosition()
+      if math.abs(p.x - spot.x) < 0.3 and math.abs(p.z - spot.z) < 0.3 then under = under + 1 end
+    end
+  end
+  setFace(t, false)
+  t.setPositionSmooth({ spot.x, DATA.tokenY + under * DATA.tokenH, spot.z }, false, true)
+end
+
 -- What the harvest sold for is paid out in full, or withheld in full: all of it goes to the treasury, and nothing is paid.
 local function payDividend(withhold)
   local c, sold = company(OP.c), OP.sold
@@ -363,6 +381,7 @@ local function payDividend(withhold)
     failCompany(OP.c)
     return
   end
+  placeRevenue(OP.c, d.per)
   OP.sold, OP.got, OP.undo, OP.paid = 0, { 0, 0, 0, 0, 0 }, {}, true
   refreshPanels()
 end

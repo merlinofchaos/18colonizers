@@ -83,7 +83,7 @@ const made = [], geometry = {};
     `Two halves of the 979 x 1478 px board, cut along the fold at y = ${fold} px. ${top.geo} Single-sided, 100%.`));
   geometry["shares"] = { trimX: top.xs, trimY: top.ys };
 }
-for (const [src, name, title] of [["StockMarketSheet", "stock-market", "Stock market"], ["ResourceMarket", "resource-market", "Resource market"]]) {
+for (const [src, name, title] of [["StockMarketSheet", "stock-market", "Stock market"], ["ResourceMarket", "resource-market", "Resource market"], ["RevenueTrack", "revenue-track", "Revenue track"]]) {
   const b = artboard(src), s = boardSheet(b, `${title} · page 1 of 1`);
   made.push(write(name, title, "landscape", [s.sheet], `${s.geo} Single-sided, 100%.`));
   geometry[name] = { trimX: s.xs, trimY: s.ys };

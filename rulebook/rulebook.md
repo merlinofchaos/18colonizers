@@ -75,6 +75,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 - 130 small and 40 large goods cubes, in 5 colors
 - 32 company markers, 4 per company
 - 8 share price tokens, 1 per company
+- 8 revenue tokens, 1 per company
 - 24 par discs
 - 1 round marker
 - 1 priority marker
@@ -82,6 +83,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 - 1 stock market
 - 1 shares board, with the IPO, the Bank pool, and the round track
 - 1 resource market
+- 1 revenue track
 - 8 charters
 - 72 share certificates
 - 35 harvester cards
@@ -115,7 +117,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 **2.2.2** The companies differ only in name, color, and symbol.
 
-**2.2.3** Each company has a [charter]{.term}, 9 certificates, 4 markers, and a [share price token]{.term}, in its color.
+**2.2.3** Each company has a [charter]{.term}, 9 certificates, 4 markers, a [share price token]{.term}, and a [revenue token]{.term}, in its color.
 
 ### 2.3 Island
 
@@ -212,7 +214,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 2. Put the [stock market]{.term}, the shares board, and the [resource market]{.term} on the table.
 3. On the [resource market]{.term}, place each good's [price cube]{.term} on its starting space, outlined in its color, and put its starting stock in its bin (rule 2.7.2).
 4. Put the other goods in the [supply]{.term}.
-5. For each company, place its 9 certificates in its [IPO]{.term} space on the shares board and its 4 markers on its [charter]{.term}'s marker spaces. Put its charter and its [share price token]{.term} on the table.
+5. For each company, place its 9 certificates in its [IPO]{.term} space on the shares board and its 4 markers on its [charter]{.term}'s marker spaces. Put its charter, its [share price token]{.term}, and its [revenue token]{.term} on the table.
 6. Put the [par disc]{.term}s on the table.
 7. Sort the harvester cards by phase into a stack, phase 1 on top. This is the bank's harvester stack.
 8. Put the villages, towns, cities, and roads on the table.
@@ -320,7 +322,7 @@ The charter prints the harvester limits (rule 13.1.1), the storage limits (secti
 3. Its goods go to the [supply]{.term}.
 4. Its treasury goes to the bank.
 5. All its certificates return to its [IPO]{.term}, from the players and the [Bank pool]{.term}. Players receive nothing for them.
-6. Its [share price token]{.term} leaves the [stock market]{.term}, and its [par disc]{.term} leaves the shares board.
+6. Its [share price token]{.term} leaves the [stock market]{.term}, its [revenue token]{.term} leaves the [revenue track]{.term}, and its [par disc]{.term} leaves the shares board.
 7. It becomes [unstarted]{.term}. Any player may start it again (section 5.6).
 
 ## 4. Stock market
@@ -850,8 +852,10 @@ FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corne
 
 **10.2.8** The [total paid out]{.term} is 10× the [dividend]{.term} per share, whoever holds the shares.
 
+**10.2.9** The company then moves its [revenue token]{.term} to the space of the [revenue track]{.term} equal to its [dividend]{.term} per share, or to 0 if it withholds. The token shows the [total paid out]{.term} ÷ 10 until the company next operates.
+
 ::: example
-SV has $157 of proceeds and pays. The dividend is $15 per share, and the total paid out is $150. Its president holds 4 shares and receives $60. Another player holds 2 shares and receives $30. The Bank pool holds 1 share, so SV's treasury receives $15, plus the $7 remainder. The 3 IPO shares receive nothing.
+SV has $157 of proceeds and pays. The dividend is $15 per share, and the total paid out is $150. Its president holds 4 shares and receives $60. Another player holds 2 shares and receives $30. The Bank pool holds 1 share, so SV's treasury receives $15, plus the $7 remainder. The 3 IPO shares receive nothing. SV's revenue token moves to 15.
 :::
 
 ### 10.3 Share price move
@@ -1310,6 +1314,8 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 - **Private auction**: the sale of the privates before the first SR (14.2.1)
 - **Proceeds**: the money from step 4 sales (10.1.5)
 - **Resource market**: the board with the goods' prices and stock (2.5.4)
+- **Revenue token**: a company's token on the revenue track, showing its last dividend per share (10.2.9)
+- **Revenue track**: the board where each company's revenue token records its last dividend per share, 0 to 50 (10.2.9)
 - **Road**: a piece on an edge (2.4.6)
 - **Round track**: the row of spaces on the shares board for the round marker (3.2.6)
 - **Rust**: a harvester's removal at the start of a later phase (13.3.3)

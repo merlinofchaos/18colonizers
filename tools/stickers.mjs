@@ -4,6 +4,7 @@
 // to the PNG) and stickers_print_and_cut.svg (the PNG embedded with the cut circles).
 //   32 company markers   10 mm: company color, symbol, ID
 //   16 share price tokens 12 mm: 8 fronts and 8 backs ("operated": pale, with a bar)
+//    8 revenue tokens     12 mm: the share price token's front, one side only
 //   48 par disc faces    12 mm: "PAR" over the value, 8 each of 65, 70, 75, 80, 90, 100
 //    1 round marker      12 mm: the round art shared with 18Dragon
 // Usage: node tools/stickers.mjs
@@ -30,6 +31,7 @@ const EDGE = (c) => ({ HH: "#8A6E00", AS: "#B35A0B", LP: "#8A8577" })[c.id] ?? c
 const tokens = [];
 for (const c of companies) for (let i = 0; i < 4; i++) tokens.push({ kind: "marker", c, d: D_SMALL });
 for (const c of companies) tokens.push({ kind: "price", c, d: D_LARGE }, { kind: "priceBack", c, d: D_LARGE });
+for (const c of companies) tokens.push({ kind: "price", c, d: D_LARGE });   // the revenue token: the price token's front, no back
 for (const v of [65, 70, 75, 80, 90, 100]) for (let i = 0; i < 8; i++) tokens.push({ kind: "par", v, d: D_LARGE });
 tokens.push({ kind: "round", d: D_LARGE });
 

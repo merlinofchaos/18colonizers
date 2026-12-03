@@ -172,11 +172,15 @@ harvesters.forEach((h, i) => pile(`deck:harvester:${h.phase}`, "harvesters", Arr
 privates.forEach((p, i) => put(cardOf("privates", i, `${p.name}, $${p.face}, pays $${p.pays}`, { x: COLX + (i % 4) * 3.6, z: COLZ - 5 - Math.floor(i / 4) * 2.2, y: 1.2 })));
 
 // ---------------------------------------------------------------- companies: charter, certificates, markers, treasury
-const priceTokens = [];
+const priceTokens = [], revenueTokens = [];
 // Unstarted companies wait on a shelf behind the table. The charter is sticky: dragging it carries its
 // markers and treasury along to a player's area.
 const SHELF = { x: 0, z: 34, w: 31, d: 9.4 };
 put(block("shelf", { x: SHELF.x, y: 0.75, z: SHELF.z }, { x: SHELF.w, y: 0.4, z: SHELF.d }, { name: "Companies not yet started", color: { r: 0.36, g: 0.25, b: 0.15 }, locked: true, snap: false }));
+// the revenue track, behind the table at the shelf's left end, where every company's token is in reach
+const revenueMat = (() => { const d = L.revenue.h * BOARD, w = L.revenue.w * BOARD;
+  return mat("Revenue track", "revenue.png", SHELF.x - SHELF.w / 2 - BOARD_GAP - w / 2, SHELF.z, d, L.revenue); })();
+const revenueSpots = L.revenue.spaces.map((s) => { const p = onMat(revenueMat, s.fx, s.fy); return { x: +p.x.toFixed(4), z: +p.z.toFixed(4) }; });
 companies.forEach((c, i) => {
   const x = SHELF.x + ((i % 5) - 2) * 6, z = SHELF.z + (i < 5 ? 2.2 : -2.2);
   const charter = { x, z, w: CH_W, d: CH_D, y: MAT_Y };
@@ -188,6 +192,9 @@ companies.forEach((c, i) => {
   }
   const p = onMat(charter, CHARTER.tokens.price, CHARTER.tokens.fy);
   priceTokens.push(put(model(`price:${c.id}`, "token.obj", `token-${c.id}.png`, { x: p.x, y: 1.25, z: p.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} share price (stock market)`, tags: ["price"] })).GUID);
+  // the revenue token: the share price token's face, with no back; it waits on the charter beside it
+  const r = onMat(charter, CHARTER.tokens.price + 0.07, CHARTER.tokens.fy);
+  revenueTokens.push(put(model(`revenue:${c.id}`, "token.obj", `token-${c.id}.png`, { x: r.x, y: 1.25, z: r.z }, { x: 0.5, y: TOKEN_H, z: 0.5 }, { name: `${c.name} revenue (revenue track)`, tags: ["revenue"] })).GUID);
   // certificates: the IPO column on the stock market
   pile(`deck:certs:${c.id}`, "certs", [...Array.from({ length: 8 }, () => ({ i: 2 * i + 1, n: `${c.name} 10%` })), { i: 2 * i, n: `${c.name} 20% president` }],
     { x: ipoSpots[i].x, y: 1.25, z: ipoSpots[i].z });
@@ -241,7 +248,7 @@ const data = {
   seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, priority: prioritySpots[i], plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
   pay: market.goods.pay, import: market.goods.import, recipes: goodsData.recipes, slotFee: goodsData.slotFee,
   phaseNumbers: harvesters.map((h) => h.phase), phaseLimits: harvesters.map((h) => h.limit), phaseStorage: harvesters.map((h) => h.storage),
-  companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parSpot: parSpots[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens,
+  companies: companies.map((c, i) => ({ id: c.id, name: c.name, charter: guidFor(`charter:${c.id}`), counter: `co:${c.id}`, parSpot: parSpots[i], token: priceTokens[i], ipo: { x: ipoSpots[i].x, z: ipoSpots[i].z }, pool: { x: poolSpots[i].x, z: poolSpots[i].z } })), tokenH: TOKEN_H, tokenY: MAT_Y + TOKEN_H / 2 + 0.01, priceTokens, revenueTokens, revenueSpots,
   roundMarker: roundMarker.GUID, roundSpots, phaseMarker: phaseMarker.GUID, phaseSpots, phaseORs: harvesters.map((h) => h.ors), phaseExports: harvesters.map((h) => market.goods.exports[h.color]), riseBelow: market.goods.riseBelow, fallAbove: market.goods.fallAbove, riseTwoAt: market.goods.riseTwoAt, fallTwoFrom: market.goods.fallTwoFrom,
 };
 const lua = (readFileSync(resolve(ROOT, "tools/tts.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/panel.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/stock.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/turns.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/auction.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/harvest.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/robber.lua"), "utf8") + "\n" + readFileSync(resolve(ROOT, "tools/undo.lua"), "utf8")
@@ -290,7 +297,7 @@ const CARD_W = CARD.w, CARD_D = CARD.d; // measured in game at CARD_SCALE, again
 const foot = objects.flatMap((o) => {
   const t = o.Transform, s = (w, d) => [{ k: o.GMNotes, x0: t.posX - w / 2, x1: t.posX + w / 2, z0: t.posZ - d / 2, z1: t.posZ + d / 2 }];
   if (o.GMNotes.startsWith("charter:")) return s(CH_W, CH_D);
-  if (o.Name === "Custom_Tile") { const m = [sharesMat, stockMat, goodsMat, ...seatMats].find((q) => q.k === o.GMNotes); return s(m.w, m.d); }
+  if (o.Name === "Custom_Tile") { const m = [sharesMat, stockMat, goodsMat, revenueMat, ...seatMats].find((q) => q.k === o.GMNotes); return s(m.w, m.d); }
   if (o.GMNotes.startsWith("deck:certs:")) return []; // they lie on the stock market; checked below
   if (o.Name === "Deck" || o.Name === "Card") return s(CARD_W, CARD_D);
   if (o.Name === "Infinite_Bag") return s(1.8, 1.8);

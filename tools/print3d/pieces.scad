@@ -5,7 +5,7 @@
 //   road                  25 x 6 x 3 mm, square ends
 //   bandit                the pawn from the TTS mod, 25 mm tall
 //   good_one, good_five   8 mm and 12 mm goods cubes; goods_ones_plate (26), goods_fives_plate (8): one color each
-//   marker, token         a 10 x 5 mm and a 12 x 5 mm disc for the stickers; company_plate (4 markers + its share price token), tokens_plate (24 par + 1 round)
+//   marker, token         a 10 x 5 mm and a 12 x 5 mm disc for the stickers; company_plate (4 markers + its share price and revenue tokens), tokens_plate (24 par + 1 round)
 //   edge_fit              a check, not a piece: two cities on the ends of one edge, a road between them
 //
 // Settlements are exported upside down (top face on the bed): the wide top then needs no support, and
@@ -98,7 +98,7 @@ else if (part == "bandit") bandit();
 else if (part == "edge_fit") edge_fit();
 else if (part == "marker") disc(MARKER_DISC);
 else if (part == "token") disc(TOKEN_DISC);
-else if (part == "company_plate") { plate(MARKER_DISC, 4, 4); translate([4 * (MARKER_DISC[0] + 3) + 1, 0, 0]) disc(TOKEN_DISC); }   // one company: 4 markers and its share price token, in its color
+else if (part == "company_plate") { plate(MARKER_DISC, 4, 4); for (k = [0, 1]) translate([4 * (MARKER_DISC[0] + 3) + 1, k * (TOKEN_DISC[0] + 3), 0]) disc(TOKEN_DISC); }   // one company, in its color: 4 markers, its share price token and its revenue token
 else if (part == "good_one") cube_c(CUBE_ONE);
 else if (part == "good_five") cube_c(CUBE_FIVE);
 else if (part == "goods_ones_plate") cube_plate(CUBE_ONE, 26, 7);    // one color: 25 + 1 price marker
