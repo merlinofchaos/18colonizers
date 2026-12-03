@@ -1,5 +1,11 @@
 # 3D-printed pieces
 
+## The hexes
+
+`make-hexes.sh` exports `hexes.scad` to `print/3d/hexes/`: `hex_<good>_body.stl` and `hex_<good>_inlay.stl` for lumber, bread, meat, brick and iron. In PrusaSlicer, load a good's body and inlay together as one multi-part object (they share coordinates), body in the terrain color and inlay in the inlay color (see `print/inventory/3d-print.csv`). The geometry is the passed hex test's.
+
+# 3D-printed pieces
+
 ## The hex print test
 
 `make-hex-test.sh` exports `hex-test.scad` to `print/3d/hex-test/`, one STL per part. Each color is its own STL. In PrusaSlicer, load the body, then use **Add part** to add the matching inlay to the same object, and give the inlay the second filament.

@@ -32,13 +32,13 @@ Counts are for 3 to 5 players.
 
 | Piece | Count | Spec | Status |
 |---|---|---|---|
-| Terrain hexes | 19: lumber 4, bread 4, meat 5, brick 3, iron 3 | Pointy-top, 38 mm edge (65.8 mm flat to flat). Two 1.5 mm layers: hidden knobs on the right-hand edges, sockets on the left. A third-circle well at each corner (6 mm across, 1.2 mm deep). Face: terrain color with icon and name, multi-color print (stickers as the fallback). | designed; to test |
-| Spare hexes | 5, one of each good | For replacements and other island shapes later | to make |
+| Terrain hexes | 19: lumber 4, bread 4, meat 5, brick 3, iron 3 | Pointy-top, 38 mm edge (65.8 mm flat to flat). Two 1.5 mm layers: hidden knobs on the right-hand edges, sockets on the left. A third-circle well at each corner (6 mm across, 1.2 mm deep). Face: terrain color with the icon and name inlaid in a second color, 0.6 mm deep. `hexes.scad` / `make-hexes.sh` export a body and an inlay STL per good. | modeled; tested (the lumber hex) |
+| Spare hexes | 5, one of each good | For the random-island variant (rules §14) and replacements | modeled (same files) |
 | Sea frame | 6 sections | One per side. Left sections carry knobs and go down first; right sections carry sockets and go down last. Supplies the outer third of each coastal corner's well. | to design |
-| Villages | 12 | A disc round one marker well. Every settlement stands on a narrow 12 mm base, 3.5 mm tall, with a peg for the corner well; its wide top overhangs the base, so roads pass underneath. The rules don't limit villages; playtests never had more than 7. | modeled (`pieces.scad`) |
+| Villages | 12 | A disc round one marker well. Every settlement's base is as wide as its top, with three road channels (6.8 × 3.4 mm) along the corner's edges, and a 5.8 mm peg for the corner well. Marker wells are 10.8 mm across and 2 mm deep, so markers sit loose. The rules don't limit villages; playtests never had more than 7. | modeled (`pieces.scad`); reprinting |
 | Towns | 6 | A stadium round two marker wells, on the same base. The rules fix 6. | modeled |
 | Cities | 3 | A rounded triangle round three marker wells, on the same base. The rules fix 3. | modeled |
-| Roads | 30 | 25 × 6 × 3 mm, square ends, one neutral color. Fits between two cities on one edge: 38 mm less two 12 mm bases leaves 26 mm, and the road runs under the overhanging tops. The rules don't limit roads; playtests never used more than 24. | modeled |
+| Roads | 30 | 25 × 6 × 3 mm, square ends, one neutral color. Fits between two cities on one edge: each road stops 0.5 mm short of a settlement's 12 mm core and runs under its top in a channel. The rules don't limit roads; playtests never used more than 24. | modeled |
 | Bandit | 1 | The mod's pawn, 25 mm tall and 16.5 mm across the base, printed in black | modeled |
 | Goods cubes | 130 ones at 8 mm (26 per good: 25 + 1 price marker); 40 fives at 12 mm (8 per good) | Chamfered edges. Brick red, lumber green, meat pink, bread yellow, iron black. `goods_ones_plate.stl` and `goods_fives_plate.stl` print one color's set each. | modeled |
 | Discs for the stickers | 32 at 10 × 5 mm (company markers); 33 at 12 × 5 mm (8 share price tokens, 24 par discs, 1 round marker) | Stickered from section 6. `company_plate.stl` prints one company's 4 markers and its share price token, once per company in its color; `tokens_plate.stl` prints the 24 par discs and the round marker, in white. | modeled |
@@ -58,7 +58,6 @@ Counts are for 3 to 5 players.
 | Sheet | For |
 |---|---|
 | Markers (`print/stickers/`, one Letter sheet for the Cameo's Print & Cut) | 32 company markers, 8 share price tokens front and back, 24 par discs front and back, 1 round marker: 97 stickers. Made by `node tools/stickers.mjs`. |
-| Hex faces | Only if the multi-color hex test fails: 24 hexagons (19 + 5 spares) |
 
 ## Not in the set
 
@@ -68,11 +67,10 @@ Counts are for 3 to 5 players.
 
 | Test | What it settles | Status |
 |---|---|---|
-| **Hex face, multi-color print** | `print/3d/hex-test/`: a lumber hex with an inlaid icon and name, and a ladder of text sizes (3 to 6 mm), line widths (0.3 to 1.0 mm) and icons (8 and 12 mm). Print face down. Find the smallest clean text and line, and whether the 0.6 mm white inlay hides the green beneath. | ready to print |
-| **Hex face, sticker** | The same hex in one color with a printed hexagonal sticker, to compare cost, time and look. Needs a one-color tile and a sticker sheet. | only if the multi-color test fails |
-| **Interlock fit** | Three or more tiles: knob clearance (`CLR`, 0.15 mm), the snap, lifting apart, and whether the joint stays hidden | to print (more tile_body copies) |
+| **Hex face, multi-color print** | A lumber hex with an inlaid icon and name. | passed: the inlay prints clean |
+| **Interlock fit** | Knob clearance (`CLR`, 0.15 mm) and the snap | passed: tight and good |
 | **Corner well and peg** | Three tiles round one corner, with a village, town and city on it: peg clearance (`PEG_CLR`, 0.2 mm), and whether the pieces sit square and stay put | to make (only the village exists) |
-| **Settlement pieces and roads** | `print/3d/pieces/`: whether 10 mm markers seat in the wells, whether the pegs hold in the corner wells, and whether two cities and a road fit on one edge (the model says yes, with 0.5 mm at each end; `part="edge_fit"` shows it) | ready to print |
+| **Settlement pieces and roads** | First print: pegs loose (5.2 mm in a 6 mm well), towns and cities tippy on a 12 mm post, marker wells too shallow (0.6 mm). Remodeled: 5.8 mm peg, full-width base with road channels, 2 mm wells with 0.4 mm clearance. | reprinting |
 | **Cube colors and sizes** | The printed cubes held against the printed hexes, markets and charters, to match colors (iron especially), and whether a 12 mm five reads at a glance beside the 8 mm ones | to print |
 | **Card print** | Duplex alignment for the harvesters, readable text at 63 × 44 mm, and sleeve fit | to make |
 | **Stock market spacing** | Whether a stack of share price markers fits a market cell, and whether the IPO spaces hold the certificates | after the markers are chosen |
@@ -80,6 +78,6 @@ Counts are for 3 to 5 players.
 ## What has a generator today
 
 - **The TTS mod** generates every piece as textures (`tools/gen-art.mjs`, `tools/gen-tts.mjs`).
-- **The hex print test** has `tools/print3d/hex-test.scad`.
+- **The hexes** have `tools/print3d/hexes.scad` and `make-hexes.sh`; the original test is `hex-test.scad`.
 - **The island pieces** (settlements, roads, bandit) have `tools/print3d/pieces.scad` and `make-pieces.sh`.
 - **Nothing for print yet:** the paper sheets, the card PDFs, the sticker sheets and the sea frame.

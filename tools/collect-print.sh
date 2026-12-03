@@ -10,7 +10,7 @@ OUT="${1:-$HOME/Google Drive/Gaming/18Colonizers/print}"
 mkdir -p "$OUT"
 find "$OUT" -maxdepth 1 -type f \( -name '*.pdf' -o -name '*.stl' -o -name '*.png' -o -name '*.svg' \) -delete
 cp print/cards/*.pdf print/boards/*.pdf "$OUT/"
-cp print/3d/pieces/*.stl "$OUT/"
+cp print/3d/pieces/*.stl print/3d/hexes/*.stl "$OUT/"
 cp print/stickers/stickers.png print/stickers/stickers_print_and_cut.svg "$OUT/"
 INV="$(dirname "$OUT")"
 rm -f "$INV/print-inventory.csv"
