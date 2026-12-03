@@ -238,8 +238,10 @@ const limits = harvesters.reduce((a, h) => { const l = a.at(-1); if (l && l.limi
   .map((g) => `${g.from === g.to ? `phase ${g.from}` : `${g.from}–${g.to}`}: <b>${g.limit}</b>`).join(" · ");
 const storage = [...new Map(harvesters.map((h) => [h.color, h.storage])).entries()];
 const chip = (id, s = 32) => `<div class="ctr" style="width:${s}px;height:${s}px;border-radius:4px;background:${GOODS_ART[id].color}">${icon(id, GOODS_ART[id].ink, `${Math.round(s * 0.7)}px`)}</div>`;
-const builds = [["1 or 2 roads", "road"], ["Village", "village"], ["Village to town · from green", "town"], ["Town to city · from brown", "city"]]
-  .map(([name, r]) => `<div style="display:flex;flex-direction:column;gap:5px"><div class="sc" style="font-size:20px;white-space:nowrap">${name}</div><div style="display:flex;gap:4px">${Object.entries(goodsData.recipes[r]).flatMap(([g, n]) => Array(n).fill(chip(g))).join("")}</div></div>`).join("");
+const builds = [["1 or 2 roads", "road", ""], ["Village", "village", ""], ["Village to town", "town", "from green"], ["Town to city", "city", "from brown"]]
+  .map(([name, r, when]) => `<div style="display:flex;flex-direction:column;gap:4px"><div class="sc" style="font-size:19px;line-height:1;white-space:nowrap">${name}</div><div style="display:flex;gap:4px;align-items:center">${Object.entries(goodsData.recipes[r]).flatMap(([g, n]) => Array(n).fill(chip(g, 26))).join("")}${when ? `<span style="font-size:17px;color:${K.quiet};margin-left:4px;white-space:nowrap">${when}</span>` : ""}</div></div>`).join("") +
+  `<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:16px;line-height:1;white-space:nowrap"><span class="sc" style="font-size:19px">Open slot</span>&nbsp; village $${goodsData.slotFee.village} · town $${goodsData.slotFee.town} · city $${goodsData.slotFee.city}</div><div style="font-size:16px;line-height:1.2;color:${K.quiet};white-space:nowrap">to the companies there, else the bank</div></div>`;
+const TURN_STEPS = [["Trade", "with the market and companies"], ["Build", ", once"], ["Harvest", ""], ["Sell", "any or all new goods"], ["Pay", "or withhold"], ["Buy harvesters", "(forced if none)"], ["Storage", ": discard goods over the limit"]];
 const label = (t, x, y, more = "") => `<div class="sc cap abs" style="left:${x}px;top:${y}px;font-size:22px;letter-spacing:.1em;white-space:nowrap;${more}">${t}</div>`;
 for (const c of companies) {
   const edge = EDGE(c), frame = c.color === "#f4f1e8" ? edge : c.color;
@@ -262,12 +264,12 @@ for (const c of companies) {
    <div class="abs" style="left:612px;top:374px;width:570px;font-size:17px;line-height:1.25;color:${K.quiet}">At the end of the company's turn, goods beyond its storage go to the market unpaid.</div>
    ${label("Markers", 612, 426)}
    ${[0, 1, 2, 3].map((m) => `<div class="abs ctr sc" style="left:${CHARTER.markers.x0 + m * CHARTER.markers.dx - 44}px;top:${CHARTER.markers.y - 44}px;width:88px;height:88px;border-radius:50%;border:3px dashed ${edge};font-size:20px">${m ? "" : "Home"}</div>`).join("")}
-   <div class="abs" style="left:612px;top:568px;width:570px;height:132px;border:2px solid ${K.rule};border-radius:6px;background:${K.paper};padding:12px 18px">
-    <div class="sc cap" style="font-size:22px;letter-spacing:.1em">Open slot in a settlement</div>
-    <div class="sc" style="font-size:34px;line-height:1.15;margin-top:4px">Village $${goodsData.slotFee.village} · town $${goodsData.slotFee.town} · city $${goodsData.slotFee.city}</div>
-    <div style="font-size:19px;color:${K.quiet};margin-top:2px">Paid to the companies there, else the bank.</div></div>
-   <div class="abs" style="left:0;top:714px;width:1200px;height:86px;background:${K.paper};border-top:2px solid ${K.rule};display:flex;align-items:center;gap:30px;padding:0 30px 10px">
-    <div class="sc cap" style="font-size:19px;line-height:1.2;letter-spacing:.1em">One build<br>each OR</div>${builds}</div>
+   <div class="abs" style="left:606px;top:558px;width:580px;height:146px;border:2px solid ${K.rule};border-radius:6px;background:${K.paper};padding:8px 12px">
+    <div class="sc cap" style="font-size:22px;letter-spacing:.1em">Operating turn</div>
+    <div class="sc" style="margin-top:4px;display:grid;grid-template-columns:auto auto;justify-content:space-between;grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:12px;font-weight:500;font-size:17px;line-height:1.3">${TURN_STEPS.map(([b, t], i) => `<div style="white-space:nowrap">${i + 1}. <b>${b}</b>${t && !/^[,:]/.test(t) ? " " : ""}${t}</div>`).join("")}</div></div>
+   <div class="abs" style="left:0;top:708px;width:1200px;height:92px;background:${K.paper};border-top:2px solid ${K.rule};padding:6px 30px 10px">
+    <div class="sc cap" style="font-size:15px;line-height:1;letter-spacing:.1em">One build each OR</div>
+    <div style="display:flex;align-items:flex-start;gap:24px;margin-top:5px">${builds}</div></div>
    <div class="abs" style="left:0;top:0;width:1200px;height:800px;border:10px solid ${frame}"></div></div>`);
 }
 
@@ -343,7 +345,7 @@ shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:${K.
 const stockLayout = stockCells.map((c) => { const p = cellXY(c); return { ...c, fx: (p.x + CW / 2) / SW, fy: (p.y + CH * 0.6) / SH }; });
 
 // ---------------------------------------------------------------- resource market mat
-const M = market.goods, GW = 240, GH = 120, GX = 200, GY = 130, STOCK_H = 200;
+const M = market.goods, GW = 240, GH = 120, GX = 200, GY = 130, STOCK_H = 180;
 const MW = GX + goods.length * GW + 40, MH = GY + (M.receive.length + 1) * GH + 400;
 const prices = [...M.receive].map((r, i) => ({ r, p: M.pay[i] })).reverse();
 const SY = GY + (M.receive.length + 1) * GH + 14; // top of the stock boxes
@@ -361,10 +363,11 @@ shoot("goods", MW, MH, `<div style="width:${MW}px;height:${MH}px;background:${K.
  <div class="abs sc" style="left:24px;top:${SY}px;height:${STOCK_H}px;display:flex;flex-direction:column;justify-content:center;font-size:30px;line-height:1.1">Stock<span style="font-weight:500;font-size:20px;color:${K.quiet}">cubes here</span></div>
  ${goods.map((g, i) => { const a = GOODS_ART[g.id]; return `<div class="abs" style="left:${GX + i * GW + 6}px;top:${SY}px;width:${GW - 12}px;height:${STOCK_H}px;border:5px solid ${a.color};border-radius:10px;background:${K.face};display:flex;align-items:flex-end;justify-content:space-between;padding:8px 12px">
    <span class="sc" style="font-weight:600;font-size:19px;color:${K.quiet}">starts with ${g.stock}</span><div style="opacity:.35">${icon(g.id, a.color, "40px")}</div></div>`; }).join("")}
- <div class="abs" style="left:24px;top:${SY + STOCK_H + 16}px;width:${MW - 48}px;border-top:2px solid ${K.ink};padding-top:10px;display:flex;gap:30px">
-  <div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="sc cap" style="font-size:20px">End of each OR · 1 · Export from each stock</div>
+ <div class="abs" style="left:24px;top:${SY + STOCK_H + 16}px;width:${MW - 48}px;border-top:2px solid ${K.ink};padding-top:10px;display:flex;flex-wrap:wrap;column-gap:30px;row-gap:8px">
+  <div class="sc cap" style="width:100%;font-size:20px">End of each OR · 1 · Turn the share price stacks over</div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="sc cap" style="font-size:20px">2 · Export from each stock</div>
    ${["yellow", "green", "brown"].map((col) => `<div style="display:flex;gap:12px;align-items:center;font-size:20px"><span class="sc" style="width:84px;padding:2px 8px;border-radius:3px;background:${PHASE[col]};color:${PHASE_INK[col]}">${col[0].toUpperCase() + col.slice(1)}</span><span class="sc" style="font-weight:600">${exportsAt(col)}</span></div>`).join("")}</div>
-  <div style="width:560px;display:flex;flex-direction:column;gap:8px"><div class="sc cap" style="font-size:20px">2 · Move each price by what is left</div>
+  <div style="width:560px;display:flex;flex-direction:column;gap:8px"><div class="sc cap" style="font-size:20px">3 · Move each price by what is left</div>
    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center">${moveChips.map(([n, t, bg, fg]) => `<div class="sc" style="background:${bg};color:${fg};border:1px solid ${K.rule};border-radius:4px;padding:6px 0;line-height:1.15"><div style="font-size:26px">${n}</div><div style="font-weight:600;font-size:18px">${t}</div></div>`).join("")}</div>
    <div style="font-size:19px;color:${K.quiet}">Exports: remove that many (all, if fewer). They leave the game.</div></div></div></div>`);
 const goodsLayout = goods.map((g, i) => ({
