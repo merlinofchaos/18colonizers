@@ -11,7 +11,23 @@ Advice from a review of every printed text on the print and play design and the 
 5. **The private band "Any time".** Highway Team is used before the harvest and Settlers as the company's build; only Windfall, Importer and Unexpected Demand work at any point of the turn. The band means "in any phase": **"Any phase"**.
 6. **Bankrupt cells are tagged "closes"** (print and TTS). The rules say bankrupt and mark them **B**; "close" is the privates' verb. Use **"Bankrupt"**.
 
-## Privates
+## Privates: decided (2026-12-02)
+
+No card back text: the rules say that privates belong to players. Two templates: "Close during the turn of a company you control" for privates usable at any point of the turn, and "Close during the build phase of a company you control" for the build privates. Build effects are "at no cost" and "within your network".
+
+| Private | Text |
+|---|---|
+| Windfall | Close during the turn of a company you control. Move 1 good from the market stock to that company, or to another company with a marker on the board if its president agrees. |
+| Importer | Close during the turn of a company you control. Give that company, or another company with a marker on the board if its president agrees, any 2 goods from the supply. |
+| Unexpected Demand | Close during the turn of a company you control. Remove up to 10 goods of your choice from the market stock and return them to the supply. |
+| Highway Team | Close during the build phase of a company you control. Lay 2 roads connected to your network at no cost, one after the other. The company still makes its build action. |
+| Settlers | Close during the build phase of a company you control. Build a village within your network at no cost. This counts as the company's build action. This may be the company's initial village. |
+| Migration | Close during the build phase of a company you control. Upgrade a village within your network to a town at no cost. This counts as the company's build action. |
+| Population Explosion | Close during the build phase of a company you control. Upgrade a town within your network to a city at no cost. This counts as the company's build action. |
+
+On the canvas now. **Data (`data/privates.json`, read by the engine and the AI players) and the mod wait for opus22 to finish.**
+
+## Privates: the review's options (superseded by the table above)
 
 **Band:** "Any time" / "Green or later" / "Brown only" → **"Any phase" / "From green" / "From brown"**. These use the rules' own wording for upgrades ("from green", "from brown").
 
