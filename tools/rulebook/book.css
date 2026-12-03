@@ -1,0 +1,106 @@
+/* 18Colonizers rulebook: print (PDF via Paged.js + headless Chrome). US Letter, 2 columns.
+   Ported from 18Dragon's rulebook pipeline, in the print design's type and color:
+   Libre Caslon Display for titles, Barlow for text, Barlow Semi Condensed for labels and numbers. */
+
+:root{
+  --ink:#1E2226; --muted:#5A5850; --rule:#D8D2C3; --paper:#F5F2EA; --face:#FBFAF6;
+  --sea:#2D5F7E; --example:#F0ECE1; --variant:#EAF0F3;
+}
+
+@page{
+  size: letter;
+  margin: 16mm 14mm 16mm 14mm;
+  @top-left    { content:"18Colonizers · Rulebook";
+                 font-family:"Barlow Semi Condensed",sans-serif; font-weight:600; font-size:7.5pt;
+                 color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+  @top-right   { content: string(section);
+                 font-family:"Barlow Semi Condensed",sans-serif; font-weight:600; font-size:7.5pt;
+                 color:var(--muted); letter-spacing:.04em; }
+  @bottom-center{ content: counter(page);
+                 font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:9pt;
+                 color:var(--muted); }
+}
+@page :first{ margin:0; @top-left{content:""} @top-right{content:""} @bottom-center{content:""} }
+
+html{ font-family:"Barlow",sans-serif; font-size:9.6pt; color:var(--ink); }
+body{ margin:0; line-height:1.42; }
+
+/* ---- title page ---- */
+.rb-title{ width:8.5in; height:11in; break-after:page; background:var(--paper);
+  display:flex; flex-direction:column; justify-content:center; padding:0 22mm;
+  border:10mm solid var(--sea); box-sizing:border-box; }
+.rb-title .t{ font-family:"Libre Caslon Display",serif; font-size:64pt; margin:0; line-height:1; }
+.rb-title .s{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:13pt;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--sea); margin:6mm 0 0; }
+.rb-title .m{ font-size:11pt; color:var(--muted); margin:14mm 0 0; }
+
+/* ---- table of contents ---- */
+nav#TOC, #TOC{ break-after: page; }
+#TOC::before{ content:"Contents"; display:block; font-family:"Libre Caslon Display",serif;
+  font-size:26pt; margin:0 0 6mm; }
+#TOC ul{ list-style:none; margin:0; padding:0; }
+#TOC > ul{ column-count:2; column-gap:9mm; }
+#TOC > ul > li{ margin:0 0 1.6mm; break-inside:avoid; }
+#TOC > ul > li > a{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700;
+  font-size:11pt; color:var(--sea); }
+#TOC ul ul{ margin:.6mm 0 1mm 6mm; }
+#TOC ul ul > li{ margin:.2mm 0; }
+#TOC ul ul a{ font-size:9.2pt; color:var(--ink); }
+#TOC a{ text-decoration:none; display:flex; align-items:baseline; }
+#TOC a::before{ content:""; order:2; flex:1 1 auto; margin:0 1.5mm .6mm; border-bottom:.4pt dotted #b8b0a0; }
+#TOC a::after{ content: target-counter(attr(href), page); order:3;
+  font-family:"Barlow Semi Condensed",sans-serif; font-size:8.5pt; color:var(--muted); }
+
+/* ---- flowing body: 2 columns ---- */
+main.flow{ column-count:2; column-gap:7mm; }
+h1,h2,h3,h4{ break-after:avoid; }
+h1,h2{ column-span:all; }
+h1{ string-set: section content(text); font-family:"Libre Caslon Display",serif; font-weight:400;
+  font-size:24pt; margin:0 0 3mm; }
+h2{ string-set: section content(text); font-family:"Libre Caslon Display",serif; font-weight:400;
+  font-size:19pt; border-bottom:1.2pt solid var(--ink); padding-bottom:1mm; margin:8mm 0 3mm; }
+h3{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:11.5pt;
+  letter-spacing:.02em; margin:4mm 0 1.5mm; }
+h4{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:10pt; margin:3mm 0 1mm; }
+p{ margin:0 0 2mm; text-align:left; hyphens:auto; }
+ul,ol{ margin:0 0 2mm; padding-left:5mm; }
+li{ margin:0 0 .8mm; }
+strong{ font-weight:700; }
+/* a rule number at the start of a paragraph: **5.3.2** */
+p > strong:first-child{ font-family:"Barlow Semi Condensed",sans-serif; color:var(--sea); }
+/* defined terms, marked [term]{.term}: plain in the text, collected into the index */
+.term{ font-weight:600; }
+
+/* ---- callouts ---- */
+.example, .variant, .note, .figure-todo{ break-inside:avoid; margin:2.5mm 0; padding:2mm 3mm;
+  border-radius:1.5mm; font-size:9pt; }
+.example{ background:var(--example); }
+.example::before{ content:"Example"; display:block; font-family:"Barlow Semi Condensed",sans-serif;
+  font-weight:700; font-size:8pt; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:1mm; }
+.variant{ background:var(--variant); border-left:2pt solid var(--sea); }
+.note{ border:.6pt solid var(--rule); }
+.note::before{ content:"Note"; display:block; font-family:"Barlow Semi Condensed",sans-serif;
+  font-weight:700; font-size:8pt; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:1mm; }
+/* a figure still to be made: its description shows, boxed, until the image exists */
+.figure-todo{ border:1pt dashed #b07a4f; color:var(--muted); }
+.figure-todo::before{ content:"Figure to make"; display:block; font-family:"Barlow Semi Condensed",sans-serif;
+  font-weight:700; font-size:8pt; letter-spacing:.12em; text-transform:uppercase; color:#b07a4f; margin-bottom:1mm; }
+.example p:last-child, .variant p:last-child, .note p:last-child, .figure-todo p:last-child{ margin-bottom:0; }
+
+.wide{ column-span:all; margin:2mm 0; }
+
+/* tables */
+table{ border-collapse:collapse; font-size:8.6pt; margin:2mm 0; width:100%; break-inside:avoid; }
+th,td{ border:0.5pt solid var(--rule); padding:1mm 1.5mm; text-align:left; vertical-align:top; }
+th{ background:var(--example); font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; }
+
+/* figures */
+figure{ break-inside:avoid; margin:3mm 0; }
+figure img{ width:100%; height:auto; border:0.5pt solid var(--rule); }
+figcaption{ font-family:"Barlow Semi Condensed",sans-serif; font-size:8pt; color:var(--muted); margin-top:1mm; }
+
+/* the generated index */
+.rb-index{ column-span:all; }
+.rb-index ul{ column-count:3; column-gap:6mm; list-style:none; padding:0; font-size:8.6pt; }
+.rb-index li{ break-inside:avoid; margin:0 0 .6mm; }
+.rb-index .n{ font-family:"Barlow Semi Condensed",sans-serif; color:var(--sea); }

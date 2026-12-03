@@ -1,0 +1,18 @@
+/* 18Colonizers rulebook: EPUB (single-column reflow), matching the PDF's callouts. */
+body{ font-family:sans-serif; line-height:1.5; color:#1E2226; }
+h1,h2{ font-family:serif; font-weight:normal; }
+h2{ border-bottom:1px solid #1E2226; padding-bottom:.15em; }
+h3,h4{ font-family:sans-serif; }
+p > strong:first-child{ color:#2D5F7E; }
+.term{ font-weight:600; }
+.example{ background:#F0ECE1; padding:.5em .8em; margin:1em 0; }
+.variant{ background:#EAF0F3; border-left:3px solid #2D5F7E; padding:.5em .8em; margin:1em 0; }
+.note{ border:1px solid #D8D2C3; padding:.5em .8em; margin:1em 0; }
+.figure-todo{ border:1px dashed #b07a4f; color:#5A5850; padding:.5em .8em; margin:1em 0; }
+table{ border-collapse:collapse; font-size:.85em; }
+th,td{ border:1px solid #D8D2C3; padding:.25em .4em; text-align:left; }
+th{ background:#F0ECE1; }
+figure{ margin:1em 0; text-align:center; }
+figure img{ max-width:100%; }
+figcaption{ font-size:.8em; color:#5A5850; }
+.rb-index ul{ list-style:none; padding:0; }
