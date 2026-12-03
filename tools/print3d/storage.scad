@@ -1,0 +1,109 @@
+// 18Colonizers: storage. Trays that fill one layer of a box, with the boards, charters, player aids and rulebook
+// lying flat on top. Each lidded tray has a sliding lid, so it can sit on the table as a supply tray during play.
+// Export each with  -D 'part="..."'  (see make-storage.sh). Units are millimetres.
+// The sliding lid's proportions (wall, lid, rail, clearance) come from "Remixed Parameterized Box V2 w/Latching Lid"
+// by c_sharper (https://www.thingiverse.com/thing:4063310), licensed CC BY 4.0, as used in the designer's 1862
+// organizer; the trays themselves are written for this game.
+//   island        no lid: the six sea frame sections stacked, and a well for the hex bag (24 hexes, two stacks of 12)
+//   cards         72 certificates | 35 harvesters | 7 privates, a finger notch in each
+//   tokens        a 4 x 3 grid: 8 company wells (4 markers, share price and revenue tokens), 2 par disc wells,
+//                 round and priority markers, the bandit standing
+//   goods         five troughs, one per good (26 small and 8 large cubes each)
+//   settlements   villages | towns | cities | roads
+//   lid_cards, lid_tokens, lid_goods, lid_settlements   the sliding lids
+//   layout        every tray in place in the box, the board layer above (a check, not a print)
+
+part = "layout";
+
+W = 1.2;        // outer wall
+D = 1.2;        // divider
+F = 1.2;        // floor
+H = 40;         // every tray is this tall, lid included, so the layer is flat
+LID = 2.2;      // lid thickness
+TOL = 0.3;      // lid clearance, each way
+RAIL = 1.4;     // how far the lid slot runs into the long walls
+LIP = 1.0;      // wall above the lid slot
+BOX = [285, 222];   // the box's inside: a Letter rulebook (216 x 279) lies on top
+BOARDS = 25;        // the flat layer on top: 5 mounted boards at 2.2 mm, 13 laminated sheets, the rulebook
+
+function sum(v, n = -1) = let(k = n < 0 ? len(v) : n) k == 0 ? 0 : v[k - 1] + sum(v, k - 1);
+function outer(v) = sum(v) + D * (len(v) - 1) + 2 * W;
+SLOT_Z = H - LIP - LID - TOL;   // the bottom of the lid slot; dividers stop below it
+
+// compartments xs (along x) by ys (along y). lid: a sliding lid along x, entering at the +x end.
+// notch: a finger notch in the -y wall over each compartment (cards lie flat and are lifted out from the side)
+module tray(xs, ys, lid = true, notch = false) {
+  X = outer(xs);
+  Y = outer(ys);
+  difference() {
+    cube([X, Y, H]);
+    for (i = [0:len(xs) - 1], j = [0:len(ys) - 1])
+      translate([W + sum(xs, i) + D * i, W + sum(ys, j) + D * j, F]) cube([xs[i], ys[j], H]);
+    if (lid) {
+      translate([W - RAIL, W - RAIL, SLOT_Z]) cube([X, Y - 2 * (W - RAIL), LID + TOL]);   // the slot
+      translate([X - W - 0.01, W, SLOT_Z]) cube([W + 0.02, Y - 2 * W, H]);                 // open at +x
+    }
+    if (notch) for (i = [0:len(xs) - 1])
+      translate([W + sum(xs, i) + D * i + xs[i] / 2, -0.01, 0]) rotate([-90, 0, 0])   // a slot nearly to the floor, round at the bottom
+        hull() for (z = [-(F + 6 + 11), -(H + 20)]) translate([0, z, 0]) cylinder(r = 11, h = W + 0.02, $fn = 64);
+  }
+}
+// the dividers in tray() are the uncut material between compartments, full height; with a lid they are trimmed:
+module trimmed(xs, ys, lid = true, notch = false) {
+  X = outer(xs);
+  Y = outer(ys);
+  difference() {
+    tray(xs, ys, lid, notch);
+    if (lid) translate([W, W, SLOT_Z - 0.4]) cube([X - 2 * W, Y - 2 * W, H]);
+  }
+}
+module lid(xs, ys) {
+  X = outer(xs);
+  Y = outer(ys);
+  L = X - (W - RAIL) - TOL;
+  Wd = Y - 2 * (W - RAIL) - 2 * TOL;
+  cube([L, Wd, LID - 0.1]);
+  translate([L - 3, 0, 0]) cube([3, Wd, LID + 1.2]);   // a grip at the open end
+}
+
+// ---- the trays: inner compartment sizes from the pieces (see components.md)
+ISLAND = [[169.5], [62, 84]];                  // sea frame 168 x 60.3 (6 x 3 mm); hexes 78 across, two stacks of 12
+CARDS = [[47, 47, 91], [65.5]];              // 63 x 44 cards lie flat; privates 63 x 88
+TOKENS = [[19.5, 19.5, 19.5, 19.5], [19.5, 19.5, 19.5]];
+GOODS = [[109.4], [18, 18, 18, 18, 18]];
+SETTLE = [[26, 26, 26, 26], [44]];           // villages 14.4, towns 26.8 x 14.4, cities 26.8 x 25.2, roads 25 x 6
+
+module place(i) {
+  // the layout: cards and tokens along the back; the island tray front left; goods over settlements front right
+  cx = outer(CARDS[0]);
+  if (i == "cards") translate([0, BOX[1] - outer(CARDS[1]), 0]) children();
+  if (i == "tokens") translate([cx + 1, BOX[1] - outer(TOKENS[1]), 0]) children();
+  if (i == "island") children();
+  if (i == "goods") translate([outer(ISLAND[0]) + 1, outer(SETTLE[1]) + 1, 0]) children();
+  if (i == "settlements") translate([outer(ISLAND[0]) + 1, 0, 0]) children();
+}
+
+if (part == "island") trimmed(ISLAND[0], ISLAND[1], lid = false);
+else if (part == "cards") trimmed(CARDS[0], CARDS[1], notch = true);
+else if (part == "tokens") trimmed(TOKENS[0], TOKENS[1]);
+else if (part == "goods") trimmed(GOODS[0], GOODS[1]);
+else if (part == "settlements") trimmed(SETTLE[0], SETTLE[1]);
+else if (part == "lid_cards") lid(CARDS[0], CARDS[1]);
+else if (part == "lid_tokens") lid(TOKENS[0], TOKENS[1]);
+else if (part == "lid_goods") lid(GOODS[0], GOODS[1]);
+else if (part == "lid_settlements") lid(SETTLE[0], SETTLE[1]);
+else if (part == "layout") {
+  color("#B8AD9A") place("island") trimmed(ISLAND[0], ISLAND[1], lid = false);
+  color("#A8452F") place("cards") trimmed(CARDS[0], CARDS[1], notch = true);
+  color("#2F6B3A") place("tokens") trimmed(TOKENS[0], TOKENS[1]);
+  color("#F7C700") place("goods") trimmed(GOODS[0], GOODS[1]);
+  color("#3D4249") place("settlements") trimmed(SETTLE[0], SETTLE[1]);
+  %translate([0, 0, H + 0.5]) cube([BOX[0], BOX[1], BOARDS]);   // the flat layer
+  %translate([-2, -2, -2]) difference() { cube([BOX[0] + 4, BOX[1] + 4, H + BOARDS + 4]); translate([2, 2, 2]) cube([BOX[0], BOX[1], H + BOARDS + 10]); }
+}
+
+// sizes, to check the layout fits the box
+echo(island = [outer(ISLAND[0]), outer(ISLAND[1])], cards = [outer(CARDS[0]), outer(CARDS[1])], tokens = [outer(TOKENS[0]), outer(TOKENS[1])],
+     goods = [outer(GOODS[0]), outer(GOODS[1])], settlements = [outer(SETTLE[0]), outer(SETTLE[1])],
+     back_row = outer(CARDS[0]) + 1 + outer(TOKENS[0]), front_row = outer(ISLAND[0]) + 1 + outer(GOODS[0]),
+     depth_left = outer(ISLAND[1]) + 1 + outer(CARDS[1]), depth_right = outer(SETTLE[1]) + outer(GOODS[1]) + 2 + outer(TOKENS[1]));
