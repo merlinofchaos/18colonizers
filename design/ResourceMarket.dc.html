@@ -20,9 +20,9 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
     <h1 style="margin: 0 0 6px; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 36px; line-height: 1">Resource market</h1>
 
     <div style="display: grid; grid-template-columns: 90px repeat(5, minmax(0, 1fr)); gap: 6px">
-      <div style="display: flex; align-items: flex-end; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; color: #1E2226; line-height: 1.15">Buy price</div>
+      <div style="display: flex; align-items: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 17px; color: #1E2226; line-height: 1; white-space: nowrap"><span style="transform: translateY(-0.55px)">Buy price</span></div>
       <sc-for list="{{goods}}" as="g" hint-placeholder-count="5">
-        <div style="background: {{g.color}}; color: {{g.ink}}; border-radius: 4px; padding: 6px 0; display: flex; align-items: center; justify-content: center; gap: 6px">
+        <div style="background: {{g.color}}; color: {{g.ink}}; border-radius: 4px; padding: 5.1px 0 6.9px; display: flex; align-items: center; justify-content: center; gap: 6px">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: translateY(0.75px)"><path d="{{g.path}}"></path></svg>
           <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 16px">{{g.name}}</span>
         </div>
