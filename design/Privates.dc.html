@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Private companies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Barlow:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D5F7E}a:hover{color:#1E4258}
+</style>
+</helmet>
+<div style="width: 1056px; height: 816px; box-sizing: border-box; padding: 28px 28px; background: #F5F2EA; color: #1E2226; font-family: Barlow, sans-serif; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid #1E2226; padding: 0 0 12px">
+    <h1 style="margin: 0; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 44px; line-height: 1">Privates</h1>
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5A5850">Actual size · 63 × 88 mm</div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 16px; justify-items: center">
+    <sc-for list="{{privates}}" as="p" hint-placeholder-count="7">
+      <div style="width: 238px; height: 333px; box-sizing: border-box; background: #FBFAF6; border: 1px solid #1E2226; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden">
+        <div style="background: #1E2226; color: #FBFAF6; padding: 12px 14px 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-height: 78px; box-sizing: border-box">
+          <div style="font-family: 'Libre Caslon Display', serif; font-size: 23px; line-height: 1.05">{{p.name}}</div>
+          <div style="width: 50px; height: 50px; flex: none; border-radius: 50%; background: #FBFAF6; color: #1E2226; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 20px">${{p.face}}</div>
+        </div>
+        <div style="padding: 6px 14px; background: {{p.tagColor}}; color: {{p.tagInk}}; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase">{{p.tag}}</div>
+        <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+          <div style="flex: 1; display: flex; align-items: {{vAlign}}; justify-content: center; text-align: {{hAlign}}">
+            <div style="font-size: 15px; line-height: 1.35">{{p.text}}</div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #A49E8E; padding-top: 7px">
+            <span style="font-size: 12px; color: #5A5850">Pays each OR before phase 5</span>
+            <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 20px">${{p.pays}}</span>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+    <div style="width: 238px; height: 333px; box-sizing: border-box; border: 1.5px dashed #A49E8E; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.45; color: #5A5850">
+      <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #1E2226">Reading a private</div>
+      <div>The band says when the ability can be used. Its colour is the phase colour, so it matches the harvesters on the table.</div>
+      <div>The disc is the face value. Income sits at the foot, where it is read once each OR.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"centered":{"editor":"boolean","default":true},"$preview":{"width":1056,"height":816}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const any = { tag: 'Any phase', tagColor: '#F2D14A', tagInk: '#1E2226' };
+    const green = { tag: 'From green', tagColor: '#6BB36B', tagInk: '#1E2226' };
+    const brown = { tag: 'From brown', tagColor: '#B07A4F', tagInk: '#FFFFFF' };
+    const centered = this.props.centered ?? true;
+    return {
+      vAlign: centered ? 'center' : 'flex-start',
+      hAlign: centered ? 'center' : 'left',
+      privates: [
+        { name: 'Windfall', face: 15, pays: 5, ...any, text: 'Close during the turn of a company you control. Move 1 good from the market stock to that company, or to another company with a marker on the board if its president agrees.' },
+        { name: 'Importer', face: 30, pays: 10, ...green, text: 'Close during the turn of a company you control. Give that company, or another company with a marker on the board if its president agrees, any 2 goods from the supply.' },
+        { name: 'Unexpected Demand', face: 30, pays: 10, ...green, text: 'Close during the turn of a company you control. Remove up to 10 goods of your choice from the market stock and return them to the supply.' },
+        { name: 'Highway Team', face: 45, pays: 15, ...any, text: 'Close during the build phase of a company you control. Lay 2 roads connected to your network at no cost, one after the other. The company still makes its build action.' },
+        { name: 'Settlers', face: 60, pays: 20, ...any, text: 'Close during the build phase of a company you control. Build a village within your network at no cost. This counts as the company\u2019s build action. This may be the company\u2019s initial village.' },
+        { name: 'Migration', face: 75, pays: 25, ...green, text: 'Close during the build phase of a company you control. Upgrade a village within your network to a town at no cost. This counts as the company\u2019s build action.' },
+        { name: 'Population Explosion', face: 90, pays: 30, ...brown, text: 'Close during the build phase of a company you control. Upgrade a town within your network to a city at no cost. This counts as the company\u2019s build action.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

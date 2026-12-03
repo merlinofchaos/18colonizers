@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tokens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Barlow:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D5F7E}a:hover{color:#1E4258}
+</style>
+</helmet>
+<div style="width: 816px; height: 600px; box-sizing: border-box; padding: 32px 36px; background: #F5F2EA; color: #1E2226; font-family: Barlow, sans-serif; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid #1E2226; padding-bottom: 10px">
+    <h1 style="margin: 0; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 38px; line-height: 1">Tokens</h1>
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5A5850">Shown at 2.5× size</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">Share price token · 12 mm · front, and back once operated</h2>
+    <div style="display: flex; gap: 22px; align-items: center">
+      <sc-for list="{{price}}" as="p" hint-placeholder-count="4">
+        <div style="width: 113px; height: 113px; box-sizing: border-box; border-radius: 50%; border: 2px solid #1E2226; background: {{p.bg}}; color: {{p.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="opacity: {{p.op}}"><path d="{{p.path}}"></path></svg>
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 24px; line-height: 1; opacity: {{p.op}}">{{p.id}}</span>
+          <div style="position: absolute; left: 6px; top: 50px; width: 101px; height: 10px; background: #1E2226; transform: rotate(-38deg); display: {{p.bar}}"></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">Par discs · 12 mm · 24: eight each of 65|70, 75|80, 90|100</h2>
+    <div style="display: flex; gap: 14px; align-items: center">
+      <sc-for list="{{pars}}" as="v" hint-placeholder-count="6">
+        <div style="width: 113px; height: 113px; box-sizing: border-box; border-radius: 50%; border: 2px solid #1E2226; background: #FBFAF6; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-right: {{v.gap}}">
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #5A5850">PAR</span>
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 44px; line-height: 1">{{v.n}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">Company marker · 10 mm · four per company</h2>
+    <div style="display: flex; gap: 22px; align-items: center">
+      <sc-for list="{{markers}}" as="p" hint-placeholder-count="4">
+        <div style="width: 94px; height: 94px; box-sizing: border-box; border-radius: 50%; border: 2px solid #1E2226; background: {{p.bg}}; color: {{p.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{p.path}}"></path></svg>
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 20px; line-height: 1">{{p.id}}</span>
+        </div>
+      </sc-for>
+      <div style="font-size: 13px; color: #5A5850; line-height: 1.4; max-width: 300px">The share price token is the larger disc and the only one with a back, so the two never mix on the table.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":816,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const TW = { id: 'TW', path: 'M2 10q5-6 10 0t10 0v4q-5 6-10 0t-10 0z' };
+    const HH = { id: 'HH', path: 'M10 22l1-9-6-6 2-1 4 4V2h2v8l4-4 2 1-6 6 1 9z' };
+    const RC = { id: 'RC', path: 'M2 9l6-2c2-3 6-3 8 0l6 6-5 1-2 4-2-2-3 4-1-5c-3-1-4-3-4-5z' };
+    const LP = { id: 'LP', path: 'M9 2h6v3h2v3h-1l1 10H7L8 8H7V5h2zM8 19h8v3H8z' };
+    const front = (c, bg, ink) => ({ ...c, bg, ink, op: 1, bar: 'none' });
+    const back = (c, ink) => ({ ...c, bg: '#CFC9BB', ink, op: 0.7, bar: 'block' });
+    return {
+      price: [front(TW, '#1F5FA8', '#FFFFFF'), back(TW, '#1F5FA8'), front(HH, '#F0C419', '#1C1A17'), back(HH, '#8A6E00')],
+      pars: [
+        { n: '65', gap: '0' }, { n: '70', gap: '18px' },
+        { n: '75', gap: '0' }, { n: '80', gap: '18px' },
+        { n: '90', gap: '0' }, { n: '100', gap: '0' }
+      ],
+      markers: [front(TW, '#1F5FA8', '#FFFFFF'), front(RC, '#26262B', '#FFFFFF'), front(LP, '#F4F1E8', '#1C1A17')]
+    };
+  }
+}
+</script>
+</body>
+</html>

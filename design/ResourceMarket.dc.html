@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resource market board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Barlow:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D5F7E}a:hover{color:#1E4258}
+</style>
+</helmet>
+<div style="width: 979px; height: 739px; box-sizing: border-box; padding: 26px 30px; background: #F5F2EA; color: #1E2226; font-family: Barlow, sans-serif; display: flex; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 8px; width: 610px; flex: none">
+    <h1 style="margin: 0 0 6px; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 36px; line-height: 1">Resource market</h1>
+
+    <div style="display: grid; grid-template-columns: 90px repeat(5, minmax(0, 1fr)); gap: 6px">
+      <div style="display: flex; align-items: flex-end; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 12px; color: #5A5850; line-height: 1.15">Companies pay</div>
+      <sc-for list="{{goods}}" as="g" hint-placeholder-count="5">
+        <div style="background: {{g.color}}; color: {{g.ink}}; border-radius: 4px; padding: 6px 0; display: flex; align-items: center; justify-content: center; gap: 6px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{g.path}}"></path></svg>
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 16px">{{g.name}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 6px; align-items: center">
+      <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.1">Import</div>
+      <div style="border: 1.5px solid #1E2226; border-radius: 4px; padding: 6px 12px; font-size: 13px; background: #FBFAF6"><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 17px">$60</b> a good, unlimited, when the market has none of that good</div>
+    </div>
+
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+      <div style="display: grid; grid-template-columns: 90px repeat(5, minmax(0, 1fr)); gap: 6px">
+        <div style="display: flex; flex-direction: column; justify-content: center; font-family: 'Barlow Semi Condensed', sans-serif; line-height: 1.15">
+          <span style="font-weight: 700; font-size: 17px">${{r.pay}}</span>
+        </div>
+        <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5">
+          <div style="height: 48px; box-sizing: border-box; border: {{c.border}}; border-radius: 4px; background: {{c.bg}}; display: flex; align-items: center; justify-content: space-between; padding: 0 10px">
+            <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 24px">{{r.receive}}</span>
+            <span style="font-size: 12px; font-weight: 600; color: #5A5850">{{c.start}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+
+    <div style="display: grid; grid-template-columns: 90px repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px">
+      <div style="display: flex; flex-direction: column; justify-content: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.15">Stock<span style="font-weight: 500; font-size: 12px; color: #5A5850">cubes here</span></div>
+      <sc-for list="{{goods}}" as="g" hint-placeholder-count="5">
+        <div style="height: 112px; box-sizing: border-box; border: 2.5px solid {{g.color}}; border-radius: 6px; background: #FBFAF6; display: flex; align-items: flex-end; justify-content: space-between; padding: 6px 8px; color: {{g.color}}">
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 12px; color: #5A5850">starts with {{g.stock}}</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="opacity: 0.35"><path d="{{g.path}}"></path></svg>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size: 12px; color: #5A5850; padding-left: 96px">Spaces show what a company receives; the row label, what it pays. A cube of each colour marks its price. Dashed: starting price.</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px; flex: 1; min-width: 0; padding-top: 6px">
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 2px solid #1E2226; padding-bottom: 6px">End of each OR</div>
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 16px">1 · Turn the share price stacks over</div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 16px">2 · Export from each stock</div>
+      <table style="border-collapse: collapse; font-family: 'Barlow Semi Condensed', sans-serif; font-size: 14px">
+        <thead>
+          <tr>
+            <th style="text-align: left; padding: 4px 6px; border-bottom: 1px solid #1E2226">Price</th>
+            <th style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #1E2226; border-top: 6px solid #F2D14A">Yellow</th>
+            <th style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #1E2226; border-top: 6px solid #6BB36B">Green</th>
+            <th style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #1E2226; border-top: 6px solid #B07A4F">Brown</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding: 4px 6px; border-bottom: 1px solid #D8D2C3">$10</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">2</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">6</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">25</td></tr>
+          <tr><td style="padding: 4px 6px; border-bottom: 1px solid #D8D2C3">$15</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">1</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">4</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">16</td></tr>
+          <tr><td style="padding: 4px 6px; border-bottom: 1px solid #D8D2C3">$20</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">1</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">3</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">12</td></tr>
+          <tr><td style="padding: 4px 6px; border-bottom: 1px solid #D8D2C3">$25</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3; color: #5A5850">–</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3; color: #5A5850">–</td><td style="text-align: right; padding: 4px 6px; border-bottom: 1px solid #D8D2C3">10</td></tr>
+          <tr><td style="padding: 4px 6px">$30+</td><td style="text-align: right; padding: 4px 6px; color: #5A5850">–</td><td style="text-align: right; padding: 4px 6px; color: #5A5850">–</td><td style="text-align: right; padding: 4px 6px; color: #5A5850">–</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size: 12px; color: #5A5850">Remove that many (all, if fewer). They leave the game.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 16px">3 · Move each price by what is left</div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; font-family: 'Barlow Semi Condensed', sans-serif; text-align: center">
+        <div style="background: #1E2226; color: #FBFAF6; border-radius: 3px; padding: 6px 0"><div style="font-weight: 700; font-size: 17px">0</div><div style="font-size: 12px">up 2</div></div>
+        <div style="background: #5A5850; color: #FBFAF6; border-radius: 3px; padding: 6px 0"><div style="font-weight: 700; font-size: 17px">1–2</div><div style="font-size: 12px">up 1</div></div>
+        <div style="background: #FBFAF6; border: 1px solid #A49E8E; border-radius: 3px; padding: 6px 0"><div style="font-weight: 700; font-size: 17px">3–7</div><div style="font-size: 12px">stay</div></div>
+        <div style="background: #E7E1D2; border-radius: 3px; padding: 6px 0"><div style="font-weight: 700; font-size: 17px">8–14</div><div style="font-size: 12px">down 1</div></div>
+        <div style="background: #D2C9B4; border-radius: 3px; padding: 6px 0"><div style="font-weight: 700; font-size: 17px">15+</div><div style="font-size: 12px">down 2</div></div>
+      </div>
+    </div>
+    <div style="flex: 1"></div>
+    <div style="font-size: 12px; color: #5A5850; line-height: 1.45; border-top: 1px solid #A49E8E; padding-top: 8px">Trade before the build: buy at the pay price, sell at the receive price, any amount. Prices don’t move until the end of the OR. After the harvest, only new goods may be sold.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":979,"height":739}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const goods = [
+      { name: 'Brick', color: '#A8452F', ink: '#FFFFFF', start: 25, stock: 5, path: 'M2 5h9v6H2zM13 5h9v6h-9zM2 13h5v6H2zM9 13h8v6H9zM19 13h3v6h-3z' },
+      { name: 'Lumber', color: '#2F6B3A', ink: '#FFFFFF', start: 20, stock: 5, path: 'M3 8a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3zM3 16a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3z' },
+      { name: 'Meat', color: '#D98C9A', ink: '#3F1520', start: 15, stock: 7, path: 'M14 3c5 0 8 4 7 8s-6 7-10 6l-5 5-3-3 5-5C7 8 9 3 14 3z' },
+      { name: 'Bread', color: '#D9A441', ink: '#33240A', start: 20, stock: 7, path: 'M3 10c0-4 4-6 9-6s9 2 9 6c0 2-1 3-2 3v7H5v-7c-1 0-2-1-2-3z' },
+      { name: 'Iron', color: '#3D4249', ink: '#FFFFFF', start: 25, stock: 7, path: 'M6 8h12l4 9H2z' }
+    ];
+    const receive = [40, 35, 30, 25, 20, 15, 10], pay = [52, 46, 40, 33, 26, 20, 13];
+    const rows = receive.map((v, i) => ({
+      receive: v, pay: pay[i],
+      cells: goods.map((g) => g.start === v
+        ? { border: '2px dashed ' + g.color, bg: '#FFFFFF', start: 'start' }
+        : { border: '1px solid #A49E8E', bg: '#FBFAF6', start: '' })
+    }));
+    return { goods, rows };
+  }
+}
+</script>
+</body>
+</html>

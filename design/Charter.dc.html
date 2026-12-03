@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Company charter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Barlow:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D5F7E}a:hover{color:#1E4258}
+</style>
+</helmet>
+<div style="width: 816px; height: 528px; box-sizing: border-box; background: #FBFAF6; color: #1E2226; font-family: Barlow, sans-serif; display: flex; flex-direction: column; border: 10px solid {{color}}">
+  <div style="display: flex; align-items: center; gap: 16px; padding: 12px 28px 14px; background: {{color}}; color: {{ink}}">
+    <div style="width: 50px; height: 50px; border-radius: 50%; background: {{color}}; border: 2.5px solid {{ink}}; display: flex; align-items: center; justify-content: center; flex: none">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10q5-6 10 0t10 0v4q-5 6-10 0t-10 0z"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; flex: 1">
+      <div style="font-family: 'Libre Caslon Display', serif; font-size: 38px; line-height: 1">Tidewater Company</div>
+      <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85">TW · 60% to float · Treasury 10× par</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px">
+      <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85">Markers</div>
+      <div style="display: flex; gap: 10px"><div style="width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%; border: 2px dashed {{ink}}; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 12px">Home</div><div style="width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%; border: 2px dashed {{ink}}; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 12px"></div><div style="width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%; border: 2px dashed {{ink}}; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 12px"></div><div style="width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%; border: 2px dashed {{ink}}; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 12px"></div></div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 24px 12px; flex: 1; min-height: 0">
+    <div style="display: flex; gap: 20px; flex: 1; min-height: 0">
+      <div style="width: 270px; flex: none; border: 2px solid #1E2226; border-radius: 4px; padding: 10px 12px; background: #F5F2EA; display: flex; flex-direction: column">
+        <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase">Treasury</div>
+      </div>
+      <div style="flex: 1; min-width: 0; border: 2px solid #1E2226; border-radius: 4px; padding: 10px 12px; background: #F5F2EA; display: flex; flex-direction: column; justify-content: space-between">
+        <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase">Harvesters</div>
+        <div>
+          <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #5A5850">Operating turn</div>
+          <ol style="margin: 3px 0 0; padding: 0 0 0 17px; font-size: 12px; line-height: 1.34; columns: 2; column-gap: 18px; color: #3A3F45">
+            <li><b>Trade</b> with the market and companies</li>
+            <li><b>Build</b>, once</li>
+            <li><b>Harvest</b></li>
+            <li><b>Sell</b> any or all new goods</li>
+            <li><b>Pay</b> or withhold</li>
+            <li><b>Buy harvesters</b> (forced if none)</li>
+            <li><b>Storage:</b> discard goods over the limit</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 20px; align-items: flex-start">
+      <div style="width: 270px; flex: none">
+      <table style="width: 100%; border-collapse: collapse; font-size: 12px; font-family: 'Barlow Semi Condensed', sans-serif">
+        <thead>
+          <tr>
+            <th style="text-align: left; padding: 3px 6px; border-bottom: 1px solid #1E2226; font-weight: 700">Phase</th>
+            <th style="text-align: right; padding: 3px 6px; border-bottom: 1px solid #1E2226; font-weight: 700">Harvester limit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding: 3px 6px; border-left: 8px solid #F2D14A">1–2 yellow</td><td style="text-align: right; padding: 3px 6px">4</td></tr>
+          <tr><td style="padding: 3px 6px; border-left: 8px solid #6BB36B">3 green</td><td style="text-align: right; padding: 3px 6px">4</td></tr>
+          <tr><td style="padding: 3px 6px; border-left: 8px solid #6BB36B">4 green</td><td style="text-align: right; padding: 3px 6px">3</td></tr>
+          <tr><td style="padding: 3px 6px; border-left: 8px solid #B07A4F">5–8 brown</td><td style="text-align: right; padding: 3px 6px">2</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0">
+        <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase">Storage</div>
+        <div style="display: flex; gap: 8px; align-items: flex-end">
+          <sc-for list="{{store}}" as="s" hint-placeholder-count="7">
+            <div style="width: 54px; height: 54px; box-sizing: border-box; border-radius: 5px; background: {{s.bg}}; border: 2px solid {{s.edge}}; display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px 6px; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; color: {{s.ink}}">{{s.n}}</div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 8px; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 12px">
+          <div style="width: 178px">Yellow: 3</div>
+          <div style="width: 116px">Green: 5</div>
+          <div style="width: 116px">Brown: 7</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px 24px 10px; border-top: 1.5px solid #A49E8E; background: #F5F2EA">
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase">One build each OR</div>
+    <div style="display: flex; align-items: flex-start; gap: 18px">
+    <sc-for list="{{builds}}" as="b" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px">{{b.name}}</div>
+        <div style="display: flex; gap: 3px">
+          <sc-for list="{{b.items}}" as="i" hint-placeholder-count="3">
+            <div style="width: 20px; height: 20px; border-radius: 3px; background: {{i.color}}; color: {{i.ink}}; display: flex; align-items: center; justify-content: center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{i.path}}"></path></svg>
+            </div>
+          </sc-for>
+          <span style="font-size: 12px; color: #5A5850; align-self: center; margin-left: 3px">{{b.when}}</span>
+        </div>
+      </div>
+    </sc-for>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px">Open slot</div>
+        <div style="font-size: 12px; line-height: 1.3">village $40 · town $100 · city $200<br><span style="color: #5A5850">to the companies there, else the bank</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"color":{"editor":"color","default":"#1F5FA8","options":["#1F5FA8","#B3261E","#F0C419","#2E9E5B"]},"ink":{"editor":"color","default":"#FFFFFF","options":["#FFFFFF","#1C1A17"]},"$preview":{"width":816,"height":528}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const G = {
+      brick: { name: 'Brick', color: '#A8452F', ink: '#FFFFFF', path: 'M2 5h9v6H2zM13 5h9v6h-9zM2 13h5v6H2zM9 13h8v6H9zM19 13h3v6h-3z' },
+      lumber: { name: 'Lumber', color: '#2F6B3A', ink: '#FFFFFF', path: 'M3 8a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3zM3 16a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3z' },
+      meat: { name: 'Meat', color: '#D98C9A', ink: '#3F1520', path: 'M14 3c5 0 8 4 7 8s-6 7-10 6l-5 5-3-3 5-5C7 8 9 3 14 3z' },
+      bread: { name: 'Bread', color: '#D9A441', ink: '#33240A', path: 'M3 10c0-4 4-6 9-6s9 2 9 6c0 2-1 3-2 3v7H5v-7c-1 0-2-1-2-3z' },
+      iron: { name: 'Iron', color: '#3D4249', ink: '#FFFFFF', path: 'M6 8h12l4 9H2z' }
+    };
+    const list = (...ks) => ks.map((k) => G[k]);
+    return {
+      color: this.props.color ?? '#1F5FA8',
+      ink: this.props.ink ?? '#FFFFFF',
+      store: [1, 2, 3, 4, 5, 6, 7].map((n) => n <= 3
+        ? { n, bg: '#F2D14A', edge: '#A88A14', ink: '#1E2226' }
+        : n <= 5 ? { n, bg: '#6BB36B', edge: '#3E7A3E', ink: '#1E2226' }
+        : { n, bg: '#B07A4F', edge: '#7A5032', ink: '#FFFFFF' }),
+      builds: [
+        { name: '1 or 2 roads', items: list('brick', 'lumber') },
+        { name: 'Village', items: list('iron', 'bread', 'meat') },
+        { name: 'Village to town', when: 'from green', items: list('lumber', 'brick', 'bread', 'meat') },
+        { name: 'Town to city', when: 'from brown', items: list('iron', 'iron', 'meat', 'meat', 'bread') }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

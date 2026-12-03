@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Interlocking hexes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Barlow:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D5F7E}a:hover{color:#1E4258}
+</style>
+</helmet>
+<div style="width: 1056px; height: 816px; box-sizing: border-box; padding: 40px 48px; background: #F5F2EA; color: #1E2226; font-family: Barlow, sans-serif; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid #1E2226; padding-bottom: 12px">
+    <h1 style="margin: 0; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 44px; line-height: 1">The island: hidden interlock</h1>
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5A5850">Two layers · knobs only in the lower one</div>
+  </div>
+
+  <div style="display: flex; gap: 30px; flex: 1; min-height: 0">
+    <div style="display: flex; flex-direction: column; gap: 10px; width: 520px; flex: none">
+      <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">Assembled, seen from above · lower layer shown dashed</h2>
+      <svg width="520" height="350" viewBox="0 0 520 350" role="img" aria-label="Five hexes fitted together. Their top faces meet along plain straight seams; the knobs, drawn dashed, lie hidden underneath the neighbouring hexes.">
+        <g transform="translate(118 112)"><path d="{{top}}" fill="#2F6B3A"></path><g transform="translate(-17 -28.5) scale(1.4)" fill="#FFFFFF"><path d="M3 8a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3zM3 16a3 3 0 0 1 3-3h14v6H6a3 3 0 0 1-3-3z"></path></g><text x="0" y="21.5" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="700" font-size="15" fill="#FFFFFF">Lumber</text></g>
+        <g transform="translate(256.6 112)"><path d="{{top}}" fill="#A8452F"></path><g transform="translate(-17 -28.5) scale(1.4)" fill="#FFFFFF"><path d="M2 5h9v6H2zM13 5h9v6h-9zM2 13h5v6H2zM9 13h8v6H9zM19 13h3v6h-3z"></path></g><text x="0" y="21.5" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="700" font-size="15" fill="#FFFFFF">Brick</text></g>
+        <g transform="translate(395.2 112)"><path d="{{top}}" fill="#D9A441"></path><g transform="translate(-17 -28.5) scale(1.4)" fill="#33240A"><path d="M3 10c0-4 4-6 9-6s9 2 9 6c0 2-1 3-2 3v7H5v-7c-1 0-2-1-2-3z"></path></g><text x="0" y="21.5" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="700" font-size="15" fill="#33240A">Bread</text></g>
+        <g transform="translate(187.3 232)"><path d="{{top}}" fill="#D98C9A"></path><g transform="translate(-17 -28.5) scale(1.4)" fill="#3F1520"><path d="M14 3c5 0 8 4 7 8s-6 7-10 6l-5 5-3-3 5-5C7 8 9 3 14 3z"></path></g><text x="0" y="21.5" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="700" font-size="15" fill="#3F1520">Meat</text></g>
+        <g transform="translate(325.9 232)"><path d="{{top}}" fill="#3D4249"></path><g transform="translate(-17 -28.5) scale(1.4)" fill="#FFFFFF"><path d="M6 8h12l4 9H2z"></path></g><text x="0" y="21.5" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="700" font-size="15" fill="#FFFFFF">Iron</text></g>
+        <g fill="none" stroke="#1E2226" stroke-width="1.6">
+          <path d="{{top}}" transform="translate(118 112)"></path><path d="{{top}}" transform="translate(256.6 112)"></path><path d="{{top}}" transform="translate(395.2 112)"></path><path d="{{top}}" transform="translate(187.3 232)"></path><path d="{{top}}" transform="translate(325.9 232)"></path>
+        </g>
+        <g fill="none" stroke="#FBFAF6" stroke-width="1.4" stroke-dasharray="4 3">
+          <path d="{{low}}" transform="translate(118 112)"></path><path d="{{low}}" transform="translate(256.6 112)"></path><path d="{{low}}" transform="translate(395.2 112)"></path><path d="{{low}}" transform="translate(187.3 232)"></path><path d="{{low}}" transform="translate(325.9 232)"></path>
+        </g>
+      </svg>
+      <div style="font-size: 13px; color: #5A5850; line-height: 1.45">The top faces meet along plain straight seams. The face is printed in colour (a hexagonal sticker is the fallback). Each corner has a third of a round well; three hexes make the whole well, and the peg under a village, town or city drops into it. Knobs on the right-hand edges lie under the neighbours' faces; the left-hand edges hold the matching sockets.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px; flex: 1; min-width: 0">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">One hex, two layers</h2>
+        <div style="display: flex; gap: 18px; align-items: center">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <svg width="130" height="140" viewBox="-65 -70 130 140" aria-hidden="true"><path d="{{topS}}" fill="#FBFAF6" stroke="#1E2226" stroke-width="1.5"></path><g fill="#C9BFA8" stroke="#1E2226" stroke-width="1"><path d="M0.0 -50.0 L6.1 -46.5 A7 7 0 0 1 -6.1 -46.5 Z"></path><path d="M43.3 -25.0 L43.3 -18.0 A7 7 0 0 1 37.2 -28.5 Z"></path><path d="M43.3 25.0 L37.2 28.5 A7 7 0 0 1 43.3 18.0 Z"></path><path d="M0.0 50.0 L-6.1 46.5 A7 7 0 0 1 6.1 46.5 Z"></path><path d="M-43.3 25.0 L-43.3 18.0 A7 7 0 0 1 -37.2 28.5 Z"></path><path d="M-43.3 -25.0 L-37.2 -28.5 A7 7 0 0 1 -43.3 -18.0 Z"></path></g></svg>
+            <div style="font-size: 12px; text-align: center; line-height: 1.3"><b>Top</b> · printed face,<br>wells at the corners</div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <svg width="160" height="140" viewBox="-70 -70 160 140" aria-hidden="true"><path d="{{lowS}}" fill="#C9BFA8" stroke="#1E2226" stroke-width="1.5"></path><path d="{{topS}}" fill="none" stroke="#1E2226" stroke-width="1" stroke-dasharray="3 2" stroke-opacity="0.5"></path></svg>
+            <div style="font-size: 12px; text-align: center; line-height: 1.3"><b>Lower</b> · knobs right,<br>sockets left</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">The joint, cut through</h2>
+        <svg width="400" height="92" viewBox="0 0 400 92" role="img" aria-label="Cross-section: two hexes side by side with flush top faces; the left hex's lower layer extends as a knob under the right hex's top layer, into a socket in the right hex's lower layer.">
+          <rect x="10" y="22" width="190" height="4" fill="#2F6B3A"></rect>
+          <rect x="200" y="22" width="190" height="4" fill="#A8452F"></rect>
+          <rect x="10" y="26" width="190" height="20" fill="#E7E1D2" stroke="#1E2226" stroke-width="1.2"></rect>
+          <rect x="200" y="26" width="190" height="20" fill="#E7E1D2" stroke="#1E2226" stroke-width="1.2"></rect>
+          <rect x="10" y="46" width="232" height="20" fill="#C9BFA8" stroke="#1E2226" stroke-width="1.2"></rect>
+          <rect x="242" y="46" width="148" height="20" fill="#C9BFA8" stroke="#1E2226" stroke-width="1.2"></rect>
+          <line x1="200" y1="10" x2="200" y2="46" stroke="#1E2226" stroke-width="1" stroke-dasharray="2 2"></line>
+          <text x="105" y="14" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="600" font-size="12" fill="#1E2226">sticker · top layer</text>
+          <text x="221" y="82" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="600" font-size="12" fill="#1E2226">knob</text>
+          <text x="316" y="82" text-anchor="middle" font-family="Barlow Semi Condensed, sans-serif" font-weight="600" font-size="12" fill="#1E2226">lower layer</text>
+        </svg>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 5px">
+        <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">Putting it together</h2>
+        <div style="font-size: 13px; line-height: 1.45">Lay the island from left to right. Lower each hex so its sockets drop over the knobs already on the table; a socket mouth 0.2 mm narrower than the knob gives a soft snap. Take it apart right to left by lifting.</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 5px">
+        <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">Sizes</h2>
+        <div style="font-size: 13px; line-height: 1.45">Edge 38 mm, 65.8 mm flat to flat. Two 1.5 mm layers. Corner wells 6 mm across, 1.2 mm deep. One knob centred on each right-hand edge: neck 6.8 mm, head 9.9 mm across, reaching 11.4 mm under the neighbour.</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 5px">
+        <h2 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">The sea frame</h2>
+        <div style="font-size: 13px; line-height: 1.45">Six sections. Those on the left carry knobs and go down first; those on the right carry sockets and go down last.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1056,"height":816}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const n = 0.09, r = 0.13, h = 0.17;
+    const q = Math.sqrt(r * r - n * n);
+    const tL = Math.atan2(-q, -n) + 2 * Math.PI, tR = Math.atan2(-q, n);
+    const knob = (A, B, N, L, s) => {
+      const at = (u, v) => [A[0] + u * (B[0] - A[0]) + v * L * N[0], A[1] + u * (B[1] - A[1]) + v * L * N[1]];
+      const pts = [at(0.5 - n, 0)];
+      for (let k = 0; k <= 24; k++) {
+        const th = tL + (tR - tL) * k / 24;
+        pts.push(at(0.5 + r * Math.cos(th), s * (h + r * Math.sin(th))));
+      }
+      pts.push(at(0.5 + n, 0));
+      return pts;
+    };
+    // vertices clockwise from the top; edges 0-2 are the right-hand side (knobs), 3-5 the left (sockets)
+    const hexD = (L, lower) => {
+      const V = [];
+      for (let i = 0; i < 6; i++) { const a = (-90 + 60 * i) * Math.PI / 180; V.push([L * Math.cos(a), L * Math.sin(a)]); }
+      let pts = [];
+      for (let i = 0; i < 6; i++) {
+        const A = V[i], B = V[(i + 1) % 6];
+        const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], ml = Math.hypot(m[0], m[1]);
+        pts.push(A);
+        if (lower) pts = pts.concat(knob(A, B, [m[0] / ml, m[1] / ml], L, i < 3 ? 1 : -1));
+      }
+      return 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+    };
+    return { top: hexD(80, false), low: hexD(80, true), topS: hexD(50, false), lowS: hexD(50, true) };
+  }
+}
+</script>
+</body>
+</html>

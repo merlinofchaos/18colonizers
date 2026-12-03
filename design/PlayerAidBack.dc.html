@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player aid, back</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Barlow:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D5F7E}a:hover{color:#1E4258}
+</style>
+</helmet>
+<div style="width: 816px; height: 528px; box-sizing: border-box; padding: 20px 32px 18px; background: #FBFAF6; color: #1E2226; font-family: Barlow, sans-serif; display: flex; flex-direction: column; gap: 10px; border: 8px solid #2D5F7E">
+  <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid #1E2226; padding-bottom: 8px">
+    <h1 style="margin: 0; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 32px; line-height: 1">18Colonizers</h1>
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #2D5F7E">Operating round</div>
+  </div>
+  <div style="font-size: 12.5px; color: #3A3F45">Private income is paid; then each company operates, highest share price first. A company's turn:</div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; flex: 1; min-height: 0; font-size: 12.5px; line-height: 1.36">
+    <div style="display: flex; flex-direction: column; gap: 7px">
+      <div><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 14px">1 · Trade</b> with the market at its prices, any amount (import at $60 a good it has none of), and with companies whose president agrees, at any price.</div>
+      <div><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 14px">2 · Build</b>, once, within your network.
+        <ul style="margin: 2px 0 0; padding-left: 17px">
+          <li>A new village takes your marker, free. An upgrade adds a slot, which you may fill with your marker, free, if you have none there.</li>
+          <li>Or, as your build, place a marker in an open slot for its fee.</li>
+          <li>A village goes on a corner with no settlement next to it. One marker per company per settlement.</li>
+        </ul>
+        <div style="margin-top: 4px; padding: 5px 8px; background: #F0ECE1; border-radius: 3px"><b>Your network</b> is everywhere your roads reach from settlements with your marker. A full settlement without your marker blocks the way: you may end there, not pass through.</div>
+      </div>
+      <div><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 14px">3 · Harvest.</b> An X+Y harvester visits up to X connected settlements with your marker. At each it takes 1 good from a hex not yet worked there this OR; then up to Y more among them, each from a different hex. Each town visited adds 1 good produced there; each city, 2.
+        <div style="color: #5A5850; margin-top: 2px">A 2+2 visiting two cities: 2 + 2 + 4 = 8 goods.</div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 7px">
+      <div><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 14px">4 · Sell</b> any or all harvested goods, to the market or to companies.</div>
+      <div><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 14px">5 · Pay or withhold</b> all the proceeds from the harvest. Each share gets 10%, rounded down; the company keeps the rest. IPO shares get nothing; pool shares pay the company.</div>
+      <div><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 14px">6 · Buy harvesters</b> up to the company's limit, from the bank, or from other companies at any agreed price.</div>
+      <div><b style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 14px">7 · Storage:</b> discard goods over the limit, to the market, unpaid.</div>
+      <div style="margin-top: 4px; border-top: 1.5px solid #A49E8E; padding-top: 6px">
+        <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase">Forced harvester purchase</div>
+        <div>A company with no harvester at step 6 must buy one:</div>
+        <ol style="margin: 2px 0 0; padding-left: 17px">
+          <li>from its treasury, after selling all its goods to the market;</li>
+          <li>then from the president's cash, then by selling the president's shares, excluding this company's;</li>
+          <li>still short: the company closes. Its markers come off, its shares are returned to the IPO, and it may be parred again.</li>
+        </ol>
+        <div style="margin-top: 2px">A company also closes if its share price token enters <b>B</b>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":816,"height":528}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
