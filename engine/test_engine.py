@@ -804,6 +804,7 @@ def t_robber():
     q = g.question()
     eq((q["kind"], q["seat"]), ("robber", s), "a tie goes to whoever reached it first")
     eq((g.cash[s], g.cash[t]), (cash[s] - 40, cash[t]), "the winner pays, the other is paid back")
+    eq(g.priority, (t + 1) % g.n, "a bribe counts as an action for priority")
     g.check()
     home = g.board.markers("TW")[0]
     h = R.geo.touch[home][0]

@@ -61,6 +61,7 @@ function bribe()
   for _, b in ipairs(BRIBES) do if b.s ~= s then kept[#kept + 1] = b end end
   kept[#kept + 1] = { s = s, n = total, t = ORDER }
   BRIBES, BRIBE_PICK = kept, 0
+  LAST_SEAT = s -- a bribe is an action: priority goes to the player after the last to buy, sell or bribe
   say(seatName(s) .. (mine > 0 and (" raises their bribe for the bandit from $" .. mine .. " to $") or " bribes the bandit: $") .. total .. ".", { 0.85, 0.85, 0.95 })
   refreshRobber()
   refreshMoney()

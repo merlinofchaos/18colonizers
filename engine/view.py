@@ -261,7 +261,7 @@ def robber(g):
             + f". Bribes this round: {bids}. "
             "There are two reasons to bid on the bandit. One is to deny a rival a key good and gain one for yourself, though you must read the board to see whether a hex actually does that. "
             "The other is to protect yourself from having a key good taken and a hex's production denied. Weigh both when deciding whether and how much to bid, "
-            "along with the cost: a bribe is set aside and can't buy shares this round.")
+            "along with the cost: a bribe is set aside and can't buy shares this round, and bribing counts as an action for priority.")
 
 
 def ask(g, q):

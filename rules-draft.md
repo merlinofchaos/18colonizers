@@ -41,7 +41,7 @@ Stock market: 1889's with two more rows on top (to $450), with a bankruptcy zone
 
 Each settlement counts once: a city is one of the towns or cities, not two. Each step is checked by itself: one that isn't allowed isn't taken, and the rest of that move is lost. A cap never moves a price down.
 
-Certificate limit: 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy or sell.
+Certificate limit: 20 / 16 / 13 at 3 / 4 / 5 players. Bank: **$12,000**. Pool limit 50%. A player may hold 60% of a company outside the yellow zone **[CHECK]**. Priority goes to the player after the last to buy, sell or bribe the bandit.
 
 Shares are bought from the IPO at par or from the pool at the market price. Any number may be sold together: all are paid at the price before the sale, and then it falls one space for each share. A block may include the presidency, if someone else has 20% to take over.
 
@@ -211,4 +211,4 @@ Used only when the players agree to it before the game. The bandit is a piece th
 - At the end of the stock round the highest bribe is paid to the bank, and every other bribe goes back to its player. On a tie, whoever reached that amount first wins. The winner moves the bandit to any hex, or leaves it where it is.
 - Wherever the bandit ends, moved or left, if any company with a marker in a settlement touching that hex holds goods, the winner takes one good of their choice from one of those companies and gives it to any started company they choose: their own, or anyone's but the company robbed. If none of them holds goods, nothing is taken.
 - **The hex under the bandit produces nothing**, for every company. A town's or city's bonus good must still be one produced there, so it can't be that hex's good unless another hex there gives it.
-- Bribes don't affect priority.
+- A bribe is an action: priority goes to the player after the last to buy, sell or bribe.

@@ -566,6 +566,7 @@ class Game:
             raise Illegal(f"you have ${self.cash[s]}")
         self.cash[s] -= total - mine
         self.bribes = [b for b in self.bribes if b[0] != s] + [[s, total, len(self.actions)]]
+        self.srs["last"] = s   # a bribe is an action: priority goes to the player after the last to buy, sell or bribe
         self.say(f"Seat {s} bribes the robber: ${total} in all.")
         self.event("bribe", seat=s, total=total)
 
