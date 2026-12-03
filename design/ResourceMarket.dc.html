@@ -23,7 +23,7 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
       <div style="display: flex; align-items: flex-end; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 13px; color: #1E2226; line-height: 1.15">Buy price</div>
       <sc-for list="{{goods}}" as="g" hint-placeholder-count="5">
         <div style="background: {{g.color}}; color: {{g.ink}}; border-radius: 4px; padding: 6px 0; display: flex; align-items: center; justify-content: center; gap: 6px">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{g.path}}"></path></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: translateY(0.75px)"><path d="{{g.path}}"></path></svg>
           <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 16px">{{g.name}}</span>
         </div>
       </sc-for>
