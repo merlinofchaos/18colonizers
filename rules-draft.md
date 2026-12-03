@@ -102,7 +102,7 @@ At the end of each operating round:
 
 ### A company's turn
 
-1. **Trade.** Buy from and sell to the market, as much as you like, before building: there is no trading after the build, apart from selling the new harvest in step 4. Proceeds and costs use the company treasury. Prices do not move.
+1. **Trade.** Buy from and sell to the market, as much as you like, before building (a good the market has none of may be imported at $60 each): there is no trading after the build, apart from selling the new harvest in step 4. Proceeds and costs use the company treasury. Prices do not move.
    - **Deals with other companies.** The operating company may buy, sell or swap goods with any other company if both presidents agree, including when one player is president of both. Any price, and goods for goods is allowed. Money moves between the two treasuries.
    - **[CHECK]** Only the operating company may make deals, only in this step, and never with players. Money prices are at least $1 per deal unless goods change hands both ways. Only goods and money the companies hold now may change hands: no promises that bind later turns.
 2. **Build**, one action (section 6).
@@ -122,7 +122,7 @@ At the end of each operating round:
 
 ## 6. Building
 
-One action per company per OR. Pay the goods, buying missing ones at the market price, or **importing at $60** when the market has none.
+One action per company per OR, paid with goods the company already holds. Goods are bought, or **imported at $60** when the market has none, only in the Trade step: that is why trading comes before building.
 
 | Action | Cost | Notes |
 |---|---|---|
