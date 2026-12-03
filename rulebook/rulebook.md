@@ -209,17 +209,19 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 **2.7.1** Set up in this order:
 
 1. Shuffle the 19 terrain hexes face down. Place them face up, one at a time, in rows of 3, 4, 5, 4, and 3 inside the sea frame. Set the 5 spare hexes aside.
-2. Place the [stock market]{.term}, the shares board, and the [resource market]{.term} beside the island.
+2. Put the [stock market]{.term}, the shares board, and the [resource market]{.term} on the table.
 3. On the [resource market]{.term}, place each good's [price cube]{.term} on its starting space, outlined in its color, and put its starting stock in its bin (rule 2.7.2).
 4. Put the other goods in the [supply]{.term}.
-5. For each company, place its 9 certificates in its [IPO]{.term} space on the shares board and its 4 markers on its [charter]{.term}'s marker spaces. Place its charter beside the shares board and its [share price token]{.term} beside the [stock market]{.term}.
-6. Place the [par disc]{.term}s beside the shares board.
+5. For each company, place its 9 certificates in its [IPO]{.term} space on the shares board and its 4 markers on its [charter]{.term}'s marker spaces. Put its charter and its [share price token]{.term} on the table.
+6. Put the [par disc]{.term}s on the table.
 7. Sort the harvester cards by phase into a stack, phase 1 on top. This is the bank's harvester stack.
-8. Place the villages, towns, cities, and roads beside the island.
+8. Put the villages, towns, cities, and roads on the table.
 9. Deal each player their starting cash from the bank (rule 2.7.3).
 10. Place the [round marker]{.term} on the SR space of the [round track]{.term}.
 11. Lay out the 7 privates in order of number, P0 to P6.
 12. Choose a random player to bid first on Windfall (rule 14.2.2).
+
+![Step 1: the island, in rows of 3, 4, 5, 4, and 3 hexes, with the 5 spare hexes set aside.](figures/island-setup.png)
 
 ::: keep
 **2.7.2** The market starts with these prices and stock:
@@ -241,10 +243,6 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 | 3 | $800 | 20 |
 | 4 | $600 | 16 |
 | 5 | $480 | 13 |
-:::
-
-::: wide
-![The table after setup for 4 players.](figures/setup.png)
 :::
 
 ## 3. Companies and shares

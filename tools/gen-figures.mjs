@@ -357,25 +357,16 @@ FIG.components = () => {
   rmSync(resolve(OUT, "_aid.png"));
 };
 
-// 2.7.3: the table after setup for 4 players
-FIG.setup = () => {
-  const lab = (t) => `<div style="font:700 14px 'Barlow Semi Condensed';color:${K.ink};text-align:center;margin-top:4px">${t}</div>`;
-  const harvStack = `<div style="position:relative;width:96px;height:72px">${[0, 1, 2, 3].map((k) => `<div style="position:absolute;left:${k * 2}px;top:${k * 2}px">${cardImg("harvesters", 0, 90)}</div>`).join("")}</div>`;
-  const privs = `<div style="display:flex;gap:3px">${[0, 1, 2, 3, 4, 5, 6].map((i) => cardImg("privates", i, 66)).join("")}</div>`;
-  const cash = (who) => `<div style="display:flex;flex-direction:column;align-items:center"><svg width="150" height="62" viewBox="0 0 150 62">
-      ${chipStack(22, 46, 100, 5, 16)}${chipStack(60, 46, 20, 4, 16)}${chipStack(98, 46, 10, 1, 16)}${chipStack(132, 46, 5, 2, 16)}</svg>
-      <div style="font:700 13px 'Barlow Semi Condensed'">${who}: $600</div></div>`;
-  shoot("setup", 900, 1180, fitFrame(900, 1180, `
-    <div style="display:flex;gap:18px;align-items:flex-start">
-      <div>${`<img src="file://${ART}/shares.png" style="width:250px;box-shadow:0 1px 3px #0005">`}${lab("Shares board: certificates in the IPO, round marker on SR")}</div>
-      <div style="display:flex;flex-direction:column;gap:12px">
-        <div>${`<img src="file://${ART}/stock.png" style="width:560px;box-shadow:0 1px 3px #0005">`}${lab("Stock market: no tokens yet")}</div>
-        <div>${`<img src="file://${ART}/goods.png" style="width:560px;box-shadow:0 1px 3px #0005">`}${lab("Resource market: price cubes on their starting spaces, starting stock in the bins")}</div></div></div>
-    <div style="display:flex;gap:26px;align-items:center">${islandSvg([-5.2, -4.6, 5.2, 4.6], wholeIsland(), 330)}
-      <div style="display:flex;flex-direction:column;gap:16px;align-items:center"><div>${harvStack}${lab("Harvester stack, phase 1 on top")}</div>
-        <div>${privs}${lab("Privates, P0 to P6")}</div></div></div>
-    <div style="display:flex;justify-content:space-around;width:100%;margin-top:10px">${["Player 1", "Player 2", "Player 3", "Player 4"].map(cash).join("")}</div>
-  `), 2);
+// 2.7.1: building the island, rows of 3, 4, 5, 4, and 3 in the sea frame, 5 spare hexes aside
+FIG["island-setup"] = () => {
+  const txt = ([x, y], t, size = 0.42, anchor = "middle", weight = 700) =>
+    `<text x="${x}" y="${-y}" font-family="Barlow Semi Condensed" font-weight="${weight}" font-size="${size}" fill="${K.ink}" text-anchor="${anchor}" dominant-baseline="central">${t}</text>`;
+  const rows = [3, 4, 5, 4, 3].map((w, r) => txt([-5.3, (2 - r) * 1.5], w)).join("");
+  const back = (h) => `<polygon points="${hexPath(h)}" fill="#B8AD9A" stroke="${K.face}" stroke-width="0.04"/>`;
+  const spares = [[6.6, 3], [6.6, 0], [6.6, -3], [8.4, 1.5], [8.4, -1.5]];
+  const inner = wholeIsland() + rows + txt([-5.3, 3.75], "Hexes per row", 0.3, "middle", 600) +
+    spares.map(back).join("") + txt([7.5, -4.45], "5 spare hexes,", 0.32, "middle", 600) + txt([7.5, -4.85], "set aside face down", 0.32, "middle", 600);
+  shoot("island-setup", 640, 397, islandSvg([-6.2, -5.2, 9.6, 4.6], inner, 640, "#E8E3D6"));
 };
 
 const want = process.argv.slice(2);
