@@ -1,84 +1,123 @@
 # Rulebook: questions for the designer
 
-Collected while writing and reviewing the rulebook. Nothing here has been decided: the rulebook states each rule as
-far as rules-draft.md supports it, and where the draft is silent it follows the engine (file:line given). Each
-entry needs a yes or a correction. Rule numbers refer to rulebook/rulebook.md as renumbered by the edit of 2026-12-03.
+Each question says what the rulebook does now. Answer "yes" to keep it, or give the rule you want. Rule numbers refer
+to rulebook/rulebook.md. The technical notes in brackets are for whoever edits the engine.
 
-## Decided (2026-12-03)
+## Stock Round and shares
 
-Written into rules-draft.md, the rulebook, the engine and the mod.
+1. **Can a player hold more than 60% of one company?** The rulebook says no: outside the yellow zone a player may hold
+   at most 60%, and the engine refuses a purchase over 60% or over the certificate limit (5.2.4). The playtest sheet
+   says the game only warns. Which is right? [game.py:478-487, strict_limits]
+2. **Can a player sell shares of a company that has not floated yet?** The rulebook says yes (5.3.7). Some 18xx games
+   forbid it. [the engine has no float check, game.py:443-450]
+3. **When two other players tie for most shares and the president must change, is the new president the tied player
+   closest to the old president's left?** The rulebook says yes (5.4.2). [game.py:300-306]
+4. **When the presidency changes hands, does the new president give the old one 2 shares in exchange for the
+   president's certificate, and may the president's certificate never go to the Bank pool?** The rulebook says yes to
+   both (5.4.4, 3.2.5).
 
-- **Bribe timing.** The bribe comes last, after any buy (16.1.3, 16.1.4). A bribe is an action, not a pass (16.1.7).
-  Engine: a buy or start leaves the turn open for a bribe, and a bribe ends the turn. Mod: no buying or selling after a bribe.
-- **No home possible.** A company that cannot place its home closes at once (8.1.5). Engine: checked when its turn would start.
-- **Migration and Population Explosion** may make a home by upgrade (14.4.12), as the engine already allowed.
-- **Share price stacks.** A face-down token arriving on a space goes on top (4.2.3); at the end of the OR each stack is
-  turned over as a whole (12.1.1, with the HH and CC example). The engine and the mod already ordered stacks this way.
-- **Ties.** Players with the same worth tie (15.3.3).
-- **Privates** cannot be traded or sold between players (14.1.7).
-- **Goods cubes** are a limit: when every cube of a good is in play, no more of it can be produced or imported (2.5.7).
-  65 of each is enough (the designer). Engine: a harvest, an import or Importer beyond the supply is refused, and a
-  best harvest takes only what the supply holds. Playtests (25 matches) peaked at 57 Brick, 54 Lumber, 91 Meat, 76 Bread, 60 Iron in play at once, nearly
-  all in the market stock; a set is 65 of each (25 small + 8 large + the price cube). The 91 and 76 are from early
-  matches (opus2, opus4); since opus14 the peak is 56.
+## Stock market
 
-## From the first draft (writer)
+5. **Are the stock market's B spaces, the turns at the row ends, and the absence of an orange zone (as in 1889) final,
+   as printed on the board?** The rulebook describes the board as printed (4.1.2, 4.3.2, 4.3.6).
+6. **When shares are sold and the token is already at the bottom of its column, does it stay where it is?** The
+   rulebook says yes (4.3.10), so a share sale can never put a company into a B space (4.5.2). [game.py:460]
+7. **If a company's price changes in the middle of an OR (a forced share sale), does that change the order of the
+   companies that have not yet operated?** The rulebook says yes: the next company is chosen each time a turn ends, by
+   the prices then (6.3.4). [game.py:658]
 
-### Marked [CHECK] in rules-draft.md (the rulebook uses the draft's current value)
-- **13.4.2, 13.3.4** The harvester limit is checked before a purchase rusts anything, and discarded harvesters leave the game. The engine does the same (OPTIONS limit_before, discards_to_bank, game.py:22-23).
-- **5.2.4** A player may hold up to 60% of a company outside the yellow zone. The engine refuses any purchase over 60% or over the certificate limit (strict_limits, game.py:478-487). playtest-sheet.md item 1 still says the game only warns.
-- **4.1.2, 4.3.2, 4.3.6** Where the B spaces sit, how moves turn at the row ends, and dropping 1889's orange zone.
-- **7.3.1, 7.3.3, 7.3.5–7.3.7** Deal limits: only the operating company, only in step 1, never with players, at least $1 if goods move one way, and no promises.
-- **8.1.2** Homes may go on coast corners that touch only 1 hex (one_hex_homes, game.py:20).
-- **9.2.4** Each settlement a harvester visits must give at least 1 hex.
-- **11.2.6** The only shares that change hands in an OR are those sold in a forced purchase.
-- **15.3.1** Final score is cash plus shares at market price.
+## Deals between companies
 
-### Edge cases the draft leaves open (written as the engine does them)
-- **6.3.1–6.3.5 Operating order.** The engine picks the next company each time a turn ends, from those not yet operated (game.py:658), so a price change during the OR (a forced sale) changes the order. 6.3.3 (higher row first) comes from game.py:310 and the playtest sheet; it may never come up.
-- **8.7.3 Slot fee split.** The engine splits rounded down, the remainder staying with the bank (game.py:971-972). No remainder can arise: a settlement with an open slot holds at most 2 other companies' markers (a city), and $200 splits evenly, so the rulebook drops the rounding sentence. Confirm.
-- **8.2.3 Spent goods.** Goods spent on a build go to the supply, not the market stock (game.py:855-857).
-- **11.2.3 step 3 Forced sales.** The president sells only until the shortfall is covered (game.py:1154-1179). The draft's "(all the president is able to sell)" could mean selling everything.
-- **11.2.2** A company with no harvester may meet the forced purchase by buying one from another company (game.py:792-802, 1241-1245).
-- **2.6.3, 15.2.4 Broken bank.** The bank breaks at $0 or less (game.py:249) and keeps paying in full past zero. "Players keep a written count of what it owes" is the writer's wording.
-- **5.4.2, 5.4.4, 3.2.5 Change of president.** On a tie among other players, the first to the old president's left becomes president (game.py:300-306). The 2-shares-for-the-certificate swap, and the president's certificate never going to the pool, are the physical procedure; they match the engine's counting.
-- **4.3.10** A token with no space below does not move when shares are sold (game.py:460), so a sale can never put a company into B (4.5.2).
+8. **Are these the limits on deals?** Only the operating company makes deals, only in the Trade step, and never with
+   players; a deal costs at least $1 unless goods go both ways; and a deal cannot promise anything for a later turn.
+   The rulebook says yes to all five (7.3.1, 7.3.3, 7.3.5–7.3.7).
 
-### Not settled anywhere (left out of the text)
-- Running out of villages, roads or 4+4 cards. 2.1.3 and 13.2.6 say "use a substitute" (writer's wording).
+## Building
 
-### Where the draft, the components and the engine disagree
-- **Bonus goods.** The draft: a bonus must match a good "produced there". The engine: it must match a hex this harvester took at that settlement (board.py:205-206). The rulebook uses the draft's wording; the worked example satisfies both.
-- **Bandit.** The engine allows moving the bandit off the island (game.py:593-614); the draft says "any hex or leave it". The draft gives the good to "any started company"; the engine allows only floated companies (game.py:626). The player aid says "any other company".
-- **Player aid, front.** "First build must be a coastal village, or an open slot anywhere" leaves out that slots are from green only, and homes by upgrade.
-- **Highway Team.** The card says "Lay 2 roads"; the engine allows 1 or 2 (game.py:1030). The card says "during the build step", the draft "before the harvest, before or after the build"; the engine treats Trade and Build as one step.
-- **Private numbering.** The draft numbers privates 0–6; data/privates.json uses V1–V7. The rulebook uses 0–6.
-- **playtest-sheet.md is out of date:** slot fees $40/$60/$100 there (the draft, data and charter: $40/$100/$200); harvester copies "10 4 3 2 3 2" there (data: 8 4 4 2 3 2); item 5 mentions privates owned by failed companies, but companies cannot own privates.
+9. **May a home go on a coastal corner that touches only 1 hex?** The rulebook says yes (8.1.2). [one_hex_homes, game.py:20]
+10. **Do goods spent on a build go to the supply, not back to the market stock?** The rulebook says the supply (8.2.3).
+    [game.py:855-857]
+11. **Is an open slot's fee always split evenly among the companies already there?** The rulebook says yes, and drops
+    any rule for a remainder: a settlement with an open slot holds at most 2 other markers, and every fee splits
+    evenly in two (8.7.3).
 
-## From the reviews
+## Harvest
 
-Raised by the accuracy and learner reviews and not settled by rules-draft.md. The rulebook states each as the engine
-does it.
+12. **Must every settlement a harvester visits give at least 1 good from its hexes?** The rulebook says yes (9.2.4).
+13. **Must a town's or city's bonus good be a good this harvester took at that settlement, or may it be any good the
+    settlement's hexes produce?** The rulebook says any good produced there, as the draft does. The engine allows only
+    a good this harvester took there. [board.py:205-206]
 
-- **3.5.2 Where harvesters lie.** The printed charter has 4 Harvester spaces (design/Charter.dc.html:37-38);
-  components.md says harvesters lie above the charter. The rulebook follows the printed charter. Confirm.
-- **14.3.3 Paying for another player's private.** The rulebook says the president of the operating company may use
-  another player's private if its owner agrees, and that it closes whoever uses it (14.1.5, as game.py:1004-1053
-  closes it). Neither the draft nor the engine says whether the president, or the company, may pay the owner for this.
-  Options: no payment (the owner only consents); payment from the president's cash; payment from the treasury.
-- **5.3.7 Selling shares of an unfloated company.** The engine allows it (game.py:443-450 has no float check); the
-  draft is silent. Some 18xx titles forbid it. Confirm.
-- **11.1.8 Selling a company's last harvester.** The engine lets a company sell its last harvester to another company
-  (game.py:792-827 checks only the buyer's limit). The draft's "Nothing in this game could force a company out of
-  owning none, so it isn't allowed" (rules-draft.md:169) explains the forced purchase but could be read as forbidding a
-  company from ever reaching none. Confirm the sale is allowed.
-- **14.2.11 A private at $0.** The engine gives it to the player with the first bid whether they want it or not
-  (game.py:397-401), and the draft says that player "takes it". The rulebook says "must take it". Confirm that the
-  player may not refuse.
-- **14.4.7 Highway Team and trading.** The engine does not end trading when Highway Team is used (game.py:1028-1032);
-  only the build action does (game.py:694-697). The rulebook says so. This is the same question as the existing
-  Highway Team entry above; it is listed so the rule number is on record.
-- **2.5.3, 2.5.8 Cubes.** The rulebook adds that players make change between large and small cubes freely, and that the
-  price cube is a small cube that is not a good. The draft and engine do not mention either; the engine tracks prices
-  apart from goods. Both are handling only. Confirm, or say if the price cubes come from a separate set.
+## Harvesters
 
+14. **Is the harvester limit checked before a purchase rusts anything, and do harvesters over the limit leave the game
+    rather than go back to the bank?** The rulebook says yes to both (13.4.2, 13.3.4). [limit_before, discards_to_bank,
+    game.py:22-23]
+15. **May a company sell its last harvester to another company?** The rulebook says yes (11.1.8): the company is then
+    forced to buy one in its own step 6. [game.py:792-827]
+16. **In a forced purchase, may the company buy its harvester from another company instead of the bank?** The
+    rulebook says yes (11.2.2). [game.py:792-802, 1241-1245]
+17. **In a forced purchase, does the president sell only as many shares as needed to cover the shortfall?** The
+    rulebook says yes (11.2.3). The draft's "all the president is able to sell" could mean selling everything.
+    [game.py:1154-1179]
+18. **Are forced-purchase sales the only shares that change hands outside a Stock Round?** The rulebook says yes
+    (11.2.6).
+19. **Do harvesters go on the Harvester spaces printed on the charter?** The rulebook says yes (3.5.2).
+    components.md says they lie above the charter.
+
+## Privates
+
+20. **When a company uses another player's private (with the owner's agreement), may anyone pay the owner for it?**
+    The rulebook is silent. Options: no payment, the owner only agrees; the president pays from their own cash; or the
+    company pays from its treasury (14.3.3).
+21. **If no one bids on a private until its price falls to $0, must the player with the first bid take it?** The
+    rulebook says yes, they may not refuse (14.2.11). [game.py:397-401]
+22. **Highway Team: does it lay 1 or 2 roads, or always 2?** The card says "Lay 2 roads"; the engine allows 1 or 2;
+    the rulebook allows 1 or 2 (14.4.7). **And does using it end the Trade step?** The rulebook says no: only the
+    company's build action ends trading. [game.py:1028-1032, 694-697]
+23. **Should the private cards show a number?** The draft numbers them 0–6, the data files V1–V7, and the cards show
+    none. The rulebook lists them 0–6 in auction order (14.1.2).
+
+## Bandit (variant)
+
+24. **May the winner move the bandit off the island?** The rulebook says "to any hex, or leave it where it is"
+    (16.1.10). The engine also allows moving it off the island. [game.py:593-614]
+25. **Which companies may receive the good the bandit takes: any started company, or only a floated one?** The
+    rulebook says any other started company (16.1.12); the engine requires a floated one; the player aid says "any
+    other company". [game.py:626]
+
+## Bank and game end
+
+26. **When the bank breaks, does it go on paying in full, with players keeping a written count of what it owes?** The
+    rulebook says yes (2.6.3, 15.2.4). The written count is the writer's wording. [the bank breaks at $0 or less and
+    keeps paying, game.py:249]
+27. **Is a player's final score their cash plus their shares at the share price, with treasuries, goods, harvesters
+    and privates counting for nothing?** The rulebook says yes (15.3.1, 15.3.2).
+
+## Components
+
+28. **If the box runs out of villages, roads or 4+4 harvester cards, do players use a substitute?** The rulebook says
+    yes (2.1.3, 13.2.6). The alternative is that they are a limit, like the towns and cities.
+29. **May players swap a large cube for 5 small ones whenever they need change, and is the price cube a separate small
+    cube that never counts as a good?** The rulebook says yes to both (2.5.3, 2.5.8).
+
+## To fix, no decision needed
+
+- Player aid, front: "First build must be a coastal village, or an open slot anywhere" leaves out that a home may be an
+  open slot or an upgrade only from green.
+- playtest-sheet.md is out of date: its slot fees ($40/$60/$100; now $40/$100/$200), its harvester counts
+  ("10 4 3 2 3 2"; now 8 4 4 2 3 2), and item 5 (privates owned by companies, which cannot happen).
+
+## Decided
+
+2026-12-03, written into rules-draft.md, the rulebook, the engine and the mod:
+- The bribe comes last in a turn, after any buy, and is an action, not a pass (16.1.3, 16.1.4, 16.1.7).
+- A company that cannot place its home closes at once (8.1.5).
+- Migration and Population Explosion may make a home by upgrade (14.4.12).
+- A face-down share price token arriving on a space goes on top, and each stack is turned over as a whole at the end of
+  the OR (4.2.3, 12.1.1).
+- Players with the same worth tie (15.3.3).
+- Privates cannot be traded or sold between players (14.1.7).
+- The goods cubes are a limit, 65 of each: no more of a good can be produced or imported when its cubes are all in play
+  (2.5.7). The playtests peaked at 56 in play since the current export rules.
+- Operating order ties: farther right, then top of the stack; there is no row rule (6.3.2, 6.3.3).

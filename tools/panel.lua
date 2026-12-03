@@ -51,6 +51,19 @@ function charterPoint(c, lx, lz, up)
   return { f.x + lx * f.cos + lz * f.sin, f.y + up, f.z - lx * f.sin + lz * f.cos }
 end
 
+-- The cubes are a limit (DATA.cubes of each good): what is not in the market stock or on a charter is in the supply.
+-- With no cubes of a good left, none can be harvested or imported.
+function supplyLeft(gi)
+  local n = DATA.cubes - (STOCK[gi] or 0)
+  for _, g in pairs(GOODS) do n = n - (g[gi] or 0) end
+  return n
+end
+function outOfCubes(gi)
+  if supplyLeft(gi) > 0 then return false end
+  broadcastToAll("No " .. DATA.goods[gi].name:lower() .. " is left in the supply: the cubes have run out.", { 1, 0.75, 0.6 })
+  return true
+end
+
 function goodsOf(i, gi)
   return GOODS[i] ~= nil and GOODS[i][gi] or 0
 end
@@ -512,6 +525,8 @@ function opClick(player, value, id)
     local price = fromStock and DATA.pay[stepOf(g)] or DATA.import
     if strandsHome(OP.c, -price, { g = gi, n = 1, fromStock = fromStock }) then
       say(c.name .. " couldn't pay for its home after that.", { 1, 0.7, 0.6 })
+    elseif not fromStock and outOfCubes(gi) then
+      return
     elseif cash >= price then
       act((fromStock and "buys 1 " or "imports 1 ") .. g.name:lower() .. " for $" .. price, { { g = gi, from = fromStock and "stock" or "supply", to = OP.c } }, -price)
     end
@@ -525,6 +540,7 @@ function opClick(player, value, id)
   elseif kind == "harv" and OP.mode ~= nil then
     abilityGood(gi) -- a private's goods aren't harvested, so they can't be sold for the dividend
   elseif kind == "harv" then
+    if outOfCubes(gi) then return end
     act("harvests 1 " .. g.name:lower(), { { g = gi, from = "supply", to = OP.c } }, 0, { g = gi, n = 1 })
   elseif kind == "div" then
     local price = g.steps[stepOf(g)].price

@@ -20,7 +20,7 @@
 //                  ::: figure-todo  with a description of the image still to be made.
 //   Index          <!-- @index --> where the generated rules index goes.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { fontFaces } from "./artkit.mjs";
@@ -51,6 +51,15 @@ function buildIndex(md) {
   return `<div class="rb-index"><ul>\n${items.join("\n")}\n</ul></div>`;
 }
 
+// The cover: the full-bleed painting (rulebook/cover-art.webp, 9:16, cropped to Letter: about 330 px off the top and
+// 366 off the bottom, keeping the men's feet and the cranes) with the title in the sky. A plain title page without it.
+const COVER = p("rulebook/cover-art.webp");
+function coverHtml() {
+  if (!existsSync(COVER)) return `<div class="rb-title"><p class="t">${TITLE}</p><p class="s">${SUBTITLE}</p><p class="m">Rulebook · ${DESIGNER}</p></div>`;
+  const uri = `data:image/webp;base64,${readFileSync(COVER).toString("base64")}`;
+  return `<section class="rb-cover"><img class="art" src="${uri}" alt=""><div class="plate"><p class="t">${TITLE}</p><p class="s">${SUBTITLE}</p></div><p class="m">Rulebook · ${DESIGNER}</p></section>`;
+}
+
 const md = readFileSync(SRC, "utf8");
 const index = buildIndex(md);
 const source = md.replace("<!-- @index -->", `\`\`\`{=html}\n${index}\n\`\`\``);
@@ -66,7 +75,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${TITLE} · Rulebook</title>
 <style>${css}</style>
 </head><body>
-<div class="rb-title"><p class="t">${TITLE}</p><p class="s">${SUBTITLE}</p><p class="m">Rulebook · ${DESIGNER}</p></div>
+${coverHtml()}
 ${toc}
 <main class="flow">
 ${bodyHtml}
@@ -87,5 +96,5 @@ if (!noPdf) {
 
 // 3. markdown -> EPUB
 execFileSync("pandoc", ["-", "-o", p("rulebook/rulebook.epub"), "-f", "markdown", "--toc", "--toc-depth=3",
-  "--css", p("tools/rulebook/epub.css"), "--resource-path", DIR, "--metadata", `title=${TITLE} · Rulebook`], { input: source });
+  "--css", p("tools/rulebook/epub.css"), "--resource-path", DIR, ...(existsSync(COVER) ? ["--epub-cover-image", COVER] : []), "--metadata", `title=${TITLE} · Rulebook`], { input: source });
 console.log("wrote rulebook/rulebook.epub");

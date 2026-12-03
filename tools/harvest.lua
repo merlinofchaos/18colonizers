@@ -453,6 +453,7 @@ end
 function abilityGood(gi)
   local m, c, g = OP.mode, company(OP.c), DATA.goods[gi]
   if m.k ~= "importer" and STOCK[gi] < 1 then return end
+  if m.k == "importer" and outOfCubes(gi) then return end
   if m.k == "demand" then addStock(gi, -1)
   elseif m.k == "windfall" then addStock(gi, -1); addGoods(OP.c, gi, 1)
   else addGoods(OP.c, gi, 1) end

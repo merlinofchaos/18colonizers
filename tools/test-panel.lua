@@ -158,6 +158,12 @@ end
 -- harvest, then sell for the dividend: only what was harvested
 eq(ui["op_div_1.interactable"], "false", "goods not harvested this turn can't be sold for the dividend")
 for _ = 1, 4 do click("op_harv_5") end; eq(have(A, 5), 4, "harvested iron")
+do -- the cubes are a limit: with none left in the supply, none can be harvested
+  local was, keep = have(A, 5), STOCK[5]
+  eq(supplyLeft(5), DATA.cubes - STOCK[5] - was, "the supply is what is not in the market or on a charter")
+  STOCK[5] = STOCK[5] + supplyLeft(5); click("op_harv_5"); eq(have(A, 5), was, "no iron cubes left: none harvested")
+  STOCK[5] = keep
+end
 local money = counterValue(A.counter)
 for _ = 1, 5 do click("op_div_5") end; eq(OP.sold, 80, "four sold, the fifth refused"); eq(counterValue(A.counter), money, "dividend money isn't the treasury's"); eq(stock(5), 9, "they went to stock")
 click("op_undo"); eq(OP.sold, 60, "undo a dividend sale"); click("op_div_5"); eq(OP.sold, 80, "sold again")

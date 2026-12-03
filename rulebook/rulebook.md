@@ -558,13 +558,11 @@ Ann is president of HH with 3 shares: the president's certificate and 1 share. B
 
 **6.3.2** At the same [share price]{.term}, the company farther right on the [stock market]{.term} operates first.
 
-**6.3.3** At the same [share price]{.term} in the same column, the company in the higher row operates first.
+**6.3.3** On the same space, the company on top of the stack operates first.
 
-**6.3.4** On the same space, the company on top of the stack operates first.
+**6.3.4** The next company is chosen each time a turn ends, by the [share price]{.term}s at that time.
 
-**6.3.5** The next company is chosen each time a turn ends, by the [share price]{.term}s at that time.
-
-**6.3.6** When a company finishes step 5, it has operated in this OR. Its president flips its [share price token]{.term} to its back.
+**6.3.5** When a company finishes step 5, it has operated in this OR. Its president flips its [share price token]{.term} to its back.
 
 ::: example
 At the start of an OR, SV is at $110, TW at $100 on its par space in row 3, and CC at $100 in row 1. SV operates first. TW and CC are at the same price; TW is farther right, so TW operates next, then CC.

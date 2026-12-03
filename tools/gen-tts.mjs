@@ -231,7 +231,7 @@ const data = {
   plate: plate.GUID, robber: robberPiece.GUID, robberHome: ROBBER_HOME, robberAway: ROBBER_AWAY, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, pars: L.stock.pars.map((value) => ({ value })), parDiscs, cardY: MAT_Y + 0.12, slot: { w: 238 * BOARD, d: 166 * BOARD },
+  bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, cubes: goodsData.cubes, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, pars: L.stock.pars.map((value) => ({ value })), parDiscs, cardY: MAT_Y + 0.12, slot: { w: 238 * BOARD, d: 166 * BOARD },
   boardCert: BOARD_CERT, seatCert: CERT_SCALE, sharesBoard: { x: sharesMat.x, z: sharesMat.z, w: sharesMat.w, d: sharesMat.d },
   goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, effect: p.effect, from: p.from, upto: p.until, text: p.text })),
   harvesters: harvesters.map((h, i) => ({ phase: h.phase, color: h.color, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, ...harvAt(i) })),

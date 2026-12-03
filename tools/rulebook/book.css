@@ -34,6 +34,19 @@ body{ margin:0; line-height:1.42; }
   letter-spacing:.2em; text-transform:uppercase; color:var(--sea); margin:6mm 0 0; }
 .rb-title .m{ font-size:11pt; color:var(--muted); margin:14mm 0 0; }
 
+/* ---- cover: the full-bleed painting, the title in the sky (upper left), a cream fill with a dark outline ---- */
+.rb-cover{ position:relative; width:8.5in; height:11in; break-after:page; overflow:hidden; background:#2f4c5b; }
+.rb-cover .art{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 47%; }
+.rb-cover .plate{ position:absolute; left:14mm; right:14mm; top:14mm; }
+.rb-cover .plate p{ margin:0; paint-order:stroke fill; }
+.rb-cover .t{ font-family:"Libre Caslon Display",serif; font-size:66pt; line-height:1; color:#FBF3DD;
+  -webkit-text-stroke:2.4px rgba(20,28,34,.85); }
+.rb-cover .s{ font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; font-size:14pt; letter-spacing:.22em;
+  text-transform:uppercase; color:#FBF3DD; margin-top:4mm !important; -webkit-text-stroke:1px rgba(20,28,34,.85); }
+.rb-cover .m{ position:absolute; left:14mm; bottom:10mm; margin:0; font-family:"Barlow Semi Condensed",sans-serif;
+  font-weight:600; font-size:10pt; letter-spacing:.06em; color:#FBF3DD; paint-order:stroke fill;
+  -webkit-text-stroke:.8px rgba(20,28,34,.8); }
+
 /* ---- table of contents ---- */
 nav#TOC, #TOC{ break-after: page; }
 #TOC::before{ content:"Contents"; display:block; font-family:"Libre Caslon Display",serif;
