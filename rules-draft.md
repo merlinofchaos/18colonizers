@@ -174,7 +174,7 @@ A company with no harvester in step 6 must buy one, whether or not it has anywhe
 
 A company closes in two ways: it can't buy a harvester it must have (above), or its share price token enters **B** on the stock market. ("Fails" and "goes bankrupt" mean the same.) Doing nothing in a turn is allowed.
 
-**Closing a company:** its markers come off the board, reopening their slots. Its harvesters, goods and cash are discarded to the supply, so none of them can be bought. Its certificates are returned to the IPO, worthless, and its charter to the unstarted charters: anyone may par it again later. Roads and settlements stay.
+**Closing a company:** its markers come off the board, reopening their slots. Its harvesters, goods and cash are discarded to the supply, so none of them can be bought. Its certificates are returned to the IPO, worthless, and its charter to the unstarted charters: anyone may start it again later. Roads and settlements stay.
 
 ## 10. Privates
 
