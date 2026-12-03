@@ -4,7 +4,12 @@ Hex: bread,hex_bread_body.stl + hex_bread_inlay.stl,5,Yellow (#D9A441),Dark brow
 Hex: meat,hex_meat_body.stl + hex_meat_inlay.stl,6,Pink (#D98C9A),Dark red (#3F1520),"5 + 1 for the random-island variant; load both files as one multi-part object, body in the primary color, inlay in the inlay color"
 Hex: brick,hex_brick_body.stl + hex_brick_inlay.stl,4,Red (#A8452F),White,"3 + 1 for the random-island variant; load both files as one multi-part object, body in the primary color, inlay in the inlay color"
 Hex: iron,hex_iron_body.stl + hex_iron_inlay.stl,4,Near-black (#3D4249),White,"3 + 1 for the random-island variant; load both files as one multi-part object, body in the primary color, inlay in the inlay color"
-Sea frame,PENDING design (6 sections),1 set,Sea blue (#2D5F7E),,Left sections carry knobs; right sections carry sockets
+Sea frame: east,sea_frame_east.stl,1,Sea blue (#2D5F7E),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
+Sea frame: northeast,sea_frame_northeast.stl,1,Sea blue (#2D5F7E),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
+Sea frame: southeast,sea_frame_southeast.stl,1,Sea blue (#2D5F7E),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
+Sea frame: west,sea_frame_west.stl,1,Sea blue (#2D5F7E),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
+Sea frame: northwest,sea_frame_northwest.stl,1,Sea blue (#2D5F7E),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
+Sea frame: southwest,sea_frame_southwest.stl,1,Sea blue (#2D5F7E),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
 Village,village.stl,12,Bone / natural (#E9E2D0),,Prints upside down (top on the bed)
 Town,town.stl,6,Bone / natural (#E9E2D0),,Prints upside down
 City,city.stl,3,Bone / natural (#E9E2D0),,Prints upside down

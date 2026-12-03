@@ -34,7 +34,7 @@ Counts are for 3 to 5 players.
 |---|---|---|---|
 | Terrain hexes | 19: lumber 4, bread 4, meat 5, brick 3, iron 3 | Pointy-top, 38 mm edge (65.8 mm flat to flat). Two 1.5 mm layers: hidden knobs on the right-hand edges, sockets on the left. A third-circle well at each corner (6 mm across, 1.2 mm deep). Face: terrain color with the icon and name inlaid in a second color, 0.6 mm deep. `hexes.scad` / `make-hexes.sh` export a body and an inlay STL per good. | modeled; tested (the lumber hex) |
 | Spare hexes | 5, one of each good | For the random-island variant (rules §14) and replacements | modeled (same files) |
-| Sea frame | 6 sections | One per side. Left sections carry knobs and go down first; right sections carry sockets and go down last. Supplies the outer third of each coastal corner's well. | to design |
+| Sea frame | 6 sections | One per side of the island, each 168 mm long and 3 mm thick in the hexes' two layers. It carries knobs where the coastal hexes have sockets and sockets (hidden under its top) where they have knobs, and the outer part of every coastal corner well. Cut through the outermost corners, clear of every joint; the sections butt together and are held by the hexes. `sea-frame.scad` / `make-sea-frame.sh`. | modeled |
 | Villages | 12 | A disc round one marker well. Every settlement's base is as wide as its top, with three road channels (6.8 × 3.4 mm) along the corner's edges, and a 5.8 mm peg for the corner well. Marker wells are 10.8 mm across and 2 mm deep, so markers sit loose. The rules don't limit villages; playtests never had more than 7. | modeled (`pieces.scad`); reprinting |
 | Towns | 6 | A stadium round two marker wells, on the same base. The rules fix 6. | modeled |
 | Cities | 3 | A rounded triangle round three marker wells, on the same base. The rules fix 3. | modeled |
@@ -79,5 +79,6 @@ Counts are for 3 to 5 players.
 
 - **The TTS mod** generates every piece as textures (`tools/gen-art.mjs`, `tools/gen-tts.mjs`).
 - **The hexes** have `tools/print3d/hexes.scad` and `make-hexes.sh`; the original test is `hex-test.scad`.
+- **The sea frame** has `tools/print3d/sea-frame.scad` and `make-sea-frame.sh`.
 - **The island pieces** (settlements, roads, bandit) have `tools/print3d/pieces.scad` and `make-pieces.sh`.
-- **Nothing for print yet:** the paper sheets, the card PDFs, the sticker sheets and the sea frame.
+- **Nothing for print yet:** the paper sheets, the card PDFs.

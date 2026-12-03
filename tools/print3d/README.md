@@ -6,6 +6,10 @@
 
 # 3D-printed pieces
 
+## The sea frame
+
+`make-sea-frame.sh` exports `sea-frame.scad` to `print/3d/sea-frame/`: six sections, `sea_frame_<side>.stl` (east, northeast, northwest, west, southwest, southeast), each 168 mm long. It uses the hexes' geometry (`include <hexes.scad>`), so a change to the knobs, clearance or wells carries over. `part="frame_preview"` shows the whole frame round the island.
+
 ## The hex print test
 
 `make-hex-test.sh` exports `hex-test.scad` to `print/3d/hex-test/`, one STL per part. Each color is its own STL. In PrusaSlicer, load the body, then use **Add part** to add the matching inlay to the same object, and give the inlay the second filament.
