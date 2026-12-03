@@ -4,8 +4,8 @@
     {"id": "CC", "name": "Cinder Cape Company",   "color": "#FF0505", "ink": "#ffffff", "symbol": "flame"},
     {"id": "HH", "name": "Harvest Home Society",  "color": "#F8DE5B", "ink": "#1c1a17", "symbol": "sheaf"},
     {"id": "FH", "name": "Fernhollow Colony",     "color": "#1dd396", "ink": "#1c1a17", "symbol": "fern"},
-    {"id": "AS", "name": "Amber Shoals Company",  "color": "#FF6A00", "ink": "#1c1a17", "symbol": "fish"},
-    {"id": "SV", "name": "Stargazer Venture",     "color": "#8350A5", "ink": "#ffffff", "symbol": "star"},
+    {"id": "AS", "name": "Amber Shoals Company",  "color": "#FF9100", "ink": "#1c1a17", "symbol": "fish"},
+    {"id": "SV", "name": "Stargazer Venture",     "color": "#622666", "ink": "#ffffff", "symbol": "star"},
     {"id": "RC", "name": "Ravensport Charter",    "color": "#2A292B", "ink": "#ffffff", "symbol": "raven"},
     {"id": "LP", "name": "Lantern Point Company", "color": "#FFFEFA", "ink": "#1c1a17", "symbol": "lantern"}
   ],
