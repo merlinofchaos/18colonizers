@@ -43,8 +43,13 @@ body{ margin:0; line-height:1.42; }
 .rb-cover .t{ font-family:"Playfair Display",serif; font-weight:900; font-size:66pt; line-height:1;
   background:linear-gradient(180deg,#FFF4B8 0%,#F7C700 42%,#C8901A 70%,#FFE27A 100%); -webkit-background-clip:text; background-clip:text;
   color:transparent; filter:drop-shadow(0 3px 0 rgba(20,28,34,.9)) drop-shadow(0 0 5px rgba(20,28,34,.6)); }
-.rb-cover .s{ font-family:"Playfair Display",serif; font-style:italic; font-weight:600; font-size:21pt;
-  color:#FBF3DD; margin-top:3mm !important; -webkit-text-stroke:1px rgba(20,28,34,.85); }
+.rb-cover .s{ font-family:"Playfair Display",serif; font-style:italic; font-weight:700; font-size:22pt;
+  color:#FFF8E6; margin-top:3mm !important;
+  text-shadow:0 0 3px rgba(20,28,34,.95), 0 0 8px rgba(20,28,34,.8), 0 2px 2px rgba(20,28,34,.9); }
+/* a soft darkening of the sky behind the title block, so cream and gold both hold on a pale painting */
+.rb-cover::before{ content:""; position:absolute; left:0; right:0; top:0; height:32%; z-index:1;
+  background:linear-gradient(180deg, rgba(20,28,34,.38) 0%, rgba(20,28,34,.22) 55%, rgba(20,28,34,0) 100%); }
+.rb-cover .plate{ z-index:2; }
 .rb-cover .m{ position:absolute; left:14mm; bottom:10mm; margin:0; font-family:"Barlow Semi Condensed",sans-serif;
   font-weight:700; font-size:10pt; letter-spacing:.06em; color:#2A2420; }   /* dark ink: it sits on the light sand */
 
