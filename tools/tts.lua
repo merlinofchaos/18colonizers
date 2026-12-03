@@ -94,6 +94,18 @@ function isCertCard(o)
   return o ~= nil and (o.type == "Card" or o.type == "Deck") and o.hasTag("cert")
 end
 
+-- Certificates are full size on the shares board, where its IPO and pool spaces are drawn to fit them, and
+-- small in a player's area, where a row of them sits beside the charters.
+function certScaleAt(p)
+  local m = DATA.sharesBoard
+  if math.abs(p.x - m.x) <= m.w / 2 and math.abs(p.z - m.z) <= m.d / 2 then return DATA.boardCert end
+  return DATA.seatCert
+end
+function fitCert(o, p)
+  local s = certScaleAt(p)
+  o.setScale({ s, 1, s })
+end
+
 function inSlot(p, s)
   return math.abs(p.x - s.x) <= DATA.slot.w / 2 and math.abs(p.z - s.z) <= DATA.slot.d / 2
 end
@@ -115,6 +127,7 @@ function seatCert(o)
           broadcastToAll(o.getName() .. " is not a " .. c.name .. " certificate.", { 1, 0.8, 0.5 })
           return
         end
+        fitCert(o, s)
         local there = certsAt(s, o)
         if there ~= nil then
           there.putObject(o)

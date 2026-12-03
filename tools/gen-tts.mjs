@@ -139,7 +139,9 @@ const goodsOut = goods.map((g, i) => {
 });
 
 // ---------------------------------------------------------------- cards
-const CARD_SCALE = CARD.scale, CERT_SCALE = 0.42; // two certificates fit side by side next to a charter
+// Certificates: small in a player's area, where two fit side by side next to a charter; full size on the shares
+// board, filling its IPO and pool spaces as the print certificates do (63 x 44 mm in a 238 x 166 px space).
+const CARD_SCALE = CARD.scale, CERT_SCALE = 0.42, BOARD_CERT = +((CARD.scale * (238 * BOARD - 0.2)) / CARD.w).toFixed(3);
 const deckDef = (id, face, backImg, unique) => ({ [id]: { FaceURL: url(face), BackURL: url(backImg), NumWidth: 0, NumHeight: 0, BackIsHidden: true, UniqueBack: unique, Type: 0 } });
 const DECKS = {
   certs: { id: 1, s: L.sheets.certs, back: "card-back.png", unique: false },
@@ -147,18 +149,18 @@ const DECKS = {
   privates: { id: 3, s: L.sheets.privates, back: "card-back.png", unique: false },
 };
 let seq = 0;
-function cardOf(deck, index, name, p, tags) {
+function cardOf(deck, index, name, p, tags, onBoard = false) {
   const d = DECKS[deck], def = deckDef(d.id, `${d.s.name}.png`, d.back, d.unique);
   def[d.id].NumWidth = d.s.cols; def[d.id].NumHeight = d.s.rows;
-  const cs = deck === "certs" ? CERT_SCALE : CARD_SCALE;
+  const cs = deck === "certs" ? (onBoard ? BOARD_CERT : CERT_SCALE) : CARD_SCALE;
   tags ??= deck === "harvesters" ? ["harv"] : deck === "privates" ? ["private"] : undefined;
   return make("Card", `card:${deck}:${index}:${seq++}`, p, { name, scale: { x: cs, y: 1, z: cs }, snap: false, tags,
     extra: { CardID: d.id * 100 + index, SidewaysCard: false, CustomDeck: def } });
 }
 function pile(k, deck, cards, p) {
   if (cards.length === 1) return put(cardOf(deck, cards[0].i, cards[0].n, p));
-  const inside = cards.map((c, j) => cardOf(deck, c.i, c.n, { ...p, y: p.y + j * 0.02 }, deck === "certs" ? ["cert"] : ["harv"]));
-  const cs = deck === "certs" ? CERT_SCALE : CARD_SCALE;
+  const inside = cards.map((c, j) => cardOf(deck, c.i, c.n, { ...p, y: p.y + j * 0.02 }, deck === "certs" ? ["cert"] : ["harv"], deck === "certs"));
+  const cs = deck === "certs" ? BOARD_CERT : CARD_SCALE; // certificate piles start in the IPO
   return put(make("Deck", k, p, { scale: { x: cs, y: 1, z: cs }, snap: deck === "certs", tags: deck === "certs" ? ["cert"] : ["harv"],
     extra: { SidewaysCard: false, DeckIDs: inside.map((c) => c.CardID), CustomDeck: inside[0].CustomDeck, ContainedObjects: inside } }));
 }
@@ -228,7 +230,8 @@ const data = {
   plate: plate.GUID, robber: robberPiece.GUID, robberHome: ROBBER_HOME, robberAway: ROBBER_AWAY, hexes: hexGuids, spots, hexY: HEX_Y, matY: MAT_Y + 0.15, goods: goodsOut,
   cash: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.cash])),
   certLimit: Object.fromEntries(Object.entries(market.players).map(([n, p]) => [n, p.certLimit])),
-  bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, pars: L.stock.pars.map((value) => ({ value })), parDiscs, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
+  bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, pars: L.stock.pars.map((value) => ({ value })), parDiscs, cardY: MAT_Y + 0.12, slot: { w: 238 * BOARD, d: 166 * BOARD },
+  boardCert: BOARD_CERT, seatCert: CERT_SCALE, sharesBoard: { x: sharesMat.x, z: sharesMat.z, w: sharesMat.w, d: sharesMat.d },
   goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, effect: p.effect, from: p.from, upto: p.until, text: p.text })),
   harvesters: harvesters.map((h, i) => ({ phase: h.phase, color: h.color, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, ...harvAt(i) })),
   fullCard: CARD_SCALE, smallCard: SMALL, harvSlots: HARV_SLOTS,

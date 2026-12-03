@@ -607,4 +607,7 @@ SKIP_AUCTION = true
 seated = {}; newGame(firstSeats(4)); settleTable(); for _ = 1, 1 do setCounter("pl:Red", 600) end
 -- a reload with a question open lets go of the certificate
 drag(DATA.companies[2].ipo, seatPoint(2)); local o = objs[PEND.o]; assert(o.locked, "held"); onLoad("x"); settleTable(); assert(not o.locked, "released on load")
-print("stock round ok: New Game, money, par, floating, buying, selling, presidency, dumping, refusals, charters, save")
+-- certificates are full size on the shares board and small in a player's area
+eq(certScaleAt(DATA.companies[1].ipo), DATA.boardCert, "full size in the IPO"); eq(certScaleAt(DATA.companies[1].pool), DATA.boardCert, "and in the pool")
+eq(certScaleAt(certHome(1, 1, true)), DATA.seatCert, "small in a player's area"); assert(DATA.boardCert > 2 * DATA.seatCert, "the board's are much bigger")
+print("stock round ok: New Game, money, par, floating, buying, selling, presidency, dumping, refusals, charters, save, sizes")

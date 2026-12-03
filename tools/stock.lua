@@ -224,6 +224,7 @@ function putCert(o, at)
       if math.abs(p.x - at.x) < 0.9 and math.abs(p.z - at.z) < 0.7 then best = q end
     end
   end
+  fitCert(o, at)
   if best ~= nil then
     best.putObject(o)
   else
