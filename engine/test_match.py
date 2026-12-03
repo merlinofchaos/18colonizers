@@ -175,7 +175,7 @@ def t_meant():
         m = new("meant", ["greedy"] * 4, seed=2) if not (T / "meant").exists() else again("meant")
         m.g = started(**kw)
         return m, m.try_plan(plan, m.g.question())
-    village = [{"do": "buy", "good": x, "n": 1} for x in ("iron", "bread", "meat")] + [{"do": "village", "at": "c08"}]
+    village = [{"do": "buy", "good": x, "n": 1} for x in ("iron", "bread", "brick")] + [{"do": "village", "at": "c08"}]
     spot = started(home=False).village_sites("TW")[0]
     village[-1]["at"] = spot
     buy, end, pay = {"do": "harvester", "face": "1"}, {"do": "end"}, {"do": "pay"}
@@ -529,7 +529,7 @@ def t_replay():
                  [[None, "phase 5 begins; the privates stop paying"]]], "a phase, what rusts, and the privates")
     g = started()
     got = off(g, *[{"do": "pay"}, {"do": "harvester", "face": "1"}, {"do": "end"}])
-    assert got[2][0][1].startswith("end of the round. Exported: 1 brick, 1 lumber, 1 meat, 1 bread, 1 iron. Prices: none moved"), got
+    assert got[2][0][1].startswith("end of the round. Exported: 1 brick, 1 lumber, 1 bread, 1 iron, 1 gold. Prices: none moved"), got
     g = Game(4, 1)
     g.mode = "sr"
     g._start_sr()
@@ -590,7 +590,7 @@ def t_the_view():
     from board import home_value
     vs = [home_value(g.board, x.split()[0], view.prices(g)) for x in lines]
     eq(vs, sorted(vs, reverse=True), "best first")
-    assert "rarest first: brick 3, iron 3, lumber 4, bread 4, meat 5" in h, h[:700]
+    assert "rarest first: iron 3, gold 3, lumber 4, bread 4, brick 5" in h, h[:700]
     g.turn["built"] = True
     g.turn["step"] = "buy"
     assert "no more trading, building or harvesting" in view.ask(g, g.question()), "what is over"

@@ -126,7 +126,7 @@ Answer with JSON:
   - THREATS: who is ahead and why, what each opponent seems to be doing, what rusts next and who can trigger it, who could dump on you.
   - CHANCES: what you could do to them, deals worth offering, what to watch for.
 
-The goods are brick, lumber, meat, bread and iron. Money and amounts are whole numbers. The number of a private in an action is the one shown beside it. The values in these examples are placeholders, not advice.
+The goods are brick, lumber, bread, iron and gold. Money and amounts are whole numbers. The number of a private in an action is the one shown beside it. The values in these examples are placeholders, not advice.
 
 ```
 Auction    {"do":"bid","bid":75}  {"do":"pass"}
@@ -136,8 +136,8 @@ Stock      {"do":"sell","co":"TW","n":2}              as many as you like, and t
            {"do":"pass"}
 
 Operating, in this order:
- 1 trade   {"do":"buy","good":"iron","n":1}  {"do":"sell","good":"meat","n":2}
-           {"do":"deal","with":"CC","give":{"iron":1},"take":{"meat":1},"pay":10,"say":"..."}
+ 1 trade   {"do":"buy","good":"iron","n":1}  {"do":"sell","good":"gold","n":2}
+           {"do":"deal","with":"CC","give":{"iron":1},"take":{"gold":1},"pay":10,"say":"..."}
                                                       pay is from you to them; negative means they pay you
  2 build   one of these, with goods already bought (building doesn't buy them). No trading after it.
            {"do":"road","at":["c01-c04","c04-c08"]}         up to two roads, for one brick and one lumber together
@@ -150,13 +150,13 @@ Operating, in this order:
    and pay {"do":"pay"}  or  {"do":"withhold"}        all of it, either way. Without a harvest, pay pays nothing.
  5 buy     {"do":"harvester","face":"1+1"}
            {"do":"buy_harvester","with":"CC","phase":2,"price":100}
- 6 storage {"do":"give","good":"meat","n":1}          gives up goods over the limit
+ 6 storage {"do":"give","good":"gold","n":1}          gives up goods over the limit
  7 end     {"do":"end"}
 
 Privates, in a company's turn. Yours, or another player's if they agree (you ask them by doing it, with a "say"):
            {"do":"use","private":0,"good":"iron","to":"CC"}                 Windfall. "to" another company, if its president agrees; without it, this one
            {"do":"use","private":1,"take":{"iron":1,"brick":1},"to":"CC"}   Importer, the same
-           {"do":"use","private":2,"take":{"iron":6,"meat":4}}              Unexpected Demand
+           {"do":"use","private":2,"take":{"iron":6,"gold":4}}              Unexpected Demand
            {"do":"use","private":3,"at":["c01-c04","c04-c08"]}              Highway Team: in step 1 or 2, and it isn't the build
            {"do":"use","private":4,"at":"c12"}                              Settlers: it is the build
            {"do":"use","private":5,"at":"c12","marker":true}                Migration: it is the build

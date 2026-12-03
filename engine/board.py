@@ -2,7 +2,7 @@
 import itertools
 from functools import lru_cache
 
-GOODS = ("brick", "lumber", "meat", "bread", "iron")
+GOODS = ("brick", "lumber", "bread", "iron", "gold")
 LEVELS = ("village", "town", "city")
 
 

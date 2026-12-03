@@ -210,7 +210,7 @@ def brute(b, hs, w, must):
 def t_where_to_live():
     from board import growth, home_value, scarcity, site_value
     import bots
-    eq([round(x, 2) for x in scarcity((0,) * 3 + (1,) * 4 + (2,) * 5 + (3,) * 4 + (4,) * 3)], [1.27, 0.95, 0.76, 0.95, 1.27], "brick and iron are rare, meat is common")
+    eq([round(x, 2) for x in scarcity((0,) * 3 + (1,) * 4 + (2,) * 5 + (3,) * 4 + (4,) * 3)], [1.27, 0.95, 0.76, 0.95, 1.27], "brick and iron are rare, gold is common")
     p = [R.receive[R.receive.index(x)] for x in R.start]
     for seed in range(60):
         g = started(seed=seed, home=False)
@@ -380,10 +380,10 @@ def t_dividend():
     do(g, {"do": "withhold"})
     eq((c.cash, g.cash[0], c.cell), (cash + 20, red, R.moved(cell, -1)), "withheld: all to the treasury, left")
     g = started()
-    g.co["TW"].goods = [0, 0, 0, 2, 0]
+    g.co["TW"].goods = [0, 0, 2, 0, 0]
     g.co["TW"].harvesters = [[0, 0]]
     do(g, {"do": "harvest"})
-    old = 3 if g.turn["got"][3] == 0 else None
+    old = 2 if g.turn["got"][2] == 0 else None
     if old:
         refuse(g, {"do": "sell", "good": "bread", "n": 1}, "only 0 bread of this harvest")
 
@@ -393,7 +393,7 @@ def t_home():
     refuse(g, PAY, "build its home first")
     refuse(g, {"do": "road", "at": R.geo.edges[0]}, "home comes first")
     inland = next(c for c in R.geo.corners if len(R.geo.touch[c]) == 3)
-    do(g, buy("iron"), buy("bread"), buy("meat"))
+    do(g, buy("iron"), buy("bread"), buy("brick"))
     refuse(g, {"do": "village", "at": inland}, "can't build a village")
     one = next(c for c in R.geo.coast if len(R.geo.touch[c]) == 1)
     do(g, {"do": "village", "at": one})
@@ -401,30 +401,30 @@ def t_home():
     refuse(g, {"do": "deal", "with": "CC", "take": {"iron": 1}, "pay": 5}, "no marker on the board")
     # money kept for the home: cases from test-harvest.lua ($20 goods cost 26 each, a village 78)
     g = started(home=False, cash=110)
-    do(g, buy("brick"))
-    eq(g.co["TW"].cash, 84, "brick leaves 84")
+    do(g, buy("lumber"))
+    eq(g.co["TW"].cash, 84, "lumber leaves 84")
     refuse(g, buy("lumber"), "couldn't pay for its home")
     do(g, buy("iron"))
     refuse(g, buy("iron"), "couldn't pay for its home")
     g = started(home=False, cash=112)
-    g.stock = [5, 5, 1, 1, 0]
+    g.stock = [5, 5, 1, 0, 1]
     eq(g.village_cost("TW"), 112, "iron must be imported")
-    refuse(g, buy("brick"), "couldn't pay for its home")
+    refuse(g, buy("lumber"), "couldn't pay for its home")
     g = started(home=False, cash=60)
     do(g, buy("brick"))  # can't pay for a village anyway, so it isn't held up
     g = started(home=False, cash=110)
-    g.stock = [5, 5, 5, 5, 1]
+    g.stock = [5, 5, 5, 1, 5]
     do(g, buy("iron"), {"do": "sell", "good": "iron", "n": 1})
-    eq(g.stock[4], 1, "it may sell back the last iron, since it can buy it again")
+    eq(g.stock[3], 1, "it may sell back the last iron, since it can buy it again")
     g = started((("TW", 80), ("CC", 70)), home=False, cash=110)
     cc = g.co["CC"]
     g.board.sites[one] = [0, ["CC"]]
-    cc.goods = [1, 0, 0, 0, 2]
+    cc.goods = [1, 0, 0, 2, 0]
     refuse(g, {"do": "deal", "with": "CC", "take": {"iron": 1}, "pay": 59}, "couldn't pay for its home")
     do(g, {"do": "deal", "with": "CC", "take": {"iron": 1}, "pay": 58})
     eq(g.question()["kind"], "consent", "the other president is asked")
     do(g, {"do": "accept"})
-    eq((g.co["TW"].cash, cc.goods[4]), (52, 1), "on its own turn a new company may deal")
+    eq((g.co["TW"].cash, cc.goods[3]), (52, 1), "on its own turn a new company may deal")
 
 
 def t_building():
@@ -655,7 +655,7 @@ def t_harvesters():
 def t_storage():
     g = started()
     c = g.co["TW"]
-    c.harvesters, c.goods = [[0, 0]], [2, 2, 1, 0, 0]
+    c.harvesters, c.goods = [[0, 0]], [2, 2, 0, 0, 1]
     g.turn["built"] = True
     do(g, PAY)
     refuse(g, END, "may keep 3")
@@ -669,7 +669,7 @@ def t_storage():
 def t_deals():
     g = started((("TW", 80), ("CC", 70)), cash=300)
     tw, cc = g.co["TW"], g.co["CC"]
-    cc.goods, tw.goods = [0, 0, 0, 0, 2], [1, 0, 0, 0, 0]
+    cc.goods, tw.goods = [0, 0, 0, 2, 0], [1, 0, 0, 0, 0]
     refuse(g, {"do": "deal", "with": "CC", "take": {"iron": 1}, "pay": 0}, "must pay at least")
     refuse(g, {"do": "deal", "with": "CC", "take": {"iron": 3}, "pay": 9}, "doesn't have")
     refuse(g, {"do": "deal", "with": "CC", "pay": 9}, "no goods change hands")
@@ -787,18 +787,18 @@ def t_cubes():
     g = started()
     eq(g.rules.cubes, 65, "65 of each good in the box")
     eq(sum(g.supply(x) for x in range(5)), 5 * 65 - sum(g.stock), "the market stock is out of the supply")
-    g.stock[2] = 64   # meat: 1 cube left
+    g.stock[4] = 64   # gold: 1 cube left
     for c in g.co.values():
-        c.goods[2] = 0
-    eq(g.supply(2), 1, "1 meat left")
-    refuse_fn = lambda: g._from_supply([0, 0, 2, 0, 0])
+        c.goods[4] = 0
+    eq(g.supply(4), 1, "1 gold left")
+    refuse_fn = lambda: g._from_supply([0, 0, 0, 0, 2])
     try:
         refuse_fn()
-        raise AssertionError("2 meat should not come out of a supply of 1")
+        raise AssertionError("2 gold should not come out of a supply of 1")
     except Illegal as e:
-        assert "only 1 meat left" in str(e), e
-    g._from_supply([0, 0, 1, 0, 0])   # 1 is fine
-    g.stock[2] = 7
+        assert "only 1 gold left" in str(e), e
+    g._from_supply([0, 0, 0, 0, 1])   # 1 is fine
+    g.stock[4] = 7
     g.check()
 
 
@@ -884,13 +884,13 @@ def t_robber():
     eq(g.board.check_harvest("TW", [(2, 0)], [[0, home, [h], []]])[0], f"hex {h} is under the robber and produces nothing", "and can't be taken")
     # the theft: a company there that holds goods must lose one, of the winner's choice
     g.pending.append({"seat": 1, "kind": "robber"})
-    g.co["TW"].goods = [0, 0, 0, 2, 1]
+    g.co["TW"].goods = [0, 0, 2, 1, 0]
     refuse(g, {"do": "move", "hex": h}, "name one of TW")
     refuse(g, {"do": "move", "hex": h, "co": "TW", "good": "brick"}, "TW holds no brick")
     refuse(g, {"do": "move", "hex": h, "co": "CC", "good": "iron"}, "name one of TW")
-    iron = g.stock[4]
+    iron = g.stock[3]
     do(g, {"do": "move", "hex": h, "co": "TW", "good": "iron"})
-    eq((g.co["TW"].goods, g.stock[4]), ([0, 0, 0, 2, 0], iron), "removed, and not to the market")
+    eq((g.co["TW"].goods, g.stock[3]), ([0, 0, 2, 0, 0], iron), "removed, and not to the market")
     g.pending.append({"seat": 1, "kind": "robber"})
     far = next(x for x in range(len(R.geo.hexes)) if not g.robbed(x))
     refuse(g, {"do": "move", "hex": far, "co": "TW", "good": "bread"}, "nothing is taken")
@@ -913,15 +913,15 @@ def t_robber():
     gv = started((("TW", 80), ("CC", 70)), robber=True, robber_gives=True)
     hv = R.geo.touch[gv.board.markers("TW")[0]][0]
     gv.pending.append({"seat": 1, "kind": "robber"})
-    gv.co["TW"].goods, gv.co["CC"].goods = [0, 0, 0, 0, 2], [0, 0, 0, 0, 0]
+    gv.co["TW"].goods, gv.co["CC"].goods = [0, 0, 0, 2, 0], [0, 0, 0, 0, 0]
     refuse(gv, {"do": "move", "hex": hv, "co": "TW", "good": "iron"}, "give the good to one of CC")
     refuse(gv, {"do": "move", "hex": hv, "co": "TW", "good": "iron", "to": "TW"}, "give the good to one of CC")
     refuse(gv, {"do": "move", "hex": hv, "co": "TW", "good": "iron", "to": "HH"}, "give the good to one of CC")
     assert {"do": "move", "hex": hv, "co": "TW", "good": "iron", "to": "CC"} in gv.legal(), "offered"
     do(gv, {"do": "move", "hex": hv, "co": "TW", "good": "iron", "to": "CC"})
-    eq((gv.co["TW"].goods[4], gv.co["CC"].goods[4]), (1, 1), "moved from the robbed company to the chosen one")
+    eq((gv.co["TW"].goods[3], gv.co["CC"].goods[3]), (1, 1), "moved from the robbed company to the chosen one")
     g.pending.append({"seat": 1, "kind": "robber"})
-    g.co["TW"].goods = [0, 0, 0, 0, 1]
+    g.co["TW"].goods = [0, 0, 0, 1, 0]
     refuse(g, {"do": "move", "hex": h, "co": "TW", "good": "iron", "to": "TW"}, "removed, not given")
 
 
@@ -976,11 +976,11 @@ def t_privates():
     # the Windfall: from the market's stock, to any company, which must agree
     g = started((("TW", 80), ("CC", 70)))
     own(g, 0, 0)
-    g.stock = [0, 5, 5, 5, 1]
+    g.stock = [0, 5, 5, 1, 5]
     refuse(g, use(0, good="brick"), "no brick in stock")
     do(g, use(0, good="iron"))
-    eq((g.co["TW"].goods, g.stock, g.private_owner[0], g.question()["kind"]), ([0, 0, 0, 0, 1], [0, 5, 5, 5, 0], "closed", "operate"), "for its own company nobody is asked")
-    refuse(g, use(0, good="meat"), "no player owns that")
+    eq((g.co["TW"].goods, g.stock, g.private_owner[0], g.question()["kind"]), ([0, 0, 0, 1, 0], [0, 5, 5, 0, 5], "closed", "operate"), "for its own company nobody is asked")
+    refuse(g, use(0, good="gold"), "no player owns that")
     g = started((("TW", 80), ("CC", 70)))
     own(g, 0, 0)
     refuse(g, use(0, good="iron", to="HH"), "no such company")
@@ -988,12 +988,12 @@ def t_privates():
     refuse(g, use(0, good="brick", to="CC"), "no brick in stock")
     eq((g.question()["kind"], g.turn["offers"]), ("operate", 0), "nobody is asked for what can't be done")
     do(g, use(0, good="iron", to="CC", say="for you"))
-    eq((g.question()["kind"], g.question()["seat"], g.private_owner[0], g.stock[4]), ("consent", 1, 0, 5), "its president is asked first")
+    eq((g.question()["kind"], g.question()["seat"], g.private_owner[0], g.stock[3]), ("consent", 1, 0, 5), "its president is asked first")
     h = g.clone()
     do(g, YES)
-    eq((g.co["CC"].goods, g.stock[4], g.private_owner[0]), ([0, 0, 0, 0, 1], 4, "closed"), "and gets it")
+    eq((g.co["CC"].goods, g.stock[3], g.private_owner[0]), ([0, 0, 0, 1, 0], 4, "closed"), "and gets it")
     do(h, NO)
-    eq((h.co["CC"].goods, h.stock[4], h.private_owner[0]), ([0] * 5, 5, 0), "or doesn't, and nothing closes")
+    eq((h.co["CC"].goods, h.stock[3], h.private_owner[0]), ([0] * 5, 5, 0), "or doesn't, and nothing closes")
     # another player's private cannot be used: only its owner uses it, for a company they are president of
     g = started((("TW", 80), ("CC", 70)))
     own(g, 0, 1)
@@ -1006,7 +1006,7 @@ def t_privates():
     for bad in ({"iron": 1}, {"iron": 3}, {}):
         refuse(g, use(1, take=bad), "exactly 2")
     do(g, use(1, take={"iron": 1, "brick": 1}))
-    eq((g.co["TW"].goods, g.stock), ([1, 0, 0, 0, 1], [0] * 5), "any two goods, from outside the market")
+    eq((g.co["TW"].goods, g.stock), ([1, 0, 0, 1, 0], [0] * 5), "any two goods, from outside the market")
     # Unexpected Demand
     g = started()
     own(g, 2, 0)
@@ -1022,7 +1022,7 @@ def t_privates():
     g.phase = 2
     g.turn["built"] = True
     refuse(g, use(4, at=g.village_sites("TW")[0] if g.village_sites("TW") else "c01"), "has built this turn")
-    do(g, PAY, use(0, good="iron"), use(2, take={"meat": 1}))
+    do(g, PAY, use(0, good="iron"), use(2, take={"gold": 1}))
     refuse(g, use(3, at=[g.board.road_spots("TW")[0]]), "the dividend is done")
     # the Highway Team
     def with_roads(**kw):
@@ -1038,7 +1038,7 @@ def t_privates():
     pair = next(list(p) for p in h.road_pairs("TW") if p[1] not in h.board.road_spots("TW"))
     do(h, use(3, at=pair))
     do(h, {"do": "village", "at": h.village_sites("TW")[0]})
-    eq((len(h.board.markers("TW")), h.co["TW"].goods), (2, [1, 1, 0, 0, 0]), "two free roads and then a village they reach, in one turn")
+    eq((len(h.board.markers("TW")), h.co["TW"].goods), (2, [0, 1, 0, 0, 1]), "two free roads and then a village they reach, in one turn")
     h = with_roads()
     do(h, {"do": "road", "at": pair}, use(3, at=[next(x for x in h.board.road_spots("TW") if x not in pair)]))
     eq((len(h.board.roads), h.co["TW"].goods[:2]), (3, [0, 0]), "or after the build")
