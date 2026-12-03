@@ -66,6 +66,22 @@ with the designer's decisions below. Where this file and the guide differ, this 
 - No contractions. No Latin abbreviations (e.g., i.e.) in game text. No "&".
 - Serial comma in lists of three or more.
 
+## No AI language
+
+The designer wants this removed zealously. Write like a person explaining a game across the table.
+- **Words to avoid:** delve, crucial, essential, vital, key (as an adjective), robust, seamless, comprehensive,
+  leverage, utilize, facilitate, navigate, landscape, realm, tapestry, journey, embark, unlock, empower, elevate,
+  streamline, enhance, ensure, foster, showcase, intricate, nuanced, myriad, plethora, pivotal, paramount,
+  strategic(ally), dynamic, engaging, immersive, thrilling, exciting.
+- **Phrases to avoid:** "it's worth noting", "note that", "keep in mind", "it is important to", "in essence",
+  "in other words", "simply", "just", "of course", "remember that", "be sure to", "whether you're ... or ...",
+  "not only ... but also", "from ... to ...", "at its core", "when it comes to", "plays a role", "a variety of".
+- **Patterns to avoid:** triplets for rhythm ("fast, fun, and strategic"); a sentence restating the one before;
+  summaries that end a section ("In short, ..."); questions to the reader; hype and praise of the game;
+  hedging ("generally", "typically", "usually") where a rule is exact; colons and em dashes used for drama;
+  bolding phrases for emphasis rather than to mark a defined term.
+- A rule states what happens. It does not explain why, sell the game, or reassure the reader.
+
 ## Numbers and symbols
 
 - Digits for counts and game values: "1 good", "2 cities", "3 towns". Spell out a number that begins a sentence.
