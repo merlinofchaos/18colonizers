@@ -28,8 +28,8 @@ function afterSeat(s)
 end
 
 -- ---------------------------------------------------------------- what players are called
--- Colour -> the name of whoever sits there. Kept when they leave, so a game in progress still reads properly.
--- Everything shown to people uses these; everything that compares uses colours.
+-- Color -> the name of whoever sits there. Kept when they leave, so a game in progress still reads properly.
+-- Everything shown to people uses these; everything that compares uses colors.
 NAMES = {}
 
 function refreshNames()
@@ -41,7 +41,7 @@ function refreshNames()
   for _, s in ipairs(DATA.seats) do showMoney(s.counter, true) end
 end
 
--- two people with the same name are told apart by colour, and so is a seat nobody has sat in
+-- two people with the same name are told apart by color, and so is a seat nobody has sat in
 function playerName(color)
   local n = NAMES[color]
   if n == nil then return color end

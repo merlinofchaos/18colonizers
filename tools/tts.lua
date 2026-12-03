@@ -665,7 +665,7 @@ end
 function newGameSeated()
   local seats = seatedSeats()
   if #seats < 3 then
-    broadcastToAll("A game needs 3 to 5 players in the coloured seats; " .. #seats .. " seated. To try things out, use a Test button.", { 1, 0.8, 0.5 })
+    broadcastToAll("A game needs 3 to 5 players in the colored seats; " .. #seats .. " seated. To try things out, use a Test button.", { 1, 0.8, 0.5 })
     return
   end
   newGame(seats)

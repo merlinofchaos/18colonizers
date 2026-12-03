@@ -109,7 +109,7 @@ for (const [src, name, title] of [["StockMarketSheet", "stock-market", "Stock ma
   for (let r = 0; r < PER; r++) ys.push(box.top + r * ph + BLEED, box.top + r * ph + BLEED + H);
   const geo = `Letter portrait ${pg.w} x ${pg.h} mm. 1 x ${PER} faces of ${front.w} x ${front.h} px scaled ${S.toFixed(4)} to ${mm(W)} x ${mm(H)} (trim), ${BLEED} mm bleed, ` +
     `pitch ${mm(pw)} x ${mm(ph)}. Margins: left/right ${mm(box.left)}, top/bottom ${mm(box.top)}. Trim lines x = ${xs.map((x) => x.toFixed(2)).join(", ")} mm, y = ${ys.map((y) => y.toFixed(2)).join(", ")} mm.`;
-  // the frame is the root's 8 px sea-blue border; its colour fills the bleed behind it. Scaled, the root's own
+  // the frame is the root's 8 px sea-blue border; its color fills the bleed behind it. Scaled, the root's own
   // background shows as a hairline under the border's outer edge, so it is clipped to the inside of the border.
   const face = (b) => `<div class="abs" style="inset:0;background:${K.sea}"><div class="abs" style="left:${BLEED}mm;top:${BLEED}mm;width:${mm(W)};height:${mm(H)};overflow:hidden">
     <div class="aid" style="width:${b.w}px;height:${b.h}px;transform:scale(${S.toFixed(5)});transform-origin:0 0">${b.html}</div></div></div>`;

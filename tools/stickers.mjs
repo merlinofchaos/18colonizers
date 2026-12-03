@@ -2,7 +2,7 @@
 // Token sticker sheet for Silhouette Cameo Print & Cut, ported from 18Dragon's tools/stickers.py.
 // Writes print/stickers/: stickers.png (US Letter, 300 DPI), stickers_cut.svg (cut circles only, registered
 // to the PNG) and stickers_print_and_cut.svg (the PNG embedded with the cut circles).
-//   32 company markers   10 mm: company colour, symbol, ID
+//   32 company markers   10 mm: company color, symbol, ID
 //   16 share price tokens 12 mm: 8 fronts and 8 backs ("operated": pale, with a bar)
 //   48 par disc faces    12 mm: "PAR" over the value, 8 each of 65, 70, 75, 80, 90, 100
 //    1 round marker      12 mm: the round art shared with 18Dragon
@@ -26,7 +26,7 @@ const EDGE_MM = (200 / DPI) * 25.4, CORNER_MM = (422 / DPI) * 25.4; // the Cameo
 
 // ---- the tokens ----
 const K = { face: "#FBFAF6", ink: "#1E2226", quiet: "#5A5850", pale: "#CFC9BB" };
-const EDGE = (c) => ({ HH: "#8A6E00", AS: "#B35A0B", LP: "#8A8577" })[c.id] ?? c.color; // a company colour that shows on the pale back
+const EDGE = (c) => ({ HH: "#8A6E00", AS: "#B35A0B", LP: "#8A8577" })[c.id] ?? c.color; // a company color that shows on the pale back
 const tokens = [];
 for (const c of companies) for (let i = 0; i < 4; i++) tokens.push({ kind: "marker", c, d: D_SMALL });
 for (const c of companies) tokens.push({ kind: "price", c, d: D_LARGE }, { kind: "priceBack", c, d: D_LARGE });

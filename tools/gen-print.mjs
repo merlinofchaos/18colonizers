@@ -9,7 +9,7 @@
 //   charters           8 charters, 190 x 123 mm, two a sheet, single-sided
 // Print at 100% (actual size) on Letter; duplex files two-sided, flipping on the LONG edge.
 //
-// Bleed: the cards run colour to the edge, so every card is drawn 2 mm (charters 3 mm) beyond its trim on every
+// Bleed: the cards run color to the edge, so every card is drawn 2 mm (charters 3 mm) beyond its trim on every
 // side, and neighbours sit a double bleed apart. Each card edge is cut separately on a trimmer, so crop marks in
 // the page margins mark both edges of every gutter. Text and symbols stay at least 3 mm inside the trim (SAFE), and
 // clear of the corners the small cards have rounded off.
@@ -72,7 +72,7 @@ function deck(d) {
 
 // ---------------------------------------------------------------- the faces
 const SB = 2; // small-card bleed
-// share certificate: a colour panel with one symbol per share and the company id at its foot; name, kind, share
+// share certificate: a color panel with one symbol per share and the company id at its foot; name, kind, share
 const cert = ({ c, pres }) => `<div class="fill" style="display:flex;background:${K.face}">
   <div style="width:${pad(SB, 54)};flex:none;background:${c.color};color:${c.ink};padding:${pad(SB, 12)} 0 ${pad(SB, 12)} ${SB}mm;border-right:1px solid ${K.ink};display:flex;flex-direction:column;align-items:center;justify-content:space-between">
    <div style="display:flex;flex-direction:column;gap:4px">${icon(c.symbol, c.ink, "30px").repeat(pres ? 2 : 1)}</div>
@@ -82,7 +82,7 @@ const cert = ({ c, pres }) => `<div class="fill" style="display:flex;background:
    <div class="sc" style="font-weight:600;font-size:13px;margin-top:3px">${pres ? "President" : "Share"}</div>
    <div style="flex:1"></div>
    <div class="sc" style="font-size:54px;line-height:.78">${pres ? 20 : 10}%</div></div></div>`;
-// harvester: a phase-colour band with the phase and price, one face, and when it rusts
+// harvester: a phase-color band with the phase and price, one face, and when it rusts
 const harv = ({ h, f }) => { const r = rustsIn(h); return `<div class="fill" style="display:flex;flex-direction:column;background:${K.face}">
   <div class="sc" style="background:${PHASE[h.color]};color:${PHASE_INK[h.color]};display:flex;justify-content:space-between;align-items:center;padding:${pad(SB, 11)} ${pad(SB, 13)} 5px;border-bottom:1px solid ${K.ink}">
    <span class="cap" style="font-size:14px;letter-spacing:.06em">Phase ${h.phase}</span><span style="font-size:20px;line-height:1">$${h.price}</span></div>
@@ -101,8 +101,8 @@ const privBack = () => `<div class="fill ctr" style="background:${K.sea}">
   <div class="abs" style="left:${pad(SB, 14)};right:${pad(SB, 14)};top:${pad(SB, 14)};bottom:${pad(SB, 14)};border:1.5px solid ${K.face}88;border-radius:4px"></div>
   <div class="cas" style="color:${K.face};font-size:34px">18Colonizers</div></div>`;
 
-// charter: the canvas artboard (816 x 528 px, half letter) scaled uniformly to 190 mm wide; its frame colour runs into the bleed.
-// The frame is a coloured background showing round the face, not a border: scaled, a border leaves a hairline seam.
+// charter: the canvas artboard (816 x 528 px, half letter) scaled uniformly to 190 mm wide; its frame color runs into the bleed.
+// The frame is a colored background showing round the face, not a border: scaled, a border leaves a hairline seam.
 const CB = 3, CHW = 190, CHH = (CHW * 528) / 816, CS = (CHW * PX) / 816;
 const chip = (id) => `<div class="ctr" style="width:20px;height:20px;border-radius:3px;background:${GOODS_ART[id].color}">${icon(id, GOODS_ART[id].ink, "14px")}</div>`;
 const limitRows = harvesters.reduce((a, h) => { const l = a.at(-1); if (l && l.color === h.color && l.limit === h.limit) l.to = h.phase; else a.push({ from: h.phase, to: h.phase, color: h.color, limit: h.limit }); return a; }, []);

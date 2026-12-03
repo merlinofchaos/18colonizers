@@ -100,7 +100,7 @@ Clear and correct; no change.
 
 | Now | Proposed | Why |
 |---|---|---|
-| round note (11 px) | "After each SR, put the round marker on the OR of the phase's colour. Move it left after each OR." (12 px or more) | clearer; "15 mm" is a production note |
+| round note (11 px) | "After each SR, put the round marker on the OR of the phase's color. Move it left after each OR." (12 px or more) | clearer; "15 mm" is a production note |
 | phase headers "Cost · Count · Limit · Store · ORs · Rusts" | "Price · Copies · Limit · Storage · ORs · Rusts" | the rules' terms |
 | phase note | "Bought in order; the first of a row starts its phase. Two-sided cards: choose a side when buying. Phase 3: towns, homes in open slots or by upgrade. Phase 5: cities; privates stop paying." | missing information (TTS already has towns and cities) |
 | "Key · markers needed to enter" | "Price caps · to enter, a company needs markers in" | names the caps |
@@ -125,7 +125,7 @@ Clear and correct; no change.
 | "$60 a good, unlimited, when the market has none of that good" | "$60 each, unlimited, only when that good's stock is empty" | clearer |
 | "companies pay $52" on every row | one header "Companies pay", then "$52" | removes 6 repeats |
 | "$52" beside "40" | both bare, or both with $ | one row, two formats |
-| the footnote on the numbers | "Spaces show what a company receives; the row label, what it pays. A cube of each colour marks its price. Dashed: starting price." | shorter; explains both numbers |
+| the footnote on the numbers | "Spaces show what a company receives; the row label, what it pays. A cube of each color marks its price. Dashed: starting price." | shorter; explains both numbers |
 | "1 · Export", "2 · Move" | number them 2 and 3 after "1 · Turn the share price tokens face up", or drop the numbers | the rules number these steps |
 | "Goods leave the game, as many as the stock holds up to the number shown." | "Remove that many (all, if fewer). They leave the game." | shorter |
 | "hold" | "stay" | the same word as the stock market |
@@ -149,7 +149,7 @@ The text is fine. Call the share price disc the **price token** everywhere, sinc
 - **Limits:** always say which one.
 - **Stay:** for "no move", on both boards.
 - **Marker and price token:** "marker" is the company marker, "price token" the share price disc.
-- **Phases:** numbers where the effect is per harvester, colours where it is per colour. Lower-case colours in prose.
+- **Phases:** numbers where the effect is per harvester, colors where it is per color. Lower-case colors in prose.
 - **Money:** "$40" in labels; bare numbers inside grids.
 
 ## Missing from the components

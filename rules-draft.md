@@ -15,7 +15,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 - **Settlements** (generic, no owner) on corners, **roads** (generic, no owner) on edges.
 - **Company markers**, 4 per company. Each company holds nothing on the map but markers.
 - Harvester cards, share certificates, charters, resource market, stock market, private cards.
-- **Goods** are wooden cubes in five colours: small cubes are one good, large cubes five.
+- **Goods** are cubes in five colors: small cubes are one good, large cubes five.
 - **Money** is not included: use poker chips, about $12,000 in all, including $1s.
 
 ## 3. Companies

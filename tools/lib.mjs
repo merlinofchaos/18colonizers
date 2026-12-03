@@ -32,7 +32,7 @@ export const SMALL = 0.27;                                     // card scale for
 export const HARV_SLOTS = [[-1.98, -0.12], [-0.72, -0.12], [-1.98, -0.97], [-0.72, -0.97]].map(([x, z]) => ({ x, z }));
 // the charter art in pixels: marker circles, goods counters (their buttons), and the price token's start (fractions)
 export const CHARTER = { w: 1200, h: 800, d: 3.6, markers: { x0: 677, dx: 134, y: 505 }, goods: { x0: 676, dx: 110, y: 290 }, tokens: { price: 0.1, fy: 0.68 } };
-// the print design's goods colours (they match the wooden cubes); data/goods.json keeps the engine's own
+// the print design's goods colors (they match the wooden cubes); data/goods.json keeps the engine's own
 export const GOODS_ART = {
   brick: { color: "#A8452F", ink: "#FFFFFF" }, lumber: { color: "#2F6B3A", ink: "#FFFFFF" }, meat: { color: "#D98C9A", ink: "#3F1520" },
   bread: { color: "#D9A441", ink: "#33240A" }, iron: { color: "#3D4249", ink: "#FFFFFF" },

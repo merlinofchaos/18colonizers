@@ -583,18 +583,18 @@ do
   local c2 = cash(2); toggleRobber(); settleTable(); eq(cash(2), c2 + 5, "switched off: the bribe comes back"); eq(r.pos.z, DATA.robberAway.z, "and the piece goes away"); eq(ui["rb.active"], "false", "no panel")
   newGame(firstSeats(3)); settleTable(); eq(ROBBER_ON, false, "a new game keeps the switch as it was"); eq(#BRIBES, 0, "and no bribes")
 end
--- names: people are called by their names everywhere, and colours are only for telling apart
+-- names: people are called by their names everywhere, and colors are only for telling apart
 do
   local function plate(s) return objs[DATA.seats[s].plate].buttons[1].label end
   names = { Red = "Merlin", Blue = "Sam", Green = "Sam", Yellow = "Bartholomew the Great", White = "Watcher" }
   seated = { "Red", "Blue", "Green", "Yellow", "White" }; newGameSeated(); settleTable(); givePriority(1); settleTable(); beginAuction(1); settleTable()
-  eq(playerName("Red"), "Merlin", "by name"); eq(playerName("Blue"), "Blue", "two Sams go by colour"); eq(playerName("Green"), "Green", "both of them"); eq(playerName("Purple"), "Purple", "an empty seat"); eq(shortName("Yellow"), "Bartholomew.", "shortened"); eq(NAMES.White, nil, "spectators don't count")
+  eq(playerName("Red"), "Merlin", "by name"); eq(playerName("Blue"), "Blue", "two Sams go by color"); eq(playerName("Green"), "Green", "both of them"); eq(playerName("Purple"), "Purple", "an empty seat"); eq(shortName("Yellow"), "Bartholomew.", "shortened"); eq(NAMES.White, nil, "spectators don't count")
   eq(plate(1), "Merlin\n$600", "on the plate"); eq(plate(5), "Purple\n$0", "empty seat's plate"); assert(bar():find("Merlin's turn"), bar()); assert(ui["au_title"]:find("^Merlin:"), ui["au_title"]); assert(ui["au_cash"]:find("Merlin $600", 1, true) and ui["au_cash"]:find("Bartholomew. $600", 1, true), ui["au_cash"])
   said = {}; go(1); assert(heard("Merlin bids $15"), "bids"); eq(ui["au_bids_1"], "Merlin $15", "in the panel"); pass(); assert(heard("Blue passes on Windfall"), "passes"); pass(); pass(); pass(); assert(heard("Merlin gets Windfall"), "sales")
   au("au_skip"); givePriority(4); settleTable(); beginTurns(); drag(DATA.companies[1].ipo, seatPoint(4)); assert(ui["sd_title"]:find("^Bartholomew the Great starts"), ui["sd_title"]); choose(1); assert(heard("Bartholomew the Great starts Tidewater"), "par")
   drag(DATA.companies[1].ipo, seatPoint(1)); assert(ui["sd_title"]:find("^Merlin buys"), ui["sd_title"]); said = {}; choose(1); assert(heard("Merlin buys"), "buy"); assert(heard("it is Bartholomew the Great's turn"), "out of turn")
   openMoney("pl:Red"); assert(ui["mp_title"]:find("from Merlin"), ui["mp_title"]); eq(ui["mp_to_5.text"], "Bartholomew.", "on the buttons"); mp("mp_step_p10"); said = {}; mp("mp_to_5"); assert(heard("Merlin gives $10 to Bartholomew the Great"), "transfer")
-  openOperate(1); assert(ui["op_turn"]:find("Bartholomew the Great is president"), ui["op_turn"]); local d = dividendSplit(DATA.companies[1], 100); eq(d.seats[1].color, "Red", "money still goes by colour")
+  openOperate(1); assert(ui["op_turn"]:find("Bartholomew the Great is president"), ui["op_turn"]); local d = dividendSplit(DATA.companies[1], 100); eq(d.seats[1].color, "Red", "money still goes by color")
   -- renamed, left, replaced
   seated = { "Red", "Blue", "Green", "White" }; onPlayerDisconnect(); settleTable(); eq(playerName("Yellow"), "Bartholomew the Great", "kept after leaving")
   names.Yellow = "Kim"; seated = { "Red", "Blue", "Green", "Yellow" }; onPlayerChangeColor(); settleTable(); eq(playerName("Yellow"), "Kim", "someone took over the seat"); assert(plate(4):find("^Kim"), plate(4)); assert(bar():find("Kim"), bar())

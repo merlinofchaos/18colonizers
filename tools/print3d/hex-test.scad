@@ -1,9 +1,9 @@
-// 18Colonizers: a multi-colour print test for the island hexes.
+// 18Colonizers: a multi-color print test for the island hexes.
 // One object per part; export each with  -D 'part="..."'  (see make-hex-test.sh).
 //   tile_body, tile_inlay   a full-size lumber hex: two layers, hidden knobs, corner wells, inlaid icon and name
 //   ladder_body, ladder_inlay   text and line sizes, to find what the printer resolves
 //   village   a village piece with a peg for the corner well, printed top down
-// Units are millimetres. The tile is modelled face up; print it face down for the crispest colours.
+// Units are millimetres. The tile is modelled face up; print it face down for the crispest colors.
 
 part = "tile_body";
 
@@ -13,7 +13,7 @@ FONT = "Barlow Semi Condensed:style=Bold";
 L = 38;            // hex edge
 T_LOW = 1.5;       // lower layer: knobs and sockets
 T_TOP = 1.5;       // top layer: the face
-INLAY = 0.6;       // depth of the coloured inlay (3 layers at 0.2)
+INLAY = 0.6;       // depth of the colored inlay (3 layers at 0.2)
 CLR = 0.15;        // socket clearance around a knob
 WELL_R = 3;        // corner well radius (three hexes make one round well)
 WELL_D = 1.2;      // corner well depth
@@ -78,7 +78,7 @@ else if (part == "ladder_body") ladder_body();
 else if (part == "ladder_inlay") ladder_inlay();
 else if (part == "village") village();
 
-// a coloured look at everything, for checking: openscad -D 'part="preview"' -o preview.png hex-test.scad
+// a colored look at everything, for checking: openscad -D 'part="preview"' -o preview.png hex-test.scad
 if (part == "preview") {
   color("#2F6B3A") tile_body(); color("white") tile_inlay();
   translate([-52, -100, 0]) { color("#2F6B3A") ladder_body(); color("white") ladder_inlay(); }

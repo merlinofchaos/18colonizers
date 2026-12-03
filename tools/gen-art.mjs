@@ -134,7 +134,7 @@ token("token.obj", 48, 0.5, 1);
 
 
 // ---------------------------------------------------------------- hexes, 512 square, hex radius fills the frame (pointy top)
-// In TTS the face is all that's needed: terrain colour, icon and name. No knobs or wells.
+// In TTS the face is all that's needed: terrain color, icon and name. No knobs or wells.
 // The icon and name, as one group, are centred on the hex: measured from the icon's drawn top (not its 24-unit box)
 // to the name's baseline, and each centred across by its drawn extent. The page measures itself before the shot.
 const centreGroup = `<script>(()=>{const g=document.getElementById("g"),i=g.querySelector("path"),b=document.getElementById("base");
@@ -175,7 +175,7 @@ shoot("blank", 64, 64, `<div style="width:64px;height:64px;background:#fff"></di
 // ---------------------------------------------------------------- cards, 660x440 landscape (63 x 44 mm in print)
 const W = 660, H = 440;
 const card = (inner, bg = K.face) => `<div style="width:${W}px;height:${H}px;background:${bg};border:4px solid ${K.ink};position:relative;overflow:hidden">${inner}</div>`;
-// certificates: a colour panel with one symbol per share, the company id at its foot; name, kind and the share along the foot
+// certificates: a color panel with one symbol per share, the company id at its foot; name, kind and the share along the foot
 const cert = (c, pres) => card(`<div style="display:flex;height:100%">
   <div style="width:150px;flex:none;background:${c.color};color:${c.ink};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 0 22px;border-right:3px solid ${K.ink}">
    <div style="display:flex;flex-direction:column;gap:12px">${icon(c.symbol, c.ink, "84px").repeat(pres ? 2 : 1)}</div>
@@ -185,7 +185,7 @@ const cert = (c, pres) => card(`<div style="display:flex;height:100%">
    <div class="sc" style="font-weight:600;font-size:36px;margin-top:8px">${pres ? "President" : "Share"}</div>
    <div style="flex:1"></div>
    <div class="sc" style="font-size:150px;line-height:.85">${pres ? 20 : 10}%</div></div></div>`);
-// harvesters: a phase-colour band, one face, and when it rusts
+// harvesters: a phase-color band, one face, and when it rusts
 const harv = (h, f) => card(`<div style="height:100%;display:flex;flex-direction:column">
   <div class="sc" style="background:${PHASE[h.color]};color:${PHASE_INK[h.color]};display:flex;justify-content:space-between;align-items:center;padding:12px 30px;border-bottom:3px solid ${K.ink}">
    <span class="cap" style="font-size:38px;letter-spacing:.06em">Phase ${h.phase}</span><span style="font-size:56px;line-height:1">$${h.price}</span></div>
@@ -305,7 +305,7 @@ const NY = PY + (harvesters.length + 1) * PH + 14;
 const firstOf = (col) => harvesters.find((h) => h.color === col).phase;
 const T30 = `font-size:30px;line-height:1.22`, HEAD30 = `font-size:30px;letter-spacing:.06em`;
 const notesHtml = `<div class="abs" style="left:${RX}px;top:${NY}px;width:${RW}px;${T30};display:flex;flex-direction:column;gap:14px">
-  <div>After each SR, put the round marker on the OR of the phase's colour. Move it left after each OR.</div>
+  <div>After each SR, put the round marker on the OR of the phase's color. Move it left after each OR.</div>
   <div style="color:${K.quiet}">The first harvester bought from a row starts its phase. Towns from phase ${firstOf("green")}, cities from phase ${firstOf("brown")}; privates stop paying in phase ${closes}.</div></div>`;
 // the left column: price moves, then the key
 const moves = [["Pays $0 or withholds", "left 1"], ["Pays under the price", "stay"], ["Pays the price or more", "right 1"], ["Pays twice the price or more", "right 2"], ["Each share sold", "down 1"], ["Sold out, end of SR", "up 1"]];
