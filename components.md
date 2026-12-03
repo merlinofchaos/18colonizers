@@ -41,7 +41,7 @@ Counts are for 3 to 5 players.
 | Roads | 30 | 25 × 6 × 3 mm, square ends, one neutral colour. Fits between two cities on one edge: 38 mm less two 12 mm bases leaves 26 mm, and the road runs under the overhanging tops. The rules don't limit roads; playtests never used more than 24. | modelled |
 | Bandit | 1 | The mod's pawn, 25 mm tall and 16.5 mm across the base, printed in black | modelled |
 | Goods cubes | 130 ones at 8 mm (26 per good: 25 + 1 price marker); 40 fives at 12 mm (8 per good) | Chamfered edges. Brick red, lumber green, meat pink, bread yellow, iron black. `goods_ones_plate.stl` and `goods_fives_plate.stl` print one colour's set each. | modelled |
-| Discs for the stickers | 32 at 10 × 5 mm (company markers); 33 at 12 × 5 mm (8 share price tokens, 24 par discs, 1 round marker) | Stickered from section 6. `markers_plate.stl` and `tokens_plate.stl` print a full set each. | modelled |
+| Discs for the stickers | 32 at 10 × 5 mm (company markers); 33 at 12 × 5 mm (8 share price tokens, 24 par discs, 1 round marker) | Stickered from section 6. `markers_plate.stl` prints one company's 4 markers, once per company in its colour; `tokens_plate.stl` prints all 33 tokens. | modelled |
 
 ## 4. Discs and markers (wooden discs with stickers, or printed)
 
