@@ -87,7 +87,7 @@ const goodsList = goods.flatMap((g) => Array(g.tiles).fill(g));
 const hexGuids = goodsList.map((g, i) => put(model(`hex:${g.id}:${i}`, "hex.obj", `hex-${g.id}.png`, { x: spots[i].x, y: HEX_Y, z: spots[i].z },
   { x: EDGE * 0.985, y: 1, z: EDGE * 0.985 }, { name: g.name, locked: true, snap: false })).GUID);
 // the sea frame: the print frame's band, flush with the hex tops
-put(model("sea frame", "sea-frame.obj", "blank.png", { x: IS.x, y: HEX_Y, z: IS.z }, { x: EDGE, y: 0.12, z: EDGE }, { name: "Sea", color: rgb("#2D5F7E"), locked: true, snap: false, convex: false }));
+put(model("sea frame", "sea-frame.obj", "blank.png", { x: IS.x, y: HEX_Y, z: IS.z }, { x: EDGE, y: 0.12, z: EDGE }, { name: "Sea", color: rgb("#536C8B"), locked: true, snap: false, convex: false }));
 const FRAME = (16 / 38) * EDGE; // its width beyond the island's outermost corners
 for (const c of corners) { const s = spot(c); snap({ x: s.x, y: TOP, z: s.z }, "site"); }
 for (const e of edges) { const s = spot(e); snap({ x: s.x, y: TOP, z: s.z }, "road", (360 - e.deg) % 180); }
@@ -124,8 +124,8 @@ Object.entries(SITE).forEach(([kind, dia], i) => {
     { name: kind[0].toUpperCase() + kind.slice(1), tags: ["site"], extra: { AttachedSnapPoints: wells } });
   bag(`bag:${kind}`, { x: tray.x - 3.3 + i * 2.2, y: 1.2, z: tray.z }, `${kind}${{ town: " (6 in all)", city: " (3 in all; its town goes back)" }[kind] ?? " (endless)"}`, "#8d8472", item);
 });
-bag("bag:road", { x: tray.x + 3.3, y: 1.2, z: tray.z }, "Roads (endless)", "#5a4632",
-  block("piece:road", { x: 0, y: 0, z: 0 }, { x: ROAD.len, y: ROAD.h, z: ROAD.wid }, { name: "Road", color: rgb("#5a4632"), tags: ["road"] }));
+bag("bag:road", { x: tray.x + 3.3, y: 1.2, z: tray.z }, "Roads (endless)", "#8A5C45",
+  block("piece:road", { x: 0, y: 0, z: 0 }, { x: ROAD.len, y: ROAD.h, z: ROAD.wid }, { name: "Road", color: rgb("#8A5C45"), tags: ["road"] }));
 const goodsOut = goods.map((g, i) => {
   const col = L.goods.cols[i];
   if (!market.goods.receive.includes(g.start)) throw new Error(`${g.name} starts at $${g.start}, which isn't a price`);

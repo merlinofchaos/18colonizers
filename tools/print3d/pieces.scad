@@ -88,7 +88,7 @@ module cube_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3
 module edge_fit() {
   color("#d8cfb8") rotate(-30) settlement("city");                       // turned so a channel lies along the edge
   color("#d8cfb8") translate([EDGE, 0, 0]) rotate(30) settlement("city");
-  color("#7A5A3A") translate([EDGE / 2, 0, 0]) road();
+  color("#8A5C45") translate([EDGE / 2, 0, 0]) road();
   color("#2F6B3A", 0.5) translate([-6, -14, -1.5]) cube([EDGE + 12, 28, 1.5]);
 }
 

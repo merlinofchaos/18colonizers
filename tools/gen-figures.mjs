@@ -59,14 +59,14 @@ function settlement([x, y], kind, ids = [], { rot = 0 } = {}) {
     const p = pts.reduce((b, q) => (q[0] * e[0] + q[1] * e[1] > b[0] * e[0] + b[1] * e[1] ? q : b));
     return [p[0] + r * e[0], p[1] + r * e[1]];
   });
-  const body = `<polygon points="${ring.map(([u, v]) => `${u.toFixed(4)},${(-v).toFixed(4)}`).join(" ")}" fill="#E9E2D0" stroke="${K.ink}" stroke-width="0.02"/>`;
+  const body = `<polygon points="${ring.map(([u, v]) => `${u.toFixed(4)},${(-v).toFixed(4)}`).join(" ")}" fill="#D6D6D6" stroke="${K.ink}" stroke-width="0.02"/>`;
   const slots = pts.map(([u, v], i) => (ids[i] ? marker(u, v, ids[i]) : `<circle cx="${u}" cy="${-v}" r="${MARKER / TU / 2}" fill="none" stroke="${K.quiet}" stroke-width="0.012" stroke-dasharray="0.03 0.025"/>`));
   return body + slots.join("");
 }
 function road(a, b) {
   const [mx, my] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], deg = (Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180) / Math.PI;
   const l = ROAD.len / TU, w = ROAD.wid / TU;
-  return `<rect x="${mx - l / 2}" y="${-my - w / 2}" width="${l}" height="${w}" fill="#7A5A3A" stroke="${K.ink}" stroke-width="0.012" transform="rotate(${deg} ${mx} ${-my})"/>`;
+  return `<rect x="${mx - l / 2}" y="${-my - w / 2}" width="${l}" height="${w}" fill="#8A5C45" stroke="${K.ink}" stroke-width="0.012" transform="rotate(${deg} ${mx} ${-my})"/>`;
 }
 function label([x, y], text, [dx, dy], from = 0) {   // from: how far out from the point the leader starts
   const tx = x + dx, ty = y + dy, w = 0.11 * text.length + 0.16, h = 0.3, len = Math.hypot(dx, dy) || 1;
@@ -78,7 +78,7 @@ function label([x, y], text, [dx, dy], from = 0) {   // from: how far out from t
 function island(name, box, inner, px = 160) {
   const [x0, y0, x1, y1] = box, w = Math.round((x1 - x0) * px), h = Math.round((y1 - y0) * px);
   shoot(name, w, h, `<svg width="${w}" height="${h}" viewBox="${x0} ${-y1} ${x1 - x0} ${y1 - y0}" xmlns="http://www.w3.org/2000/svg">
-    <rect x="${x0}" y="${-y1}" width="${x1 - x0}" height="${y1 - y0}" fill="#2D5F7E"/>${inner}</svg>`);
+    <rect x="${x0}" y="${-y1}" width="${x1 - x0}" height="${y1 - y0}" fill="#536C8B"/>${inner}</svg>`);
 }
 
 // ---------------------------------------------------------------- figures
@@ -124,7 +124,7 @@ FIG["stock-corners"] = () => {
 };
 
 // poker chips: money is not in the box; figures show it as plain chips, one color a value
-export const CHIPS = { 1: ["#F4F1E8", K.ink], 5: ["#B3261E", "#FFFFFF"], 10: ["#1F5FA8", "#FFFFFF"], 20: ["#F2C230", K.ink], 100: ["#26262B", "#FFFFFF"], 500: ["#7B3FA0", "#FFFFFF"] };
+export const CHIPS = { 1: ["#FFFEFA", K.ink], 5: ["#B3261E", "#FFFFFF"], 10: ["#1056C6", "#FFFFFF"], 20: ["#F2C230", K.ink], 100: ["#2A292B", "#FFFFFF"], 500: ["#8350A5", "#FFFFFF"] };
 function chip(x, y, v, r = 22) {
   const [fill, ink] = CHIPS[v];
   const notches = Array.from({ length: 8 }, (_, k) =>
@@ -152,7 +152,7 @@ function seaFrame() {
     const half = (l) => { const h = []; for (const q of l) { while (h.length >= 2 && cr(h.at(-2), h.at(-1), q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
     return [...half(p), ...half([...p].reverse())]; })();
   const d = hull.map(([x, y]) => `${x.toFixed(3)},${(-y).toFixed(3)}`).join(" ");
-  return `<polygon points="${d}" fill="#2D5F7E" stroke="#2D5F7E" stroke-width="${2 * 16 / 38}" stroke-linejoin="round"/>`;
+  return `<polygon points="${d}" fill="#536C8B" stroke="#536C8B" stroke-width="${2 * 16 / 38}" stroke-linejoin="round"/>`;
 }
 const wholeIsland = (hexOverlay = "") => seaFrame() + ISLAND.map((h, i) => hex(h, DEAL[i])).join("") + hexOverlay;
 function islandSvg(box, inner, wpx, bg = "none") {
@@ -350,7 +350,7 @@ FIG.components = () => {
     ${item(svgOf(marker(0, 0, "SV").replace(/r="[\d.]+"/, 'r="0.115"'), 44, [-0.13, -0.13, 0.13, 0.13]), "Share price and revenue tokens")}
     ${item(disc(`PAR<span style="font-size:14px">80</span>`), "Par discs")}
     ${item(disc("SR"), "Round marker")}
-    ${item(disc("P", "#26262B").replace("color", "x").replace(`font:700 10px`, `color:#fff;font:700 14px`), "Priority marker")}
+    ${item(disc("P", "#2A292B").replace("color", "x").replace(`font:700 10px`, `color:#fff;font:700 14px`), "Priority marker")}
     ${item(pawn, "Bandit (variant)")}
     ${item(`<svg width="150" height="44" viewBox="0 0 150 44">${chipStack(20, 30, 100, 3, 14)}${chipStack(56, 30, 20, 2, 14)}${chipStack(92, 30, 10, 2, 14)}${chipStack(128, 30, 1, 1, 14)}</svg>`, "Poker chips (not included)")}</div>`;
   shootBoard(artboard("PlayerAidFront"), resolve(OUT, "_aid.png"), 1);

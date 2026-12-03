@@ -35,7 +35,7 @@ export const CHARTER = { w: 1200, h: 800, d: 3.6, markers: { x0: 677, dx: 134, y
 // the print design's goods colors (they match the wooden cubes); data/goods.json keeps the engine's own
 export const GOODS_ART = {
   brick: { color: "#A8452F", ink: "#FFFFFF" }, lumber: { color: "#2F6B3A", ink: "#FFFFFF" }, bread: { color: "#AE875C", ink: "#FFFFFF" },
-  iron: { color: "#3D4249", ink: "#FFFFFF" }, gold: { color: "#F7C700", ink: "#2A2003" },
+  iron: { color: "#2A2B2E", ink: "#FFFFFF" }, gold: { color: "#F7C700", ink: "#2A2003" },
 };
 
 // ---- island geometry, in hex-edge units, pointy-top, origin at the center, +y up the table ----

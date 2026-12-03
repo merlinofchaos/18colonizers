@@ -74,7 +74,7 @@ function lathe(name, profile, n) {
 // a standard pawn: wide base, a step, a tapering body, a collar, a ball
 const ball = Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + (Math.PI * (i + 1)) / 10; return [0.17 * Math.cos(a), 0.86 + 0.17 * Math.sin(a)]; });
 lathe("pawn.obj", [[0.34, 0], [0.34, 0.07], [0.3, 0.1], [0.27, 0.12], [0.2, 0.16], [0.15, 0.3], [0.12, 0.5], [0.11, 0.6], [0.19, 0.63], [0.19, 0.67], [0.11, 0.69], ...ball, [0.001, 1.03]], 32);
-shoot("robber", 64, 64, `<div style="width:64px;height:64px;background:#26262b"></div>`);
+shoot("robber", 64, 64, `<div style="width:64px;height:64px;background:#2A292B"></div>`);
 
 // Market token: a disc with two pictures, front in the top half of its texture and back in the bottom half.
 // Flipping turns it about z, which mirrors x, so the back's u runs the other way from the front's.
@@ -168,7 +168,7 @@ for (const c of companies) { // front: ready to operate. back: pale, crossed out
 for (const [k, ws] of Object.entries(WELLS)) { // image coordinates are the mesh's, with y = -z
   const svgPath = (pts) => "M" + pts.map(([x, z]) => `${x.toFixed(4)} ${(-z).toFixed(4)}`).join("L") + "Z", r = hullRadius(ws), m = MARKER / SITE[k] / 2;
   shoot(`site-${k}`, 256, 256, `<svg width="256" height="256" viewBox="-0.5 -0.5 1 1" style="display:block;background:${K.ink}">
-    <path d="${svgPath(outline(ws, r - 0.02))}" fill="${K.face}"/>
+    <path d="${svgPath(outline(ws, r - 0.02))}" fill="#D6D6D6"/>
     ${ws.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${m - 0.006}" fill="none" stroke="${K.ink}" stroke-width="0.014" stroke-dasharray="0.03 0.025"/>`).join("")}</svg>`);
 }
 shoot("blank", 64, 64, `<div style="width:64px;height:64px;background:#fff"></div>`);
@@ -233,7 +233,7 @@ const builds = BUILDS
   `<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:16px;line-height:1;white-space:nowrap"><span class="sc" style="font-size:19px">Open slot</span>&nbsp; village $${goodsData.slotFee.village} · town $${goodsData.slotFee.town} · city $${goodsData.slotFee.city}</div><div style="font-size:16px;line-height:1.2;color:${K.quiet};white-space:nowrap">to the companies there, else the bank</div></div>`;
 const label = (t, x, y, more = "") => `<div class="sc cap abs" style="left:${x}px;top:${y}px;font-size:22px;letter-spacing:.1em;white-space:nowrap;${more}">${t}</div>`;
 for (const c of companies) {
-  const edge = EDGE(c), frame = c.color === "#f4f1e8" ? edge : c.color;
+  const edge = EDGE(c), frame = c.color === "#FFFEFA" ? edge : c.color;
   const harvSlots = HARV_SLOTS.map((s) => slotRect(s, SMALL));
   const slot = (r, t) => `<div class="abs ctr sc cap" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border:3px dashed ${K.rule};border-radius:10px;color:${K.rule};font-size:${r.w > 220 ? 22 : 17}px">${t}</div>`;
   shoot(`charter-${c.id}`, CHARTER.w, CHARTER.h, `<div style="width:1200px;height:800px;background:${K.face}">

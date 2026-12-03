@@ -112,7 +112,7 @@ else if (part == "layout") {
   color("#A8452F") place("cards") trimmed(CARDS[0], CARDS[1], notch = true);
   color("#2F6B3A") place("tokens") trimmed(TOKENS[0], TOKENS[1], ramps = 1);
   color("#F7C700") place("goods") trimmed(GOODS[0], GOODS[1], ramps = 2);
-  color("#3D4249") place("settlements") trimmed(SETTLE[0], SETTLE[1], ramps = 1, r = 16);
+  color("#2A2B2E") place("settlements") trimmed(SETTLE[0], SETTLE[1], ramps = 1, r = 16);
   %translate([0, 0, H + 0.5]) cube([BOX[0], BOX[1], BOARDS]);   // the flat layer
   %translate([-2, -2, -2]) difference() { cube([BOX[0] + 4, BOX[1] + 4, H + BOARDS + 4]); translate([2, 2, 2]) cube([BOX[0], BOX[1], H + BOARDS + 10]); }
 }

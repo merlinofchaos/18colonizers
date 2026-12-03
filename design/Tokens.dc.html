@@ -70,13 +70,13 @@ class Component extends DCLogic {
     const front = (c, bg, ink) => ({ ...c, bg, ink, op: 1, bar: 'none' });
     const back = (c, ink) => ({ ...c, bg: '#CFC9BB', ink, op: 0.7, bar: 'block' });
     return {
-      price: [front(TW, '#1F5FA8', '#FFFFFF'), back(TW, '#1F5FA8'), front(HH, '#F0C419', '#1C1A17'), back(HH, '#8A6E00')],
+      price: [front(TW, '#1056C6', '#FFFFFF'), back(TW, '#1056C6'), front(HH, '#F8DE5B', '#1C1A17'), back(HH, '#8A6E00')],
       pars: [
         { n: '65', gap: '0' }, { n: '70', gap: '18px' },
         { n: '75', gap: '0' }, { n: '80', gap: '18px' },
         { n: '90', gap: '0' }, { n: '100', gap: '0' }
       ],
-      markers: [front(TW, '#1F5FA8', '#FFFFFF'), front(RC, '#26262B', '#FFFFFF'), front(LP, '#F4F1E8', '#1C1A17')]
+      markers: [front(TW, '#1056C6', '#FFFFFF'), front(RC, '#2A292B', '#FFFFFF'), front(LP, '#FFFEFA', '#1C1A17')]
     };
   }
 }
