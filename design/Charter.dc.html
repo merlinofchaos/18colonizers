@@ -45,7 +45,7 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
             <li><b>Sell</b> any or all harvested goods</li>
             <li><b>Pay</b> or withhold</li>
             <li><b>Buy harvesters</b> (forced if none)</li>
-            <li><b>Storage:</b> discard goods over the limit</li>
+            <li><b>Storage:</b> return goods over the limit</li>
           </ol>
         </div>
       </div>
@@ -127,9 +127,9 @@ class Component extends DCLogic {
         : { n, bg: '#B07A4F', edge: '#7A5032', ink: '#FFFFFF' }),
       builds: [
         { name: '1 or 2 roads', items: list('brick', 'lumber') },
-        { name: 'Village', items: list('iron', 'bread', 'meat') },
-        { name: 'Village to town', when: 'from green', items: list('lumber', 'brick', 'bread', 'meat') },
-        { name: 'Town to city', when: 'from brown', items: list('iron', 'iron', 'meat', 'meat', 'bread') }
+        { name: 'Village', items: list('meat', 'bread', 'iron') },
+        { name: 'Village to town', when: 'from green', items: list('brick', 'lumber', 'meat', 'bread') },
+        { name: 'Town to city', when: 'from brown', items: list('meat', 'meat', 'bread', 'iron', 'iron') }
       ]
     };
   }

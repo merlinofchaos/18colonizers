@@ -34,5 +34,5 @@ export const rustsIn = (h) => harvesters.find((x) => x.rusts === h.phase)?.phase
 // the builds, in order: [name, recipe, when]
 export const BUILDS = [["1 or 2 roads", "road", ""], ["Village", "village", ""], ["Village to town", "town", "from green"], ["Town to city", "city", "from brown"]];
 // a company's operating turn: [bold word, the rest] (the rest starting with "," or ":" follows without a space)
-export const TURN_STEPS = [["Trade", "with the market and companies"], ["Build", ", once"], ["Harvest", ""], ["Sell", "any or all harvested goods"], ["Pay", "or withhold"], ["Buy harvesters", "(forced if none)"], ["Storage", ": discard goods over the limit"]];
+export const TURN_STEPS = [["Trade", "with the market and companies"], ["Build", ", once"], ["Harvest", ""], ["Sell", "any or all harvested goods"], ["Pay", "or withhold"], ["Buy harvesters", "(forced if none)"], ["Storage", ": return goods over the limit"]];
 export const turnStep = ([b, t]) => `<b>${b}</b>${t && !/^[,:]/.test(t) ? " " : ""}${t}`;

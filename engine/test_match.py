@@ -636,7 +636,7 @@ def t_the_view():
     own(g, 1, 1), own(g, 3, 0)
     say = lambda: view.ask(g, g.question())
     assert "PRIVATES still unused (each pays until phase 5): private 1 Importer, of seat 1, who must agree (not in this phase: phases 3 to 8)" in say(), say()
-    assert "private 3 Highway Team, yours: Close during the build phase of a company you control. Lay 2 roads" in say(), say()
+    assert "private 3 Highway Team, yours: Close during the build step of a company you control. Lay 2 roads" in say(), say()
     g.phase = 1
     assert "(not in this phase" in say(), "the 2s are yellow"
     g.phase = 2

@@ -180,7 +180,7 @@ A company closes in two ways: it can't buy a harvester it must have (above), or 
 
 Auctioned before the first stock round, one at a time, in order. A player chosen at random has the first bid on the first private, the player to their left the first bid on the second, and so on round the table. The first bid is at least the private's price, and each raise at least $5 more than the bid before. Bidding goes round the table; a player who passes is out of this private, and the last one left gets it for their bid. If everyone passes before anyone has bid, it gets $5 cheaper and is offered again in the same order; at $0 the player who has the first bid on it takes it. After the last one, the player who would have the first bid on the next has priority in the first stock round.
 
-| # | Private | Price | Pays | Phase | Close it in the turn of a company you control (a build private: in its build phase) |
+| # | Private | Price | Pays | Phase | Close it in the turn of a company you control (a build private: in its build step) |
 |---|---|---|---|---|---|
 | 0 | Windfall | $15 | $5 | any phase | Move 1 good from the market stock to that company, or to another company with a marker on the board if its president agrees. |
 | 1 | Importer | $30 | $10 | from green | Give that company, or another company with a marker on the board if its president agrees, any 2 goods from the supply. |
