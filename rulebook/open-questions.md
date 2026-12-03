@@ -5,15 +5,7 @@ to rulebook/rulebook.md.
 
 ## Open
 
-1. **May a company's president use another player's private, if that player agrees?** rules-draft.md says yes ("The
-   company's president uses their own, or another player's if that player agrees"), and so does the rulebook (14.3.3).
-   The cards say "a company you control". It could come up when a player owns a private that suits another player's
-   company better: Settlers for a company with no good village site of its own, say. Nothing can be paid for it
-   (privates cannot be traded, and a promise is not binding), and using it closes the private, so its owner loses the
-   income. Options: keep it (an unpaid favor, or part of a non-binding deal); or drop it, so only a private's owner
-   uses it, for a company they control, as the cards say.
-2. **The privates are numbered P0 to P6.** There are 7 (Windfall P0 to Population Explosion P6). You wrote "P0-P7":
-   is there an eighth private, or is P0–P6 right?
+None.
 
 ## To fix, no decision needed
 
@@ -45,6 +37,8 @@ to rulebook/rulebook.md.
   shares that change hands outside an SR (11.2.6).
 - Harvesters go on the charter's Harvester spaces (3.5.2).
 - A private whose price falls to $0 must be taken by the player with the first bid (14.2.11).
+- Only a private's owner may use it, in the turn of a company they are president of (14.3.2). Engine, mod and bot
+  instructions enforce it. The privates are numbered P0 to P6.
 - Highway Team lays up to 2 roads, during the build step, without using the company's build (14.4.5, 14.4.7). The card
   now says "Lay up to 2 roads".
 - Settlers, Migration, and Population Explosion may make the company's home; each card now says so.

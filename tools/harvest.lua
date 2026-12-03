@@ -400,8 +400,7 @@ function turnProblem(ci)
 end
 
 -- ---------------------------------------------------------------- privates' abilities
--- Any player's private whose phases have come can be closed in the operating company's turn, its owner agreeing
--- (said at the table). Goods ones take effect through the panel's goods buttons; buildings are placed by hand.
+-- A private whose phases have come can be closed by its owner, in the turn of a company they are president of. Goods ones take effect through the panel's goods buttons; buildings are placed by hand.
 function usablePrivates()
   local ph, list, owner = DATA.phaseNumbers[phaseNow()], {}, {}
   for _, o in ipairs(getObjects()) do -- one pass: the open panel asks this every second
@@ -413,7 +412,8 @@ function usablePrivates()
     end
   end
   for i, p in ipairs(DATA.privates) do
-    if owner[i] ~= nil and p.from <= ph and ph <= p.upto then list[#list + 1] = { i = i, s = owner[i] } end
+    local mine = OP == nil or owner[i] == presidentSeat(OP.c)
+    if owner[i] ~= nil and mine and p.from <= ph and ph <= p.upto then list[#list + 1] = { i = i, s = owner[i] } end
   end
   return list
 end

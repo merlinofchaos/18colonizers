@@ -1046,20 +1046,21 @@ class Game:
             return f"{p['name']} can't be used in this phase"
 
     def _operate_use(self, act, q):
-        """A private's ability, in the turn of the company it acts on, or in its owner's own for goods. Everyone concerned agrees."""
+        """A private's ability, used by its owner in the turn of a company they are president of. Windfall and Importer
+        may give their goods to another company instead, if its president agrees."""
         cid, i, seat = q["co"], whole(act["private"]), q["seat"]
         why = self.why_not_use(i)
         if why:
             raise Illegal(why)
         owner, to = self.private_owner[i], act.get("to", cid)
+        if owner != seat:
+            raise Illegal("a private is used only by its owner, in the turn of a company they are president of")
         if to != cid:
             if self.rules.privates[i]["effect"] not in ("windfall", "importer"):
                 raise Illegal(f"{self.rules.privates[i]['name']} is for the company whose turn it is")
-            if owner != seat:
-                raise Illegal("another player's private can be used only for the company whose turn it is")
             self._partner(to, cid)
         self.clone()._do_use(cid, i, act)  # all of it must be possible before anyone is asked
-        self._offer(act, q, owner if owner != seat else to, {"deal": "use", "private": i, "owner": owner, "to": to, "act": {k: v for k, v in act.items() if k != "say"}})
+        self._offer(act, q, to, {"deal": "use", "private": i, "owner": owner, "to": to, "act": {k: v for k, v in act.items() if k != "say"}})
 
     def _do_use(self, cid, i, act):
         p, c, to = self.rules.privates[i], self.co[cid], self.co[act.get("to", cid)]
@@ -1444,7 +1445,7 @@ class Game:
         if t["offers"] >= MAX_OFFERS:
             return out
         for i, p in enumerate(self.rules.privates):
-            if self.why_not_use(i):
+            if self.why_not_use(i) or self.private_owner.get(i) != self.co[cid].president:
                 continue
             u, e = {"do": "use", "private": i}, p["effect"]
             if e == "windfall":

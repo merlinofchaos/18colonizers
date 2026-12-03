@@ -309,8 +309,7 @@ def ask(g, q):
             return f"{by}: {q['co']} buys a {q['phase']}-harvester from {q['with']} for ${q['price']}. \"{q['say']}\"\nAnswers: " + '{"do":"accept"} or {"do":"refuse"}'
         p, a = R.privates[q["private"]], q["act"]
         what = ", ".join(f"{k}: {v}" for k, v in a.items() if k in ("good", "take", "at", "marker"))
-        who = (f"Seat {q['by']}, president of {q['co']}, asks to use YOUR private {p['name']} for {q['co']}, which closes it" if s == q["owner"]
-               else f"Seat {q['by']} offers to use their {p['name']} for your company {q['to']}")
+        who = f"Seat {q['by']} offers to use their {p['name']} for your company {q['to']}"
         return f"{who} ({what}). {p['text']} \"{q['say']}\"\nAnswers: " + '{"do":"accept"} or {"do":"refuse"}'
     if k == "discard":
         hs = g.co[q["co"]].harvesters
@@ -375,9 +374,9 @@ def usable(g, cid, seat):
     said = []
     for i, p in enumerate(g.rules.privates):
         o = g.private_owner[i]
-        if isinstance(o, int) and not isinstance(o, bool):
+        if o == seat and isinstance(o, int) and not isinstance(o, bool):   # only a private's owner may use it
             now = "" if g.why_not_use(i) is None else f" (not in this phase: phases {p['from']} to {p['until']})"
-            said.append(f"private {i} {p['name']}, {'yours' if o == seat else f'of seat {o}, who must agree'}{now}: {p['text']}")
+            said.append(f"private {i} {p['name']}, yours{now}: {p['text']}")
     if not said:
         return ""
     return "PRIVATES still unused (" + ("each pays until phase 5" if g.phase_number() < 5 else "none pays any more") + "): " + " ".join(said)

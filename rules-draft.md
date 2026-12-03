@@ -192,7 +192,7 @@ Auctioned before the first stock round, one at a time, in order. A player chosen
 
 - Each pays its owner at the start of each operating round, until phase 5 starts. From then on none pays, but each still counts toward the certificate limit until it is closed, and those whose time hasn't passed can still be used. Green or later: from phase 3. Brown: from phase 5.
 - **Companies can't own or buy privates.** A player keeps a private and closes it for its ability, once.
-- It is used in a company's operating turn. You control the companies you are president of. The company's president uses their own, or another player's if that player agrees. Windfall and Importer may also be used by their owner, in the turn of a company they run, for any other company with a marker on the board, if its president agrees.
+- It is used in a company's operating turn. You control the companies you are president of. The company's president uses their own privates only. Windfall and Importer may also be used by their owner, in the turn of a company they run, for any other company with a marker on the board, if its president agrees.
 - Goods and building rules apply as usual. Highway Team lays up to 2 roads. It needs the company's home, and is used in the build step, before or after the company's build, which it does not use: the roads are placed one after the other, so the second may extend the first. The free village, town or city places a marker as usual, and the piece must be in the supply. Goods removed by Unexpected Demand leave for nothing.
 - Windfall, Importer and Unexpected Demand can be used at any point of the turn.
 

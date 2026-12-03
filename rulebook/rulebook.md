@@ -1090,7 +1090,7 @@ Phase 3 starts green: towns may be built, and a home may be an open slot or an u
 
 **14.1.4** From the start of phase 5, [private]{.term}s pay no income.
 
-**14.1.5** A [private]{.term} closes when its ability is used, whoever uses it.
+**14.1.5** A [private]{.term} closes when its ability is used.
 
 **14.1.6** A closed [private]{.term} leaves the game.
 
@@ -1130,17 +1130,15 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **14.3.1** A [private]{.term} is used only during an OR, in the turn of a company.
 
-**14.3.2** A [private]{.term}'s owner may use it in the turn of a company they are president of.
+**14.3.2** Only a [private]{.term}'s owner may use it, in the turn of a company they are president of.
 
-**14.3.3** If its owner agrees, the president of the [operating company]{.term} may use another player's [private]{.term} for that company.
+**14.3.3** A [private]{.term} may be used only in the phases in its Usable column (rule 14.1.2).
 
-**14.3.4** A [private]{.term} may be used only in the phases in its Usable column (rule 14.1.2).
+**14.3.4** Windfall, Importer, and Unexpected Demand may be used at any point of the company's turn.
 
-**14.3.5** Windfall, Importer, and Unexpected Demand may be used at any point of the company's turn.
+**14.3.5** Highway Team, Settlers, Migration, and Population Explosion are used in step 2.
 
-**14.3.6** Highway Team, Settlers, Migration, and Population Explosion are used in step 2.
-
-**14.3.7** A [private]{.term}'s ability follows the goods and building rules, except for the cost it waives.
+**14.3.6** A [private]{.term}'s ability follows the goods and building rules, except for the cost it waives.
 
 ### 14.4 Abilities
 

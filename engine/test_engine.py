@@ -994,17 +994,11 @@ def t_privates():
     eq((g.co["CC"].goods, g.stock[4], g.private_owner[0]), ([0, 0, 0, 0, 1], 4, "closed"), "and gets it")
     do(h, NO)
     eq((h.co["CC"].goods, h.stock[4], h.private_owner[0]), ([0] * 5, 5, 0), "or doesn't, and nothing closes")
-    # another player's private: only with the owner's word, and only for the company whose turn it is
+    # another player's private cannot be used: only its owner uses it, for a company they are president of
     g = started((("TW", 80), ("CC", 70)))
     own(g, 0, 1)
-    refuse(g, use(0, good="iron", to="CC"), "only for the company whose turn it is")
-    do(g, use(0, good="iron"))
-    eq((g.question()["kind"], g.question()["seat"], g.question()["owner"]), ("consent", 1, 1), "the owner is asked")
-    h = g.clone()
-    do(g, YES)
-    eq((g.co["TW"].goods[4], g.private_owner[0]), (1, "closed"), "lent")
-    do(h, NO)
-    eq((h.co["TW"].goods[4], h.private_owner[0]), (0, 1), "or not")
+    refuse(g, use(0, good="iron"), "used only by its owner")
+    assert not any(a.get("do") == "use" for a in g.legal()), "and it is not offered"
     # the Importer
     g = started()
     own(g, 1, 0)

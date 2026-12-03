@@ -635,21 +635,18 @@ def t_the_view():
     g = started((("TW", 80), ("CC", 70)))
     own(g, 1, 1), own(g, 3, 0)
     say = lambda: view.ask(g, g.question())
-    assert "PRIVATES still unused (each pays until phase 5): private 1 Importer, of seat 1, who must agree (not in this phase: phases 3 to 8)" in say(), say()
+    assert "Importer" not in say(), "another player's private is not offered"
     assert "private 3 Highway Team, yours: Close during the build step of a company you control. Lay up to 2 roads" in say(), say()
+    g.private_owner[1] = 0   # the Importer, now theirs
     g.phase = 1
     assert "(not in this phase" in say(), "the 2s are yellow"
     g.phase = 2
-    assert "who must agree: Close during the turn of a company you control" in say(), say()
+    assert "who must agree" not in say(), say()
     g.phase = 4
     assert "(none pays any more)" in say(), say()
     g.private_owner[1] = g.private_owner[3] = "closed"
     assert "PRIVATES" not in say(), say()
     # and the two kinds of asking
-    g = started((("TW", 80), ("CC", 70)))
-    own(g, 0, 1)
-    g.apply({"do": "use", "private": 0, "good": "iron", "say": "please"})
-    assert 'asks to use YOUR private Windfall for TW, which closes it (good: iron)' in say() and '"please"' in say(), say()
     g = started((("TW", 80), ("CC", 70)))
     own(g, 0, 0)
     g.apply({"do": "use", "private": 0, "good": "iron", "to": "CC"})

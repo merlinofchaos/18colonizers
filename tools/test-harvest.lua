@@ -121,9 +121,10 @@ eq(ui["op_eff_1.text"], "Done (Unexpected Demand)", "it may stop short of ten");
 eq(ui["op_eff_1.text"], "Highway Team" .. R, "next"); eff(1); eq(privateCard(4), nil, "closed"); eq(OP.built or false, false, "not the build")
 eq(ui["op_eff_1.text"], "Settlers" .. R, "next"); eff(1); eq(privateCard(5), nil, "closed"); eq(OP.built, true, "the build")
 eq(ui["op_eff_1.interactable"], "false", "Migration is a build too, and one has been made"); eff(1); assert(privateCard(6), "refused")
--- brown: Population Explosion; another company's panel offers them too, and phase 5 stops the pay but not the use
-toPhase(5); OPS = {}; openOperate(2); eq(ui["op_eff_1.text"], "Migration" .. R, "still usable in brown"); eq(ui["op_eff_2.text"], "Population Explosion" .. R, "and now this"); eff(2); eq(privateCard(7), nil, "used for Cinder Cape"); eq(OP.built, true, "as its build")
-assert(heard("with their consent"), "the owner agrees"); everything(); noneLocked()
+-- brown: Population Explosion; another president's company is offered none of Red's privates, and phase 5 stops the pay but not the use
+toPhase(5); OPS = {}; openOperate(2); eq(ui["op_eff_1.active"], "false", "only a private's owner may use it")
+OPS = {}; openOperate(1); eq(ui["op_eff_1.text"], "Migration" .. R, "still usable in brown"); eq(ui["op_eff_2.text"], "Population Explosion" .. R, "and now this"); eff(2); eq(privateCard(7), nil, "used"); eq(OP.built, true, "as its build")
+everything(); noneLocked()
 toPhase(1); OPS = {}; setCounter("co:TW", 500); setCounter("co:CC", 500); NOW = 1; buyH(1, 1); NOW = 2; buyH(1, 2)
 -- deals move harvesters to their places, with their side; a reload lets go; New Game restores everything
 drain(1); buyH(2, 2, 2); NOW = 1; setFace(objs[DATA.companies[1].token], true); OPS = {}; openOperate(1); opClick({}, "-1", "op_transfer"); trPick({}, "-1", "tr_pick_1"); trClick({}, "-1", "tr_step_h2_m1"); trClick({}, "-1", "tr_step_c_p1"); do local real = overLimit; overLimit = function() return { { c = 2, n = 5 } } end; assert((dealProblem() or ""):find("must discard down"), "discards come first"); overLimit = real end; trClick({}, "-1", "tr_confirm"); settleTable(); eq(hs(1) .. "/" .. hs(2), "1,2/1", "dealt"); for _, o in ipairs(cardsOn(1)) do if o.name:find("^2:") then eq(o.rot.z, 180, "side kept") end end; noneLocked()
