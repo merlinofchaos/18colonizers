@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
-import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD, MARKER, CARD, SMALL, TINY, HARV_SLOTS, PRIV_SLOTS, CHARTER, GOODS_ART } from "./lib.mjs";
+import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, hexes, corners, edges, SEATS, SEAT, SITE, SITE_BASE, SITE_H, ROAD, MARKER, CARD, SMALL, HARV_SLOTS, CHARTER, GOODS_ART } from "./lib.mjs";
 
 import { panelXml } from "./panel.mjs";
 
@@ -220,7 +220,7 @@ const data = {
   bank: market.bank, ceilings: market.stock.ceilings, pieces: goodsData.pieces, bankPlate: bankPlate.GUID, priority: priority.GUID, flipPlate: flipPlate.GUID, cells: cellSpots, pars: L.stock.pars.map((value) => ({ value })), parDiscs, cardY: MAT_Y + 0.12, slot: { w: 2.69, d: 1.84 },
   goodsMat: guidFor("Resource market"), privates: privates.map((p) => ({ name: p.name, face: p.face, pays: p.pays, effect: p.effect, from: p.from, upto: p.until, text: p.text })),
   harvesters: harvesters.map((h, i) => ({ phase: h.phase, color: h.color, faces: h.faces, price: h.price, limit: h.limit, ors: h.ors, rusts: h.rusts ?? undefined, closesPrivates: !!h.closesPrivates, x: -23 + (i % 4) * 3.6, z: 8.6 - Math.floor(i / 4) * 2.2 })),
-  fullCard: CARD_SCALE, smallCard: SMALL, tinyCard: TINY, harvSlots: HARV_SLOTS, privSlots: PRIV_SLOTS,
+  fullCard: CARD_SCALE, smallCard: SMALL, harvSlots: HARV_SLOTS,
   charterW: CH_W, charterD: CH_D, certRow: 1.45, certD: 1.63 * (CERT_SCALE / CARD_SCALE), certW: CERT_W, charterY: 1.12, presX: PRES_X, shareX: SHARE_X,
   fixed: objects.filter((o) => isFixed(o)).map((o) => o.GUID), harvX: -0.25 * CH_W, harvZ: -0.22 * CH_D,
   seats: SEATS.map(([color], i) => ({ color, counter: `pl:${color}`, priority: prioritySpots[i], plate: seatPlates[i].GUID, x: seatMats[i].x, z: seatMats[i].z, w: seatMats[i].w, d: seatMats[i].d })),
@@ -296,7 +296,7 @@ for (const [k, d] of Object.entries(SITE)) {
     for (const [u, w] of L.wells[k].slice(i + 1)) if (Math.hypot(x - u, y - w) * d < MARKER) problems.push(`markers overlap on a ${k}`);
   });
 }
-for (const [k, s, spots] of [["harvester", SMALL, HARV_SLOTS], ["private", TINY, PRIV_SLOTS]]) {
+for (const [k, s, spots] of [["harvester", SMALL, HARV_SLOTS]]) {
   const w = 2.45 * (s / CARD_SCALE), d = 1.63 * (s / CARD_SCALE);
   spots.forEach((a, i) => {
     if (Math.abs(a.x) + w / 2 > CH_W / 2 || Math.abs(a.z) + d / 2 > CH_D / 2) problems.push(`a ${k} hangs off its charter`);

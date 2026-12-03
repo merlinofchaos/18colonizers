@@ -106,6 +106,7 @@ local function toPhase(i) objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[i].
 local function eff(k) opClick({}, "-1", "op_eff_" .. k); settleTable() end
 fresh(); found(1, 1); found(2, 2, 7); for i in ipairs(DATA.privates) do giveP(i) end
 said = {}; letgo(lift(privateCard(2)), onC(1)); sentBack("stays with its owner"); assert(privateOwner(2) == 1, "back with Red"); said = {}; letgo(lift(privateCard(2)), { x = DATA.seats[2].x, z = DATA.seats[2].z }); sentBack("stays with its owner"); eq(privateOwner(2), 1, "not handed to Blue")
+do local o = privateCard(3); local c = onC(2); o.pos = { x = c.x, y = 1, z = c.z }; letgo(lift(o), onC(2)); eq(privateOwner(3), presidentSeat(2), "a private found on a charter goes to its president, never into a slot"); giveP(3) end
 toOR(); openOperate(1); local R = " (" .. shortName("Red") .. ")"
 eq(ui["op_eff_1.text"], "Windfall" .. R, "Red's, named"); eq(ui["op_eff_2.text"], "Highway Team" .. R, "in yellow:"); eq(ui["op_eff_3.text"], "Settlers" .. R, "three"); eq(ui["op_eff_4.active"], "false", "no more")
 -- Windfall: one good from the market's stock

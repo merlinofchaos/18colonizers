@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, stockCells, icon, SEATS, SEAT, SITE, SITE_BASE, MARKER, CARD, SMALL, TINY, HARV_SLOTS, PRIV_SLOTS, CHARTER, GOODS_ART } from "./lib.mjs";
+import { ROOT, ART, companies, harvesters, privates, goods, goodsData, market, stockCells, icon, SEATS, SEAT, SITE, SITE_BASE, MARKER, CARD, SMALL, HARV_SLOTS, CHARTER, GOODS_ART } from "./lib.mjs";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 mkdirSync(ART, { recursive: true });
@@ -200,7 +200,7 @@ const harv = (h, f) => card(`<div style="height:100%;display:flex;flex-direction
   <div class="sc" style="background:${PHASE[h.color]};color:${PHASE_INK[h.color]};display:flex;justify-content:space-between;align-items:center;padding:12px 30px;border-bottom:3px solid ${K.ink}">
    <span class="cap" style="font-size:38px;letter-spacing:.06em">Phase ${h.phase}</span><span style="font-size:56px;line-height:1">$${h.price}</span></div>
   <div class="sc ctr" style="flex:1;font-size:200px;line-height:1">${f}</div>
-  <div class="sc" style="text-align:center;padding:12px 30px 18px;border-top:3px solid ${K.light};font-weight:600;font-size:38px">${rustsIn(h) ? `Rusts in phase ${rustsIn(h)}` : "Permanent"}</div></div>`);
+  <div class="sc" style="text-align:center;padding:12px 30px 18px;border-top:3px solid ${K.light};font-weight:600;font-size:38px">${rustsIn(h) ? `Rusts in phase ${rustsIn(h)}` : "Never rusts"}</div></div>`);
 // privates: the print card is a portrait poker card, but the mod's cards are landscape (its charter slots and table
 // spacing are measured for that), so the same parts are laid out across: dark header, phase band, centred ability, income
 const closes = harvesters.find((h) => h.closesPrivates).phase;
@@ -228,9 +228,9 @@ const sheets = {
 shoot("card-back", W, H, back);
 
 // ---------------------------------------------------------------- charters, 1200x800
-// Load-bearing places (gen-tts and the Lua put things there): the treasury button at (300, 240); harvester and
-// private slots (HARV_SLOTS, PRIV_SLOTS); goods counters at CHARTER.goods; marker circles at CHARTER.markers;
-// the Operate button at the centre, level with the private row. Everything else is decoration.
+// Load-bearing places (gen-tts and the Lua put things there): the treasury button at (300, 240); the harvester
+// slots (HARV_SLOTS); goods counters at CHARTER.goods; marker circles at CHARTER.markers; the Operate button at
+// (600, 645). Everything else is decoration. Companies can't own privates, so there is no place for one.
 const CHW = (CHARTER.d * CHARTER.w) / CHARTER.h, PXU = CHARTER.w / CHW; // pixels per table unit
 const slotRect = (s, scale) => { const w = CARD.w * (scale / CARD.scale) * PXU, h = CARD.d * (scale / CARD.scale) * PXU; return { x: CHARTER.w / 2 + s.x * PXU - w / 2, y: CHARTER.h / 2 - s.z * PXU - h / 2, w, h }; };
 const floatPct = JSON.parse(readFileSync(resolve(ROOT, "data/companies.json"), "utf8")).floatPercent;
@@ -238,18 +238,18 @@ const limits = harvesters.reduce((a, h) => { const l = a.at(-1); if (l && l.limi
   .map((g) => `${g.from === g.to ? `phase ${g.from}` : `${g.from}–${g.to}`}: <b>${g.limit}</b>`).join(" · ");
 const storage = [...new Map(harvesters.map((h) => [h.color, h.storage])).entries()];
 const chip = (id, s = 32) => `<div class="ctr" style="width:${s}px;height:${s}px;border-radius:4px;background:${GOODS_ART[id].color}">${icon(id, GOODS_ART[id].ink, `${Math.round(s * 0.7)}px`)}</div>`;
-const builds = [["1 or 2 roads, each", "road"], ["Village", "village"], ["Village to town", "town"], ["Town to city", "city"]]
+const builds = [["1 or 2 roads", "road"], ["Village", "village"], ["Village to town · from green", "town"], ["Town to city · from brown", "city"]]
   .map(([name, r]) => `<div style="display:flex;flex-direction:column;gap:5px"><div class="sc" style="font-size:20px;white-space:nowrap">${name}</div><div style="display:flex;gap:4px">${Object.entries(goodsData.recipes[r]).flatMap(([g, n]) => Array(n).fill(chip(g))).join("")}</div></div>`).join("");
 const label = (t, x, y, more = "") => `<div class="sc cap abs" style="left:${x}px;top:${y}px;font-size:22px;letter-spacing:.1em;white-space:nowrap;${more}">${t}</div>`;
 for (const c of companies) {
   const edge = EDGE(c), frame = c.color === "#f4f1e8" ? edge : c.color;
-  const harvSlots = HARV_SLOTS.map((s) => slotRect(s, SMALL)), privSlots = PRIV_SLOTS.map((s) => slotRect(s, TINY));
+  const harvSlots = HARV_SLOTS.map((s) => slotRect(s, SMALL));
   const slot = (r, t) => `<div class="abs ctr sc cap" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border:3px dashed ${K.rule};border-radius:10px;color:${K.rule};font-size:${r.w > 220 ? 22 : 17}px">${t}</div>`;
   shoot(`charter-${c.id}`, CHARTER.w, CHARTER.h, `<div style="width:1200px;height:800px;background:${K.face}">
    <div class="abs" style="left:0;top:0;width:1200px;height:112px;background:${c.color};color:${c.ink};display:flex;align-items:center;gap:22px;padding:8px 34px 0">
     <div class="ctr" style="width:78px;height:78px;border-radius:50%;border:4px solid ${c.ink};flex:none">${icon(c.symbol, c.ink, "46px")}</div>
     <div style="display:flex;flex-direction:column;gap:4px"><div class="cas" style="font-size:54px;line-height:1">${c.name}</div>
-     <div class="sc cap" style="font-weight:600;font-size:19px;opacity:.85">Charter · ${c.id} · floats at ${floatPct}%</div></div></div>
+     <div class="sc cap" style="font-weight:600;font-size:19px;opacity:.85">${c.id} · ${floatPct}% to float · Treasury 10× par</div></div></div>
    <div class="abs" style="left:24px;top:124px;width:556px;height:170px;border:2px solid ${K.ink};border-radius:6px;background:${K.paper}"></div>
    ${label("Treasury", 38, 134)}
    ${label(`Harvesters <span style="font-weight:600;letter-spacing:.02em;text-transform:none;color:${K.quiet};font-size:20px">· limit ${limits}</span>`, 28, 303)}
@@ -258,37 +258,40 @@ for (const c of companies) {
    ${goods.map((g, i) => { const x = CHARTER.goods.x0 + CHARTER.goods.dx * i - 50, a = GOODS_ART[g.id]; return `<div class="abs" style="left:${x}px;top:156px;width:100px;height:176px;border:3px solid ${a.color};border-radius:6px;overflow:hidden;background:#fff">
      <div class="ctr" style="height:44px;background:${a.color};color:${a.ink};flex-direction:column;line-height:1">${icon(g.id, a.ink, "22px")}<div class="sc" style="font-size:16px">${g.name}</div></div>
      <div class="ctr" style="height:126px;opacity:.12">${icon(g.id, a.color, "64px")}</div></div>`; }).join("")}
-   <div class="abs sc" style="left:612px;top:342px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:19px"><span class="cap" style="color:${K.quiet};letter-spacing:.08em">Store</span>${storage.map(([col, n]) => `<span style="background:${PHASE[col]};color:${PHASE_INK[col]};border-radius:3px;padding:2px 10px">${col[0].toUpperCase() + col.slice(1)}: ${n}</span>`).join("")}</div>
-   <div class="abs" style="left:612px;top:374px;width:570px;font-size:17px;line-height:1.25;color:${K.quiet}">At the end of the company's turn, goods beyond the store go to the market unpaid.</div>
+   <div class="abs sc" style="left:612px;top:342px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:19px"><span class="cap" style="color:${K.quiet};letter-spacing:.08em">Storage</span>${storage.map(([col, n]) => `<span style="background:${PHASE[col]};color:${PHASE_INK[col]};border-radius:3px;padding:2px 10px">${col[0].toUpperCase() + col.slice(1)}: ${n}</span>`).join("")}</div>
+   <div class="abs" style="left:612px;top:374px;width:570px;font-size:17px;line-height:1.25;color:${K.quiet}">At the end of the company's turn, goods beyond its storage go to the market unpaid.</div>
    ${label("Markers", 612, 426)}
    ${[0, 1, 2, 3].map((m) => `<div class="abs ctr sc" style="left:${CHARTER.markers.x0 + m * CHARTER.markers.dx - 44}px;top:${CHARTER.markers.y - 44}px;width:88px;height:88px;border-radius:50%;border:3px dashed ${edge};font-size:20px">${m ? "" : "Home"}</div>`).join("")}
-   ${label("Privates", 612, 553)}
-   ${privSlots.map((r) => slot(r, "Private")).join("")}
-   <div class="abs" style="left:0;top:714px;width:1200px;height:86px;background:${K.paper};border-top:2px solid ${K.rule};display:flex;align-items:center;gap:24px;padding:0 30px 10px">
-    <div class="sc cap" style="font-size:19px;line-height:1.2;letter-spacing:.1em">One build<br>each OR</div>${builds}
-    <div style="display:flex;flex-direction:column;gap:3px"><div class="sc" style="font-size:20px">Open slot</div><div class="sc" style="font-size:24px;line-height:1;white-space:nowrap">$${goodsData.slotFee.village} · $${goodsData.slotFee.town} · $${goodsData.slotFee.city}</div></div></div>
+   <div class="abs" style="left:612px;top:568px;width:570px;height:132px;border:2px solid ${K.rule};border-radius:6px;background:${K.paper};padding:12px 18px">
+    <div class="sc cap" style="font-size:22px;letter-spacing:.1em">Open slot in a settlement</div>
+    <div class="sc" style="font-size:34px;line-height:1.15;margin-top:4px">Village $${goodsData.slotFee.village} · town $${goodsData.slotFee.town} · city $${goodsData.slotFee.city}</div>
+    <div style="font-size:19px;color:${K.quiet};margin-top:2px">Paid to the companies there, else the bank.</div></div>
+   <div class="abs" style="left:0;top:714px;width:1200px;height:86px;background:${K.paper};border-top:2px solid ${K.rule};display:flex;align-items:center;gap:30px;padding:0 30px 10px">
+    <div class="sc cap" style="font-size:19px;line-height:1.2;letter-spacing:.1em">One build<br>each OR</div>${builds}</div>
    <div class="abs" style="left:0;top:0;width:1200px;height:800px;border:10px solid ${frame}"></div></div>`);
 }
 
 // ---------------------------------------------------------------- stock market mat
-const CW = 110, CH = 112, PAD = 20, HEAD = 90; // the cells took the room the par chart had
+// Every word on the mat is at least 30 px, so the rules text that doesn't fit the market's empty corner has a
+// column of its own down the left; the market is offset by it (GX0).
+const CW = 110, CH = 112, PAD = 20, HEAD = 90, LPW = 520, GX0 = LPW; // the cells took the room the par chart had
 const cols = Math.max(...stockCells.map((c) => c.col)) + 2, rowsN = market.stock.rows.length;
 const GRIDW = PAD * 2 + cols * CW, GRIDH = PAD * 2 + HEAD + rowsN * CH;
-// IPO and bank pool columns down the right (one row per company), a par chart along the bottom
+// IPO and bank pool columns down the right (one row per company)
 // the IPO and bank pool boxes: in pairs of columns, as many companies down each as eight used to take
 const IPO_W = 290, PER = Math.ceil(companies.length / Math.ceil(companies.length / 8)), PAIRS = Math.ceil(companies.length / PER), SH = PAD * 2 + 8 * (198 + 6);
 // each company: its par disc spot, to the left of its IPO space and centred on it, then the IPO space, then its bank pool space
 const SPOTW = 84, PAIRW = SPOTW + 2 * (IPO_W + PAD);
-const IPO = { w: IPO_W, h: Math.floor((SH - 2 * PAD) / PER) - 6, gap: 6 }, SW = GRIDW + PAIRS * PAIRW;
-const ipoXY = (i, col = 0) => ({ x: GRIDW + Math.floor(i / PER) * PAIRW + SPOTW + col * (IPO.w + PAD), y: PAD + (i % PER) * (IPO.h + IPO.gap) });
-const parSpotXY = (i) => { const p = ipoXY(i); return { x: p.x - SPOTW / 2 - 4, y: p.y + IPO.h / 2 }; };
-const cellXY = (c) => ({ x: PAD + (c.col + 1) * CW, y: PAD + HEAD + c.row * CH });
+const IPO = { w: IPO_W, h: Math.floor((SH - 2 * PAD) / PER) - 6, gap: 6 }, SW = GX0 + GRIDW + PAIRS * PAIRW;
+const ipoXY = (i, col = 0) => ({ x: GX0 + GRIDW + Math.floor(i / PER) * PAIRW + SPOTW + col * (IPO.w + PAD), y: PAD + (i % PER) * (IPO.h + IPO.gap) });
+const parSpotXY = (i) => { const p = ipoXY(i); return { x: p.x - SPOTW / 2 - 4, y: p.y + IPO.h / 2 - 16 }; };
+const cellXY = (c) => ({ x: GX0 + PAD + (c.col + 1) * CW, y: PAD + HEAD + c.row * CH });
 const TINT = [K.face, "#E3ECF1", "#C9DBE6", "#AFC8D8", "#8EB1C6"], YELLOW_ZONE = "#F7E3A0";
 const tintOf = (v) => TINT[market.stock.ceilings.filter((x) => v >= x.from).length];
 // the empty corner holds the round tracker and the phase chart
-const RX = PAD + 9 * CW, RW = GRIDW - RX - PAD, RY = PAD + HEAD + 6 * CH + 14, RH = 92;
-// The tracker counts down, right to left as printed: SR <- OR 1 <- OR 2 <- OR 3 (brown, green, yellow, plain), each set
-// starting on the last OR its phase allows. layout.rounds is indexed SR, OR 1, OR 2, OR 3 (roundIndex in tts.lua).
+const RX = GX0 + PAD + 9 * CW, RW = GX0 + GRIDW - RX - PAD, RY = PAD + HEAD + 6 * CH + 14, RH = 92;
+// The tracker counts down, right to left as printed: SR <- OR 1 <- OR 2 <- OR 3 (brown, green, yellow, plain).
+// layout.rounds is indexed SR, OR 1, OR 2, OR 3 (roundIndex in tts.lua).
 const ROUNDS = ["SR", "OR 1", "OR 2", "OR 3"], ROUND_BG = [[K.face, K.ink], [PHASE.yellow, K.ink], [PHASE.green, K.ink], [PHASE.brown, "#FFFFFF"]];
 const RSW = RW / 4, RBW = 150, roundBox = (i) => ({ x: RX + i * RSW + (RSW - RBW) / 2, y: RY });
 const roundSpot = (i) => { const b = roundBox(i); return { x: b.x + RBW - 46, y: b.y + RH / 2 }; };
@@ -297,39 +300,46 @@ const roundsHtml = ROUNDS.map((t, i) => { const b = roundBox(i), s = roundSpot(i
    <div class="abs" style="left:${s.x - 34}px;top:${s.y - 34}px;width:68px;height:68px;border-radius:50%;border:3px dashed ${ink}"></div>`; }).join("") +
   [0, 1, 2].map((k) => `<svg class="abs" style="left:${RX + (k + 1) * RSW - 17}px;top:${RY + RH / 2 - 12}px" width="34" height="24" viewBox="0 0 22 16"><path d="M21 8H5M10 2L3 8L10 14" fill="none" stroke="${K.ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`).join("");
 // the phase chart: a marker spot in each row
-const PY = RY + RH + 12, PH = 43, PSPOT = 72;
-const PCOLS = [["", 0, 44, "center"], ["", 44, 56, "center"], ["Harvester", 108, 130, "left"], ["Cost", 238, 64, "right"], ["Count", 302, 70, "right"], ["Limit", 372, 66, "right"], ["Store", 438, 70, "right"], ["ORs", 508, 58, "right"], ["Rusts", 584, 186, "left"]];
+const PY = RY + RH + 12, PH = 44, PSPOT = 70;
+const PCOLS = [["", 0, 44, "center"], ["", 44, 52, "center"], ["Harvester", 98, 144, "left"], ["Price", 242, 96, "right"], ["#", 338, 66, "right"], ["Limit", 404, 72, "right"], ["Storage", 476, 112, "right"], ["ORs", 588, 58, "right"], ["Rusts", 668, 102, "left"]];
 const rustText = (h) => (h.rusts ? harvesters.find((x) => x.phase === h.rusts).faces.join(", ") : "");
-const phaseRow = (cells, y, head, h) => `<div class="abs sc" style="left:${RX}px;top:${y}px;width:${RW}px;height:${PH}px;border-bottom:${head ? 2 : 1}px solid ${head ? K.ink : K.light};font-size:${head ? 22 : 25}px;font-weight:${head ? 700 : 600}">
-   ${cells.map((t, i) => { const [, x, w, al] = PCOLS[i]; return `<div class="abs" style="left:${x}px;top:0;width:${w}px;height:${PH - 1}px;line-height:${PH - 1}px;text-align:${al};padding:0 6px;white-space:nowrap;${!head && i === 0 ? `background:${PHASE[h.color]};color:${PHASE_INK[h.color]};font-weight:700;` : ""}${!head && i === 2 ? "font-weight:700;" : ""}">${t}</div>`; }).join("")}
+const phaseRow = (cells, y, head, h) => `<div class="abs sc" style="left:${RX}px;top:${y}px;width:${RW}px;height:${PH}px;border-bottom:${head ? 2 : 1}px solid ${head ? K.ink : K.light};font-size:30px;font-weight:${head ? 700 : 600}">
+   ${cells.map((t, i) => { const [, x, w, al] = PCOLS[i]; return `<div class="abs" style="left:${x}px;top:0;width:${w}px;height:${PH - 1}px;line-height:${PH - 1}px;text-align:${al};padding:0 4px;white-space:nowrap;${!head && i === 0 ? `background:${PHASE[h.color]};color:${PHASE_INK[h.color]};font-weight:700;` : ""}${!head && i === 2 ? "font-weight:700;" : ""}">${t}</div>`; }).join("")}
    ${head ? "" : `<div class="abs" style="left:${PSPOT - 18}px;top:${PH / 2 - 18}px;width:36px;height:36px;border-radius:50%;border:2px dashed ${K.quiet}"></div>`}</div>`;
 const phasesHtml = phaseRow(PCOLS.map((c) => c[0]), PY, true) + harvesters.map((h, i) => phaseRow([h.phase, "", h.faces.join(" / "), `$${h.price}`, h.unlimited ? "∞" : h.count, h.limit, h.storage, h.ors, rustText(h)], PY + (i + 1) * PH, false, h)).join("");
-const NY = PY + (harvesters.length + 1) * PH + 10;
+const NY = PY + (harvesters.length + 1) * PH + 14;
 const firstOf = (col) => harvesters.find((h) => h.color === col).phase;
-const moves = [["Pays $0", "left 1"], ["Pays under the price", "stay"], ["Pays the price", "right 1"], ["Pays twice the price", "right 2"], ["Each share sold", "down 1"], ["Sold out, end of SR", "up 1"]]
-  .map(([a, b], i) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:${i % 3 === 2 ? 0 : 1}px solid ${K.light}"><span>${a}</span><span class="sc">${b}</span></div>`);
-const notesHtml = `<div class="abs" style="left:${RX}px;top:${NY}px;width:${RW}px;font-size:18px;line-height:1.3;color:${K.quiet}">The first harvester bought from a row starts its phase. Towns from phase ${firstOf("green")}, cities from phase ${firstOf("brown")}; privates stop paying in phase ${closes}. Each set of rounds starts on the last OR its phase allows.</div>
- <div class="abs sc cap" style="left:${RX}px;top:${NY + 60}px;font-size:20px">Price moves</div>
- <div class="abs" style="left:${RX}px;top:${NY + 88}px;width:${RW}px;display:grid;grid-template-columns:1fr 1fr;column-gap:30px;font-size:19px">${[0, 3, 1, 4, 2, 5].map((i) => moves[i]).join("")}</div>
- <div class="abs" style="left:${RX}px;top:${NY + 190}px;width:${RW}px;font-size:16px;color:${K.quiet}">Operating order: highest price; ties, right-most, then top of the stack. A company short of a cap stops before it.</div>`;
-const key = [...market.stock.ceilings.map((c, i) => [TINT[i + 1], `$${c.from}`, c.all > c.towns ? `${c.all} settlements: ${c.towns} towns or cities, ${c.cities} of them cities` : `${c.towns} town${c.towns > 1 ? "s" : ""} or cit${c.towns > 1 ? "ies" : "y"}${c.cities ? `, ${c.cities} a city` : ""}`]),
-  [YELLOW_ZONE, "", "Yellow zone: not counted toward the limit"], [K.face, "par", "Par space"]];
-const KX = 590, KY = PAD + HEAD + 10 * CH + 18;
-const keyHtml = `<div class="abs sc cap" style="left:${KX}px;top:${KY}px;font-size:20px;width:400px">Markers needed to enter</div>
- ${key.map(([bg, t, d], i) => `<div class="abs" style="left:${KX}px;top:${KY + 32 + i * 34}px;width:410px;display:flex;align-items:center;gap:10px"><div class="sc ctr" style="width:62px;height:28px;flex:none;border-radius:4px;background:${bg};border:${t === "par" ? `3px solid ${K.ink}` : `1px solid ${K.rule}`};font-size:${t === "par" ? 15 : 18}px">${t === "par" ? "PAR" : t}</div><div style="font-size:16px;line-height:1.1">${d}</div></div>`).join("")}`;
+const T30 = `font-size:30px;line-height:1.22`, HEAD30 = `font-size:30px;letter-spacing:.06em`;
+const notesHtml = `<div class="abs" style="left:${RX}px;top:${NY}px;width:${RW}px;${T30};display:flex;flex-direction:column;gap:14px">
+  <div>After each SR, put the round marker on the OR of the phase's colour. Move it left after each OR.</div>
+  <div style="color:${K.quiet}">The first harvester bought from a row starts its phase. Towns from phase ${firstOf("green")}, cities from phase ${firstOf("brown")}; privates stop paying in phase ${closes}.</div></div>`;
+// the left column: price moves, then the key
+const moves = [["Pays $0 or withholds", "left 1"], ["Pays under the price", "stay"], ["Pays the price or more", "right 1"], ["Pays twice the price or more", "right 2"], ["Each share sold", "down 1"], ["Sold out, end of SR", "up 1"]];
+const capText = (c) => (c.all > c.towns ? `${c.all} settlements: ${c.towns} towns or cities, ${c.cities} of them cities` : `${c.towns} town${c.towns > 1 ? "s" : ""} or cit${c.towns > 1 ? "ies" : "y"}${c.cities ? `, at least ${c.cities} a city` : ""}`);
+const key = [...market.stock.ceilings.map((c, i) => [TINT[i + 1], `$${c.from}`, capText(c)]),
+  [YELLOW_ZONE, "", "Yellow: these shares don't count toward the certificate limit"], [K.face, "par", "Par space"], [K.ink, "B", "Bankrupt"]];
+const chipKey = (bg, t) => `<div class="sc ctr" style="width:84px;height:40px;flex:none;border-radius:4px;background:${bg};color:${bg === K.ink ? K.face : K.ink};border:${t === "par" ? `4px solid ${K.ink}` : `1px solid ${K.rule}`};font-size:${t === "par" ? 24 : 30}px">${t === "par" ? "PAR" : t}</div>`;
+const sideHtml = `<div class="abs" style="left:${PAD + 4}px;top:${PAD + HEAD + 4}px;width:${LPW - 2 * PAD - 8}px;display:flex;flex-direction:column;gap:12px;${T30}">
+  <div class="sc cap" style="${HEAD30}">Price moves</div>
+  <div style="display:flex;flex-direction:column">${moves.map(([a, b], i) => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;border-bottom:${i === moves.length - 1 ? 0 : 1}px solid ${K.light}"><span>${a}</span><span class="sc" style="white-space:nowrap">${b}</span></div>`).join("")}</div>
+  <div>Short of a cap: stop below it; the rest of the move is lost.</div>
+  <div style="color:${K.quiet}">Operating order: highest price; ties, right-most, then top of the stack.</div>
+  <div class="sc cap" style="${HEAD30};margin-top:16px">Markers needed to enter</div>
+  ${key.map(([bg, t, d]) => `<div style="display:flex;align-items:flex-start;gap:14px">${chipKey(bg, t)}<div>${d}</div></div>`).join("")}</div>`;
 shoot("stock", SW, SH, `<div style="width:${SW}px;height:${SH}px;background:${K.paper}">
  <div class="abs cas" style="left:${PAD + 4}px;top:22px;font-size:64px;line-height:1">Stock market</div>
- <div class="abs" style="left:${PAD}px;top:${PAD + HEAD - 8}px;width:${GRIDW - 2 * PAD}px;border-top:3px solid ${K.ink}"></div>
- ${roundsHtml}${phasesHtml}${notesHtml}${keyHtml}
+ <div class="abs" style="left:${PAD}px;top:${PAD + HEAD - 8}px;width:${GX0 + GRIDW - 2 * PAD}px;border-top:3px solid ${K.ink}"></div>
+ <div class="abs" style="left:${GX0 - 2}px;top:${PAD + HEAD + 6}px;height:${SH - 2 * PAD - HEAD - 6}px;border-left:2px solid ${K.rule}"></div>
+ ${sideHtml}${roundsHtml}${phasesHtml}${notesHtml}
  ${companies.map((c, i) => { const p = ipoXY(i), q = ipoXY(i, 1), e = EDGE(c); return `<div class="abs ctr" style="left:${p.x}px;top:${p.y}px;width:${IPO.w}px;height:${IPO.h}px;border:4px dashed ${e};border-radius:14px;color:${e};gap:16px">
-    <div class="abs sc cap" style="left:14px;top:8px;font-size:18px;color:${K.quiet}">IPO</div><div style="opacity:.45">${icon(c.symbol, e, "76px")}</div><div class="sc" style="font-size:48px;opacity:.6;letter-spacing:.06em">${c.id}</div></div>
-   <div class="abs ctr" style="left:${q.x}px;top:${q.y}px;width:${IPO.w}px;height:${IPO.h}px;border:3px solid ${K.rule};border-radius:14px;background:${K.face};color:${e};gap:12px">
-    <div class="abs sc cap" style="left:14px;top:8px;font-size:18px;color:${K.quiet}">Bank pool</div><div style="opacity:.25">${icon(c.symbol, e, "60px")}</div><div class="sc" style="font-size:36px;opacity:.35;letter-spacing:.06em">${c.id}</div>
-    <div class="abs" style="left:12px;right:12px;bottom:8px;text-align:center;font-size:16px;line-height:1.15;color:${K.quiet}">Market shares pay dividends to the company.</div></div>`; }).join("")}
+    <div class="abs sc cap" style="left:14px;top:6px;font-size:30px;color:${K.quiet}">IPO</div><div style="opacity:.45">${icon(c.symbol, e, "76px")}</div><div class="sc" style="font-size:48px;opacity:.6;letter-spacing:.06em">${c.id}</div></div>
+   <div class="abs" style="left:${q.x}px;top:${q.y}px;width:${IPO.w}px;height:${IPO.h}px;border:3px solid ${K.rule};border-radius:14px;background:${K.face}">
+    <div class="abs sc cap" style="left:14px;top:6px;font-size:30px;color:${K.quiet}">Bank pool</div><div class="abs sc" style="right:14px;top:6px;font-size:30px;color:${e};opacity:.6">${c.id}</div>
+    <div class="abs sc" style="left:14px;right:14px;bottom:10px;font-weight:600;font-size:30px;line-height:1.12;color:${K.quiet}">Pool shares pay dividends to the company. Max 50% of a company.</div></div>`; }).join("")}
  ${companies.map((c, i) => { const s = parSpotXY(i), e = EDGE(c); return `<div class="abs" style="left:${s.x - 34}px;top:${s.y - 34}px;width:68px;height:68px;border-radius:50%;border:3px dashed ${e}"></div>
-   <div class="abs sc cap" style="left:${s.x - 40}px;top:${s.y + 40}px;width:80px;text-align:center;font-size:16px;color:${K.quiet}">Par</div>`; }).join("")}
+   <div class="abs sc cap" style="left:${s.x - 42}px;top:${s.y + 38}px;width:84px;text-align:center;font-size:30px;color:${K.quiet}">Par</div>`; }).join("")}
  ${stockCells.map((c) => { const p = cellXY(c); return `<div class="abs" style="left:${p.x + 2}px;top:${p.y + 2}px;width:${CW - 4}px;height:${CH - 4}px;border-radius:6px;border:${c.par ? `6px solid ${K.ink}` : `2px solid ${c.bankrupt ? K.ink : K.rule}`};background:${c.bankrupt ? K.ink : c.yellow ? YELLOW_ZONE : tintOf(c.value)};color:${c.bankrupt ? K.face : K.ink};padding:${c.par ? 4 : 8}px ${c.par ? 8 : 12}px;display:flex;flex-direction:column">
-   <span class="sc" style="font-size:40px;line-height:1">${c.bankrupt ? "" : c.value}</span><span class="sc cap" style="font-weight:600;font-size:15px;letter-spacing:.08em;line-height:1.4">${c.bankrupt ? "closes" : c.par ? "par" : ""}</span></div>`; }).join("")}</div>`);
+   ${c.bankrupt ? `<span class="sc ctr" style="flex:1;font-size:64px;line-height:1">B</span>` : `<span class="sc" style="font-size:40px;line-height:1">${c.value}</span><span class="sc cap" style="font-weight:600;font-size:30px;letter-spacing:.06em;line-height:1.1">${c.par ? "par" : ""}</span>`}</div>`; }).join("")}</div>`);
 const stockLayout = stockCells.map((c) => { const p = cellXY(c); return { ...c, fx: (p.x + CW / 2) / SW, fy: (p.y + CH * 0.6) / SH }; });
 
 // ---------------------------------------------------------------- resource market mat
@@ -338,13 +348,14 @@ const MW = GX + goods.length * GW + 40, MH = GY + (M.receive.length + 1) * GH + 
 const prices = [...M.receive].map((r, i) => ({ r, p: M.pay[i] })).reverse();
 const SY = GY + (M.receive.length + 1) * GH + 14; // top of the stock boxes
 const exportsAt = (col) => M.receive.filter((p) => p <= M.exports[col].ceiling).map((p) => `$${p}: ${Math.floor(M.exports[col].budget / p)}`).join(" · ");
-const moveChips = [["0", "up 2", K.ink, K.face], [`1–${M.riseBelow - 1}`, "up 1", K.quiet, K.face], [`${M.riseBelow}–${M.fallAbove}`, "hold", K.face, K.ink], [`${M.fallAbove + 1}–${M.fallTwoFrom - 1}`, "down 1", "#E7E1D2", K.ink], [`${M.fallTwoFrom}+`, "down 2", "#D2C9B4", K.ink]];
+const moveChips = [["0", "up 2", K.ink, K.face], [`1–${M.riseBelow - 1}`, "up 1", K.quiet, K.face], [`${M.riseBelow}–${M.fallAbove}`, "stay", K.face, K.ink], [`${M.fallAbove + 1}–${M.fallTwoFrom - 1}`, "down 1", "#E7E1D2", K.ink], [`${M.fallTwoFrom}+`, "down 2", "#D2C9B4", K.ink]];
 shoot("goods", MW, MH, `<div style="width:${MW}px;height:${MH}px;background:${K.paper}">
  <div class="abs cas" style="left:24px;top:18px;font-size:56px;line-height:1">Resource market</div>
  ${goods.map((g, i) => { const a = GOODS_ART[g.id]; return `<div class="abs ctr" style="left:${GX + i * GW + 6}px;top:${GY - 54}px;width:${GW - 12}px;height:46px;border-radius:6px;background:${a.color};color:${a.ink};gap:8px">${icon(g.id, a.ink, "28px")}<span class="sc" style="font-size:26px">${g.name}</span></div>`; }).join("")}
+ <div class="abs sc" style="left:24px;top:${GY - 64}px;width:${GX - 30}px;height:56px;display:flex;align-items:flex-end;font-weight:600;font-size:24px;line-height:1.05;color:${K.quiet}">Companies pay</div>
  <div class="abs sc" style="left:24px;top:${GY}px;height:${GH}px;display:flex;align-items:center;font-size:30px">Import</div>
  <div class="abs" style="left:${GX + 6}px;top:${GY + 22}px;width:${goods.length * GW - 12}px;height:${GH - 44}px;border:2px solid ${K.ink};border-radius:6px;background:${K.face};display:flex;align-items:center;gap:14px;padding:0 20px;font-size:24px"><b class="sc" style="font-size:38px">$${M.import}</b>a good, unlimited, when the market has none of that good</div>
- ${prices.map((q, j) => `<div class="abs sc" style="left:24px;top:${GY + (j + 1) * GH}px;height:${GH}px;display:flex;flex-direction:column;justify-content:center;line-height:1.1"><span style="font-weight:500;font-size:20px;color:${K.quiet}">companies pay</span><span style="font-size:36px">$${q.p}</span></div>` +
+ ${prices.map((q, j) => `<div class="abs sc" style="left:24px;top:${GY + (j + 1) * GH}px;height:${GH}px;display:flex;flex-direction:column;justify-content:center;line-height:1.1"><span style="font-size:36px">$${q.p}</span></div>` +
    goods.map((g, i) => { const start = q.r === g.start; return `<div class="abs" style="left:${GX + i * GW + 6}px;top:${GY + (j + 1) * GH + 6}px;width:${GW - 12}px;height:${GH - 12}px;border:${start ? `3px dashed ${GOODS_ART[g.id].color}` : `2px solid ${K.rule}`};border-radius:6px;background:${start ? "#fff" : K.face};display:flex;flex-direction:column;justify-content:space-between;padding:8px 14px">
      <span class="sc" style="font-size:44px;line-height:1">${q.r}</span><span style="font-size:17px;font-weight:600;color:${K.quiet}">${start ? "start" : ""}</span></div>`; }).join("")).join("")}
  <div class="abs sc" style="left:24px;top:${SY}px;height:${STOCK_H}px;display:flex;flex-direction:column;justify-content:center;font-size:30px;line-height:1.1">Stock<span style="font-weight:500;font-size:20px;color:${K.quiet}">cubes here</span></div>
@@ -354,7 +365,8 @@ shoot("goods", MW, MH, `<div style="width:${MW}px;height:${MH}px;background:${K.
   <div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="sc cap" style="font-size:20px">End of each OR · 1 · Export from each stock</div>
    ${["yellow", "green", "brown"].map((col) => `<div style="display:flex;gap:12px;align-items:center;font-size:20px"><span class="sc" style="width:84px;padding:2px 8px;border-radius:3px;background:${PHASE[col]};color:${PHASE_INK[col]}">${col[0].toUpperCase() + col.slice(1)}</span><span class="sc" style="font-weight:600">${exportsAt(col)}</span></div>`).join("")}</div>
   <div style="width:560px;display:flex;flex-direction:column;gap:8px"><div class="sc cap" style="font-size:20px">2 · Move each price by what is left</div>
-   <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center">${moveChips.map(([n, t, bg, fg]) => `<div class="sc" style="background:${bg};color:${fg};border:1px solid ${K.rule};border-radius:4px;padding:6px 0;line-height:1.15"><div style="font-size:26px">${n}</div><div style="font-weight:600;font-size:18px">${t}</div></div>`).join("")}</div></div></div></div>`);
+   <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center">${moveChips.map(([n, t, bg, fg]) => `<div class="sc" style="background:${bg};color:${fg};border:1px solid ${K.rule};border-radius:4px;padding:6px 0;line-height:1.15"><div style="font-size:26px">${n}</div><div style="font-weight:600;font-size:18px">${t}</div></div>`).join("")}</div>
+   <div style="font-size:19px;color:${K.quiet}">Exports: remove that many (all, if fewer). They leave the game.</div></div></div></div>`);
 const goodsLayout = goods.map((g, i) => ({
   id: g.id,
   steps: M.receive.map((r, k) => ({ price: r, fx: (GX + (i + 0.62) * GW) / MW, fy: (GY + (M.receive.length - k + 0.5) * GH) / MH })),

@@ -27,10 +27,9 @@ export const SEAT = { w: 10.2, d: 20.4 }; // one player's area, in table units
 
 // ---- cards and charters: shared by gen-art (which draws the spaces) and gen-tts (which places things on them) ----
 export const CARD = { scale: 0.55, w: 2.45, d: 1.63 };         // a full-size card in table units, measured in game
-export const SMALL = 0.27, TINY = 0.19;                        // card scales for harvesters and privates on a charter
+export const SMALL = 0.27;                                     // card scale for harvesters on a charter
 // on a charter, measured from its centre in table units (+z is up the art)
 export const HARV_SLOTS = [[-1.98, -0.12], [-0.72, -0.12], [-1.98, -0.97], [-0.72, -0.97]].map(([x, z]) => ({ x, z }));
-export const PRIV_SLOTS = [0.46, 1.33, 2.2].map((x) => ({ x, z: -1.1 }));
 // the charter art in pixels: marker circles, goods counters (their buttons), and the price token's start (fractions)
 export const CHARTER = { w: 1200, h: 800, d: 3.6, markers: { x0: 677, dx: 134, y: 505 }, goods: { x0: 676, dx: 110, y: 290 }, tokens: { price: 0.1, fy: 0.68 } };
 // the print design's goods colours (they match the wooden cubes); data/goods.json keeps the engine's own

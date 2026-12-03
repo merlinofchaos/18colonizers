@@ -43,7 +43,7 @@ function onSale(carried)
   return nil
 end
 
--- four places on a charter for harvesters, and a row for privates
+-- four places on a charter for harvesters (companies can't own privates)
 local function slotOn(ci, spots, o)
   for _, s in ipairs(spots) do
     local p, free = charterPoint(company(ci), s.x, s.z, 0.15), true
@@ -71,17 +71,13 @@ function placeHarvester(ci, o, flipped)
   o.setPosition(slotOn(ci, DATA.harvSlots, o))
 end
 
-function placePrivate(ci, o)
-  letGo(o)
-  o.setScale({ DATA.tinyCard, 1, DATA.tinyCard })
-  o.setRotation({ 0, 180, 0 })
-  o.setPosition(slotOn(ci, DATA.privSlots, o))
-end
-
 local function cardBack(o, from)
   if from.kind == "charter" then
-    if isHarvester(o) then placeHarvester(from.c, o, isFlipped(o)) else placePrivate(from.c, o) end
-    return
+    if isHarvester(o) then placeHarvester(from.c, o, isFlipped(o)) return end
+    -- a private never belongs on a charter: it goes to the company's president, or stays where it is if there is none
+    local s = presidentSeat(from.c)
+    if s == nil then letGo(o) return end
+    from = { kind = "seat", s = s }
   end
   letGo(o)
   o.setScale({ DATA.fullCard, 1, DATA.fullCard })
