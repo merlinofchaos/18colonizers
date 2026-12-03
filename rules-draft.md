@@ -69,7 +69,7 @@ B   20y 30y 40y 45y
 B   10y 20y 30y 40y
 ```
 
-- **[CHECK]** B sits left of the rows that start at $50 or less. In the rows above, a left move from the left edge goes down a row instead, as in 1889.
+- **[CHECK]** B sits left of the rows that start at $50 or less. In the rows above, a left move from the left edge goes down a row instead, as in 1889. A right move from the end of a row goes up a row instead; from the top row's last space it stays. The board shows both turns with arrows.
 - **[CHECK]** 1889's orange zone is dropped: its spaces (30, 20 and 10) are yellow.
 - A company whose token enters B goes bankrupt as in section 9, except that no harvester purchase is involved.
 
