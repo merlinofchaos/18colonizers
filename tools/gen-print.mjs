@@ -19,14 +19,12 @@
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ROOT, companies, harvesters, privates, goodsData, icon, GOODS_ART } from "./lib.mjs";
-import { K, PHASE, PHASE_INK, PHASE_EDGE, fontFaces, BASE_CSS, usable, closes, rustsIn, BUILDS, TURN_STEPS, turnStep } from "./artkit.mjs";
+import { K, PHASE, PHASE_INK, PHASE_EDGE, usable, closes, rustsIn, BUILDS, TURN_STEPS, turnStep } from "./artkit.mjs";
+import { LETTER, TICK_GAP, PX, mm, cropMarks, printDoc, chunk, mirror } from "./printkit.mjs";
 
 const OUT = resolve(ROOT, "print/cards");
-const PAGE = { w: 215.9, h: 279.4 }; // US Letter, portrait
+const PAGE = LETTER.portrait;
 const SAFE = 3;                      // mm: text and symbols inside the trim
-const TICK = 5, TICK_GAP = 1;        // crop marks: length, and gap from the bleed (mm)
-const PX = 96 / 25.4;                // CSS px per mm
-const mm = (x) => `${+x.toFixed(3)}mm`;
 const floatPct = JSON.parse(readFileSync(resolve(ROOT, "data/companies.json"), "utf8")).floatPercent;
 const pad = (b, px) => `calc(${b}mm + ${px}px)`; // a bleed plus canvas pixels
 
@@ -44,42 +42,13 @@ function geometry(d) {
   return { pw, ph, gw, gh, ml, mt, xs, ys };
 }
 
-// crop marks in the margins, on the trim lines, stopping TICK_GAP short of the bleed; never off the page.
-// One page-sized SVG in mm: Chrome snaps HTML boxes to whole CSS px (0.26 mm) but keeps SVG paths exact, so the
-// marks fall on the computed trim lines. (A card's art may sit up to half a px off; its bleed absorbs that.)
-function cropMarks(g) {
-  const top = Math.max(0, g.mt - TICK_GAP - TICK), bottom = Math.min(PAGE.h, g.mt + g.gh + TICK_GAP + TICK);
-  const left = Math.max(0, g.ml - TICK_GAP - TICK), right = Math.min(PAGE.w, g.ml + g.gw + TICK_GAP + TICK);
-  const f = (x) => +x.toFixed(3);
-  const d = g.xs.map((x) => `M${f(x)} ${f(top)}V${f(g.mt - TICK_GAP)}M${f(x)} ${f(g.mt + g.gh + TICK_GAP)}V${f(bottom)}`).join("") +
-    g.ys.map((y) => `M${f(left)} ${f(y)}H${f(g.ml - TICK_GAP)}M${f(g.ml + g.gw + TICK_GAP)} ${f(y)}H${f(right)}`).join("");
-  return `<svg class="crops" viewBox="0 0 ${PAGE.w} ${PAGE.h}" width="${PAGE.w}mm" height="${PAGE.h}mm"><path d="${d}" stroke="#000" stroke-width="0.15" fill="none"/></svg>`;
-}
-
-export function chunk(arr, n) {
-  const out = [];
-  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
-  return out;
-}
-
-// Duplex backs. The sheet is PORTRAIT and the printer flips it on the LONG edge, i.e. about the page's vertical
-// axis: turning the sheet over that way swaps left and right but keeps top at the top. So the card printed at
-// column c of a front sits behind column (cols - 1 - c) of its back, in the same row: mirror the COLUMNS of each
-// row (18Dragon's MIRROR = "cols" case: portrait + long edge). Short pages are padded first so the empty places
-// mirror too.
-export function mirror(cells, cols, rows) {
-  const grid = [];
-  for (let r = 0; r < rows; r++) grid.push(Array.from({ length: cols }, (_, c) => cells[r * cols + c] ?? null).reverse());
-  return grid.flat();
-}
-
 function sheet(d, g, cells, label) {
   const slots = cells.map((html, i) => {
     if (html == null) return "";
     const c = i % d.cols, r = Math.floor(i / d.cols);
     return `<div class="slot" style="left:${mm(g.ml + c * g.pw)};top:${mm(g.mt + r * g.ph)};width:${mm(g.pw)};height:${mm(g.ph)}">${html}</div>`;
   }).join("");
-  return `<section class="sheet"><div class="sheet-label">${label}</div>${cropMarks(g)}${slots}</section>`;
+  return { label, body: cropMarks(PAGE, { left: g.ml, top: g.mt, width: g.gw, height: g.gh }, g.xs, g.ys) + slots };
 }
 
 function deck(d) {
@@ -87,31 +56,15 @@ function deck(d) {
   const geo = `Letter portrait ${PAGE.w} x ${PAGE.h} mm. ${d.cols} x ${d.rows} cards of ${d.w} x ${d.h} mm (trim) with ${d.bleed} mm bleed: pitch ${mm(g.pw)} x ${mm(g.ph)}, ` +
     `gutter ${mm(2 * d.bleed)}. Margins: left/right ${mm(g.ml)}, top/bottom ${mm(g.mt)}. Text at least ${SAFE} mm inside the trim.`;
   const trims = `Trim lines, from the page's top left: x = ${g.xs.map((x) => x.toFixed(2)).join(", ")} mm; y = ${g.ys.map((y) => y.toFixed(2)).join(", ")} mm.`;
-  let body = "", n = 0;
+  const sheets = [];
   pages.forEach((page, i) => {
     const total = d.backs ? pages.length * 2 : pages.length;
-    body += sheet(d, g, page.map((c) => d.front(c)), `${d.title} · page ${++n} of ${total} · sheet ${i + 1}${d.backs ? " FRONT" : ""} · ${geo}`);
-    if (d.backs) body += sheet(d, g, mirror(page.map((c) => d.back(c)), d.cols, d.rows), `${d.title} · page ${++n} of ${total} · sheet ${i + 1} BACK (columns mirrored for a long-edge flip) · ${geo}`);
+    sheets.push(sheet(d, g, page.map((c) => d.front(c)), `${d.title} · page ${sheets.length + 1} of ${total} · sheet ${i + 1}${d.backs ? " FRONT" : ""} · ${geo}`));
+    if (d.backs) sheets.push(sheet(d, g, mirror(page.map((c) => d.back(c)), d.cols, d.rows), `${d.title} · page ${sheets.length + 1} of ${total} · sheet ${i + 1} BACK (columns mirrored for a long-edge flip) · ${geo}`));
   });
-  const css = `${fontFaces("../../tools/fonts")}${BASE_CSS}
-  body{font-family:Barlow,sans-serif;color:${K.ink};background:#9a9a9a;margin:0}
-  .sheet{position:relative;width:${PAGE.w}mm;height:${PAGE.h}mm;background:#fff;margin:12mm auto;overflow:hidden;box-shadow:0 1mm 4mm #0005}
-  .sheet-label{position:absolute;left:4mm;right:4mm;top:1mm;font:500 2.6mm/1.25 Barlow,sans-serif;color:#777}
-  .slot{position:absolute;overflow:hidden}
-  .crops{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
-  ${d.css ?? ""}
-  @media print{body{background:#fff}.sheet{margin:0;box-shadow:none;break-after:page}.sheet:last-child{break-after:auto}.sheet-label{display:none}}
-  @page{size:letter portrait;margin:0}`;
-  const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>18Colonizers · ${d.title}</title>
-<!-- ${geo}
-     ${trims}
-     Print at 100% / actual size on US Letter${d.backs ? ", two-sided, flip on the LONG edge" : ", single-sided"}. Generated by tools/gen-print.mjs. -->
-<style>${css}</style></head>
-<body>
-${body}
-</body></html>
-`;
+  const n = sheets.length;
+  const html = printDoc({ title: d.title, orient: "portrait", sheets, css: `.slot{position:absolute;overflow:hidden}${d.css ?? ""}`,
+    comment: `${geo}\n     ${trims}\n     Print at 100% / actual size on US Letter${d.backs ? ", two-sided, flip on the LONG edge" : ", single-sided"}. Generated by tools/gen-print.mjs.` });
   writeFileSync(resolve(OUT, `${d.name}.html`), html);
   console.log(`print/cards/${d.name}.html: ${d.cards.length} cards, ${n} pages (${geo})`);
   return { name: d.name, pages: n, g };
