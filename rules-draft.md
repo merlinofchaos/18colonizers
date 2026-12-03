@@ -11,7 +11,7 @@ Players: 3 to 5. Test with 4 players. All 8 companies are used at every player c
 ## 2. Parts
 
 - **Island**: a hexagon of 19 hexes (rows of 3-4-5-4-3), one good each, dealt randomly, sea around it, no ports. Other shapes are planned as variants.
-- **Goods**: brick, lumber, meat, bread, iron. Tiles on a 19-hex test island **[OPEN]**: meat 5, lumber 4, bread 4, brick 3, iron 3.
+- **Goods**: brick, lumber, meat, bread, iron. Tiles on a 19-hex test island **[OPEN]**: brick 5, lumber 4, bread 4, meat 3, iron 3. (Testing the Gold economy of gold-plan.md, with meat standing in for gold.)
 - **Settlements** (generic, no owner) on corners, **roads** (generic, no owner) on edges.
 - **Company markers**, 4 per company. Each company holds nothing on the map but markers.
 - Harvester cards, share certificates, charters, resource market, stock market, private cards.
@@ -128,9 +128,9 @@ One action per company per OR, paid with goods the company already holds. Goods 
 | Action | Cost | Notes |
 |---|---|---|
 | Roads | brick + lumber | **one or two roads**, for one brick and one lumber together. Each on an edge that connects to your network; the second may extend the first. |
-| Village | iron + bread + meat | on a corner, with no settlement adjacent. Your marker goes in its slot, so a company with all four placed can't build one. |
+| Village | iron + bread + brick | on a corner, with no settlement adjacent. Your marker goes in its slot, so a company with all four placed can't build one. |
 | Upgrade village to town | lumber + brick + bread + meat | from green. Adds a slot. There are **6 towns**. |
-| Upgrade town to city | 2 iron + 2 meat + bread | from brown. Adds a slot. There are **3 cities**; the town goes back to the supply. |
+| Upgrade town to city | 2 iron + brick + meat + bread | from brown. Adds a slot. There are **3 cities**; the town goes back to the supply. |
 | Buy an open slot | $40 village, $100 town, $200 city | place your marker. No goods. The fee is paid to the companies with markers there, split equally (to the bank if there are none). |
 
 - **Upgrade** (by anyone connected to it): you may put a free marker in the new slot if you have none there. If you already have one, the slot stays open.
@@ -198,7 +198,7 @@ Auctioned before the first stock round, one at a time, in order. A player chosen
 
 ## 11. Market prices
 
-Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Goods start with **7 each of iron, bread and meat** (a village) and **5 each of brick and lumber** in stock, priced by rarity: **iron and brick $25, lumber and bread $20, meat $15** (what companies receive).
+Companies **receive** 10 / 15 / 20 / 25 / 30 / 35 / 40 and **pay** 13 / 20 / 26 / 33 / 40 / 46 / 52. **Import** $60 each, unlimited, when the market has none of that good. Goods start with **7 each of iron, bread and brick** (a village), **5 lumber** and **no meat** in stock, priced by rarity: **iron and meat $25, lumber and bread $20, brick $15** (what companies receive). Meat starts with no stock, so its price climbs from the first OR.
 
 ## 12. End of game
 
@@ -220,7 +220,7 @@ Used only when the players agree to it before the game. The bandit is a piece th
 
 Used only when the players agree to it before the game. It makes some islands short of a good, so where you build and what you trade for matter more.
 
-- Use all 24 hexes: 5 lumber, 5 bread, 6 meat, 4 brick and 4 iron.
+- Use all 24 hexes: 6 brick, 5 lumber, 5 bread, 4 meat and 4 iron.
 - Shuffle them face down, deal 19 to build the island, and set the other 5 aside unseen.
 - If any good has no hex on the island, deal again.
 - Everything else is unchanged.

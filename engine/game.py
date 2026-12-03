@@ -66,7 +66,7 @@ class Rules:
         self.tiles = ch.get("tiles", [x["tiles"] for x in gd["goods"]])
         self.start = ch.get("start", [x["start"] for x in gd["goods"]])
         self.stock = ch.get("stock", [x["stock"] for x in gd["goods"]])
-        self.recipes = {k: [v.get(x, 0) for x in GOODS] for k, v in gd["recipes"].items()}
+        self.recipes = {k: [v.get(x, 0) for x in GOODS] for k, v in ch.get("recipes", gd["recipes"]).items()}
         self.fees = [gd["slotFee"][x] for x in LEVELS]
         # how many there are of each level; a town that becomes a city goes back to the supply. None: no limit
         self.pieces = ch.get("pieces", [None, gd["pieces"]["town"], gd["pieces"]["city"]])

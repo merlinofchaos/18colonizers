@@ -1,6 +1,6 @@
 """A match between seats, saved after every decision, so it can stop at any time and go on later.
 
-  python3 engine/match.py new NAME --seats haiku,greedy,greedy,greedy [--seed 1] [--effort low] [--notebooks]
+  python3 engine/match.py new NAME --seats haiku,greedy,greedy,greedy [--seed 1] [--effort low] [--notebooks] [--changes FILE]
   python3 engine/match.py run NAME --calls 40      go on, with at most so many calls of claude, then pause
   python3 engine/match.py show NAME                how it stands, and the tokens used
   python3 engine/match.py prompt NAME              what the next seat would be sent, without sending it
@@ -293,6 +293,7 @@ def main(argv=None):
     n.add_argument("--seed", type=int, default=1)
     n.add_argument("--effort", default="medium")
     n.add_argument("--notebooks", action="store_true", help="each Claude seat keeps a notebook between games")
+    n.add_argument("--changes", help="a JSON file of rule numbers to override for this match, e.g. engine/changes/gold.json")
     for c in ("run", "show", "prompt"):
         s = sub.add_parser(c)
         s.add_argument("name")
@@ -305,7 +306,7 @@ def main(argv=None):
             bots = ("greedy", "random", "human")
             seats = [s if s in bots else {"model": s, "effort": a.effort, **({"notebook": f"{s}-{k}"} if a.notebooks else {})}
                      for k, s in enumerate(a.seats.split(","))]
-            Match.new(a.name, seats, a.seed)
+            Match.new(a.name, seats, a.seed, changes=json.loads(Path(a.changes).read_text()) if a.changes else None)
             print("made", a.name)
             return
         m = Match(a.name)

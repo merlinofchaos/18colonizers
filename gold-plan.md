@@ -22,8 +22,8 @@ to pay out with. If every company chases it, its price falls.
 | Town | Lumber, Brick, Bread, Meat | Lumber, Brick, Bread, Gold |
 | City | 2 Iron, 2 Meat, Bread | 2 Iron, Brick, Gold, Bread |
 
-Standard order, on the resource market and everywhere else: **Gold, Lumber, Brick, Bread, Iron**. The starting prices
-then run 25, 20, 15, 20, 25 across the market, as they do now.
+Standard order, on the resource market and everywhere else: **Brick, Lumber, Bread, Iron, Gold**, by rarity. The
+starting prices then step up across the market: $15, $20, $20, $25, $25.
 
 Watch in testing: Brick is now in every road and settlement (roads peaked at 32 in playtests), and Gold only in towns
 and cities.
@@ -40,6 +40,13 @@ Chosen from the samples (option C): https://claude.ai/artifact/UDCeXCsqbr5T4DnyS
 Brick red (#A8452F) stays. A darker crust brown for Bread was liked but came too close to Brick.
 Meat's pink is retired. Gold gets a nugget icon (Iron's icon is already an ingot):
 `M4 16l2.5-6.5L12 6l5.5 2.5L21 15l-3.5 4.5h-11z`.
+
+## Testing
+
+The economy is under test with Meat standing in for Gold: `engine/changes/gold.json` overrides the numbers per match
+(`python3 engine/match.py new NAME --changes engine/changes/gold.json`), and `rules-draft.md` describes it for the AI
+players. `data/goods.json` keeps the current numbers until this is decided. Matches: gold1, gold2.
+`python3 engine/run.py` compares the two economies with bots.
 
 ## What changes when implemented
 

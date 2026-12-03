@@ -1,7 +1,9 @@
 """Play many games of simple bots and report the playtest sheet's numbers. python3 engine/run.py [games] [players]
 
 Compare rules by adding cases: each is (name, options, changes, knobs for every Greedy seat)."""
+import json
 import statistics as st
+from pathlib import Path
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -9,12 +11,11 @@ from concurrent.futures import ProcessPoolExecutor
 from bots import Greedy, play
 from game import Game, Rules
 
-NO_LIMIT = {"pieces": [None, None, None]}
+# the Gold economy (gold-plan.md), with Meat standing in for Gold: Meat rare and unstocked, Brick common
+GOLD = json.loads((Path(__file__).resolve().parent / "changes/gold.json").read_text())
 CASES = [
-    ("one road a build, no limit on towns and cities (as it was)", {"roads_per_build": 1}, NO_LIMIT, {}),
-    ("two roads, no limit", {}, NO_LIMIT, {}),
-    ("as drafted: two roads, 6 towns, 3 cities", {}, {}, {}),
-    ("two roads, 8 towns, 4 cities", {}, {"pieces": [None, 8, 4]}, {}),
+    ("as drafted", {}, {}, {}),
+    ("the Gold economy, Meat as Gold", {}, GOLD, {}),
 ]
 
 
@@ -61,6 +62,11 @@ def one(job):
     r["hexes of OR 1 homes"] = st.mean(len(g.rules.geo.touch[s["at"]]) for s in homes) if homes else None
     r["1s bought in OR 1"] = sum(s["kind"] == "harvester" and s["or"] == 1 and s["number"] == 1 for s in e)
     r["prices at 10 or 40, %"] = 100 * st.mean(p in (10, 40) for s in ends for p in s["prices"])
+    for gi, gn in ((0, "brick"), (2, "meat")):
+        r[f"{gn}: mean price"] = st.mean(s["prices"][gi] for s in ends) if ends else None
+        r[f"{gn}: mean price, ORs 1-4"] = st.mean([s["prices"][gi] for s in ends[:4]]) if ends else None
+        r[f"{gn}: imported"] = sum(s["n"] for s in e if s["kind"] == "import" and s["good"] == gi)
+        r[f"{gn}: harvested"] = sum(s["got"][gi] for s in e if s["kind"] == "harvest")
     w = sorted(g.worth(s) for s in range(players))
     r["winner's lead, %"] = 100 * (w[-1] - w[-2]) / max(1, w[-1])
     r["winner's worth"] = w[-1]
