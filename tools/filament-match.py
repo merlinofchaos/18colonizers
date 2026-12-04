@@ -4,7 +4,7 @@
   python3 tools/filament-match.py [tracker.csv]
 
 Reads the filament tracker (tracker.csv: Color, Adjective, Type, Brand, Hex, Amount %, Specialty, Notes)
-and the colors in print/inventory/3d-print.csv, and prints, for each color the game needs, the closest filaments by
+and the game's colors (the goods, the companies, and the printed pieces), and prints, for each color the game needs, the closest filaments by
 CIEDE2000 (how different two colors look: under 2 hard to tell apart, 2 to 5 close, 5 to 10 clearly different but the
 same family, over 10 a different color). Specialty filaments (glow, glitter, silk, color change, multi-color) and
 spools under 25% are listed separately or skipped.
@@ -86,13 +86,19 @@ def spools(path):
 
 
 def needs():
+    """The colors the game prints: the goods (tools/lib.mjs GOODS_ART), the companies (data/companies.json), and the
+    pieces and inlays below. Each with what uses it."""
+    import json
     seen = {}
-    for r in csv.DictReader(open(ROOT / "print/inventory/3d-print.csv")):
-        for col in ("Primary color", "Inlay color"):
-            m = re.search(r"#([0-9A-Fa-f]{6})", r.get(col) or "")
-            name = re.sub(r"\s*\(#.*", "", r.get(col) or "").strip()
-            if m:
-                seen.setdefault("#" + m.group(1).upper(), set()).add(f"{name}: {r['Item'].split(',')[0]}")
+    art = (ROOT / "tools/lib.mjs").read_text()
+    for g in ("brick", "lumber", "bread", "iron", "gold"):
+        m = re.search(g + r': \{ color: "(#[0-9A-Fa-f]{6})"', art)
+        seen.setdefault(m.group(1).upper(), set()).add(f"{g.title()}: hexes and cubes")
+    for c in json.load(open(ROOT / "data/companies.json"))["companies"]:
+        seen.setdefault(c["color"].upper(), set()).add(f"{c['id']}: markers, tokens and company box")
+    for h, use in (("#536C8B", "Sea frame"), ("#D6D6D6", "Settlements"), ("#8A5C45", "Roads; the Gold inlay"),
+                   ("#FFFEFA", "Inlays on Brick, Lumber, Iron; par discs"), ("#50311E", "The Bread inlay")):
+        seen.setdefault(h, set()).add(use)
     return seen
 
 

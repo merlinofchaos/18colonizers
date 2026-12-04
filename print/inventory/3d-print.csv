@@ -1,41 +1,53 @@
-Load,Primary filament,Inlay filament,Item,File,Copies,Grams (about),Primary color,Inlay color,Notes
-1,Overture white,,Company set: Lantern Point (LP),company_plate.stl,1 plate (6 discs),3,White (#FFFEFA),,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
-1,Overture white,,Par discs and round marker,tokens_plate.stl,1 plate (25 discs),18,White (#FFFEFA),,12 x 5 mm: 24 par discs + 1 round marker; stickered
-1,Overture white,,"Storage: company box, Lantern Point (LP)",company_box.stl + company_box_lid.stl,1,23,White (#FFFEFA),,"Its 9 certificates rest on two rails, its 4 markers and 2 tokens lie in the channel underneath; a window in the lid shows the top certificate. Goes in the IPO at setup. company_box.stl + company_box_lid.stl"
-1,Overture white,,Storage: harvester box,harvester_box.stl + harvester_box_lid.stl,1,48,White (#FFFEFA),,The company box made taller (35.8 mm): the 24 par discs and the round marker under 16 mm rails; the 35 harvesters and 7 privates on the rails; card scoops at both ends; the trays fill one 40 mm layer of a box 285 x 222 mm inside (tools/print3d/storage/layout.scad); latching sliding lids from the 1862 box template
-1,Overture white,,Storage: island tray,island_tray.stl + island_tray_lid.stl,1,158,White (#FFFEFA),,"The six sea frame sections stacked, with the bandit and the priority marker on top of them, and the cloth bag of hexes (24 hexes, two stacks of 12); 40 mm tall; the trays fill one 40 mm layer of a box 285 x 222 mm inside (tools/print3d/storage/layout.scad); latching sliding lids from the 1862 box template"
-1,CC3d red brick,,Goods cubes: brick,brick_set.stl,1 plate (34 cubes),32,Brick red (#A7675D),,"26 small (8 mm: 25 + 1 price marker) and 8 large (12 mm, each 5 goods) on one plate; brick-wall texture"
-1,CC3d red brick,Overture white,Hex: brick,hex_brick_body.stl + hex_brick_inlay.stl,6,82 + 0.6 inlay,Brick red (#A7675D),White (#FFFEFA),"5 + 1 for the resource variance variant; load both files as one multi-part object, body in the primary color, inlay in the inlay color"
-1,eSun pine,,Goods cubes: lumber,lumber_set.stl,1 plate (34 cubes),32,Dark green (about #1F422A),,"26 small (8 mm: 25 + 1 price marker) and 8 large (12 mm, each 5 goods) on one plate; wood grain"
-1,eSun pine,Overture white,Hex: lumber,hex_lumber_body.stl + hex_lumber_inlay.stl,5,68 + 0.5 inlay,Dark green (about #1F422A),White (#FFFEFA),"4 + 1 for the resource variance variant; load both files as one multi-part object, body in the primary color, inlay in the inlay color; printed darker than the paper, which keeps #2F6B3A"
-1,Flashforge black galaxy (sparkle),,Goods cubes: iron,goods_set.stl,1 plate (34 cubes),32,Black (#2A2B2E),,"26 small (8 mm: 25 + 1 price marker) and 8 large (12 mm, each 5 goods) on one plate; plain; the sparkle filament sets it apart"
-1,Flashforge black galaxy (sparkle),Overture white,Hex: iron,hex_iron_body.stl + hex_iron_inlay.stl,4,55 + 0.4 inlay,Black (#2A2B2E),White (#FFFEFA),"3 + 1 for the resource variance variant; load both files as one multi-part object, body in the primary color, inlay in the inlay color"
-1,Flashforge black galaxy (sparkle),,Company set: Ravensport (RC),company_plate.stl,1 plate (6 discs),3,Black (#2A292B),,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
-1,Flashforge black galaxy (sparkle),,"Storage: company box, Ravensport (RC)",company_box.stl + company_box_lid.stl,1,23,Black (#2A292B),,"Its 9 certificates rest on two rails, its 4 markers and 2 tokens lie in the channel underneath; a window in the lid shows the top certificate. Goes in the IPO at setup. company_box.stl + company_box_lid.stl"
-2,Overture brown,,Goods cubes: bread,bread_set.stl,1 plate (34 cubes),32,Tan (#D7A86A),,"26 small (8 mm: 25 + 1 price marker) and 8 large (12 mm, each 5 goods) on one plate; baker's score"
-2,Overture brown,Overture chocolate brown,Hex: bread,hex_bread_body.stl + hex_bread_inlay.stl,5,68 + 0.5 inlay,Tan (#D7A86A),Chocolate (#50311E),"4 + 1 for the resource variance variant; load both files as one multi-part object, body in the primary color, inlay in the inlay color"
-2,Overture silk gold,,Goods cubes: gold,goods_set.stl,1 plate (34 cubes),32,Gold (#F7C700),,"26 small (8 mm: 25 + 1 price marker) and 8 large (12 mm, each 5 goods) on one plate; plain; the silk filament sets it apart"
-2,Overture silk gold,Polyterra earth,Hex: gold,hex_gold_body.stl + hex_gold_inlay.stl,4,55 + 0.4 inlay,Gold (#F7C700),Earth brown (#8A5C45),"3 + 1 for the resource variance variant; load both files as one multi-part object, body in the primary color, inlay in the inlay color"
-2,Polyterra earth,,Roads,roads_set.stl,1 plate (40 roads),22,Earth brown (#8A5C45),,"40 roads on one plate, 25 x 6 x 3 mm each. For a one-off: road.stl"
-3,eSun gray,,Sea frame: east,sea_frame_east.stl,1,15,Slate blue (#536C8B),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
-3,eSun gray,,Sea frame: northeast,sea_frame_northeast.stl,1,15,Slate blue (#536C8B),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
-3,eSun gray,,Sea frame: northwest,sea_frame_northwest.stl,1,15,Slate blue (#536C8B),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
-3,eSun gray,,Sea frame: southeast,sea_frame_southeast.stl,1,15,Slate blue (#536C8B),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
-3,eSun gray,,Sea frame: southwest,sea_frame_southwest.stl,1,15,Slate blue (#536C8B),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
-3,eSun gray,,Sea frame: west,sea_frame_west.stl,1,15,Slate blue (#536C8B),,"168 mm long, 3 mm thick; locks onto the coastal hexes"
-3,Hatchbox granite,,Settlements,settlements_set.stl,1 plate (21 pieces),35,Granite (#D6D6D6),,"12 villages, 6 towns and 3 cities on one plate, upside down as they print (top on the bed). For a one-off: village.stl, town.stl, city.stl"
-3,Overture black,,Bandit,bandit.stl,1,2,Black,,Variant only
-3,Overture black,,Storage: goods box,goods_box.stl + goods_box_lid.stl,1,127,Black,,"Five shallow rows, one per good, each split: 8 large cubes | 26 small, with scoops; 20 mm tall, stacked on the settlement box; the trays fill one 40 mm layer of a box 285 x 222 mm inside (tools/print3d/storage/layout.scad); latching sliding lids from the 1862 box template"
-3,Overture black,,Storage: settlement box,settlement_box.stl + settlement_box_lid.stl,1,120,Black,,"Four wide bays: villages, towns, cities, roads; 20 mm tall, under the goods box; the trays fill one 40 mm layer of a box 285 x 222 mm inside (tools/print3d/storage/layout.scad); latching sliding lids from the 1862 box template"
-3,Inland glass blue,,Company set: Tidewater (TW),company_plate.stl,1 plate (6 discs),3,Blue (#1056C6),,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
-3,Inland glass blue,,"Storage: company box, Tidewater (TW)",company_box.stl + company_box_lid.stl,1,23,Blue (#1056C6),,"Its 9 certificates rest on two rails, its 4 markers and 2 tokens lie in the channel underneath; a window in the lid shows the top certificate. Goes in the IPO at setup. company_box.stl + company_box_lid.stl"
-4,Overture red,,Company set: Cinder Cape (CC),company_plate.stl,1 plate (6 discs),3,Red (#FF0505),,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
-4,Overture red,,"Storage: company box, Cinder Cape (CC)",company_box.stl + company_box_lid.stl,1,23,Red (#FF0505),,"Its 9 certificates rest on two rails, its 4 markers and 2 tokens lie in the channel underneath; a window in the lid shows the top certificate. Goes in the IPO at setup. company_box.stl + company_box_lid.stl"
-4,Shimmerfil bren yellow,,Company set: Harvest Home (HH),company_plate.stl,1 plate (6 discs),3,Pale yellow (#F8DE5B),,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
-4,Shimmerfil bren yellow,,"Storage: company box, Harvest Home (HH)",company_box.stl + company_box_lid.stl,1,23,Pale yellow (#F8DE5B),,"Its 9 certificates rest on two rails, its 4 markers and 2 tokens lie in the channel underneath; a window in the lid shows the top certificate. Goes in the IPO at setup. company_box.stl + company_box_lid.stl"
-4,Sunlu mint,,Company set: Fernhollow (FH),company_plate.stl,1 plate (6 discs),3,Mint green (#1DD396),,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
-4,Sunlu mint,,"Storage: company box, Fernhollow (FH)",company_box.stl + company_box_lid.stl,1,23,Mint green (#1DD396),,"Its 9 certificates rest on two rails, its 4 markers and 2 tokens lie in the channel underneath; a window in the lid shows the top certificate. Goes in the IPO at setup. company_box.stl + company_box_lid.stl"
-4,Elegoo orange,,Company set: Amber Shoals (AS),company_plate.stl,1 plate (6 discs),3,Orange (#FF9100),,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
-4,Elegoo orange,,"Storage: company box, Amber Shoals (AS)",company_box.stl + company_box_lid.stl,1,23,Orange (#FF9100),,"Its 9 certificates rest on two rails, its 4 markers and 2 tokens lie in the channel underneath; a window in the lid shows the top certificate. Goes in the IPO at setup. company_box.stl + company_box_lid.stl"
-5,"Inland ""metallic"" magenta (really a purple)",,Company set: Stargazer (SV),company_plate.stl,1 plate (6 discs),3,Deep purple (#622666),,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
-5,"Inland ""metallic"" magenta (really a purple)",,"Storage: company box, Stargazer (SV)",company_box.stl + company_box_lid.stl,1,23,Deep purple (#622666),,"Its 9 certificates rest on two rails, its 4 markers and 2 tokens lie in the channel underneath; a window in the lid shows the top certificate. Goes in the IPO at setup. company_box.stl + company_box_lid.stl"
+Load,Filament,Inlay filament,Item,File,Copies,Setup
+1,Overture white,,"Company markers and tokens, Lantern Point (LP)",company_plate.stl,1,
+1,Overture white,,Par discs and round marker,tokens_plate.stl,1,
+1,Overture white,,"Company box, Lantern Point (LP)",company_box.stl,1,
+1,Overture white,,"Company box, Lantern Point (LP), lid",company_box_lid.stl,1,
+1,Overture white,,Harvester box,harvester_box.stl,1,
+1,Overture white,,"Harvester box, lid",harvester_box_lid.stl,1,
+1,Overture white,,Island tray,island_tray.stl,1,
+1,Overture white,,"Island tray, lid",island_tray_lid.stl,1,
+1,CC3d red brick,,Goods cubes: brick,brick_set.stl,1,
+1,CC3d red brick,Overture white,Hex: brick,hex_brick_body.stl + hex_brick_inlay.stl,6,"Load both files as one multi-part object: the body in the filament, the inlay in the inlay filament"
+1,eSun pine,,Goods cubes: lumber,lumber_set.stl,1,
+1,eSun pine,Overture white,Hex: lumber,hex_lumber_body.stl + hex_lumber_inlay.stl,5,"Load both files as one multi-part object: the body in the filament, the inlay in the inlay filament"
+1,Flashforge black galaxy (sparkle),,Goods cubes: iron,goods_set.stl,1,
+1,Flashforge black galaxy (sparkle),Overture white,Hex: iron,hex_iron_body.stl + hex_iron_inlay.stl,4,"Load both files as one multi-part object: the body in the filament, the inlay in the inlay filament"
+1,Flashforge black galaxy (sparkle),,"Company markers and tokens, Ravensport (RC)",company_plate.stl,1,
+1,Flashforge black galaxy (sparkle),,"Company box, Ravensport (RC)",company_box.stl,1,
+1,Flashforge black galaxy (sparkle),,"Company box, Ravensport (RC), lid",company_box_lid.stl,1,
+2,Overture brown,,Goods cubes: bread,bread_set.stl,1,
+2,Overture brown,Overture chocolate brown,Hex: bread,hex_bread_body.stl + hex_bread_inlay.stl,5,"Load both files as one multi-part object: the body in the filament, the inlay in the inlay filament"
+2,Overture silk gold,,Goods cubes: gold,goods_set.stl,1,
+2,Overture silk gold,Polyterra earth,Hex: gold,hex_gold_body.stl + hex_gold_inlay.stl,4,"Load both files as one multi-part object: the body in the filament, the inlay in the inlay filament"
+2,Polyterra earth,,Roads,roads_set.stl,1,
+3,eSun gray,,Sea frame: east,sea_frame_east.stl,1,
+3,eSun gray,,Sea frame: northeast,sea_frame_northeast.stl,1,
+3,eSun gray,,Sea frame: northwest,sea_frame_northwest.stl,1,
+3,eSun gray,,Sea frame: southeast,sea_frame_southeast.stl,1,
+3,eSun gray,,Sea frame: southwest,sea_frame_southwest.stl,1,
+3,eSun gray,,Sea frame: west,sea_frame_west.stl,1,
+3,Hatchbox granite,,Settlements,settlements_set.stl,1,
+3,Overture black,,Bandit,bandit.stl,1,
+3,Overture black,,Goods box,goods_box.stl,1,
+3,Overture black,,"Goods box, lid",goods_box_lid.stl,1,
+3,Overture black,,Settlement box,settlement_box.stl,1,
+3,Overture black,,"Settlement box, lid",settlement_box_lid.stl,1,
+3,Inland glass blue,,"Company markers and tokens, Tidewater (TW)",company_plate.stl,1,
+3,Inland glass blue,,"Company box, Tidewater (TW)",company_box.stl,1,
+3,Inland glass blue,,"Company box, Tidewater (TW), lid",company_box_lid.stl,1,
+4,Overture red,,"Company markers and tokens, Cinder Cape (CC)",company_plate.stl,1,
+4,Overture red,,"Company box, Cinder Cape (CC)",company_box.stl,1,
+4,Overture red,,"Company box, Cinder Cape (CC), lid",company_box_lid.stl,1,
+4,Shimmerfil bren yellow,,"Company markers and tokens, Harvest Home (HH)",company_plate.stl,1,
+4,Shimmerfil bren yellow,,"Company box, Harvest Home (HH)",company_box.stl,1,
+4,Shimmerfil bren yellow,,"Company box, Harvest Home (HH), lid",company_box_lid.stl,1,
+4,Sunlu mint,,"Company markers and tokens, Fernhollow (FH)",company_plate.stl,1,
+4,Sunlu mint,,"Company box, Fernhollow (FH)",company_box.stl,1,
+4,Sunlu mint,,"Company box, Fernhollow (FH), lid",company_box_lid.stl,1,
+4,Elegoo orange,,"Company markers and tokens, Amber Shoals (AS)",company_plate.stl,1,
+4,Elegoo orange,,"Company box, Amber Shoals (AS)",company_box.stl,1,
+4,Elegoo orange,,"Company box, Amber Shoals (AS), lid",company_box_lid.stl,1,
+5,"Inland ""metallic"" magenta (really a purple)",,"Company markers and tokens, Stargazer (SV)",company_plate.stl,1,
+5,"Inland ""metallic"" magenta (really a purple)",,"Company box, Stargazer (SV)",company_box.stl,1,
+5,"Inland ""metallic"" magenta (really a purple)",,"Company box, Stargazer (SV), lid",company_box_lid.stl,1,
