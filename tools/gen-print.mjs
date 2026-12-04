@@ -5,7 +5,7 @@
 // Writes print/cards/*.html, one US Letter PORTRAIT page per <section class="sheet">:
 //   cards-single       72 share certificates, 63 x 44 mm, single-sided
 //   harvesters-duplex  35 harvesters, 63 x 44 mm, front and back sheets interleaved
-//   privates-duplex    7 privates, 63 x 88 mm, with a sea-blue back, interleaved
+//   privates-duplex    7 privates, 63 x 44 mm (the certificate size), with a sea-blue back, interleaved
 //   charters           8 charters, 190 x 123 mm, two a sheet, single-sided
 // Print at 100% (actual size) on Letter; duplex files two-sided, flipping on the LONG edge.
 //
@@ -88,15 +88,16 @@ const harv = ({ h, f }) => { const r = rustsIn(h); return `<div class="fill" sty
    <span class="cap" style="font-size:14px;letter-spacing:.06em">Phase ${h.phase}</span><span style="font-size:20px;line-height:1">$${h.price}</span></div>
   <div class="sc ctr" style="flex:1;font-size:66px;line-height:1">${f}</div>
   <div class="sc" style="text-align:center;padding:4px ${pad(SB, 13)} ${pad(SB, 12)};border-top:1px solid ${K.light};font-weight:600;font-size:13px">${r ? `Rusts in phase ${r}` : "Never rusts"}</div></div>`; };
-// private: dark header with the name and face value, the phase band, the ability centered, income at the foot
+// private, 63 x 44 mm like the certificates and harvesters, so all the small cards store together: dark header with the
+// name and face value, the phase band, the ability centered across and down, income at the foot
 const priv = (p) => { const [tag, col] = usable(p); return `<div class="fill" style="display:flex;flex-direction:column;background:${K.face}">
-  <div style="background:${K.ink};color:${K.face};padding:${pad(SB, 13)} ${pad(SB, 13)} 10px;min-height:${pad(SB, 80)};display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-   <div class="cas" style="font-size:23px;line-height:1.05">${p.name}</div>
-   <div class="sc ctr" style="width:50px;height:50px;flex:none;border-radius:50%;background:${K.face};color:${K.ink};font-size:20px">$${p.face}</div></div>
-  <div class="sc cap" style="padding:6px ${pad(SB, 13)};background:${PHASE[col]};color:${PHASE_INK[col]};font-size:13px;letter-spacing:.08em;display:flex;justify-content:space-between"><span>${tag}</span><span>P${privates.indexOf(p)}</span></div>
-  <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:12px ${pad(SB, 13)} ${pad(SB, 12)}">
-   <div class="ctr" style="flex:1;text-align:center"><div style="font-size:15px;line-height:1.35">${p.text}</div></div>
-   <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid ${K.rule};padding-top:7px"><span style="font-size:12px;color:${K.quiet}">Pays each OR before phase ${closes}</span><span class="sc" style="font-size:20px;line-height:1">$${p.pays}</span></div></div></div>`; };
+  <div style="background:${K.ink};color:${K.face};padding:${pad(SB, 6)} ${pad(SB, 9)} 5px;display:flex;justify-content:space-between;align-items:center;gap:6px">
+   <div class="cas" style="font-size:15px;line-height:1.05">${p.name}</div>
+   <div class="sc ctr" style="width:28px;height:28px;flex:none;border-radius:50%;background:${K.face};color:${K.ink};font-size:12px">$${p.face}</div></div>
+  <div class="sc cap" style="padding:3px ${pad(SB, 9)};background:${PHASE[col]};color:${PHASE_INK[col]};font-size:9.5px;letter-spacing:.07em;display:flex;justify-content:space-between"><span>${tag}</span><span>P${privates.indexOf(p)}</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:4px;padding:5px ${pad(SB, 9)} ${pad(SB, 5)};min-height:0">
+   <div class="ctr" style="flex:1;text-align:center"><div style="font-size:10.5px;line-height:1.25">${p.text}</div></div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid ${K.rule};padding-top:3px"><span style="font-size:9px;color:${K.quiet}">Pays each OR before phase ${closes}</span><span class="sc" style="font-size:13px;line-height:1">$${p.pays}</span></div></div></div>`; };
 const privBack = () => `<div class="fill ctr" style="background:${K.sea}">
   <div class="abs" style="left:${pad(SB, 14)};right:${pad(SB, 14)};top:${pad(SB, 14)};bottom:${pad(SB, 14)};border:1.5px solid ${K.face}88;border-radius:4px"></div>
   <div class="cas" style="color:${K.face};font-size:34px">18Colonizers</div></div>`;
@@ -151,7 +152,7 @@ const made = [
   deck({ name: "cards-single", title: "Share certificates (single-sided)", w: 63, h: 44, bleed: SB, cols: 3, rows: 5, cards: certs, front: cert, css: SMALL_CSS }),
   deck({ name: "harvesters-duplex", title: "Harvesters (two-sided)", w: 63, h: 44, bleed: SB, cols: 3, rows: 5, cards: harvCards,
     front: (h) => harv({ h, f: h.faces[0] }), backs: true, back: (h) => harv({ h, f: h.faces[1] ?? h.faces[0] }), css: SMALL_CSS }),
-  deck({ name: "privates-duplex", title: "Privates (two-sided)", w: 63, h: 88, bleed: SB, cols: 3, rows: 2, cards: privates, front: priv, backs: true, back: privBack, css: SMALL_CSS }),
+  deck({ name: "privates-duplex", title: "Privates (two-sided)", w: 63, h: 44, bleed: SB, cols: 3, rows: 5, cards: privates, front: priv, backs: true, back: privBack, css: SMALL_CSS }),
   deck({ name: "charters", title: "Charters (single-sided)", w: CHW, h: +CHH.toFixed(3), bleed: CB, cols: 1, rows: 2, cards: companies, front: charter, css: SMALL_CSS }),
 ];
 writeFileSync(resolve(OUT, "geometry.json"), JSON.stringify(Object.fromEntries(made.map((m) => [m.name, { pages: m.pages, trimX: m.g.xs, trimY: m.g.ys, ml: m.g.ml, mt: m.g.mt }])), null, 1));

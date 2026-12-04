@@ -26,7 +26,7 @@ Counts are for 3 to 5 players.
 |---|---|---|---|
 | Share certificates | 72: 8 companies × (1 president + 8 shares) | 63 × 44 mm, landscape | designed |
 | Harvesters | 35: 1 ×8, 2/1+1 ×4, 2+1 ×4, 3+1/2+2 ×2, 3+2/2+3 ×3, 4+2/3+3 ×2, 4+4 ×12 | 63 × 44 mm, printed duplex: one face per side, single-faced cards the same face on both sides. The 4+4 is unlimited in the rules; 12 has always been enough. | designed |
-| Privates | 7 | 63 × 88 mm (poker) | designed |
+| Privates | 7 | 63 × 44 mm, landscape, the certificate size, printed duplex with a sea-blue back; they store with the harvesters | designed |
 | Card backs | for the privates, and the certificates if printed singly | sea blue, "18Colonizers" | designed (harvester back) |
 
 ## 3. 3D printed
@@ -41,7 +41,7 @@ Counts are for 3 to 5 players.
 | Cities | 3 | A rounded triangle round three marker wells, on the same base. The rules fix 3. | modeled |
 | Roads | 40 | 25 × 6 × 3 mm, square ends, one neutral color. Fits between two cities on one edge: each road stops 0.5 mm short of a settlement's 12 mm core and runs under its top in a channel. The rules don't limit roads; playtests used up to 32 at once. | modeled |
 | Bandit | 1 | The mod's pawn, 25 mm tall and 16.5 mm across the base, printed in black | modeled |
-| Storage boxes | 13 | `tools/print3d/storage/`, on the 1862 box template (latching sliding lids, hex-lattice tops): 8 company boxes (each holds one company's certificates on two rails, with its markers and tokens underneath; a lid window shows the top certificate; they go in the IPO at setup), a harvester box, an island tray (sea frame and the hex bag), a token box (par discs, round and priority markers, bandit), and shallow goods and settlement boxes stacked. One 40 mm layer of a box 300 × 226 mm inside; the boards, charters, player aids, privates and rulebook (about 25 mm) lie flat above: a box about 300 × 226 × 66 mm inside. The hexes go in a cloth draw bag, which also randomizes them for setup. | modeled |
+| Storage boxes | 12 | `tools/print3d/storage/`, on the 1862 box template (latching sliding lids, hex-lattice tops): 8 company boxes (each holds one company's certificates on two rails, with its markers and tokens underneath; a lid window shows the top certificate; they go in the IPO at setup), a harvester box (harvesters and privates on rails, the par discs and round marker underneath), an island tray (sea frame, bandit and priority marker, and the hex bag), and shallow goods and settlement boxes stacked. One 40 mm layer of a box 285 × 222 mm inside; the boards, charters, player aids and rulebook (about 25 mm) lie flat above: a box about 285 × 222 × 66 mm inside. The hexes go in a cloth draw bag, which also randomizes them for setup. | modeled |
 | Goods cubes | 130 ones at 8 mm (26 per good: 25 + 1 price marker); 40 fives at 12 mm (8 per good) | Chamfered edges. Brick red, lumber green, bread tan, iron black, gold silk gold. `goods_ones_plate.stl` and `goods_fives_plate.stl` print one color's set each. | modeled |
 | Discs for the stickers | 32 at 10 × 5 mm (company markers); 41 at 12 × 5 mm (8 share price tokens, 8 revenue tokens, 24 par discs, 1 round marker) | Stickered from section 6. `company_plate.stl` prints one company's 4 markers and its share price token, once per company in its color; `tokens_plate.stl` prints the 24 par discs and the round marker, in white. | modeled |
 
