@@ -9,8 +9,8 @@
 //   (token, goods and settlement compartments have a rounded ramp up one wall, the goods troughs up both)
 //   tokens        a 4 x 3 grid: 8 company wells (4 markers, share price and revenue tokens), 2 par disc wells,
 //                 round and priority markers, the bandit standing
-//   goods         five troughs, one per good, each split: 8 large cubes on one side, 26 small on the other
-//   settlements   villages | towns | cities | roads
+//   goods         half height: five rows, one per good, each split: 8 large cubes | 26 small
+//   settlements   half height: villages | towns / cities | roads; the goods tray stacks on it
 //   lid_cards, lid_tokens, lid_goods, lid_settlements   the sliding lids
 //   layout        every tray in place in the box, the board layer above (a check, not a print)
 
@@ -29,35 +29,37 @@ BOARDS = 25;        // the flat layer on top: 5 mounted boards at 2.2 mm, 13 lam
 
 function sum(v, n = -1) = let(k = n < 0 ? len(v) : n) k == 0 ? 0 : v[k - 1] + sum(v, k - 1);
 function outer(v) = sum(v) + D * (len(v) - 1) + 2 * W;
-SLOT_Z = H - LIP - LID - TOL;   // the bottom of the lid slot; dividers stop below it
+function slot_z(h) = h - LIP - LID - TOL;   // the bottom of the lid slot in a tray h tall; dividers stop below it
+SLOT_Z = slot_z(H);
+HALF = H / 2;   // the shallow trays: two stacked fill the height of one
 
 // compartments xs (along x) by ys (along y). lid: a sliding lid along x, entering at the +x end.
 // notch: a finger notch in the -y wall over each compartment (cards lie flat and are lifted out from the side)
-module tray(xs, ys, lid = true, notch = false) {
+module tray(xs, ys, lid = true, notch = false, h = H) {
   X = outer(xs);
   Y = outer(ys);
   difference() {
-    cube([X, Y, H]);
+    cube([X, Y, h]);
     for (i = [0:len(xs) - 1], j = [0:len(ys) - 1])
-      translate([W + sum(xs, i) + D * i, W + sum(ys, j) + D * j, F]) cube([xs[i], ys[j], H]);
+      translate([W + sum(xs, i) + D * i, W + sum(ys, j) + D * j, F]) cube([xs[i], ys[j], h]);
     if (lid) {
-      translate([W - RAIL, W - RAIL, SLOT_Z]) cube([X, Y - 2 * (W - RAIL), LID + TOL]);   // the slot
-      translate([X - W - 0.01, W, SLOT_Z]) cube([W + 0.02, Y - 2 * W, H]);                 // open at +x
+      translate([W - RAIL, W - RAIL, slot_z(h)]) cube([X, Y - 2 * (W - RAIL), LID + TOL]);   // the slot
+      translate([X - W - 0.01, W, slot_z(h)]) cube([W + 0.02, Y - 2 * W, h]);                 // open at +x
     }
     if (notch) for (i = [0:len(xs) - 1])
       translate([W + sum(xs, i) + D * i + xs[i] / 2, -0.01, 0]) rotate([-90, 0, 0])   // a slot nearly to the floor, round at the bottom
-        hull() for (z = [-(F + 6 + 11), -(H + 20)]) translate([0, z, 0]) cylinder(r = 11, h = W + 0.02, $fn = 64);
+        hull() for (z = [-(F + 6 + 11), -(h + 20)]) translate([0, z, 0]) cylinder(r = 11, h = W + 0.02, $fn = 64);
   }
 }
 // the dividers in tray() are the uncut material between compartments, full height; with a lid they are trimmed:
 // ramps: 0 none, 1 a rounded ramp along each compartment's -y wall, 2 along both y walls (a U-shaped trough).
 // Pieces slide up the curve and out under a finger instead of sticking in the corner.
-module trimmed(xs, ys, lid = true, notch = false, ramps = 0, r = 12) {
+module trimmed(xs, ys, lid = true, notch = false, ramps = 0, r = 12, h = H) {
   X = outer(xs);
   Y = outer(ys);
   difference() {
-    tray(xs, ys, lid, notch);
-    if (lid) translate([W, W, SLOT_Z - 0.4]) cube([X - 2 * W, Y - 2 * W, H]);
+    tray(xs, ys, lid, notch, h);
+    if (lid) translate([W, W, slot_z(h) - 0.4]) cube([X - 2 * W, Y - 2 * W, h]);
   }
   if (ramps > 0) for (i = [0:len(xs) - 1], j = [0:len(ys) - 1]) {
     x0 = W + sum(xs, i) + D * i;
@@ -85,24 +87,26 @@ module lid(xs, ys) {
 ISLAND = [[169.5], [62, 84]];                  // sea frame 168 x 60.3 (6 x 3 mm); hexes 78 across, two stacks of 12
 CARDS = [[47, 47, 91], [65.5]];              // 63 x 44 cards lie flat; privates 63 x 88
 TOKENS = [[19.5, 19.5, 19.5, 19.5], [19.5, 19.5, 19.5]];
-GOODS = [[50, 58.2], [18, 18, 18, 18, 18]];   // each good: 8 large cubes | 26 small
-SETTLE = [[26, 26, 26, 26], [44]];           // villages 14.4, towns 26.8 x 14.4, cities 26.8 x 25.2, roads 25 x 6
+// goods and settlements: half height and stacked (settlements below), so each is shallow and wide
+GOODS = [[50, 58.2], [27.48, 27.48, 27.48, 27.48, 27.48]];   // a row per good: 8 large cubes | 26 small
+SETTLE = [[54.1, 54.1], [70.5, 70.5]];                         // villages, towns / cities, roads
 
 module place(i) {
-  // the layout: cards and tokens along the back; the island tray front left; goods over settlements front right
+  // the layout: cards and tokens along the back; the island tray front left; front right, the settlement tray with the
+  // goods tray stacked on it (both half height)
   cx = outer(CARDS[0]);
   if (i == "cards") translate([0, BOX[1] - outer(CARDS[1]), 0]) children();
   if (i == "tokens") translate([cx + 1, BOX[1] - outer(TOKENS[1]), 0]) children();
   if (i == "island") children();
-  if (i == "goods") translate([outer(ISLAND[0]) + 1, outer(SETTLE[1]) + 1, 0]) children();
+  if (i == "goods") translate([outer(ISLAND[0]) + 1, 0, HALF]) children();
   if (i == "settlements") translate([outer(ISLAND[0]) + 1, 0, 0]) children();
 }
 
 if (part == "island") trimmed(ISLAND[0], ISLAND[1], lid = false);
 else if (part == "cards") trimmed(CARDS[0], CARDS[1], notch = true);
 else if (part == "tokens") trimmed(TOKENS[0], TOKENS[1], ramps = 1);
-else if (part == "goods") trimmed(GOODS[0], GOODS[1], ramps = 2);
-else if (part == "settlements") trimmed(SETTLE[0], SETTLE[1], ramps = 1, r = 16);
+else if (part == "goods") trimmed(GOODS[0], GOODS[1], ramps = 2, r = 8, h = HALF);
+else if (part == "settlements") trimmed(SETTLE[0], SETTLE[1], ramps = 1, r = 10, h = HALF);
 else if (part == "lid_cards") lid(CARDS[0], CARDS[1]);
 else if (part == "lid_tokens") lid(TOKENS[0], TOKENS[1]);
 else if (part == "lid_goods") lid(GOODS[0], GOODS[1]);
@@ -111,8 +115,8 @@ else if (part == "layout") {
   color("#B8AD9A") place("island") trimmed(ISLAND[0], ISLAND[1], lid = false);
   color("#A7675D") place("cards") trimmed(CARDS[0], CARDS[1], notch = true);
   color("#2F6B3A") place("tokens") trimmed(TOKENS[0], TOKENS[1], ramps = 1);
-  color("#F7C700") place("goods") trimmed(GOODS[0], GOODS[1], ramps = 2);
-  color("#2A2B2E") place("settlements") trimmed(SETTLE[0], SETTLE[1], ramps = 1, r = 16);
+  color("#F7C700") place("goods") trimmed(GOODS[0], GOODS[1], ramps = 2, r = 8, h = HALF);
+  color("#2A2B2E") place("settlements") trimmed(SETTLE[0], SETTLE[1], ramps = 1, r = 10, h = HALF);
   %translate([0, 0, H + 0.5]) cube([BOX[0], BOX[1], BOARDS]);   // the flat layer
   %translate([-2, -2, -2]) difference() { cube([BOX[0] + 4, BOX[1] + 4, H + BOARDS + 4]); translate([2, 2, 2]) cube([BOX[0], BOX[1], H + BOARDS + 10]); }
 }
@@ -121,4 +125,5 @@ else if (part == "layout") {
 echo(island = [outer(ISLAND[0]), outer(ISLAND[1])], cards = [outer(CARDS[0]), outer(CARDS[1])], tokens = [outer(TOKENS[0]), outer(TOKENS[1])],
      goods = [outer(GOODS[0]), outer(GOODS[1])], settlements = [outer(SETTLE[0]), outer(SETTLE[1])],
      back_row = outer(CARDS[0]) + 1 + outer(TOKENS[0]), front_row = outer(ISLAND[0]) + 1 + outer(GOODS[0]),
-     depth_left = outer(ISLAND[1]) + 1 + outer(CARDS[1]), depth_right = outer(SETTLE[1]) + outer(GOODS[1]) + 2 + outer(TOKENS[1]));
+     depth_left = outer(ISLAND[1]) + 1 + outer(CARDS[1]), depth_right = max(outer(SETTLE[1]), outer(GOODS[1])) + 1 + outer(TOKENS[1]),
+     shallow_depth = slot_z(HALF) - 0.4 - F);
