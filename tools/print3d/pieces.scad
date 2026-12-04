@@ -84,6 +84,14 @@ module cube_c(s, c = CHAMFER) hull() {
   translate([c, 0, c]) cube([s - 2 * c, s, s - 2 * c]);
   translate([0, c, c]) cube([s, s - 2 * c, s - 2 * c]);
 }
+// every settlement on one plate, in one filament: 12 villages, 6 towns and 3 cities, each upside down as it prints
+module settlements_set() {
+  for (i = [0:11]) translate([(i % 6) * 20, floor(i / 6) * 20, 0]) print_settlement("village");
+  for (i = [0:5]) translate([(i % 3) * 34 + 4, 2 * 20 + 6 + floor(i / 3) * 20, 0]) print_settlement("town");
+  for (i = [0:2]) translate([i * 34 + 4, 4 * 20 + 14, 0]) print_settlement("city");
+}
+// all 40 roads on one plate: 4 columns of 10
+module roads_set() for (i = [0:39]) translate([(i % 4) * (ROAD[0] + 3), floor(i / 4) * (ROAD[1] + 3), 0]) road();
 // one good's cubes on one plate, in its filament: 26 small (25 + 1 price marker) in a 7 x 4 block, 8 large in a
 // 4 x 2 block beside them, about 77 x 77 mm
 module goods_cube(kind, s) if (kind == "lumber") cube_grain(s); else if (kind == "brick") cube_brick(s); else if (kind == "bread") cube_bread(s); else cube_c(s);
@@ -206,6 +214,8 @@ else if (part == "token") disc(TOKEN_DISC);
 else if (part == "company_plate") { plate(MARKER_DISC, 4, 4); for (k = [0, 1]) translate([4 * (MARKER_DISC[0] + 3) + 1, k * (TOKEN_DISC[0] + 3), 0]) disc(TOKEN_DISC); }   // one company, in its color: 4 markers, its share price token and its revenue token
 else if (part == "good_one") cube_c(CUBE_ONE);
 else if (part == "good_five") cube_c(CUBE_FIVE);
+else if (part == "settlements_set") settlements_set();   // granite: 12 villages, 6 towns, 3 cities
+else if (part == "roads_set") roads_set();               // earth brown: 40 roads
 else if (part == "goods_set") goods_set("plain");      // gold (silk) and iron (sparkle black): plain cubes
 else if (part == "lumber_set") goods_set("lumber");    // wood grain
 else if (part == "brick_set") goods_set("brick");      // brick wall

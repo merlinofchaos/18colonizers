@@ -10,10 +10,8 @@ Sea frame: southeast,sea_frame_southeast.stl,1,Slate blue (#536C8B),eSun gray,,,
 Sea frame: west,sea_frame_west.stl,1,Slate blue (#536C8B),eSun gray,,,"168 mm long, 3 mm thick; locks onto the coastal hexes"
 Sea frame: northwest,sea_frame_northwest.stl,1,Slate blue (#536C8B),eSun gray,,,"168 mm long, 3 mm thick; locks onto the coastal hexes"
 Sea frame: southwest,sea_frame_southwest.stl,1,Slate blue (#536C8B),eSun gray,,,"168 mm long, 3 mm thick; locks onto the coastal hexes"
-Village,village.stl,12,Granite (#D6D6D6),Hatchbox granite,,,Prints upside down (top on the bed)
-Town,town.stl,6,Granite (#D6D6D6),Hatchbox granite,,,Prints upside down
-City,city.stl,3,Granite (#D6D6D6),Hatchbox granite,,,Prints upside down
-Road,road.stl,40,Earth brown (#8A5C45),Polyterra earth,,,25 x 6 x 3 mm
+Settlements,settlements_set.stl,1 plate (21 pieces),Granite (#D6D6D6),Hatchbox granite,,,"12 villages, 6 towns and 3 cities on one plate, upside down as they print (top on the bed). For a one-off: village.stl, town.stl, city.stl"
+Roads,roads_set.stl,1 plate (40 roads),Earth brown (#8A5C45),Polyterra earth,,,"40 roads on one plate, 25 x 6 x 3 mm each. For a one-off: road.stl"
 Bandit,bandit.stl,1,Black,Overture black,,,Variant only
 Company set: Tidewater (TW),company_plate.stl,1 plate (6 discs),Blue (#1056C6),Inland glass blue,,,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
 Company set: Cinder Cape (CC),company_plate.stl,1 plate (6 discs),Red (#FF0505),Overture red,,,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
