@@ -56,6 +56,8 @@ scoopEnds = "Both"; // [Both, FingerEnd, BackstopEnd, None]
 scoopWidth = 28;
 // How far down from the rim the scoop cuts
 scoopDepth = 14;
+// The least end wall left standing under a scoop, so the box stays square and the lid keeps fitting
+scoopKeep = 6;
 // Lid viewport: window in the lid to see the top card
 viewport = true;
 // Viewport opening (x = along card length, y = across width)
@@ -223,7 +225,10 @@ module endScoopCut(sx) {
    rimZ = AdjBoxHeight;
    // never cut below the rail top when a token shelf is present: the cards resting
    // on the rails must keep the tokens caged in the box
-   dep = tokenShelf ? min(scoopDepth, rimZ - gWT - railHeight) : scoopDepth;
+   dep0 = tokenShelf ? min(scoopDepth, rimZ - gWT - railHeight) : scoopDepth;
+   // and never so deep that the end wall is too short to keep the box square (a scoop nearly to the floor lets the
+   // walls flex, and over time the lid stops fitting)
+   dep = min(dep0, rimZ - scoopKeep);
    botZ = rimZ - dep + r;             // centre of the rounded bottom
    translate([sx*TotalX/2, 0, 0])
      hull() {
