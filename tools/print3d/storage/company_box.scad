@@ -57,7 +57,7 @@ scoopWidth = 28;
 // How far down from the rim the scoop cuts
 scoopDepth = 14;
 // The least end wall left standing under a scoop, so the box stays square and the lid keeps fitting
-scoopKeep = 6;
+scoopKeep = 2;
 // Lid viewport: window in the lid to see the top card
 viewport = true;
 // Viewport opening (x = along card length, y = across width)
