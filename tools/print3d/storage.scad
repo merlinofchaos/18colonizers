@@ -9,7 +9,7 @@
 //   (token, goods and settlement compartments have a rounded ramp up one wall, the goods troughs up both)
 //   tokens        a 4 x 3 grid: 8 company wells (4 markers, share price and revenue tokens), 2 par disc wells,
 //                 round and priority markers, the bandit standing
-//   goods         five troughs, one per good (26 small and 8 large cubes each)
+//   goods         five troughs, one per good, each split: 8 large cubes on one side, 26 small on the other
 //   settlements   villages | towns | cities | roads
 //   lid_cards, lid_tokens, lid_goods, lid_settlements   the sliding lids
 //   layout        every tray in place in the box, the board layer above (a check, not a print)
@@ -85,7 +85,7 @@ module lid(xs, ys) {
 ISLAND = [[169.5], [62, 84]];                  // sea frame 168 x 60.3 (6 x 3 mm); hexes 78 across, two stacks of 12
 CARDS = [[47, 47, 91], [65.5]];              // 63 x 44 cards lie flat; privates 63 x 88
 TOKENS = [[19.5, 19.5, 19.5, 19.5], [19.5, 19.5, 19.5]];
-GOODS = [[109.4], [18, 18, 18, 18, 18]];
+GOODS = [[50, 58.2], [18, 18, 18, 18, 18]];   // each good: 8 large cubes | 26 small
 SETTLE = [[26, 26, 26, 26], [44]];           // villages 14.4, towns 26.8 x 14.4, cities 26.8 x 25.2, roads 25 x 6
 
 module place(i) {
