@@ -105,6 +105,40 @@ module cube_grain(s, w = GRAIN_W, d = GRAIN_D) {
   }
 }
 module grain_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3), floor(i / cols) * (s + 3), 0]) cube_grain(s);
+// Brick: a brick wall in running bond, the second good told apart by shape (red and green look alike to many
+// color-blind players). On the four sides, mortar lines between courses and short joints staggered course to course;
+// on top, a smaller running bond; the bottom stays flat. Grooves as the wood grain's (GRAIN_W, GRAIN_D).
+module cube_brick(s, w = GRAIN_W, d = GRAIN_D) {
+  m = CHAMFER + 0.5;                              // grooves stop short of the chamfered edges
+  n = s < 10 ? 3 : 4;                             // courses up each side
+  hc = (s - 2 * m) / n;                           // course height
+  difference() {
+    cube_c(s);
+    for (k = [0:3]) translate([s / 2, s / 2, 0]) rotate([0, 0, 90 * k]) translate([-s / 2, -s / 2, 0]) {
+      // mortar lines between the courses
+      for (c = [1:n - 1]) translate([m, -d, m + c * hc - w / 2]) cube([s - 2 * m, 2 * d, w]);
+      // joints: one in the middle of the odd courses, two at the quarters of the even ones (running bond)
+      for (c = [0:n - 1]) for (x = (c % 2 == 0) ? [0.5] : [0.25, 0.75])
+        translate([x * s - w / 2, -d, m + c * hc + (c == 0 ? 0 : w / 2)]) cube([w, 2 * d, hc - (c == 0 ? w / 2 : w) - (c == n - 1 ? 0 : w / 2) + (c == n - 1 ? 0 : 0)]);
+    }
+    // the top: three rows of bricks in running bond
+    translate([0, 0, s - d]) {
+      for (r = [1:2]) translate([m, m + r * (s - 2 * m) / 3 - w / 2, 0]) cube([s - 2 * m, w, 2 * d]);
+      for (r = [0:2]) for (x = (r % 2 == 0) ? [0.5] : [0.3, 0.7])
+        translate([x * s - w / 2, m + r * (s - 2 * m) / 3, 0]) cube([w, (s - 2 * m) / 3, 2 * d]);
+    }
+  }
+}
+module brick_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3), floor(i / cols) * (s + 3), 0]) cube_brick(s);
+// a test: brick cubes small and large, with a wood-grain and a plain cube of each size beside them for comparison
+module brick_test() {
+  translate([0, 0, 0]) cube_brick(CUBE_ONE);
+  translate([0, 14, 0]) cube_brick(CUBE_FIVE);
+  translate([15, 0, 0]) cube_grain(CUBE_ONE);
+  translate([15, 14, 0]) cube_grain(CUBE_FIVE);
+  translate([30, 0, 0]) cube_c(CUBE_ONE);
+  translate([30, 14, 0]) cube_c(CUBE_FIVE);
+}
 // a test: groove widths 0.5, 0.6 and 0.8 mm (left to right), small cubes in front, large behind; a plain cube of each
 // size at the right end for comparison
 module grain_test() {
@@ -137,4 +171,7 @@ else if (part == "goods_fives_plate") cube_plate(CUBE_FIVE, 8, 4);   // one colo
 else if (part == "lumber_ones_plate") grain_plate(CUBE_ONE, 26, 7);    // lumber: 25 + 1 price marker, with grain
 else if (part == "lumber_fives_plate") grain_plate(CUBE_FIVE, 8, 4);
 else if (part == "grain_test") grain_test();
+else if (part == "brick_test") brick_test();
+else if (part == "brick_ones_plate") brick_plate(CUBE_ONE, 26, 7);     // brick: 25 + 1 price marker, as a brick wall
+else if (part == "brick_fives_plate") brick_plate(CUBE_FIVE, 8, 4);
 else if (part == "tokens_plate") plate(TOKEN_DISC, 25, 8);     // 24 par discs + 1 round marker (share price tokens are on the company plates)
