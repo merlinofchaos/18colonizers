@@ -74,12 +74,28 @@ module ramp(len, r) difference() {
   cube([len, r, r]);
   translate([-1, r, r]) rotate([0, 90, 0]) cylinder(r = r, h = len + 2, $fn = 96);
 }
-module lid(xs, ys) {
+// The lid: a hex lattice inside a 4 mm border (holes 6 mm across, 2 mm ribs, as in the designer's 1862 lids), which
+// uses less filament and echoes the island; solid for 14 mm at the open end, where the grip is.
+HEX_HOLE = 6;
+HEX_RIB = 2;
+module hex_holes(w, d) {
+  px = HEX_HOLE + HEX_RIB;
+  py = px / cos(30) * 1.5;
+  for (x = [0:px:w + px], y = [0:py:d + py], k = [0, 1])
+    translate([x + k * px / 2, y + k * py / 2, 0]) rotate([0, 0, 30]) cylinder(r = HEX_HOLE / cos(30) / 2, h = 10, $fn = 6);
+}
+module lid(xs, ys, pattern = true) {
   X = outer(xs);
   Y = outer(ys);
   L = X - (W - RAIL) - TOL;
   Wd = Y - 2 * (W - RAIL) - 2 * TOL;
-  cube([L, Wd, LID - 0.1]);
+  difference() {
+    cube([L, Wd, LID - 0.1]);
+    if (pattern) intersection() {
+      translate([4, 4, -1]) cube([L - 4 - 14, Wd - 8, LID + 2]);
+      translate([4, 4, -2]) hex_holes(L, Wd);
+    }
+  }
   translate([L - 3, 0, 0]) cube([3, Wd, LID + 1.2]);   // a grip at the open end
 }
 
