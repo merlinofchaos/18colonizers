@@ -25,12 +25,12 @@ Company set: Ravensport (RC),company_plate.stl,1 plate (6 discs),Black (#2A292B)
 Company set: Lantern Point (LP),company_plate.stl,1 plate (6 discs),White (#FFFEFA),Overture white,,,4 markers (10 x 5 mm) + the share price token and the revenue token (12 x 5 mm each); stickered
 Par discs and round marker,tokens_plate.stl,1 plate (25 discs),White (#FFFEFA),Overture white,,,12 x 5 mm: 24 par discs + 1 round marker; stickered
 "Goods cubes, ones: brick",goods_ones_plate.stl,1 plate (26 cubes),Brick red (#A7675D),CC3d red brick,,,8 mm; 25 + 1 for the price marker
-"Goods cubes, ones: lumber",goods_ones_plate.stl,1 plate (26 cubes),Dark green (about #1F422A),eSun pine,,,"8 mm; 25 + 1 for the price marker; printed darker than the paper, which keeps #2F6B3A"
+"Goods cubes, ones: lumber",lumber_ones_plate.stl,1 plate (26 cubes),Dark green (about #1F422A),eSun pine,,,8 mm with wood grain (grooves 0.6 mm); 25 + 1 for the price marker
 "Goods cubes, ones: bread",goods_ones_plate.stl,1 plate (26 cubes),Tan (#D7A86A),Overture brown,,,8 mm; 25 + 1 for the price marker
 "Goods cubes, ones: iron",goods_ones_plate.stl,1 plate (26 cubes),Black (#2A2B2E),Flashforge black galaxy (sparkle),,,8 mm; 25 + 1 for the price marker
 "Goods cubes, ones: gold",goods_ones_plate.stl,1 plate (26 cubes),Gold (#F7C700),Overture silk gold,,,8 mm; 25 + 1 for the price marker
 "Goods cubes, fives: brick",goods_fives_plate.stl,1 plate (8 cubes),Brick red (#A7675D),CC3d red brick,,,12 mm; each is 5 goods
-"Goods cubes, fives: lumber",goods_fives_plate.stl,1 plate (8 cubes),Dark green (about #1F422A),eSun pine,,,"12 mm; each is 5 goods; printed darker than the paper, which keeps #2F6B3A"
+"Goods cubes, fives: lumber",lumber_fives_plate.stl,1 plate (8 cubes),Dark green (about #1F422A),eSun pine,,,12 mm with wood grain (grooves 0.6 mm); each is 5 goods
 "Goods cubes, fives: bread",goods_fives_plate.stl,1 plate (8 cubes),Tan (#D7A86A),Overture brown,,,12 mm; each is 5 goods
 "Goods cubes, fives: iron",goods_fives_plate.stl,1 plate (8 cubes),Black (#2A2B2E),Flashforge black galaxy (sparkle),,,12 mm; each is 5 goods
 "Goods cubes, fives: gold",goods_fives_plate.stl,1 plate (8 cubes),Gold (#F7C700),Overture silk gold,,,12 mm; each is 5 goods
