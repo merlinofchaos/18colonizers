@@ -139,6 +139,38 @@ module brick_test() {
   translate([30, 0, 0]) cube_c(CUBE_ONE);
   translate([30, 14, 0]) cube_c(CUBE_FIVE);
 }
+// Bread: a baker's score. Diagonal slashes across the four sides, the one direction the other textures don't use
+// (wood grain is vertical, brick horizontal and vertical); three curved slashes across the top, like a scored loaf.
+module cube_bread(s, w = GRAIN_W, d = GRAIN_D) {
+  m = CHAMFER + 0.5;
+  at = s < 10 ? [-0.3, 0, 0.3] : [-0.36, -0.12, 0.12, 0.36];   // offsets of the slashes along the face, as fractions of s
+  difference() {
+    cube_c(s);
+    for (k = [0:3]) translate([s / 2, s / 2, 0]) rotate([0, 0, 90 * k]) translate([-s / 2, -s / 2, 0])
+      intersection() {
+        translate([m, -d, m]) cube([s - 2 * m, 2 * d, s - 2 * m]);       // stay inside the face, clear of the edges
+        for (a = at) translate([s / 2 + a * s, 0, s / 2]) rotate([0, 45, 0]) cube([w, 4 * d, 2 * s], center = true);
+      }
+    // the top: three curved slashes, arcs of a large circle, side by side
+    intersection() {
+      translate([m, m, s - d]) cube([s - 2 * m, s - 2 * m, 2 * d]);
+      for (i = [-1:1]) translate([s / 2 + i * s * 0.26 - 1.2 * s, s / 2, s - d]) difference() {
+        cylinder(r = 1.2 * s + w / 2, h = 2 * d, $fn = 180);
+        translate([0, 0, -0.1]) cylinder(r = 1.2 * s - w / 2, h = 2 * d + 0.2, $fn = 180);
+      }
+    }
+  }
+}
+module bread_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3), floor(i / cols) * (s + 3), 0]) cube_bread(s);
+// a test: bread cubes small and large, beside brick and wood grain
+module bread_test() {
+  translate([0, 0, 0]) cube_bread(CUBE_ONE);
+  translate([0, 14, 0]) cube_bread(CUBE_FIVE);
+  translate([15, 0, 0]) cube_brick(CUBE_ONE);
+  translate([15, 14, 0]) cube_brick(CUBE_FIVE);
+  translate([30, 0, 0]) cube_grain(CUBE_ONE);
+  translate([30, 14, 0]) cube_grain(CUBE_FIVE);
+}
 // a test: groove widths 0.5, 0.6 and 0.8 mm (left to right), small cubes in front, large behind; a plain cube of each
 // size at the right end for comparison
 module grain_test() {
@@ -172,6 +204,9 @@ else if (part == "lumber_ones_plate") grain_plate(CUBE_ONE, 26, 7);    // lumber
 else if (part == "lumber_fives_plate") grain_plate(CUBE_FIVE, 8, 4);
 else if (part == "grain_test") grain_test();
 else if (part == "brick_test") brick_test();
+else if (part == "bread_test") bread_test();
+else if (part == "bread_ones_plate") bread_plate(CUBE_ONE, 26, 7);     // bread: 25 + 1 price marker, scored
+else if (part == "bread_fives_plate") bread_plate(CUBE_FIVE, 8, 4);
 else if (part == "brick_ones_plate") brick_plate(CUBE_ONE, 26, 7);     // brick: 25 + 1 price marker, as a brick wall
 else if (part == "brick_fives_plate") brick_plate(CUBE_FIVE, 8, 4);
 else if (part == "tokens_plate") plate(TOKEN_DISC, 25, 8);     // 24 par discs + 1 round marker (share price tokens are on the company plates)
