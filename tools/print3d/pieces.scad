@@ -4,7 +4,8 @@
 //                         and marker wells on top
 //   road                  25 x 6 x 3 mm, square ends
 //   bandit                the pawn from the TTS mod, 25 mm tall
-//   good_one, good_five   8 mm and 12 mm goods cubes; goods_ones_plate (26), goods_fives_plate (8): one color each
+//   good_one, good_five   8 mm and 12 mm goods cubes; goods_set (plain), lumber_set, brick_set, bread_set: one good's
+//                         26 small and 8 large cubes on one plate, in its color
 //   marker, token         a 10 x 5 mm and a 12 x 5 mm disc for the stickers; company_plate (4 markers + its share price and revenue tokens), tokens_plate (24 par + 1 round)
 //   edge_fit              a check, not a piece: two cities on the ends of one edge, a road between them
 //
@@ -82,6 +83,13 @@ module cube_c(s, c = CHAMFER) hull() {
   translate([c, c, 0]) cube([s - 2 * c, s - 2 * c, s]);
   translate([c, 0, c]) cube([s - 2 * c, s, s - 2 * c]);
   translate([0, c, c]) cube([s, s - 2 * c, s - 2 * c]);
+}
+// one good's cubes on one plate, in its filament: 26 small (25 + 1 price marker) in a 7 x 4 block, 8 large in a
+// 4 x 2 block beside them, about 77 x 77 mm
+module goods_cube(kind, s) if (kind == "lumber") cube_grain(s); else if (kind == "brick") cube_brick(s); else if (kind == "bread") cube_bread(s); else cube_c(s);
+module goods_set(kind) {
+  for (i = [0:25]) translate([(i % 7) * (CUBE_ONE + 3), floor(i / 7) * (CUBE_ONE + 3), 0]) goods_cube(kind, CUBE_ONE);
+  for (i = [0:7]) translate([(i % 4) * (CUBE_FIVE + 3) + 18, 4 * (CUBE_ONE + 3) + 2 + floor(i / 4) * (CUBE_FIVE + 3), 0]) goods_cube(kind, CUBE_FIVE);
 }
 module cube_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3), floor(i / cols) * (s + 3), 0]) cube_c(s);
 // Lumber: wood grain, so the cube reads as wood by touch and shape, not by color alone (red-green color blindness
@@ -198,15 +206,12 @@ else if (part == "token") disc(TOKEN_DISC);
 else if (part == "company_plate") { plate(MARKER_DISC, 4, 4); for (k = [0, 1]) translate([4 * (MARKER_DISC[0] + 3) + 1, k * (TOKEN_DISC[0] + 3), 0]) disc(TOKEN_DISC); }   // one company, in its color: 4 markers, its share price token and its revenue token
 else if (part == "good_one") cube_c(CUBE_ONE);
 else if (part == "good_five") cube_c(CUBE_FIVE);
-else if (part == "goods_ones_plate") cube_plate(CUBE_ONE, 26, 7);    // one color: 25 + 1 price marker
-else if (part == "goods_fives_plate") cube_plate(CUBE_FIVE, 8, 4);   // one color
-else if (part == "lumber_ones_plate") grain_plate(CUBE_ONE, 26, 7);    // lumber: 25 + 1 price marker, with grain
-else if (part == "lumber_fives_plate") grain_plate(CUBE_FIVE, 8, 4);
+else if (part == "goods_set") goods_set("plain");      // gold (silk) and iron (sparkle black): plain cubes
+else if (part == "lumber_set") goods_set("lumber");    // wood grain
+else if (part == "brick_set") goods_set("brick");      // brick wall
+else if (part == "bread_set") goods_set("bread");      // baker's score
 else if (part == "grain_test") grain_test();
 else if (part == "brick_test") brick_test();
 else if (part == "bread_test") bread_test();
-else if (part == "bread_ones_plate") bread_plate(CUBE_ONE, 26, 7);     // bread: 25 + 1 price marker, scored
-else if (part == "bread_fives_plate") bread_plate(CUBE_FIVE, 8, 4);
-else if (part == "brick_ones_plate") brick_plate(CUBE_ONE, 26, 7);     // brick: 25 + 1 price marker, as a brick wall
-else if (part == "brick_fives_plate") brick_plate(CUBE_FIVE, 8, 4);
+
 else if (part == "tokens_plate") plate(TOKEN_DISC, 25, 8);     // 24 par discs + 1 round marker (share price tokens are on the company plates)
