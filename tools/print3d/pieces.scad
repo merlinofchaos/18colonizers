@@ -84,6 +84,37 @@ module cube_c(s, c = CHAMFER) hull() {
   translate([0, c, c]) cube([s, s - 2 * c, s - 2 * c]);
 }
 module cube_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3), floor(i / cols) * (s + 3), 0]) cube_c(s);
+// Lumber: wood grain, so the cube reads as wood by touch and shape, not by color alone (red-green color blindness
+// makes a green cube and a red one look alike). Vertical grain on the four sides, where the grooves come from the
+// nozzle's path and print crisp; growth rings on top, the end of a log; the bottom stays flat, on the bed.
+GRAIN_W = 0.6;      // groove width: at least the 0.4 nozzle's line, so the slicer leaves a clean gap
+GRAIN_D = 0.45;     // groove depth
+module cube_grain(s, w = GRAIN_W, d = GRAIN_D) {
+  m = CHAMFER + 0.5;                      // grooves stop short of the chamfered edges, which stay crisp
+  at = s < 10 ? [0.3, 0.52, 0.74] : [0.22, 0.4, 0.58, 0.76];   // a little uneven, as grain is
+  difference() {
+    cube_c(s);
+    for (k = [0:3]) translate([s / 2, s / 2, 0]) rotate([0, 0, 90 * k]) translate([-s / 2, -s / 2, 0])
+      for (i = [0:len(at) - 1]) translate([at[i] * s + (k % 2 ? 0.25 : 0) - w / 2, -d, m]) cube([w, 2 * d, s - 2 * m]);
+    // growth rings, slightly off center as in a real log, and the pith
+    translate([s * 0.48, s * 0.52, s - d]) for (r = [0.17, 0.31] * s) difference() {
+      cylinder(r = r + w / 2, h = 2 * d, $fn = 64);
+      translate([0, 0, -0.1]) cylinder(r = r - w / 2, h = 2 * d + 0.2, $fn = 64);
+    }
+    translate([s * 0.48, s * 0.52, s - d]) cylinder(r = w * 0.7, h = 2 * d, $fn = 24);
+  }
+}
+module grain_plate(s, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (s + 3), floor(i / cols) * (s + 3), 0]) cube_grain(s);
+// a test: groove widths 0.5, 0.6 and 0.8 mm (left to right), small cubes in front, large behind; a plain cube of each
+// size at the right end for comparison
+module grain_test() {
+  for (j = [0:2]) {
+    translate([j * 15, 0, 0]) cube_grain(CUBE_ONE, [0.5, 0.6, 0.8][j]);
+    translate([j * 15, 14, 0]) cube_grain(CUBE_FIVE, [0.5, 0.6, 0.8][j]);
+  }
+  translate([45, 0, 0]) cube_c(CUBE_ONE);
+  translate([45, 14, 0]) cube_c(CUBE_FIVE);
+}
 
 module edge_fit() {
   color("#d8cfb8") rotate(-30) settlement("city");                       // turned so a channel lies along the edge
@@ -103,4 +134,7 @@ else if (part == "good_one") cube_c(CUBE_ONE);
 else if (part == "good_five") cube_c(CUBE_FIVE);
 else if (part == "goods_ones_plate") cube_plate(CUBE_ONE, 26, 7);    // one color: 25 + 1 price marker
 else if (part == "goods_fives_plate") cube_plate(CUBE_FIVE, 8, 4);   // one color
+else if (part == "lumber_ones_plate") grain_plate(CUBE_ONE, 26, 7);    // lumber: 25 + 1 price marker, with grain
+else if (part == "lumber_fives_plate") grain_plate(CUBE_FIVE, 8, 4);
+else if (part == "grain_test") grain_test();
 else if (part == "tokens_plate") plate(TOKEN_DISC, 25, 8);     // 24 par discs + 1 round marker (share price tokens are on the company plates)
