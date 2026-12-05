@@ -171,6 +171,8 @@ id="toc-goods-and-resource-market">2.5 Goods and resource
 market</a></li>
 <li><a href="#bank" id="toc-bank">2.6 Bank</a></li>
 <li><a href="#setup" id="toc-setup">2.7 Setup</a></li>
+<li><a href="#private-auction" id="toc-private-auction">2.8 Private
+auction</a></li>
 </ul></li>
 <li><a href="#companies-and-shares" id="toc-companies-and-shares">3.
 Companies and shares</a>
@@ -289,11 +291,9 @@ limit</a></li>
 <ul>
 <li><a href="#private-cards" id="toc-private-cards">14.1 Private
 cards</a></li>
-<li><a href="#private-auction" id="toc-private-auction">14.2 Private
-auction</a></li>
-<li><a href="#private-use" id="toc-private-use">14.3 Private
+<li><a href="#private-use" id="toc-private-use">14.2 Private
 use</a></li>
-<li><a href="#abilities" id="toc-abilities">14.4 Abilities</a></li>
+<li><a href="#abilities" id="toc-abilities">14.3 Abilities</a></li>
 </ul></li>
 <li><a href="#game-end" id="toc-game-end">15. Game end</a>
 <ul>
@@ -336,7 +336,7 @@ most <span class="term">cash</span> plus <span class="term">share</span>
 value wins (section 15.3).</p>
 <h3 id="sequence-of-play">1.2 Sequence of play</h3>
 <p><strong>1.2.1</strong> The game begins with the <span
-class="term">Private auction</span> (section 14.2).</p>
+class="term">Private auction</span> (section 2.8).</p>
 <p><strong>1.2.2</strong> After the <span class="term">Private
 auction</span>, <span class="term">Stock Rounds</span> and <span
 class="term">OR sets</span> alternate until the game ends:</p>
@@ -664,7 +664,7 @@ is the bank’s harvester stack.</li>
 <li>Place the <span class="term">round marker</span> on the SR space of
 the <span class="term">round track</span>.</li>
 <li>Lay out the 7 privates in order of number, P0 to P6.</li>
-<li>Choose a random player to bid first on Windfall (rule 14.2.2).</li>
+<li>Choose a random player to bid first on Windfall (rule 2.8.2).</li>
 </ol>
 <figure>
 <img src="figures/island-setup.png"
@@ -748,6 +748,43 @@ players:</p>
 </tr>
 </tbody>
 </table>
+</div>
+<h3 id="private-auction">2.8 Private auction</h3>
+<p><strong>2.8.1</strong> Before the first <span class="term">Stock
+Round</span> (SR), the 7 <span class="term">privates</span> (chapter 14)
+are auctioned one at a time, in order of number, starting with
+Windfall.</p>
+<p><strong>2.8.2</strong> The player chosen in setup step 12 has the
+first bid on Windfall. The first bid on each later <span
+class="term">private</span> goes to the next player to the left.</p>
+<p><strong>2.8.3</strong> Bidding goes to the left, starting with the
+player who has the first bid.</p>
+<p><strong>2.8.4</strong> On their turn to bid, a player bids or
+passes.</p>
+<p><strong>2.8.5</strong> The first bid on a <span
+class="term">private</span> is at least its price.</p>
+<p><strong>2.8.6</strong> Each later bid is at least $5 more than the
+bid before.</p>
+<p><strong>2.8.7</strong> A player may not bid more than their cash.</p>
+<p><strong>2.8.8</strong> A player who passes is out of the bidding for
+this <span class="term">private</span>.</p>
+<p><strong>2.8.9</strong> When all other players are out, the last
+bidder pays their bid to the bank and takes the <span
+class="term">private</span>.</p>
+<p><strong>2.8.10</strong> If every player passes before anyone bids,
+the <span class="term">private’s</span> price drops by $5, and it is
+offered again in the same order.</p>
+<p><strong>2.8.11</strong> If the price of a <span
+class="term">private</span> drops to $0, the player with the first bid
+on it must take it for $0.</p>
+<p><strong>2.8.12</strong> After the last <span
+class="term">private</span> is sold, the player to the left of the one
+who had the first bid on Population Explosion takes the <span
+class="term">priority marker</span> for the first SR.</p>
+<div class="example">
+<p>Four players. Ann has the first bid on Windfall. She bids $15; Ben
+bids $20; Cleo and Dev pass; Ann passes. Ben takes Windfall for $20.
+Ben, Ann’s neighbor to the left, has the first bid on Importer.</p>
 </div>
 <h2 id="companies-and-shares">3. Companies and shares</h2>
 <h3 id="certificates">3.1 Certificates</h3>
@@ -854,7 +891,7 @@ token</span> leaves the <span class="term">revenue track</span>, and its
 <li>It becomes <span class="term">unstarted</span>. Any player may start
 it again (section 5.6).</li>
 </ol>
-<h2 id="stock-market">4. Stock market</h2>
+<h2 class="newpage" id="stock-market">4. Stock market</h2>
 <h3 id="board">4.1 Board</h3>
 <div class="wide">
 <figure>
@@ -972,8 +1009,6 @@ them or not.</p>
 <p><strong>4.4.5</strong> If a 1-space move would enter a space the
 company may not enter, the token stays where it is, and the rest of that
 move is lost.</p>
-<p><strong>4.4.6</strong> A <span class="term">price cap</span> never
-moves a token down or left.</p>
 <div class="example">
 <p>FH’s share price token is on $125 in row 3. FH has markers in 1 town
 and 2 villages. It pays 2× its share price, for a move right 2. The
@@ -1205,7 +1240,7 @@ another <span class="term">company</span> that has a marker on the
 island. This applies to <span class="term">deals</span> (section 7.3),
 sales of <span class="term">harvested goods</span> (section 10.1),
 harvester sales (rule 11.1.6), and goods given by Windfall or Importer
-(rule 14.4.3).</p>
+(rule 14.3.3).</p>
 <h3 id="first-operating-round">6.5 First Operating Round</h3>
 <p><strong>6.5.1</strong> A company has no harvester in its first OR. It
 harvests nothing in step 3 and pays $0 in step 5, and its <span
@@ -1459,11 +1494,9 @@ for $200: CC and HH receive $100 each.</p>
 <h3 id="harvest-step">9.1 Harvest step</h3>
 <p><strong>9.1.1</strong> In <span class="term">step</span> 3, each of
 the company’s harvesters may harvest once.</p>
-<p><strong>9.1.2</strong> A company with no harvester harvests
-nothing.</p>
-<p><strong>9.1.3</strong> Goods a company harvests come from the <span
+<p><strong>9.1.2</strong> Goods a company harvests come from the <span
 class="term">supply</span>.</p>
-<p><strong>9.1.4</strong> They are its <span class="term">harvested
+<p><strong>9.1.3</strong> They are its <span class="term">harvested
 goods</span> until the end of <span class="term">step</span> 4.</p>
 <h3 id="visits">9.2 Visits</h3>
 <p><strong>9.2.1</strong> An X+Y harvester visits up to X settlements
@@ -2070,100 +2103,63 @@ when its ability is used.</p>
 leaves the game.</p>
 <p><strong>14.1.7</strong> Privates cannot be traded or sold between
 players.</p>
-<h3 id="private-auction">14.2 Private auction</h3>
-<p><strong>14.2.1</strong> The <span class="term">privates</span> are
-sold one at a time, in order of number, starting with Windfall.</p>
-<p><strong>14.2.2</strong> The player chosen at setup has the first bid
-on Windfall. The first bid on each later <span
-class="term">private</span> goes to the next player to the left.</p>
-<p><strong>14.2.3</strong> Bidding goes to the left, starting with the
-player who has the first bid.</p>
-<p><strong>14.2.4</strong> On their turn to bid, a player bids or
-passes.</p>
-<p><strong>14.2.5</strong> The first bid on a <span
-class="term">private</span> is at least its price.</p>
-<p><strong>14.2.6</strong> Each later bid is at least $5 more than the
-bid before.</p>
-<p><strong>14.2.7</strong> A player may not bid more than their
-cash.</p>
-<p><strong>14.2.8</strong> A player who passes is out of the bidding for
-this <span class="term">private</span>.</p>
-<p><strong>14.2.9</strong> When all other players are out, the last
-bidder pays their bid to the bank and takes the <span
-class="term">private</span>.</p>
-<p><strong>14.2.10</strong> If every player passes before anyone bids,
-the <span class="term">private’s</span> price drops by $5, and it is
-offered again in the same order.</p>
-<p><strong>14.2.11</strong> If the price of a <span
-class="term">private</span> drops to $0, the player with the first bid
-on it must take it for $0.</p>
-<p><strong>14.2.12</strong> After the last <span
-class="term">private</span> is sold, the player to the left of the one
-who had the first bid on Population Explosion takes the <span
-class="term">priority marker</span> for the first <span
-class="term">Stock Round</span> (SR).</p>
-<div class="example">
-<p>Four players. Ann has the first bid on Windfall. She bids $15; Ben
-bids $20; Cleo and Dev pass; Ann passes. Ben takes Windfall for $20.
-Ben, Ann’s neighbor to the left, has the first bid on Importer.</p>
-</div>
-<h3 id="private-use">14.3 Private use</h3>
-<p><strong>14.3.1</strong> A <span class="term">private</span> is used
+<h3 id="private-use">14.2 Private use</h3>
+<p><strong>14.2.1</strong> A <span class="term">private</span> is used
 only during an OR, in the turn of a company.</p>
-<p><strong>14.3.2</strong> Only a <span class="term">private’s</span>
+<p><strong>14.2.2</strong> Only a <span class="term">private’s</span>
 owner may use it, in the turn of a company they are president of.</p>
-<p><strong>14.3.3</strong> A <span class="term">private</span> may be
+<p><strong>14.2.3</strong> A <span class="term">private</span> may be
 used only in the phases in its Usable column (rule 14.1.2).</p>
-<p><strong>14.3.4</strong> Windfall, Importer, and Unexpected Demand may
+<p><strong>14.2.4</strong> Windfall, Importer, and Unexpected Demand may
 be used at any point of the company’s turn.</p>
-<p><strong>14.3.5</strong> Highway Team, Settlers, Migration, and
+<p><strong>14.2.5</strong> Highway Team, Settlers, Migration, and
 Population Explosion are used in step 2.</p>
-<p><strong>14.3.6</strong> A <span class="term">private’s</span> ability
+<p><strong>14.2.6</strong> A <span class="term">private’s</span> ability
 follows the goods and building rules, except for the cost it waives.</p>
-<h3 id="abilities">14.4 Abilities</h3>
-<p><strong>14.4.1</strong> <span class="term">Windfall</span>: move 1
+<h3 id="abilities">14.3 Abilities</h3>
+<p><strong>14.3.1</strong> <span class="term">Windfall</span>: move 1
 good from the <span class="term">market stock</span> to the <span
 class="term">operating company</span>.</p>
-<p><strong>14.4.2</strong> <span class="term">Importer</span>: give the
+<p><strong>14.3.2</strong> <span class="term">Importer</span>: give the
 <span class="term">operating company</span> any 2 goods from the <span
 class="term">supply</span>.</p>
-<p><strong>14.4.3</strong> If an owner uses Windfall or Importer in the
+<p><strong>14.3.3</strong> If an owner uses Windfall or Importer in the
 turn of a company they are president of, and the president of another
 company agrees, the owner may give the goods to that company instead
 (rule 6.4.6).</p>
-<p><strong>14.4.4</strong> <span class="term">Unexpected Demand</span>:
+<p><strong>14.3.4</strong> <span class="term">Unexpected Demand</span>:
 move up to 10 goods, of any kinds, from the <span class="term">market
 stock</span> to the <span class="term">supply</span>. No one is paid for
 them.</p>
-<p><strong>14.4.5</strong> <span class="term">Highway Team</span>: the
+<p><strong>14.3.5</strong> <span class="term">Highway Team</span>: the
 <span class="term">operating company</span> builds up to 2 roads at no
 cost, each <span class="term">connected</span> to its <span
 class="term">network</span> (section 8.4).</p>
-<p><strong>14.4.6</strong> Highway Team requires the company’s <span
+<p><strong>14.3.6</strong> Highway Team requires the company’s <span
 class="term">home</span>.</p>
-<p><strong>14.4.7</strong> Highway Team may be used before or after the
+<p><strong>14.3.7</strong> Highway Team may be used before or after the
 <span class="term">build action</span>. It is not the build action, and
 it does not end trading (rule 7.1.2).</p>
-<p><strong>14.4.8</strong> <span class="term">Settlers</span>: the <span
+<p><strong>14.3.8</strong> <span class="term">Settlers</span>: the <span
 class="term">operating company</span> builds a village in its <span
 class="term">network</span> at no cost (section 8.5). This is the
 company’s <span class="term">build action</span>.</p>
-<p><strong>14.4.9</strong> Settlers may build the company’s <span
+<p><strong>14.3.9</strong> Settlers may build the company’s <span
 class="term">home</span> village, on a <span class="term">coast
 corner</span> (rule 8.1.2).</p>
-<p><strong>14.4.10</strong> <span class="term">Migration</span>: the
+<p><strong>14.3.10</strong> <span class="term">Migration</span>: the
 <span class="term">operating company</span> upgrades a village in its
 <span class="term">network</span> to a town at no cost (section 8.6).
 This is the company’s <span class="term">build action</span>.</p>
-<p><strong>14.4.11</strong> <span class="term">Population
+<p><strong>14.3.11</strong> <span class="term">Population
 Explosion</span>: the <span class="term">operating company</span>
 upgrades a town in its <span class="term">network</span> to a <span
 class="term">city</span> at no cost (section 8.6). This is the company’s
 <span class="term">build action</span>.</p>
-<p><strong>14.4.12</strong> A company with no <span
+<p><strong>14.3.12</strong> A company with no <span
 class="term">home</span> may use Migration or Population Explosion to
 upgrade any settlement on the island as its home (rule 8.1.2).</p>
-<p><strong>14.4.13</strong> For Settlers, Migration, and Population
+<p><strong>14.3.13</strong> For Settlers, Migration, and Population
 Explosion, the piece must be in the <span class="term">supply</span>.
 Markers are placed as in sections 8.1, 8.5, and 8.6.</p>
 <h2 id="game-end">15. Game end</h2>
@@ -2183,8 +2179,6 @@ class="term">Operating Rounds</span> (ORs).</li>
 <li>The game ends.</li>
 </ol>
 </div>
-<p><strong>15.1.3</strong> After the island is fully colonized, the end
-cannot be undone.</p>
 <h3 id="broken-bank">15.2 Broken bank</h3>
 <p><strong>15.2.1</strong> If the <span class="term">bank breaks</span>
 in an OR, the players finish the current <span class="term">OR
@@ -2328,7 +2322,7 @@ island (15.1.1)</li>
 (2.5.1)</li>
 <li><strong>Green</strong>: phases 3 and 4 (1.2.8)</li>
 <li><strong>Harvested goods</strong>: goods a company harvested this
-turn, until step 4 ends (9.1.4)</li>
+turn, until step 4 ends (9.1.3)</li>
 <li><strong>Harvester</strong>: a card that harvests goods, X+Y
 (13.2.1)</li>
 <li><strong>Harvester limit</strong>: the most harvesters a company may
@@ -2336,7 +2330,7 @@ hold (13.4.1)</li>
 <li><strong>Hex</strong>: 1 of the island’s terrain tiles (2.3.2)</li>
 <li><strong>Highway Team, Importer, Migration, Population Explosion,
 Settlers, Unexpected Demand, Windfall</strong>: the 7 privates (14.1.2,
-14.4)</li>
+14.3)</li>
 <li><strong>Home</strong>: a company’s first marker on the island
 (8.1.1)</li>
 <li><strong>Import</strong>: buying a good the market stock has none of,
@@ -2383,7 +2377,7 @@ priority (5.7.6)</li>
 <li><strong>Private</strong>: a card with a price, an income, and an
 ability (14.1.1)</li>
 <li><strong>Private auction</strong>: the sale of the privates before
-the first SR (14.2.1)</li>
+the first SR (2.8.1)</li>
 <li><strong>Proceeds</strong>: the money from step 4 sales (10.1.5)</li>
 <li><strong>Resource market</strong>: the board with the goods’ prices
 and stock (2.5.4)</li>
@@ -2445,17 +2439,17 @@ touches (2.3.8)</li>
 <li>bonus good <span class="n">9.3.1, 9.3.2, 9.3.3, 16.1.14</span></li>
 <li>bribe <span class="n">16.1.3</span></li>
 <li>brown <span class="n">1.2.8</span></li>
-<li>build action <span class="n">6.4.2, 7.1.2, 8.2.1, 14.4.7, 14.4.8, 14.4.10, 14.4.11</span></li>
+<li>build action <span class="n">6.4.2, 7.1.2, 8.2.1, 14.3.7, 14.3.8, 14.3.10, 14.3.11</span></li>
 <li>Buy price <span class="n">2.5.9, 7.2.1, 7.2.3</span></li>
 <li>cash <span class="n">1.1.5, 1.3.2</span></li>
 <li>certificate <span class="n">3.1.1</span></li>
 <li>certificate limit <span class="n">2.7.3, 5.2.1, 5.2.2, 5.2.3, 5.2.7</span></li>
 <li>charter <span class="n">2.2.3, 2.7.1, 3.5.1, 3.5.2, 3.5.3</span></li>
-<li>city <span class="n">2.4.1, 2.4.3, 4.4.2, 8.6.2, 9.3.2, 14.4.11</span></li>
+<li>city <span class="n">2.4.1, 2.4.3, 4.4.2, 8.6.2, 9.3.2, 14.3.11</span></li>
 <li>close <span class="n">3.6.1</span></li>
-<li>coast corner <span class="n">2.3.7, 8.1.2, 8.1.4, 8.1.5, 14.4.9</span></li>
+<li>coast corner <span class="n">2.3.7, 8.1.2, 8.1.4, 8.1.5, 14.3.9</span></li>
 <li>company <span class="n">1.1.2, 3.6.1, 3.6.2, 5.6.1, 5.6.2, 5.6.3, 5.6.4, 6.4.1, 6.4.2, 6.4.3, 6.4.4, 6.4.5, 6.4.6</span></li>
-<li>connected <span class="n">8.3.4, 9.2.2, 14.4.5</span></li>
+<li>connected <span class="n">8.3.4, 9.2.2, 14.3.5</span></li>
 <li>corner <span class="n">2.3.4</span></li>
 <li>deal <span class="n">6.4.2, 6.4.6, 7.1.1, 7.1.4, 7.3.1, 7.3.2, 7.3.4, 7.3.5, 7.3.7, 7.3.8, 8.1.8</span></li>
 <li>dividend <span class="n">10.2.3, 10.2.4, 10.2.5, 10.2.8, 10.2.9</span></li>
@@ -2467,23 +2461,23 @@ touches (2.3.8)</li>
 <li>fully colonized <span class="n">15.1.1</span></li>
 <li>goods <span class="n">2.5.1</span></li>
 <li>green <span class="n">1.2.8</span></li>
-<li>harvested goods <span class="n">6.4.2, 6.4.6, 7.1.4, 9.1.4, 10.1.1, 10.1.3, 10.1.4, 10.1.6</span></li>
+<li>harvested goods <span class="n">6.4.2, 6.4.6, 7.1.4, 9.1.3, 10.1.1, 10.1.3, 10.1.4, 10.1.6</span></li>
 <li>harvester <span class="n">1.1.4, 11.1.1, 11.1.2, 11.1.3, 11.1.5, 11.1.6, 11.1.7, 11.1.8, 13.2.1, 13.2.2, 13.2.3, 13.2.5, 13.4.1, 13.4.2, 13.4.3</span></li>
 <li>harvester limit <span class="n">11.1.1, 13.3.4, 13.4.1</span></li>
 <li>hex <span class="n">2.3.2</span></li>
-<li>Highway Team <span class="n">14.4.5</span></li>
-<li>home <span class="n">6.4.3, 8.1.1, 8.1.2, 8.1.3, 8.1.4, 8.1.5, 8.1.6, 8.1.7, 8.1.8, 14.4.6, 14.4.9, 14.4.12</span></li>
+<li>Highway Team <span class="n">14.3.5</span></li>
+<li>home <span class="n">6.4.3, 8.1.1, 8.1.2, 8.1.3, 8.1.4, 8.1.5, 8.1.6, 8.1.7, 8.1.8, 14.3.6, 14.3.9, 14.3.12</span></li>
 <li>import <span class="n">2.5.10, 7.2.2, 7.2.3</span></li>
-<li>Importer <span class="n">14.4.2</span></li>
+<li>Importer <span class="n">14.3.2</span></li>
 <li>IPO <span class="n">2.7.1, 3.2.1, 3.2.2, 3.4.2, 3.6.2, 5.5.1, 5.6.3, 5.7.3</span></li>
 <li>IPO shares <span class="n">3.2.2, 10.2.6</span></li>
 <li>island <span class="n">1.1.4, 2.3.1, 2.3.3, 2.3.4, 2.3.7, 16.2.3, 16.2.4</span></li>
 <li>marker <span class="n">2.4.3, 2.4.4, 2.4.7, 2.4.8</span></li>
-<li>market stock <span class="n">2.5.5, 2.5.6, 2.5.10, 7.2.1, 7.2.2, 7.2.3, 7.2.4, 11.3.2, 12.1.2, 14.4.1, 14.4.4</span></li>
-<li>Migration <span class="n">14.4.10</span></li>
-<li>network <span class="n">8.2.4, 8.3.1, 8.3.3, 8.3.4, 8.3.5, 8.4.1, 8.5.1, 8.6.1, 8.6.2, 8.6.3, 8.7.1, 14.4.5, 14.4.8, 14.4.10, 14.4.11</span></li>
+<li>market stock <span class="n">2.5.5, 2.5.6, 2.5.10, 7.2.1, 7.2.2, 7.2.3, 7.2.4, 11.3.2, 12.1.2, 14.3.1, 14.3.4</span></li>
+<li>Migration <span class="n">14.3.10</span></li>
+<li>network <span class="n">8.2.4, 8.3.1, 8.3.3, 8.3.4, 8.3.5, 8.4.1, 8.5.1, 8.6.1, 8.6.2, 8.6.3, 8.7.1, 14.3.5, 14.3.8, 14.3.10, 14.3.11</span></li>
 <li>open slot <span class="n">2.4.4, 3.6.2, 8.1.2, 8.3.2, 8.6.6, 8.7.1</span></li>
-<li>operating company <span class="n">6.4.1, 6.4.6, 7.3.1, 14.4.1, 14.4.2, 14.4.5, 14.4.8, 14.4.10, 14.4.11</span></li>
+<li>operating company <span class="n">6.4.1, 6.4.6, 7.3.1, 14.3.1, 14.3.2, 14.3.5, 14.3.8, 14.3.10, 14.3.11</span></li>
 <li>Operating Round <span class="n">1.2.2, 2.1.5, 6.1.1, 12.1.1, 15.1.2</span></li>
 <li>OR set <span class="n">1.2.2, 1.2.5, 5.7.8, 6.1.1, 15.1.2, 15.2.1, 15.2.2</span></li>
 <li>par disc <span class="n">2.1.4, 2.7.1, 3.6.2, 5.6.3</span></li>
@@ -2492,14 +2486,14 @@ touches (2.3.8)</li>
 <li>pay <span class="n">10.2.3</span></li>
 <li>phase <span class="n">1.2.6, 13.1.1, 13.3.1, 13.3.2, 13.3.3, 13.3.4</span></li>
 <li>Pool shares <span class="n">3.2.3</span></li>
-<li>Population Explosion <span class="n">14.4.11</span></li>
+<li>Population Explosion <span class="n">14.3.11</span></li>
 <li>president <span class="n">1.1.2, 3.3.1, 3.3.2, 3.3.3, 5.4.1, 5.4.2, 5.4.3, 5.4.4, 5.4.5</span></li>
 <li>president's certificate <span class="n">2.7.1, 3.1.1, 3.2.5, 3.3.1, 3.4.1, 5.2.1, 5.2.6, 5.4.4, 5.6.2</span></li>
-<li>price cap <span class="n">4.1.2, 4.4.1, 4.4.6, 5.7.4, 8.2.4, 10.3.2</span></li>
+<li>price cap <span class="n">4.1.2, 4.4.1, 5.7.4, 8.2.4, 10.3.2</span></li>
 <li>price cube <span class="n">2.5.8, 2.5.9, 2.7.1, 12.1.3</span></li>
 <li>priority <span class="n">5.1.1, 5.7.7, 16.1.6</span></li>
-<li>priority marker <span class="n">5.7.6, 14.2.12</span></li>
-<li>private <span class="n">14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.1.5, 14.1.6, 14.2.1, 14.2.2, 14.2.5, 14.2.8, 14.2.9, 14.2.10, 14.2.11, 14.2.12, 14.3.1, 14.3.2, 14.3.3, 14.3.6</span></li>
+<li>priority marker <span class="n">2.8.12, 5.7.6</span></li>
+<li>private <span class="n">2.8.1, 2.8.2, 2.8.5, 2.8.8, 2.8.9, 2.8.10, 2.8.11, 2.8.12, 14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.1.5, 14.1.6, 14.2.1, 14.2.2, 14.2.3, 14.2.6</span></li>
 <li>Private auction <span class="n">1.2.1, 1.2.2</span></li>
 <li>proceeds <span class="n">6.4.2, 10.1.5, 10.2.1, 10.2.2, 10.2.3</span></li>
 <li>resource market <span class="n">2.5.4, 2.7.1</span></li>
@@ -2511,24 +2505,24 @@ touches (2.3.8)</li>
 <li>rust <span class="n">13.3.3</span></li>
 <li>Sell price <span class="n">2.5.9, 7.2.4, 10.1.3, 11.2.3, 12.1.2</span></li>
 <li>settlement <span class="n">1.1.4, 2.4.1, 2.4.2, 2.4.3, 2.4.7, 2.4.9</span></li>
-<li>Settlers <span class="n">14.4.8</span></li>
+<li>Settlers <span class="n">14.3.8</span></li>
 <li>share <span class="n">1.1.2, 1.1.5, 3.1.1, 3.2.4, 5.3.1, 5.3.2, 5.3.3, 5.3.5, 5.3.6, 5.3.8, 5.5.1, 5.5.2, 5.5.4</span></li>
 <li>share price <span class="n">4.2.1, 5.3.2, 5.3.4, 5.5.2, 5.7.5, 6.3.1, 6.3.2, 6.3.4, 15.3.1</span></li>
 <li>share price token <span class="n">2.2.3, 2.7.1, 3.6.1, 3.6.2, 4.2.1, 4.2.2, 4.4.1, 4.5.1, 5.2.2, 5.2.4, 5.3.5, 5.6.4, 5.7.3, 6.3.5, 6.5.1, 10.3.1, 12.1.1</span></li>
 <li>slot <span class="n">2.4.3</span></li>
 <li>start a company <span class="n">5.6.1</span></li>
-<li>step <span class="n">6.4.2, 7.1.1, 7.1.4, 9.1.1, 9.1.4, 10.1.1, 10.1.2, 10.2.1, 11.1.1</span></li>
+<li>step <span class="n">6.4.2, 7.1.1, 7.1.4, 9.1.1, 9.1.3, 10.1.1, 10.1.2, 10.2.1, 11.1.1</span></li>
 <li>stock market <span class="n">2.7.1, 3.6.2, 4.1.1, 4.2.4, 6.3.2</span></li>
-<li>Stock Round <span class="n">1.2.2, 2.1.5, 3.2.6, 5.1.1, 12.1.6, 14.2.12, 15.1.2, 16.1.3</span></li>
+<li>Stock Round <span class="n">1.2.2, 2.1.5, 2.8.1, 3.2.6, 5.1.1, 12.1.6, 15.1.2, 16.1.3</span></li>
 <li>storage limit <span class="n">6.4.2, 7.1.4, 11.3.1, 11.3.2, 11.3.4, 11.3.5</span></li>
-<li>supply <span class="n">2.5.6, 2.7.1, 3.6.2, 7.2.2, 8.2.3, 8.6.4, 8.6.5, 9.1.3, 12.1.2, 14.4.2, 14.4.4, 14.4.13</span></li>
+<li>supply <span class="n">2.5.6, 2.7.1, 3.6.2, 7.2.2, 8.2.3, 8.6.4, 8.6.5, 9.1.2, 12.1.2, 14.3.2, 14.3.4, 14.3.13</span></li>
 <li>total paid out <span class="n">10.2.2, 10.2.8, 10.2.9, 10.3.1</span></li>
 <li>town <span class="n">2.4.1, 2.4.3</span></li>
 <li>treasury <span class="n">1.3.3</span></li>
-<li>Unexpected Demand <span class="n">14.4.4</span></li>
+<li>Unexpected Demand <span class="n">14.3.4</span></li>
 <li>unstarted <span class="n">3.4.1, 3.6.2, 5.6.1</span></li>
 <li>village <span class="n">2.4.1, 2.4.3, 8.5.1, 8.5.2, 8.5.3</span></li>
-<li>Windfall <span class="n">14.4.1</span></li>
+<li>Windfall <span class="n">14.3.1</span></li>
 <li>withhold <span class="n">10.2.2</span></li>
 <li>work <span class="n">2.3.8</span></li>
 <li>yellow <span class="n">1.2.8</span></li>

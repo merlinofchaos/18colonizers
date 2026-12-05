@@ -16,7 +16,7 @@
 
 ### 1.2 Sequence of play
 
-**1.2.1** The game begins with the [Private auction]{.term} (section 14.2).
+**1.2.1** The game begins with the [Private auction]{.term} (section 2.8).
 
 **1.2.2** After the [Private auction]{.term}, [Stock Round]{.term}s and [OR set]{.term}s alternate until the game ends:
 
@@ -222,7 +222,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 9. Give each player their starting cash from the bank (rule 2.7.3).
 10. Place the [round marker]{.term} on the SR space of the [round track]{.term}.
 11. Lay out the 7 privates in order of number, P0 to P6.
-12. Choose a random player to bid first on Windfall (rule 14.2.2).
+12. Choose a random player to bid first on Windfall (rule 2.8.2).
 
 ![Step 1: the island, in rows of 3, 4, 5, 4, and 3 hexes.](figures/island-setup.png)
 
@@ -246,6 +246,36 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 | 3 | $800 | 20 |
 | 4 | $600 | 16 |
 | 5 | $480 | 13 |
+:::
+
+### 2.8 Private auction
+
+**2.8.1** Before the first [Stock Round]{.term} (SR), the 7 [private]{.term}s (chapter 14) are auctioned one at a time, in order of number, starting with Windfall.
+
+**2.8.2** The player chosen in setup step 12 has the first bid on Windfall. The first bid on each later [private]{.term} goes to the next player to the left.
+
+**2.8.3** Bidding goes to the left, starting with the player who has the first bid.
+
+**2.8.4** On their turn to bid, a player bids or passes.
+
+**2.8.5** The first bid on a [private]{.term} is at least its price.
+
+**2.8.6** Each later bid is at least $5 more than the bid before.
+
+**2.8.7** A player may not bid more than their cash.
+
+**2.8.8** A player who passes is out of the bidding for this [private]{.term}.
+
+**2.8.9** When all other players are out, the last bidder pays their bid to the bank and takes the [private]{.term}.
+
+**2.8.10** If every player passes before anyone bids, the [private]{.term}'s price drops by $5, and it is offered again in the same order.
+
+**2.8.11** If the price of a [private]{.term} drops to $0, the player with the first bid on it must take it for $0.
+
+**2.8.12** After the last [private]{.term} is sold, the player to the left of the one who had the first bid on Population Explosion takes the [priority marker]{.term} for the first SR.
+
+::: example
+Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cleo and Dev pass; Ann passes. Ben takes Windfall for $20. Ben, Ann's neighbor to the left, has the first bid on Importer.
 :::
 
 ## 3. Companies and shares
@@ -326,7 +356,7 @@ The charter prints the harvester limits (rule 13.1.1), the storage limits (secti
 6. Its [share price token]{.term} leaves the [stock market]{.term}, its [revenue token]{.term} leaves the [revenue track]{.term}, and its [par disc]{.term} leaves the shares board.
 7. It becomes [unstarted]{.term}. Any player may start it again (section 5.6).
 
-## 4. Stock market
+## 4. Stock market {.newpage}
 
 ### 4.1 Board
 
@@ -409,8 +439,6 @@ Moves at the edges. Top: a move left from $55 turns down to $50; a move left fro
 **4.4.4** Each 1-space move is checked by itself.
 
 **4.4.5** If a 1-space move would enter a space the company may not enter, the token stays where it is, and the rest of that move is lost.
-
-**4.4.6** A [price cap]{.term} never moves a token down or left.
 
 ::: example
 FH's share price token is on $125 in row 3. FH has markers in 1 town and 2 villages. It pays 2× its share price, for a move right 2. The first move right would enter $140, which needs 2 towns or cities, so the token stays on $125. With markers in 2 towns, FH would move to $140 and then $155.
@@ -591,7 +619,7 @@ At the start of an OR, SV is at $110, TW at $100 on its par space in row 3, and 
 
 **6.4.5** The [company]{.term} pays all costs from its treasury, unless a rule says the president pays.
 
-**6.4.6** The [operating company]{.term} may exchange goods, money, or harvesters only with another [company]{.term} that has a marker on the island. This applies to [deal]{.term}s (section 7.3), sales of [harvested goods]{.term} (section 10.1), harvester sales (rule 11.1.6), and goods given by Windfall or Importer (rule 14.4.3).
+**6.4.6** The [operating company]{.term} may exchange goods, money, or harvesters only with another [company]{.term} that has a marker on the island. This applies to [deal]{.term}s (section 7.3), sales of [harvested goods]{.term} (section 10.1), harvester sales (rule 11.1.6), and goods given by Windfall or Importer (rule 14.3.3).
 
 ### 6.5 First Operating Round
 
@@ -773,11 +801,9 @@ A city holds CC and HH markers and has 1 open slot. TW buys the slot for $200: C
 
 **9.1.1** In [step]{.term} 3, each of the company's harvesters may harvest once.
 
-**9.1.2** A company with no harvester harvests nothing.
+**9.1.2** Goods a company harvests come from the [supply]{.term}.
 
-**9.1.3** Goods a company harvests come from the [supply]{.term}.
-
-**9.1.4** They are its [harvested goods]{.term} until the end of [step]{.term} 4.
+**9.1.3** They are its [harvested goods]{.term} until the end of [step]{.term} 4.
 
 ### 9.2 Visits
 
@@ -1091,77 +1117,47 @@ Phase 3 starts green: towns may be built, and a home may be an open slot or an u
 
 **14.1.7** Privates cannot be traded or sold between players.
 
-### 14.2 Private auction
+### 14.2 Private use
 
-**14.2.1** The [private]{.term}s are sold one at a time, in order of number, starting with Windfall.
+**14.2.1** A [private]{.term} is used only during an OR, in the turn of a company.
 
-**14.2.2** The player chosen at setup has the first bid on Windfall. The first bid on each later [private]{.term} goes to the next player to the left.
+**14.2.2** Only a [private]{.term}'s owner may use it, in the turn of a company they are president of.
 
-**14.2.3** Bidding goes to the left, starting with the player who has the first bid.
+**14.2.3** A [private]{.term} may be used only in the phases in its Usable column (rule 14.1.2).
 
-**14.2.4** On their turn to bid, a player bids or passes.
+**14.2.4** Windfall, Importer, and Unexpected Demand may be used at any point of the company's turn.
 
-**14.2.5** The first bid on a [private]{.term} is at least its price.
+**14.2.5** Highway Team, Settlers, Migration, and Population Explosion are used in step 2.
 
-**14.2.6** Each later bid is at least $5 more than the bid before.
+**14.2.6** A [private]{.term}'s ability follows the goods and building rules, except for the cost it waives.
 
-**14.2.7** A player may not bid more than their cash.
+### 14.3 Abilities
 
-**14.2.8** A player who passes is out of the bidding for this [private]{.term}.
+**14.3.1** [Windfall]{.term}: move 1 good from the [market stock]{.term} to the [operating company]{.term}.
 
-**14.2.9** When all other players are out, the last bidder pays their bid to the bank and takes the [private]{.term}.
+**14.3.2** [Importer]{.term}: give the [operating company]{.term} any 2 goods from the [supply]{.term}.
 
-**14.2.10** If every player passes before anyone bids, the [private]{.term}'s price drops by $5, and it is offered again in the same order.
+**14.3.3** If an owner uses Windfall or Importer in the turn of a company they are president of, and the president of another company agrees, the owner may give the goods to that company instead (rule 6.4.6).
 
-**14.2.11** If the price of a [private]{.term} drops to $0, the player with the first bid on it must take it for $0.
+**14.3.4** [Unexpected Demand]{.term}: move up to 10 goods, of any kinds, from the [market stock]{.term} to the [supply]{.term}. No one is paid for them.
 
-**14.2.12** After the last [private]{.term} is sold, the player to the left of the one who had the first bid on Population Explosion takes the [priority marker]{.term} for the first [Stock Round]{.term} (SR).
+**14.3.5** [Highway Team]{.term}: the [operating company]{.term} builds up to 2 roads at no cost, each [connected]{.term} to its [network]{.term} (section 8.4).
 
-::: example
-Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cleo and Dev pass; Ann passes. Ben takes Windfall for $20. Ben, Ann's neighbor to the left, has the first bid on Importer.
-:::
+**14.3.6** Highway Team requires the company's [home]{.term}.
 
-### 14.3 Private use
+**14.3.7** Highway Team may be used before or after the [build action]{.term}. It is not the build action, and it does not end trading (rule 7.1.2).
 
-**14.3.1** A [private]{.term} is used only during an OR, in the turn of a company.
+**14.3.8** [Settlers]{.term}: the [operating company]{.term} builds a village in its [network]{.term} at no cost (section 8.5). This is the company's [build action]{.term}.
 
-**14.3.2** Only a [private]{.term}'s owner may use it, in the turn of a company they are president of.
+**14.3.9** Settlers may build the company's [home]{.term} village, on a [coast corner]{.term} (rule 8.1.2).
 
-**14.3.3** A [private]{.term} may be used only in the phases in its Usable column (rule 14.1.2).
+**14.3.10** [Migration]{.term}: the [operating company]{.term} upgrades a village in its [network]{.term} to a town at no cost (section 8.6). This is the company's [build action]{.term}.
 
-**14.3.4** Windfall, Importer, and Unexpected Demand may be used at any point of the company's turn.
+**14.3.11** [Population Explosion]{.term}: the [operating company]{.term} upgrades a town in its [network]{.term} to a [city]{.term} at no cost (section 8.6). This is the company's [build action]{.term}.
 
-**14.3.5** Highway Team, Settlers, Migration, and Population Explosion are used in step 2.
+**14.3.12** A company with no [home]{.term} may use Migration or Population Explosion to upgrade any settlement on the island as its home (rule 8.1.2).
 
-**14.3.6** A [private]{.term}'s ability follows the goods and building rules, except for the cost it waives.
-
-### 14.4 Abilities
-
-**14.4.1** [Windfall]{.term}: move 1 good from the [market stock]{.term} to the [operating company]{.term}.
-
-**14.4.2** [Importer]{.term}: give the [operating company]{.term} any 2 goods from the [supply]{.term}.
-
-**14.4.3** If an owner uses Windfall or Importer in the turn of a company they are president of, and the president of another company agrees, the owner may give the goods to that company instead (rule 6.4.6).
-
-**14.4.4** [Unexpected Demand]{.term}: move up to 10 goods, of any kinds, from the [market stock]{.term} to the [supply]{.term}. No one is paid for them.
-
-**14.4.5** [Highway Team]{.term}: the [operating company]{.term} builds up to 2 roads at no cost, each [connected]{.term} to its [network]{.term} (section 8.4).
-
-**14.4.6** Highway Team requires the company's [home]{.term}.
-
-**14.4.7** Highway Team may be used before or after the [build action]{.term}. It is not the build action, and it does not end trading (rule 7.1.2).
-
-**14.4.8** [Settlers]{.term}: the [operating company]{.term} builds a village in its [network]{.term} at no cost (section 8.5). This is the company's [build action]{.term}.
-
-**14.4.9** Settlers may build the company's [home]{.term} village, on a [coast corner]{.term} (rule 8.1.2).
-
-**14.4.10** [Migration]{.term}: the [operating company]{.term} upgrades a village in its [network]{.term} to a town at no cost (section 8.6). This is the company's [build action]{.term}.
-
-**14.4.11** [Population Explosion]{.term}: the [operating company]{.term} upgrades a town in its [network]{.term} to a [city]{.term} at no cost (section 8.6). This is the company's [build action]{.term}.
-
-**14.4.12** A company with no [home]{.term} may use Migration or Population Explosion to upgrade any settlement on the island as its home (rule 8.1.2).
-
-**14.4.13** For Settlers, Migration, and Population Explosion, the piece must be in the [supply]{.term}. Markers are placed as in sections 8.1, 8.5, and 8.6.
+**14.3.13** For Settlers, Migration, and Population Explosion, the piece must be in the [supply]{.term}. Markers are placed as in sections 8.1, 8.5, and 8.6.
 
 ## 15. Game end
 
@@ -1177,8 +1173,6 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 3. They play 1 more [OR set]{.term} of 3 [Operating Round]{.term}s (ORs).
 4. The game ends.
 :::
-
-**15.1.3** After the island is fully colonized, the end cannot be undone.
 
 ### 15.2 Broken bank
 
@@ -1282,11 +1276,11 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 - **Fully colonized**: all 6 towns and 3 cities on the island (15.1.1)
 - **Goods**: Brick, Lumber, Bread, Iron, and Gold (2.5.1)
 - **Green**: phases 3 and 4 (1.2.8)
-- **Harvested goods**: goods a company harvested this turn, until step 4 ends (9.1.4)
+- **Harvested goods**: goods a company harvested this turn, until step 4 ends (9.1.3)
 - **Harvester**: a card that harvests goods, X+Y (13.2.1)
 - **Harvester limit**: the most harvesters a company may hold (13.4.1)
 - **Hex**: 1 of the island's terrain tiles (2.3.2)
-- **Highway Team, Importer, Migration, Population Explosion, Settlers, Unexpected Demand, Windfall**: the 7 privates (14.1.2, 14.4)
+- **Highway Team, Importer, Migration, Population Explosion, Settlers, Unexpected Demand, Windfall**: the 7 privates (14.1.2, 14.3)
 - **Home**: a company's first marker on the island (8.1.1)
 - **Import**: buying a good the market stock has none of, at $60 (2.5.10)
 - **IPO**: a company's shares board space for unsold shares (3.2.1)
@@ -1312,7 +1306,7 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 - **Priority**: the first turn in an SR (5.1.1, 5.7.6)
 - **Priority marker**: the marker of the player with priority (5.7.6)
 - **Private**: a card with a price, an income, and an ability (14.1.1)
-- **Private auction**: the sale of the privates before the first SR (14.2.1)
+- **Private auction**: the sale of the privates before the first SR (2.8.1)
 - **Proceeds**: the money from step 4 sales (10.1.5)
 - **Resource market**: the board with the goods' prices and stock (2.5.4)
 - **Revenue token**: a company's token on the revenue track, showing its last dividend per share (10.2.9)
