@@ -277,6 +277,12 @@ end
 local function undo()
   local u = table.remove(OP.undo)
   if u == nil then return end
+  if u.step ~= nil then -- a Done button: the step opens again
+    OP[u.step] = nil
+    say(company(OP.c).name .. ": took back: " .. u.what)
+    refreshPanels()
+    return
+  end
   local back = {}
   for _, m in ipairs(u.moves) do
     local there = m.to == "supply" and 1 or m.to == "stock" and STOCK[m.g] or m.to ~= "stock" and m.to ~= "supply" and goodsOf(m.to, m.g) or 0
@@ -407,7 +413,25 @@ OPS = {} -- what each company has done this turn, so closing the panel and openi
 -- harvested the first steps are over, or it could sell its harvest to the treasury and call it trading.
 TRADE_FIRST = true -- nor once it has built
 function tradingOver()
-  return OP.paid or (OP.harvested or 0) > 0 or (TRADE_FIRST and OP.built == true)
+  return OP.paid or OP.tradeDone or (OP.harvested or 0) > 0 or (TRADE_FIRST and OP.built == true)
+end
+
+-- Which step of its turn the company is on, 1 to 6: trade, build, harvest, sell, pay, harvesters. A step ends when the
+-- company does something of a later one, or with the panel's Done button.
+function opStep()
+  if OP.paid then return 6 end
+  if OP.sellDone then return 5 end
+  if OP.harvestDone or OP.sold > 0 then return 4 end
+  if (OP.harvested or 0) > 0 or OP.built or OP.buildDone then return 3 end
+  if OP.tradeDone then return 2 end
+  return 1
+end
+
+-- Only the company whose turn it is can act; any other company's panel is a view. nil, or why not.
+function opLocked()
+  if OP == nil then return "No company." end
+  if NOW ~= nil and OP.c ~= NOW then return "View only: it is " .. company(NOW).name .. "'s turn." end
+  return nil
 end
 
 -- What a deal may contain now: goods and cash before harvesting; then the new harvest, sold for the dividend; then,
@@ -457,12 +481,54 @@ function refreshOperate()
   local hs = {}
   for _, h in ipairs(harvestersOf(c)) do hs[#hs + 1] = h.phase end
   table.sort(hs)
+  local lock = opLocked()
   txt("op_title", c.name .. "   $" .. cash)
-  txt("op_order", #names > 0 and ("Order: " .. table.concat(names, ",  ")) or "Order: no floated companies on the market")
-  att("op_order", "color", (nextI == nil or nextI == OP.c or OP.paid) and "#c8d4e4" or "#ffb37a")
-  txt("op_turn", (nextI ~= nil and nextI ~= OP.c and not OP.paid) and ("It is " .. company(nextI).name .. "'s turn.")
-    or ((presidentOf(c) ~= nil and playerName(presidentOf(c)) or "No one") .. " is president.   Harvesters: " .. (#hs > 0 and table.concat(hs, ", ") or "none") .. ", limit " .. DATA.phaseLimits[phaseNow()] .. ".   Goods: " .. goodsTotal(OP.c) .. ", may keep " .. storageNow() .. "."))
-  btn("op_next", nextI ~= nil and ("Next: " .. company(nextI).id) or "Next: none", nextI ~= nil and nextI ~= OP.c and not BUSY)
+  txt("op_sub", "President: " .. (presidentOf(c) ~= nil and playerName(presidentOf(c)) or "no one") .. ".   Harvesters: " .. (#hs > 0 and table.concat(hs, ", ") or "none") .. ", limit " .. DATA.phaseLimits[phaseNow()] .. ".   Goods: " .. goodsTotal(OP.c) .. ", may keep " .. storageNow() .. ".")
+  -- the operating order as chips: done, operating, next, later
+  local now, after = NOW or nextI, nil
+  for k = 1, #DATA.companies do
+    local e = order[k]
+    att("op_ord_" .. k, "active", e ~= nil and "true" or "false")
+    if e ~= nil then
+      local on, done = e.i == now, e.done and e.i ~= now
+      if not on and not done and after == nil then after = e.i end
+      local next = after == e.i and not on
+      att("op_ord_" .. k, "text", e.c.id .. " $" .. e.cell.value .. (done and " done" or on and " now" or next and " next" or ""))
+      local bg = on and "#c9a227" or done and "#24402e" or next and "#33506e" or "#1a222b"
+      att("op_ord_" .. k, "color", bg)
+      att("op_ord_" .. k, "colors", bg .. "|" .. bg .. "|" .. bg .. "|" .. bg)
+      att("op_ord_" .. k, "textColor", on and "#12171d" or done and "#a9e0b8" or next and "#ffffff" or "#8fa3b8")
+    end
+  end
+  -- the steps of the turn
+  local step = opStep()
+  for k = 1, 7 do
+    local cur, done = k == step, k < step
+    local bg = cur and "#c9a227" or done and "#24402e" or "#1a222b"
+    att("op_step_" .. k, "text", ({ "1 Trade", "2 Build", "3 Harvest", "4 Sell", "5 Pay", "6 Harvesters", "End" })[k])
+    att("op_step_" .. k, "color", bg)
+    att("op_step_" .. k, "colors", bg .. "|" .. bg .. "|" .. bg .. "|" .. bg)
+    att("op_step_" .. k, "textColor", cur and "#12171d" or done and "#a9e0b8" or "#8fa3b8")
+  end
+  for k, name in ipairs({ "1. Trade with the market", "2. Build one (pays the goods; place the piece yourself)", "3. Harvest", "4. Sell harvest" }) do
+    txt("op_lbl_" .. k, name)
+    att("op_lbl_" .. k, "color", k == step and "#ffe08a" or "#8fa3b8")
+  end
+  local proceeds = OP.sold > 0 and ("$" .. OP.sold) or "nothing yet"
+  local guide = ({
+    "Now: trade. Buy or sell goods at the market, or Deal with another company. Building or harvesting ends trading. Next: Build.",
+    "Now: build one thing, or skip. A build pays its goods; then place the piece on the island yourself. Next: Harvest.",
+    "Now: harvest. Click Harvest +1 for each good your harvesters take, bonus goods included. Next: Sell.",
+    "Now: sell the new harvest. Sell 1 adds its price to the dividend, or sell to another company with Deal. Proceeds: " .. proceeds .. ". Next: Pay.",
+    "Now: pay the proceeds to the shareholders, or withhold them in the treasury. Next: Harvesters.",
+    "Now: buy harvesters if you want: drag one from the bank onto the charter, or Deal for one. Then End turn.",
+  })[step]
+  if mustBuildHome(OP.c) and not OP.paid then guide = "Now: build the home: a village on the coast ($" .. villageCost(OP.c) .. " from here) or a marker in an open slot. Nothing else comes first." end
+  txt("op_now", lock or guide)
+  att("op_now", "color", lock and "#ffb37a" or "#ffe08a")
+  local skip = ({ "Done trading ›", OP.built and "Done building ›" or "Skip building ›", "Done harvesting ›", "Done selling ›", nil, nil })[step]
+  btn("op_skip", skip or (step == 5 and "Pay or withhold" or "End turn ›"), skip ~= nil and not BUSY and not (step == 2 and mustBuildHome(OP.c)) or step == 6 and not BUSY)
+  btn("op_end", "End turn", OP.paid and not BUSY)
   local over, excess = tradingOver(), goodsTotal(OP.c) - storageNow()
   for gi, g in ipairs(DATA.goods) do
     local i = stepOf(g)
@@ -508,13 +574,20 @@ function refreshOperate()
     end
   end
   btn("op_transfer", OP.paid and "Buy from company" or over and "Sell to company" or "Deal with company", not BUSY)
-  if mustBuildHome(OP.c) and not OP.paid then txt("op_turn", company(OP.c).name .. " must build its home: a village ($" .. villageCost(OP.c) .. " from here) or an open slot.") end
   txt("op_div", OP.paid and ("The dividend is done. Buy harvesters, then end the turn." .. (excess > 0 and ("\nToo many goods: give up " .. excess .. ". They go back to the market, unpaid.") or ""))
     or ("Sold: $" .. OP.sold .. ". Paid in full, $" .. d.per .. " a share: " .. table.concat(lines, ", ") .. "\nShare price: " .. move .. (held and (" if paid, " .. held .. " if withheld") or "")))
   btn("op_hold", OP.sold > 0 and ("Withhold $" .. OP.sold) or "Withhold", OP.sold > 0 and cell ~= nil and not OP.paid and not BUSY)
   btn("op_pay", OP.sold > 0 and ("Pay $" .. paidOut(OP.sold) .. (OP.sold > paidOut(OP.sold) and (", keep $" .. (OP.sold - paidOut(OP.sold))) or "")) or "Pay nothing", cell ~= nil and not OP.paid and not BUSY)
   refreshEffects()
   btn("op_undo", #OP.undo > 0 and ("Undo: " .. OP.undo[#OP.undo].what) or "Undo", #OP.undo > 0 and not BUSY)
+  if lock then
+    local ids = { "op_transfer", "op_hold", "op_pay", "op_undo", "op_skip", "op_end" }
+    for gi in ipairs(DATA.goods) do for _, k in ipairs({ "buy", "sell", "harv", "div" }) do ids[#ids + 1] = "op_" .. k .. "_" .. gi end end
+    for _, k in ipairs({ "road", "village", "town", "city" }) do ids[#ids + 1] = "op_build_" .. k end
+    for _, k in ipairs({ "village", "town", "city" }) do ids[#ids + 1] = "op_slot_" .. k end
+    for k = 1, 8 do ids[#ids + 1] = "op_eff_" .. k end
+    for _, id in ipairs(ids) do btn(id, UI_LAST[id .. ".text"] or "-", false) end
+  end
 end
 
 function opClick(player, value, id)
@@ -525,7 +598,21 @@ function opClick(player, value, id)
   local kind, arg = id:match("^op_(%a+)_?(%w*)$")
   local gi = tonumber(arg)
   local g = gi ~= nil and DATA.goods[gi] or nil
-  if kind == "next" then local i = nextToOperate(); if i ~= nil then openOperate(i) end return end
+  local lock = opLocked()
+  if lock ~= nil then say(lock, { 1, 0.8, 0.5 }) refreshPanels() return end
+  if kind == "end" then tbClick() return end
+  if kind == "skip" then
+    local step = opStep()
+    if step == 6 then tbClick() return end
+    local flag = ({ "tradeDone", "buildDone", "harvestDone", "sellDone" })[step]
+    if flag == nil or (step == 2 and mustBuildHome(OP.c)) then return end
+    local what = ({ "done trading", OP.built and "done building" or "no building", "done harvesting", "done selling" })[step]
+    OP[flag] = true
+    table.insert(OP.undo, { what = what, step = flag, moves = {}, cash = 0, sold = 0 })
+    say(c.name .. ": " .. what .. ".")
+    refreshPanels()
+    return
+  end
   if kind == "undo" then undo() return end
   if kind == "pay" or kind == "hold" then
     if OP.paid or (kind == "hold" and OP.sold == 0) then return end
@@ -724,10 +811,19 @@ local function needs(side)
   return nil
 end
 
+-- Each company's column shows what it gives: a signed value underneath (positive: the operating company gives).
+local function giving(side, v) if side == "a" then return math.max(v, 0) end return math.max(-v, 0) end
+
+local function plural(n, one, many) return n == 1 and one or many end
+
 function refreshTransfer()
   local a = company(TR.a)
   local b = TR.b ~= nil and company(TR.b) or nil
-  txt("tr_title", a.name .. (dealMode() == "dividend" and " sells its harvest to" or " deals with") .. (b ~= nil and (" " .. b.name) or "..."))
+  local mode = dealMode()
+  txt("tr_title", "Deal: " .. a.name .. (b ~= nil and (" with " .. b.name) or ": choose a company"))
+  txt("tr_mode", mode == "trade" and "Step 1, trading: goods and cash. (Step 4: the new harvest. After the dividend: harvesters.)"
+    or mode == "dividend" and ("Step 4: " .. a.id .. " sells goods from its new harvest; the price goes into its dividend.")
+    or ("After the dividend: " .. a.id .. " buys a harvester from another company, for at least $1."))
   local partners = dealPartners()
   for k = 1, 7 do
     local i = partners[k]
@@ -735,36 +831,97 @@ function refreshTransfer()
     if i ~= nil then
       att("tr_pick_" .. k, "text", company(i).id)
       att("tr_pick_" .. k, "color", i == TR.b and "#c9a227" or "#33506e")
+      att("tr_pick_" .. k, "textColor", i == TR.b and "#12171d" or "#ffffff")
     end
   end
-  txt("tr_heada", a.id .. " has")
-  txt("tr_headb", b ~= nil and (b.id .. " has") or "")
-  local function row(id, kind, i, n, show)
-    att("tr_row_" .. id, "active", show and "true" or "false")
+  txt("tr_head_a", b ~= nil and (a.id .. " gives " .. b.id .. "  →") or "")
+  txt("tr_head_b", b ~= nil and ("←  " .. b.id .. " gives " .. a.id) or "")
+  -- one row per thing a side may give now
+  local function row(side, id, kind, i, v)
+    local show = false
+    if b ~= nil then
+      if kind == "g" then show = mode == "trade" or (mode == "dividend" and side == "a")
+      elseif kind == "c" then show = mode == "trade" or (mode == "dividend" and side == "b") or (mode == "harvester" and side == "a")
+      else local x, y = bounds("h", i); show = mode == "harvester" and side == "b" and y > 0 end
+    end
+    att("tr_row_" .. side .. "_" .. id, "active", show and "true" or "false")
     if not show then return end
     local x, y = bounds(kind, i)
-    txt("tr_a_" .. id, (kind == "c" and "$" or "") .. x)
-    txt("tr_b_" .. id, (kind == "c" and "$" or "") .. y)
-    local m = (kind == "c" and "$" or "") .. math.abs(n)
-    txt("tr_n_" .. id, n == 0 and (kind == "c" and "Cash: -" or "-") or kind == "c" and (n > 0 and "Cash: gives " or "Cash: takes ") .. m or n > 0 and ("gives " .. m) or ("takes " .. m))
+    local most, n = side == "a" and x or y, giving(side, v)
+    local other = giving(side == "a" and "b" or "a", v) -- the same thing coming the other way: one direction at a time
+    txt("tr_v_" .. side .. "_" .. id, kind == "c" and ("$" .. n) or n)
+    att("tr_v_" .. side .. "_" .. id, "color", n > 0 and "#ffe08a" or "#dce8f6")
+    if kind == "c" then
+      for _, s in ipairs({ "m10", "m1", "p1", "p10", "p50" }) do
+        local up = s:sub(1, 1) == "p"
+        btn("tr_give_" .. side .. "_" .. id .. "_" .. s, (up and "+" or "-") .. s:sub(2), not BUSY and other == 0 and (up and n < most or not up and n > 0))
+      end
+    else
+      btn("tr_give_" .. side .. "_" .. id .. "_m1", "-", not BUSY and n > 0)
+      btn("tr_give_" .. side .. "_" .. id .. "_p1", "+", not BUSY and other == 0 and n < most)
+      txt("tr_note_" .. side .. "_" .. id, most == 0 and n == 0 and "has none" or ("of " .. most))
+    end
   end
-  for i in ipairs(DATA.goods) do row("g" .. i, "g", i, TR.n[i], b ~= nil and dealMode() ~= "harvester") end
-  for i in ipairs(DATA.phaseNumbers) do
-    local show = false
-    if b ~= nil then local x, y = bounds("h", i); show = x + y > 0 end
-    row("h" .. i, "h", i, TR.h[i], show)
+  for side in ("ab"):gmatch(".") do
+    for i in ipairs(DATA.goods) do row(side, "g" .. i, "g", i, TR.n[i]) end
+    row(side, "c", "c", 0, TR.cash)
+    for i in ipairs(DATA.phaseNumbers) do row(side, "h" .. i, "h", i, TR.h[i]) end
   end
-  row("c", "c", 0, TR.cash, b ~= nil)
+  -- what happens, in words: from where to where
+  local lines, after = {}, { a = {}, b = {} }
+  if b ~= nil then
+    for i, n in ipairs(TR.n) do
+      if n ~= 0 then
+        local from, to = n > 0 and a or b, n > 0 and b or a
+        local name = DATA.goods[i].name
+        lines[#lines + 1] = math.abs(n) .. " " .. name .. " " .. plural(math.abs(n), "moves", "move") .. " from " .. from.id .. "'s charter to " .. to.id .. "'s charter."
+        after.a[#after.a + 1] = name .. " " .. goodsOf(TR.a, i) .. "→" .. (goodsOf(TR.a, i) - n)
+        after.b[#after.b + 1] = name .. " " .. goodsOf(TR.b, i) .. "→" .. (goodsOf(TR.b, i) + n)
+      end
+    end
+    for i, n in ipairs(TR.h) do
+      if n ~= 0 then
+        local from, to = n > 0 and a or b, n > 0 and b or a
+        lines[#lines + 1] = math.abs(n) .. " " .. DATA.phaseNumbers[i] .. "-harvester" .. plural(math.abs(n), " moves", "s move") .. " from " .. from.id .. "'s charter to " .. to.id .. "'s charter."
+      end
+    end
+    if TR.cash ~= 0 then
+      local from, to = TR.cash > 0 and a or b, TR.cash > 0 and b or a
+      local m = math.abs(TR.cash)
+      if mode == "dividend" then
+        lines[#lines + 1] = "$" .. m .. " from " .. b.id .. "'s treasury goes into " .. a.id .. "'s dividend (proceeds $" .. OP.sold .. "→$" .. (OP.sold - TR.cash) .. ")."
+        after.b[#after.b + 1] = "cash $" .. counterValue(b.counter) .. "→$" .. (counterValue(b.counter) + TR.cash)
+      else
+        lines[#lines + 1] = "$" .. m .. " moves from " .. from.id .. "'s treasury to " .. to.id .. "'s treasury."
+        after.a[#after.a + 1] = "cash $" .. counterValue(a.counter) .. "→$" .. (counterValue(a.counter) - TR.cash)
+        after.b[#after.b + 1] = "cash $" .. counterValue(b.counter) .. "→$" .. (counterValue(b.counter) + TR.cash)
+      end
+    end
+  end
+  txt("tr_what", b == nil and "" or #lines > 0 and ("What happens:\n" .. table.concat(lines, "\n")) or "Nothing yet: use + in each column for what that company gives.")
+  txt("tr_after_a", #after.a > 0 and (a.id .. " after: " .. table.concat(after.a, ", ")) or "")
+  txt("tr_after_b", b ~= nil and #after.b > 0 and (b.id .. " after: " .. table.concat(after.b, ", ")) or "")
+  -- who has agreed
   local problem = dealProblem()
   local ca, cb = b ~= nil and needs("a") or nil, b ~= nil and needs("b") or nil
+  local function status(side, co, color)
+    local id = "tr_status_" .. side
+    if co == nil then txt(id, "") return end
+    local ok = TR.ok[side]
+    txt(id, co.id .. " · " .. (color ~= nil and playerName(color) or "no one to ask") .. (color == nil and "" or ok and ": agreed" or ": waiting"))
+    att(id, "color", (color == nil or ok) and "#a9e0b8" or "#ffe08a")
+  end
+  status("a", a, ca)
+  status("b", b, cb)
   local wait = {}
   if problem == nil then
     if ca ~= nil and not TR.ok.a then wait[#wait + 1] = playerName(ca) end
     if cb ~= nil and cb ~= ca and not TR.ok.b then wait[#wait + 1] = playerName(cb) end
   end
-  local s = b ~= nil and dealSummary() or ""
-  txt("tr_sum", s .. (s ~= "" and "\n" or "") .. (problem or (#wait > 0 and ("Waiting for " .. table.concat(wait, " and ") .. " to confirm.") or "Ready.")))
-  btn("tr_confirm", "Confirm", problem == nil and not BUSY)
+  txt("tr_sum", problem or (#wait > 0 and ("Waiting for " .. table.concat(wait, " and ") .. " to agree.") or "Ready."))
+  att("tr_sum", "color", problem and "#ffb37a" or "#a9e0b8")
+  btn("tr_confirm", (ca == nil and cb == nil) and "Make the deal" or "Agree", problem == nil and not BUSY)
+  btn("tr_clear", "Clear", b ~= nil and not BUSY)
 end
 
 local function carryOut()
@@ -825,6 +982,28 @@ function trClick(player, value, id)
     return
   end
   if TR.b == nil then return end
+  if id == "tr_clear" then
+    TR.n, TR.cash, TR.ok = { 0, 0, 0, 0, 0 }, 0, {}
+    for k = 1, #DATA.phaseNumbers do TR.h[k] = 0 end
+    refreshPanels()
+    return
+  end
+  -- a column's buttons: what that company gives, more or less, never both ways at once
+  local side, gkind, gi, gsign, gamount = id:match("^tr_give_(%a)_(%a)(%d*)_(%a)(%d+)$")
+  if side ~= nil then
+    gi = tonumber(gi)
+    local cur = gkind == "g" and TR.n[gi] or gkind == "h" and TR.h[gi] or TR.cash
+    local x, y = bounds(gkind, gi)
+    local mine, theirs = giving(side, cur), giving(side == "a" and "b" or "a", cur)
+    if theirs > 0 then return end
+    local most = side == "a" and x or y
+    mine = math.max(0, math.min(most, mine + tonumber(gamount) * (gsign == "p" and 1 or -1)))
+    local v = side == "a" and mine or -mine
+    if gkind == "g" then TR.n[gi] = v elseif gkind == "h" then TR.h[gi] = v else TR.cash = v end
+    TR.ok = {}
+    refreshPanels()
+    return
+  end
   local kind, i, sign, amount = id:match("^tr_step_(%a)(%d*)_(%a)(%d+)$")
   if kind == nil then return end
   local d = tonumber(amount) * (sign == "p" and 1 or -1)
@@ -846,7 +1025,14 @@ end
 
 -- one click function per charter, since a button can't carry a value
 for i = 1, 8 do
-  _G["operate" .. i] = function() openOperate(i) end
+  _G["operate" .. i] = function()
+    if NOW ~= nil and NOW ~= i then
+      broadcastToAll("It is " .. company(NOW).name .. "'s turn: its panel stays open.", { 1, 0.8, 0.5 })
+      openOperate(NOW)
+      return
+    end
+    openOperate(i)
+  end
 end
 
 -- Goods on a charter and stock in the market: numbers in their boxes. Click one to add 1, right-click to take 1

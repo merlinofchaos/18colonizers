@@ -11,45 +11,58 @@ const panel = (id, w, h, align, off, inner) =>
   `<Panel id="${id}" active="false" width="${w}" height="${h}" rectAlignment="${align}" offsetXY="${off}" color="#12171dF5" outline="#4a5a6a" outlineSize="2 2" allowDragging="true" returnToOriginalPositionWhenReleased="false">\n${inner.join("\n")}\n</Panel>`;
 
 export function panelXml(goods, companies, harvesters, privates) {
+  // a chip: a button nobody clicks, colored by the script (done, now, next, later)
+  const chip = (id, x, y, w, h, size = 13) =>
+    `<Button id="${id}" interactable="false" ${at(x, y, w, h)} fontSize="${size}" color="#1a222b" textColor="#8fa3b8" colors="#1a222b|#1a222b|#1a222b|#1a222b">-</Button>`;
   const op = [];
-  op.push(text("op_title", 16, 8, 440, 34, 22, 'fontStyle="Bold"'), button("op_next", "opClick", 460, 10, 120, 30), button("op_close", "opClick", 588, 10, 72, 30, "Close"));
-  op.push(text("op_order", 16, 44, 644, 24, 15), text("op_turn", 16, 68, 644, 24, 15));
-  op.push(label("Stock", 96, 96, 60, 20), label("Company", 150, 96, 90, 20), label("1. Trade", 236, 96, 120, 20), label("3. Harvest", 448, 96, 90, 20), label("4. Sell harvest", 548, 96, 120, 20));
+  op.push(text("op_title", 16, 8, 430, 34, 22, 'fontStyle="Bold"'), button("op_end", "opClick", 452, 10, 128, 30, "End turn"), button("op_close", "opClick", 588, 10, 72, 30, "Close"));
+  op.push(text("op_sub", 16, 42, 644, 22, 14, 'color="#8fa3b8"'));
+  // the operating order: who has gone, who is operating, who is next
+  op.push(label("Operating order: highest share price first", 16, 64, 500, 18, 12));
+  for (let k = 1; k <= companies.length; k++) op.push(chip(`op_ord_${k}`, 16 + (k - 1) * 81, 84, 77, 26, 13));
+  // the steps of a turn, and what to do now
+  ["1 Trade", "2 Build", "3 Harvest", "4 Sell", "5 Pay", "6 Harvesters", "End"].forEach((s, k) => op.push(chip(`op_step_${k + 1}`, 16 + k * 92.6, 116, 88.6, 26, 13)));
+  op.push(text("op_now", 16, 146, 488, 46, 14, 'color="#ffe08a" alignment="UpperLeft"'), button("op_skip", "opClick", 510, 150, 150, 36, "-", 14));
+  op.push(label("Stock", 96, 198, 60, 20), label("Company", 150, 198, 90, 20), text("op_lbl_1", 236, 198, 200, 20, 14), text("op_lbl_3", 448, 198, 100, 20, 14), text("op_lbl_4", 548, 198, 120, 20, 14));
   goods.forEach((g, i) => {
-    const n = i + 1, y = 118 + i * 34;
+    const n = i + 1, y = 220 + i * 34;
     op.push(text(`op_g${n}`, 16, y, 80, 30), text(`op_s${n}`, 100, y, 44, 30), text(`op_h${n}`, 154, y, 80, 30),
       button(`op_buy_${n}`, "opClick", 236, y, 102, 30), button(`op_sell_${n}`, "opClick", 342, y, 98, 30),
       button(`op_harv_${n}`, "opClick", 448, y, 94, 30, "-", 14), button(`op_div_${n}`, "opClick", 548, y, 112, 30, "-", 14));
   });
-  op.push(label("2. Build one (pays the goods; place the piece yourself)", 16, 292, 500, 20));
-  ["road", "village", "town", "city"].forEach((k, i) => op.push(button(`op_build_${k}`, "opClick", 16 + i * 162, 314, 156, 30), text(`op_need_${k}`, 18 + i * 162, 344, 154, 34, 12, 'color="#8fa3b8" alignment="UpperLeft" resizeTextForBestFit="true" resizeTextMinSize="9" resizeTextMaxSize="12"')));
-  ["village", "town", "city"].forEach((k, i) => op.push(button(`op_slot_${k}`, "opClick", 16 + i * 162, 380, 156, 30, "-", 14)));
-  op.push(button("op_transfer", "opClick", 502, 380, 158, 30, "Deal with company"));
-  op.push(text("op_div", 16, 416, 644, 48, 15, 'alignment="UpperLeft"'));
-  op.push(button("op_pay", "opClick", 16, 470, 150, 34), button("op_hold", "opClick", 172, 470, 150, 34), button("op_undo", "opClick", 328, 470, 332, 34, "-", 14));
-  for (let k = 1; k <= 8; k++) op.push(button(`op_eff_${k}`, "opClick", 16 + ((k - 1) % 4) * 162, 510 + Math.floor((k - 1) / 4) * 34, 156, 30, "-", 13));
-  op.push(text("op_free", 16, 578, 644, 22, 14, 'color="#ffe08a"'));
+  op.push(text("op_lbl_2", 16, 394, 600, 20, 14));
+  ["road", "village", "town", "city"].forEach((k, i) => op.push(button(`op_build_${k}`, "opClick", 16 + i * 162, 416, 156, 30), text(`op_need_${k}`, 18 + i * 162, 446, 154, 34, 12, 'color="#8fa3b8" alignment="UpperLeft" resizeTextForBestFit="true" resizeTextMinSize="9" resizeTextMaxSize="12"')));
+  ["village", "town", "city"].forEach((k, i) => op.push(button(`op_slot_${k}`, "opClick", 16 + i * 162, 482, 156, 30, "-", 14)));
+  op.push(button("op_transfer", "opClick", 502, 482, 158, 30, "Deal with a company"));
+  op.push(text("op_div", 16, 518, 644, 48, 15, 'alignment="UpperLeft"'));
+  op.push(button("op_pay", "opClick", 16, 570, 150, 34), button("op_hold", "opClick", 172, 570, 150, 34), button("op_undo", "opClick", 328, 570, 332, 34, "-", 14));
+  for (let k = 1; k <= 8; k++) op.push(button(`op_eff_${k}`, "opClick", 16 + ((k - 1) % 4) * 162, 610 + Math.floor((k - 1) / 4) * 34, 156, 30, "-", 13));
+  op.push(text("op_free", 16, 678, 644, 22, 14, 'color="#ffe08a"'));
 
+  // the deal panel: what each company gives in its own column, what happens in words, and who has agreed
   const tr = [];
-  tr.push(text("tr_title", 16, 8, 520, 30, 18, 'fontStyle="Bold"'));
-  // only floated companies are shown, packed to the left; a TTS dropdown's options can't change while it runs
-  for (let k = 1; k <= companies.length - 1; k++) tr.push(`<Button id="tr_pick_${k}" onClick="trPick" ${at(16 + ((k - 1) % 5) * 105, 42 + Math.floor((k - 1) / 5) * 36, 100, 32)} fontSize="16" color="#33506e" textColor="#ffffff">-</Button>`);
-  tr.push(text("tr_heada", 130, 78, 70, 22, 14), text("tr_headb", 206, 78, 70, 22, 14));
-  const rows = [...goods.map((g, i) => [`g${i + 1}`, g.name]), ["c", "Cash"], ...harvesters.map((h, i) => [`h${i + 1}`, `${h.phase}-harvester`])];
-  rows.forEach(([id, name], i) => {
-    const steps = id === "c" ? [["m", 50], ["m", 10], ["m", 1], ["p", 1], ["p", 10], ["p", 50]] : [["m", 1], ["p", 1]];
-    const bw = id === "c" ? 40 : 62;
-    tr.push(`<Panel id="tr_row_${id}" active="false" ${at(0, 102 + i * 31, 550, 30)}>` + [
-      label(name, 16, 0, 110, 28, 15), text(`tr_a_${id}`, 130, 0, 70, 28), text(`tr_b_${id}`, 206, 0, 70, 28),
-      ...steps.map(([s, a], k) => button(`tr_step_${id}_${s}${a}`, "trClick", 276 + (id === "c" ? (k < 3 ? k * 43 - 0 : 20 + k * 43) - 0 : k * 66), 1, bw - 2, 27, `${s === "p" ? "+" : "-"}${a === 1 ? "" : a}${a === 1 && id === "c" ? "1" : ""}`, 14)),
-      id === "c" ? "" : text(`tr_n_${id}`, 420, 0, 120, 28),
-    ].join("") + `</Panel>`);
-  });
-  const y = 102 + rows.length * 31 + 4;
-  tr.push(text("tr_n_c", 420, 78, 124, 22, 14));
-  tr.push(text("tr_sum", 16, y, 520, 70, 15, 'alignment="UpperLeft"'));
-  tr.push(button("tr_confirm", "trClick", 16, y + 76, 250, 36, "Confirm"), button("tr_cancel", "trClick", 284, y + 76, 250, 36, "Cancel"));
-
+  tr.push(text("tr_title", 16, 8, 584, 28, 19, 'fontStyle="Bold"'));
+  for (let k = 1; k <= companies.length - 1; k++) tr.push(`<Button id="tr_pick_${k}" onClick="trPick" ${at(16 + (k - 1) * 84, 40, 80, 30)} fontSize="16" color="#33506e" textColor="#ffffff">-</Button>`);
+  tr.push(text("tr_mode", 16, 74, 584, 20, 13, 'color="#8fa3b8"'));
+  tr.push(text("tr_head_a", 16, 98, 286, 22, 15, 'fontStyle="Bold"'), text("tr_head_b", 314, 98, 286, 22, 15, 'fontStyle="Bold"'));
+  // slots: goods 1-5 and cash 6 on both sides; after the dividend, harvesters 1-7 on the seller's side
+  const rowsOf = [...goods.map((g, i) => [`g${i + 1}`, g.name, i + 1]), ["c", "Cash", 6], ...harvesters.map((h, i) => [`h${i + 1}`, `A ${h.phase}`, i + 1])];
+  for (const side of ["a", "b"]) {
+    const x0 = side === "a" ? 16 : 314;
+    rowsOf.forEach(([id, name, slot]) => {
+      const y = 124 + (slot - 1) * 30, b = (k, s, x, w) => button(`tr_give_${side}_${id}_${k}`, "trClick", x, 1, w, 27, s, 14);
+      const inner = id === "c"
+        ? [label(name, 0, 0, 44, 28, 14), b("m10", "-10", 46, 30), b("m1", "-1", 78, 26), text(`tr_v_${side}_${id}`, 106, 0, 44, 28, 15, 'alignment="MiddleCenter"'), b("p1", "+1", 152, 26), b("p10", "+10", 180, 30), b("p50", "+50", 212, 32)]
+        : [label(name, 0, 0, 58, 28, 14), b("m1", "-", 60, 30), text(`tr_v_${side}_${id}`, 92, 0, 48, 28, 15, 'alignment="MiddleCenter"'), b("p1", "+", 142, 30), text(`tr_note_${side}_${id}`, 178, 0, 108, 28, 12, 'color="#8fa3b8"')];
+      tr.push(`<Panel id="tr_row_${side}_${id}" active="false" ${at(x0, y, 286, 30)}>` + inner.join("") + `</Panel>`);
+    });
+  }
+  tr.push(text("tr_what", 16, 366, 584, 76, 14, 'color="#bfe6c8" alignment="UpperLeft"'));
+  tr.push(text("tr_after_a", 16, 444, 286, 36, 12, 'color="#8fa3b8" alignment="UpperLeft"'), text("tr_after_b", 314, 444, 286, 36, 12, 'color="#8fa3b8" alignment="UpperLeft"'));
+  tr.push(text("tr_status_a", 16, 482, 286, 22, 14), text("tr_status_b", 314, 482, 286, 22, 14));
+  tr.push(text("tr_sum", 16, 506, 584, 24, 14, 'color="#ffb37a"'));
+  tr.push(button("tr_confirm", "trClick", 16, 534, 300, 36, "Agree"), button("tr_clear", "trClick", 322, 534, 130, 36, "Clear"), button("tr_cancel", "trClick", 458, 534, 142, 36, "Cancel deal"));
+  tr.push(label("Changing anything after a president agrees asks both again.", 16, 574, 584, 18, 12));
   // the certificate question, and the money transfer
   const sd = [text("sd_title", 16, 8, 468, 32, 20, 'fontStyle="Bold"'), text("sd_body", 16, 44, 468, 66, 16, 'alignment="UpperLeft"')];
   for (let k = 1; k <= 7; k++) sd.push(button(`sd_opt_${k}`, "sdClick", 16 + ((k - 1) % 4) * 118, 114 + Math.floor((k - 1) / 4) * 42, 112, 36));
@@ -70,5 +83,5 @@ export function panelXml(goods, companies, harvesters, privates) {
   });
   const ay = 46 + privates.length * 38;
   au.push(text("au_cash", 16, ay + 2, 598, 34, 13), button("au_pass", "auClick", 16, ay + 34, 460, 34, "Pass"), button("au_skip", "auClick", 484, ay + 34, 130, 34, "Skip auction", 13));
-  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 746, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 74, "UpperCenter", "0 -190", rb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 606, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 556, y + 124, "MiddleLeft", "20 0", tr);
+  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 746, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 74, "UpperCenter", "0 -190", rb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 708, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 616, 600, "MiddleLeft", "20 0", tr);
 }

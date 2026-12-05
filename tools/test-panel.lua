@@ -121,7 +121,13 @@ openOperate(1); addGoods(1, 3, 1); click("op_sell_3"); local was = counterValue(
 eq(counterValue(A.counter), was, "undo refused"); eq(have(A, 3), 0, "and nothing appears"); addStock(3, 5); setCounter(A.counter, 200)
 
 -- trade
-openOperate(1); assert(ui["op_turn"]:find("Cinder Cape Company's turn"), "out of turn is pointed out: " .. tostring(ui["op_turn"]))
+-- out of turn: another company's panel is a view, its buttons off and its clicks refused
+NOW = 2; openOperate(1); assert(ui["op_now"]:find("View only: it is Cinder Cape Company's turn"), tostring(ui["op_now"])); eq(ui["op_buy_1.interactable"], "false", "buttons off")
+click("op_buy_1"); eq(counterValue(A.counter), 200, "and a click is refused"); operate1(); eq(OP.c, 2, "a charter's Operate opens the company whose turn it is")
+NOW = nil; openOperate(1)
+-- the steps: Done moves on, and Undo takes it back
+eq(opStep(), 1, "step 1, trade"); eq(ui["op_skip.text"], "Done trading ›", "its button"); click("op_skip"); eq(opStep(), 2, "step 2, build")
+eq(ui["op_buy_1.interactable"], "false", "trading is over"); assert(ui["op_now"]:find("^Now: build"), ui["op_now"]); click("op_undo"); eq(opStep(), 1, "undone: trading again")
 click("op_buy_1"); eq(counterValue(A.counter), 174, "buys brick at $26"); eq(stock(1), 4, "from stock")
 for _ = 1, 4 do click("op_buy_1") end; eq(stock(1), 0, "stock emptied"); eq(counterValue(A.counter), 70, "paid for five")
 eq(ui["op_buy_1.text"], "Import $60", "empty box says import"); click("op_buy_1"); eq(counterValue(A.counter), 10, "imported at $60"); eq(have(A, 1), 6, "six brick")
@@ -249,7 +255,7 @@ local before = { counterValue(A.counter), counterValue(B.counter), GOODS[1] and 
 do
   for _, c in ipairs({ A, B }) do setFace(objs[c.token], false) end; OPS = {}; OP = nil; setCounter(A.counter, 100); setCounter(B.counter, 500); addGoods(1, 2, 1 - have(A, 2)); local oldg = have(B, 5)
   local function tc(id) trClick(red, "-1", id) end
-  openOperate(1); for _ = 1, 3 do click("op_harv_5") end; click("op_harv_2"); eq(have(A, 2), 2, "one lumber from before, one new"); click("op_div_5"); eq(OP.sold, 20, "one iron to the market"); eq(ui["op_transfer.text"], "Sell to company", "now it sells"); click("op_transfer"); trPick(red, "-1", "tr_pick_1"); assert(ui["tr_title"]:find("sells its harvest to"), ui["tr_title"])
+  openOperate(1); for _ = 1, 3 do click("op_harv_5") end; click("op_harv_2"); eq(have(A, 2), 2, "one lumber from before, one new"); click("op_div_5"); eq(OP.sold, 20, "one iron to the market"); eq(ui["op_transfer.text"], "Sell to company", "now it sells"); click("op_transfer"); trPick(red, "-1", "tr_pick_1"); assert(ui["tr_mode"]:find("sells goods from its new harvest"), ui["tr_mode"])
   for _ = 1, 5 do tc("tr_step_g5_p1"); tc("tr_step_g2_p1") end; eq(TR.n[5], 2, "the two iron left of this harvest"); eq(TR.n[2], 1, "the new lumber, not the old"); tc("tr_step_g1_m1"); eq(TR.n[1], 0, "it can't take goods"); tc("tr_step_c_p50"); eq(TR.cash, 0, "nor pay"); assert(dealProblem():find("must pay at least $1"), "nor give them away: " .. tostring(dealProblem())); tc("tr_step_h1_m1"); eq(TR.h[1], 0, "no harvesters")
   for _ = 1, 9 do tc("tr_step_c_m50") end; eq(dealProblem(), nil, "an absurd price is fine"); local bank = bankValue(); tc("tr_confirm"); eq(counterValue(B.counter), 50, "Cinder Cape pays 450"); eq(counterValue(A.counter), 100, "not into the treasury"); eq(OP.sold, 470, "into the dividend"); eq(have(B, 5), oldg + 2, "with the goods"); eq(have(A, 2), 1, "the old lumber stays"); eq(OP.got[5] + OP.got[2], 0, "nothing new left"); eq(bankValue(), bank + 450, "the bank holds it until it is paid"); eq(#OP.undo, 0, "a deal can't be undone")
   click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tc("tr_step_g2_p1"); eq(TR.n[2], 0, "old goods can't be sold for the dividend"); tc("tr_cancel"); click("op_undo"); eq(OP.harvested, 4, "the harvest stands"); eq(ui["op_buy_1.interactable"], "false", "so trading stays closed")
@@ -264,7 +270,7 @@ setCounter(A.counter, before[1]); setCounter(B.counter, before[2]); GOODS[1], GO
 -- storage: what can't be kept goes back to the market for nothing, and only that
 local function phase(i) objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[i].x, y = 1, z = DATA.phaseSpots[i].z } end
 for i, want in ipairs({ 3, 3, 5, 5, 7, 7, 7 }) do phase(i); eq(storageNow(), want, "storage in phase " .. DATA.phaseNumbers[i]) end; phase(1)
-OPS = {}; setFace(objs[B.token], true); openOperate(2); addGoods(2, 1, 3); addGoods(2, 5, 2); refreshPanels(); eq(ui["op_sell_1.text"], "Give up 1", "over: give up"); eq(ui["op_sell_3.interactable"], "false", "only what it has"); assert(ui["op_div"]:find("give up 2"), ui["op_div"]); assert(ui["op_turn"]:find("Goods: 5, may keep 3"), ui["op_turn"])
+OPS = {}; setFace(objs[B.token], true); openOperate(2); addGoods(2, 1, 3); addGoods(2, 5, 2); refreshPanels(); eq(ui["op_sell_1.text"], "Give up 1", "over: give up"); eq(ui["op_sell_3.interactable"], "false", "only what it has"); assert(ui["op_div"]:find("give up 2"), ui["op_div"]); assert(ui["op_sub"]:find("Goods: 5, may keep 3"), ui["op_sub"])
 local was, s5 = counterValue(B.counter), stock(5); click("op_sell_5"); eq(have(B, 5), 1, "gave one up"); eq(stock(5), s5 + 1, "to the market"); eq(counterValue(B.counter), was, "for nothing"); click("op_undo"); eq(have(B, 5), 2, "can be taken back"); click("op_sell_5"); click("op_sell_1"); eq(goodsTotal(2), 3, "down to three"); click("op_sell_1"); eq(goodsTotal(2), 3, "and no further"); eq(ui["op_sell_1.interactable"], "false", "nothing more to give up")
 assert(ui["op_sell_1.text"]:find("Sell"), "back to an ordinary, closed button"); phase(3); addGoods(2, 1, 2); refreshPanels(); eq(ui["op_sell_1.text"]:find("Give") == nil, true, "five may be kept in green"); phase(1); addGoods(2, 1, -have(B, 1)); addGoods(2, 5, -have(B, 5))
 for _, c in ipairs({ A, B }) do setFace(objs[c.token], false) end; OPS = {}; OP = nil
@@ -276,9 +282,9 @@ eq(dealProblem(), "Nothing to transfer yet.", "empty deal")
 for _ = 1, 9 do tclick("tr_step_g1_p1") end; eq(TR.n[1], have(A, 1), "can't give more than it has"); tclick("tr_step_g2_m1"); eq(TR.n[2], 0, "can't take what the other hasn't got")
 assert(dealProblem():find("must pay at least"), "goods for nothing refused"); tclick("tr_step_c_m50"); eq(TR.cash, -50, "taking cash"); for _ = 1, 9 do tclick("tr_step_c_m50") end; eq(TR.cash, -counterValue(B.counter), "limited to the other's cash")
 TR.n[1] = 2; TR.cash = -30; refreshPanels(); eq(dealProblem(), nil, "a proper deal")
-eq(ui["tr_sum"], "Tidewater Company gives 2 brick\nCinder Cape Company gives $30\nReady.", "summary")
+eq(ui["tr_what"], "What happens:\n2 Brick move from TW's charter to CC's charter.\n$30 moves from CC's treasury to TW's treasury.", "what happens, from where to where"); eq(ui["tr_sum"], "Ready.", "ready"); tclick("tr_give_b_g1_p1"); eq(TR.n[1], 2, "brick goes one way at a time"); tclick("tr_give_a_g1_m1"); eq(TR.n[1], 1, "TW's column: one fewer"); tclick("tr_give_a_g1_p1"); eq(TR.n[1], 2, "and back"); assert(ui["tr_after_a"]:find("Brick"), "and after")
 -- both presidents at the table
-seated = { "Red", "Blue" }; refreshPanels(); assert(ui["tr_sum"]:find("Waiting for Red and Blue"), "waits for both")
+seated = { "Red", "Blue" }; refreshPanels(); assert(ui["tr_sum"]:find("Waiting for Red and Blue to agree"), "waits for both"); assert(ui["tr_status_b"]:find("waiting"), "each side shows it")
 local ca, cb, na = counterValue(A.counter), counterValue(B.counter), have(A, 1)
 tclick("tr_confirm", red); assert(TR ~= nil and TR.ok.a and not TR.ok.b, "one is not enough"); eq(counterValue(A.counter), ca, "nothing moved yet"); assert(ui["tr_sum"]:find("Waiting for Blue to"), "now waits for Blue")
 tclick("tr_confirm", red); assert(TR ~= nil, "Red can't confirm for Blue"); tclick("tr_confirm", { color = "Green" }); assert(TR ~= nil, "nor can a bystander")
@@ -298,8 +304,8 @@ local function deal(paid) OPS = {}; setFace(objs[A.token], paid); openOperate(1)
 obj({ type = "Card", name = "2: 2, $150", pos = { x = at(B).x, y = 2, z = at(B).z } })
 deck({ "1: 1, $80", "1: 1, $80", "3: 3, $250" }, at(B)); obj({ type = "Card", name = "1: 1, $80", pos = { x = at(A).x, y = 2, z = at(A).z } })
 eq(#harvestersOf(B), 4, "counted, loose and in a deck"); eq(#harvestersOf(A), 1, "and A's one"); setCounter(A.counter, 300)
-deal(false); tclick("tr_step_h1_m1"); eq(TR.h[1], 0, "not before the dividend"); eq(ui["tr_row_h1.active"], "false", "not even shown"); tclick("tr_cancel")
-deal(true); addGoods(1, 1, 1); tclick("tr_step_g1_p1"); eq(TR.n[1], 0, "no goods after it"); eq(ui["tr_row_g1.active"], "false", "nor shown"); eq(ui["tr_row_h1.active"], "true", "harvesters are"); tclick("tr_step_h1_p1"); eq(TR.h[1], 0, "it can't sell its own"); for _ = 1, 3 do tclick("tr_step_h1_m1") end; eq(TR.h[1], -2, "only the two B has")
+deal(false); tclick("tr_step_h1_m1"); eq(TR.h[1], 0, "not before the dividend"); eq(ui["tr_row_b_h1.active"], "false", "not even shown"); tclick("tr_cancel")
+deal(true); addGoods(1, 1, 1); tclick("tr_step_g1_p1"); eq(TR.n[1], 0, "no goods after it"); eq(ui["tr_row_a_g1.active"], "false", "nor shown"); eq(ui["tr_row_b_h1.active"], "true", "harvesters are"); tclick("tr_step_h1_p1"); eq(TR.h[1], 0, "it can't sell its own"); for _ = 1, 3 do tclick("tr_step_h1_m1") end; eq(TR.h[1], -2, "only the two B has")
 assert(dealProblem():find("must pay at least"), "not for nothing"); tclick("tr_step_c_p1"); eq(dealProblem(), nil, "for $1"); tclick("tr_confirm"); eq(#harvestersOf(A), 3, "bought two"); eq(#harvestersOf(B), 2, "B has two left"); local left = {}; for _, h in ipairs(harvestersOf(B)) do left[#left + 1] = h.phase end; table.sort(left); eq(table.concat(left, ","), "2,3", "the right ones")
 objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[4].x, y = 1, z = DATA.phaseSpots[4].z }; deal(true); tclick("tr_step_h3_m1"); tclick("tr_step_c_p1"); assert(dealProblem():find("over its harvester limit of 3"), "limit: " .. tostring(dealProblem())); tclick("tr_confirm"); assert(TR ~= nil, "refused"); tclick("tr_cancel")
 objs[DATA.phaseMarker].pos = { x = DATA.phaseSpots[1].x, y = 1, z = DATA.phaseSpots[1].z }

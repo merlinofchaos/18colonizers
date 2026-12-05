@@ -6,6 +6,9 @@ local body = [==[
 turnProblem = REAL_TURN_PROBLEM
 -- the sums here are written for 1s at $80 and six of them; the real ones are checked first
 assert(DATA.harvesters[1].price == 40, "the 1s cost $40"); assert(supplyCount(1) == 0 or supplyCount(1) == 8, "and there are eight"); DATA.harvesters[1].price = 80
+-- these tests open a company's panel by hand to act for it: that makes it the operating company (the lock on
+-- other companies' panels has its own test in test-panel.lua)
+do local real = openOperate; openOperate = function(i) NOW = i; real(i) end end
 local function bar() return ui["tb_text"] or "" end
 local function co(i) return counterValue(DATA.companies[i].counter) end
 local function endTurnNow() tbClick(); settleTable() end
@@ -107,7 +110,7 @@ local function eff(k) opClick({}, "-1", "op_eff_" .. k); settleTable() end
 fresh(); found(1, 1); found(2, 2, 7); for i in ipairs(DATA.privates) do giveP(i) end
 said = {}; letgo(lift(privateCard(2)), onC(1)); sentBack("stays with its owner"); assert(privateOwner(2) == 1, "back with Red"); said = {}; letgo(lift(privateCard(2)), { x = DATA.seats[2].x, z = DATA.seats[2].z }); sentBack("stays with its owner"); eq(privateOwner(2), 1, "not handed to Blue")
 do local o = privateCard(3); local c = onC(2); o.pos = { x = c.x, y = 1, z = c.z }; letgo(lift(o), onC(2)); eq(privateOwner(3), presidentSeat(2), "a private found on a charter goes to its president, never into a slot"); giveP(3) end
-toOR(); openOperate(1); local R = " (" .. shortName("Red") .. ")"
+toOR(); NOW = 1; openOperate(1); local R = " (" .. shortName("Red") .. ")"
 eq(ui["op_eff_1.text"], "Windfall" .. R, "Red's, named"); eq(ui["op_eff_2.text"], "Highway Team" .. R, "in yellow:"); eq(ui["op_eff_3.text"], "Settlers" .. R, "three"); eq(ui["op_eff_4.active"], "false", "no more")
 -- Windfall: one good from the market's stock
 local s5 = STOCK[5]; eff(1); local s2 = STOCK[2]; STOCK[2] = 0; opClick({}, "-1", "op_harv_2"); settleTable(); eq(goodsOf(1, 2), 0, "none from an empty stock"); STOCK[2] = s2; eq(privateCard(1), nil, "closed"); eq(ui["op_harv_5.text"], "From stock", "the goods buttons take from stock"); assert(ui["op_free"]:find("Windfall"), ui["op_free"])
@@ -148,7 +151,7 @@ end
 -- a new company builds its home before anything else
 HOME_RULE = true
 do
-  fresh(); found(1, 1); found(2, 2, 7); toOR(); eq(NOW, 2, "Cinder Cape"); openOperate(2); assert(ui["op_turn"]:find("must build its home: a village ($78", 1, true), ui["op_turn"])
+  fresh(); found(1, 1); found(2, 2, 7); toOR(); eq(NOW, 2, "Cinder Cape"); openOperate(2); assert(ui["op_now"]:find("build the home: a village on the coast ($78", 1, true), ui["op_turn"])
   opClick({}, "-1", "op_pay"); eq(OP.paid, false, "it can't just pay nothing"); sentBack("must build its home first"); opClick({}, "-1", "op_harv_1"); eq(goodsOf(2, 1), 0, "nor harvest"); opClick({}, "-1", "op_buy_1"); opClick({}, "-1", "op_buy_2"); eq(ui["op_need_road"], "brick, lumber\nits home comes first", "nor lay a road"); eq(ui["op_build_road.interactable"], "false", "shown"); opClick({}, "-1", "op_build_road"); eq(goodsOf(2, 1), 1, "refused"); eq(HOME[2], nil, "still none")
   for _, k in ipairs({ 1, 3, 4 }) do opClick({}, "-1", "op_buy_" .. k) end; opClick({}, "-1", "op_build_village"); eq(HOME[2], true, "a village is a home"); opClick({}, "-1", "op_undo"); eq(HOME[2], nil, "taken back"); opClick({}, "-1", "op_slot_village"); eq(HOME[2], true, "so is an open slot"); opClick({}, "-1", "op_undo"); eq(HOME[2], nil, "taken back"); opClick({}, "-1", "op_build_village"); pay(); eq(OP.paid, true, "and now it may go on"); buyH(1, 2); endTurnNow()
   eq(NOW, 1, "Tidewater"); eq(needsHome(1), true, "has none of its own"); openOperate(1); opClick({}, "-1", "op_slot_village"); pay(); buyH(1, 1); endTurnNow()
