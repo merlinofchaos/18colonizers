@@ -19,6 +19,10 @@ OTHER LICENSES: these keep their own.
   tools/print3d/storage/box_template.scad and company_box.scad, and the boxes made from them: based on c_sharper's
   1862 storage boxes, under CC BY 4.0, as credited in those files.
 
+GENERATED ART: the cover art (rulebook/cover-art.jpg and the cover candidates) was generated with ByteDance
+  Seedream 5.5, through Venice. It is not covered by CC BY-SA 4.0: it was made by a machine, not a person, so it
+  is likely not under copyright at all, and no license to it is claimed here. Reuse it under your own judgment.
+
 -------------------------------------------------------------------------------------------------------------------
 
 MIT License
