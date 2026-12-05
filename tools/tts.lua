@@ -51,7 +51,9 @@ function tidy(key)
   for i, guid in ipairs(kept) do
     local o = getObjectFromGUID(guid)
     o.setRotation({ 0, 0, isFlipped(o) and 180 or 0 })
-    o.setPositionSmooth({ c.x, DATA.tokenY + (n - i) * (DATA.tokenH + 0.005), c.z }, false, true)
+    -- at once, not sliding: a token lifted to make room underneath would fall back before a sliding newcomer arrived,
+    -- and the newcomer would land on top
+    o.setPosition({ c.x, DATA.tokenY + (n - i) * (DATA.tokenH + 0.005), c.z })
   end
 end
 

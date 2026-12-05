@@ -219,6 +219,15 @@ sell(1, 4); choose(1); sell(1, 4); choose(1); eq(where(1, "pool"), 5, "pool 50%"
 -- nobody to take over
 newGame(firstSeats(3)); settleTable(); eq(PAR[1], nil, "New Game forgets pars"); eq(next(STACKS), nil, "and the market"); eq(where(1, "ipo"), 10, "and puts the certificates back"); everything(); for k = 1, 3 do eq(cash(k), 800, "three players") end
 drag(DATA.companies[3].ipo, seatPoint(1)); choose(1); dump(3, 1); assert(not open(), "refused"); assert(heard("Nobody else has 20%"), "explained"); eq(sh(1, 3), 2, "kept"); everything(); noneLocked()
+-- a company started at a par price another company's token is already on goes under it (rule 4.2.3)
+do
+  newGame(firstSeats(4)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end
+  drag(DATA.companies[1].ipo, seatPoint(1)); choose(1); settleTable()
+  drag(DATA.companies[2].ipo, seatPoint(2)); choose(1); settleTable()
+  local a, b = objs[DATA.companies[1].token], objs[DATA.companies[2].token]
+  eq(stackOf(a.guid), stackOf(b.guid), "the same par space")
+  assert(b.pos.y < a.pos.y, "the new company's token is underneath: " .. b.pos.y .. " vs " .. a.pos.y)
+end
 -- hovering a certificate shows what it is worth: IPO at par, everywhere else at the market price
 do
   newGame(firstSeats(4)); settleTable(); setCounter("pl:Red", 3000)

@@ -22,7 +22,7 @@ for _, g in ipairs(DATA.priceTokens) do
   o.getPosition = function() return o.pos end
   o.getRotation = function() return o.rot end
   o.setRotation = function(r) o.rot = { x = r[1], y = r[2], z = r[3] } end
-  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end; o.setScale = function(s) o.scale = s[1] end
+  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end; o.setPosition = o.setPositionSmooth; o.setScale = function(s) o.scale = s[1] end
   objs[g] = o
 end
 local T = DATA.priceTokens
@@ -98,7 +98,7 @@ local function cert(company, kind, at)
   local g = "c" .. tostring(o); o.getGUID = function() return g end; o.hasTag = function(t) return t == "cert" end
   o.getName = function() return kind == "Card" and company .. " 10%" or "" end
   o.getPosition = function() return o.pos end; o.getRotation = function() return o.rot end; o.setRotation = function() end
-  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end; o.setScale = function(s) o.scale = s[1] end
+  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end; o.setPosition = o.setPositionSmooth; o.setScale = function(s) o.scale = s[1] end
   o.putObject = function(q) o.held = o.held + 1; objs[q.getGUID()] = nil end
   objs[g] = o; return o
 end
@@ -119,7 +119,7 @@ for i, at in ipairs({ { 4, 3 }, { 4, 3 }, { 4, 3 }, { 0, 5 }, { 3, 3 } }) do
   local g = T[i]; o.getGUID = function() return g end; o.hasTag = function(t) return t == "price" end
   o.getPosition = function() return o.pos end; o.getRotation = function() return o.rot end
   o.setRotation = function(r) o.rot = { x = r[1], y = r[2], z = r[3] } end
-  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end; o.setScale = function(s) o.scale = s[1] end
+  o.setPositionSmooth = function(p) o.pos = { x = p[1], y = p[2], z = p[3] } end; o.setPosition = o.setPositionSmooth; o.setScale = function(s) o.scale = s[1] end
   objs[g] = o; drop(i, cellRC(at[1], at[2]))
 end
 rm.pos = { x = DATA.roundSpots[1].x, y = 1, z = DATA.roundSpots[1].z }
