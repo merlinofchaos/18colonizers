@@ -361,7 +361,7 @@ The charter prints the harvester limits (rule 13.1.1), the storage limits (secti
 
 **4.3.2** If the token is at the right end of its row, a move right goes to the space directly above instead.
 
-**4.3.3** If the token is on the last space of row 1, a move right does not move it, and the game does not end.
+**4.3.3** If the token is on the last space of row 1, a move right does not move it.
 
 **4.3.4** A move left goes to the next space to the left.
 
