@@ -221,16 +221,30 @@ HOME = {}
 HOME_RULE = true
 function needsHome(i) return HOME_RULE and not HOME[i] end
 
--- what a village would still cost the company; with `x`, after x.n more of good x.g (and the market that many fewer), or after a deal that brings x.goods of each
-function villageCost(i, x)
+-- what buying the rest of a recipe would cost the company: from the market while it has them, then imported. With
+-- `x`, after x.n more of good x.g (and the market that many fewer), or after a deal that brings x.goods of each.
+function recipeCost(i, recipe, x)
   local n = 0
   for gi, g in ipairs(DATA.goods) do
     local more = x ~= nil and (x.goods ~= nil and x.goods[gi] or x.g == gi and x.n) or 0
-    local short = math.max(0, (DATA.recipes.village[g.id] or 0) - goodsOf(i, gi) - more)
+    local short = math.max(0, (recipe[g.id] or 0) - goodsOf(i, gi) - more)
     local there = math.min(short, math.max(0, STOCK[gi] - (x ~= nil and x.g == gi and x.fromStock and more or 0)))
     n = n + there * DATA.pay[stepOf(g)] + (short - there) * DATA.import
   end
   return n
+end
+
+-- what a village would still cost the company
+function villageCost(i, x) return recipeCost(i, DATA.recipes.village, x) end
+
+-- a recipe in words, in market order: "brick, bread, 2 iron"
+function recipeText(recipe)
+  local out = {}
+  for _, g in ipairs(DATA.goods) do
+    local n = recipe[g.id] or 0
+    if n > 0 then out[#out + 1] = (n > 1 and (n .. " ") or "") .. g.name:lower() end
+  end
+  return table.concat(out, ", ")
 end
 
 -- A company that can still pay for its home may do nothing that would leave it unable to. True if this is such a thing:
@@ -426,7 +440,7 @@ local function missing(recipe)
   local out = {}
   for gi, g in ipairs(DATA.goods) do
     local short = (recipe[g.id] or 0) - goodsOf(OP.c, gi)
-    if short > 0 then out[#out + 1] = short .. " " .. g.name:lower() end
+    if short > 0 then out[#out + 1] = (short > 1 and (short .. " ") or "") .. g.name:lower() end
   end
   return out
 end
@@ -470,7 +484,10 @@ function refreshOperate()
     local short = missing(DATA.recipes[k])
     local early = (k == "town" and DATA.harvesters[phaseNow()].color == "yellow") or (k == "city" and ph < 5)
     btn("op_build_" .. k, k == "road" and "Roads (1 or 2)" or k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not OP.built and not (k == "road" and needsHome(OP.c)) and not BUSY)
-    txt("op_need_" .. k, OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and (k == "town" and "from green" or "from phase 5") or #short > 0 and ("needs " .. table.concat(short, ", ")) or "ready")
+    -- the cost on top, then what is still to buy and its price, or why it can't be built
+    local need = #short > 0 and ("buy " .. table.concat(short, ", ") .. ": $" .. recipeCost(OP.c, DATA.recipes[k])) or "ready"
+    txt("op_need_" .. k, recipeText(DATA.recipes[k]) .. "\n" .. (OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and (k == "town" and "from green" or "from phase 5") or need))
+    att("op_need_" .. k, "color", (#short > 0 and recipeCost(OP.c, DATA.recipes[k]) > cash) and "#ffb37a" or "#8fa3b8")
   end
   for _, k in ipairs({ "village", "town", "city" }) do
     btn("op_slot_" .. k, OP.slotWait == k and ("Placing... (click: cancel)") or ("Slot in " .. k .. " $" .. DATA.slotFee[k]), cash >= DATA.slotFee[k] and not over and not OP.built and not BUSY)

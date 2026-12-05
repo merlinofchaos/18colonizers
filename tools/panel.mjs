@@ -22,7 +22,7 @@ export function panelXml(goods, companies, harvesters, privates) {
       button(`op_harv_${n}`, "opClick", 448, y, 94, 30, "-", 14), button(`op_div_${n}`, "opClick", 548, y, 112, 30, "-", 14));
   });
   op.push(label("2. Build one (pays the goods; place the piece yourself)", 16, 292, 500, 20));
-  ["road", "village", "town", "city"].forEach((k, i) => op.push(button(`op_build_${k}`, "opClick", 16 + i * 162, 314, 156, 30), text(`op_need_${k}`, 18 + i * 162, 344, 154, 32, 12, 'color="#8fa3b8"')));
+  ["road", "village", "town", "city"].forEach((k, i) => op.push(button(`op_build_${k}`, "opClick", 16 + i * 162, 314, 156, 30), text(`op_need_${k}`, 18 + i * 162, 344, 154, 34, 12, 'color="#8fa3b8" alignment="UpperLeft" resizeTextForBestFit="true" resizeTextMinSize="9" resizeTextMaxSize="12"')));
   ["village", "town", "city"].forEach((k, i) => op.push(button(`op_slot_${k}`, "opClick", 16 + i * 162, 380, 156, 30, "-", 14)));
   op.push(button("op_transfer", "opClick", 502, 380, 158, 30, "Deal with company"));
   op.push(text("op_div", 16, 416, 644, 48, 15, 'alignment="UpperLeft"'));
