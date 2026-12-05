@@ -778,13 +778,24 @@ offered again in the same order.</p>
 class="term">private</span> drops to $0, the player with the first bid
 on it must take it for $0.</p>
 <p><strong>2.8.12</strong> After the last <span
-class="term">private</span> is sold, the player to the left of the one
-who had the first bid on Population Explosion takes the <span
-class="term">priority marker</span> for the first SR.</p>
+class="term">private</span> is sold, players change seats so that, going
+to the left, they sit in order of cash: the player with the least cash
+first. Players with the same cash keep the order they sat in, counting
+to the left from the player who had the first bid on Windfall.</p>
+<p><strong>2.8.13</strong> The player with the least cash takes the
+<span class="term">priority marker</span> for the first SR.</p>
 <div class="example">
 <p>Four players. Ann has the first bid on Windfall. She bids $15; Ben
 bids $20; Cleo and Dev pass; Ann passes. Ben takes Windfall for $20.
 Ben, Ann’s neighbor to the left, has the first bid on Importer.</p>
+</div>
+<div class="example">
+<p>Ann, Ben, Cleo, and Dev sit in that order, and Ann had the first bid
+on Windfall. After the auction, Ann and Cleo each have $510, Ben has
+$580, and Dev has $600. Ann and Cleo tie for the least cash, and Ann
+comes first counting from the first bidder on Windfall, so the new
+seating, going to the left, is Ann, Cleo, Ben, Dev. Ann takes the
+priority marker.</p>
 </div>
 <h2 id="companies-and-shares">3. Companies and shares</h2>
 <h3 id="certificates">3.1 Certificates</h3>
@@ -2492,7 +2503,7 @@ touches (2.3.8)</li>
 <li>price cap <span class="n">4.1.2, 4.4.1, 5.7.4, 8.2.4, 10.3.2</span></li>
 <li>price cube <span class="n">2.5.8, 2.5.9, 2.7.1, 12.1.3</span></li>
 <li>priority <span class="n">5.1.1, 5.7.7, 16.1.6</span></li>
-<li>priority marker <span class="n">2.8.12, 5.7.6</span></li>
+<li>priority marker <span class="n">2.8.13, 5.7.6</span></li>
 <li>private <span class="n">2.8.1, 2.8.2, 2.8.5, 2.8.8, 2.8.9, 2.8.10, 2.8.11, 2.8.12, 14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.1.5, 14.1.6, 14.2.1, 14.2.2, 14.2.3, 14.2.6</span></li>
 <li>Private auction <span class="n">1.2.1, 1.2.2</span></li>
 <li>proceeds <span class="n">6.4.2, 10.1.5, 10.2.1, 10.2.2, 10.2.3</span></li>

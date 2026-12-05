@@ -305,8 +305,10 @@ end
 -- who would take over: the most shares, at least 20%; a tie goes to the next player round the table
 function successor(ci, from, minimum)
   local best, bestN = nil, math.max(1, minimum)
-  for k = 1, #DATA.seats - 1 do
-    local s = (from - 1 + k) % #DATA.seats + 1
+  local s = from
+  for k = 1, #ACTIVE - 1 do
+    s = afterSeat(s)   -- round the table in the turn order, which the auction may have changed
+    if s == from then break end
     local n = sharesOf(s, ci)
     if n > bestN then best, bestN = s, n end
   end

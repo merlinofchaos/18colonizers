@@ -171,6 +171,7 @@ class Game:
         self.colonized = None  # "set": every town and city is out, and this set is being finished; "last": the stock round and set after it
         self.next_rank = 1
         self.priority = rng.randrange(players)
+        self.seating = list(range(players))   # the seats going to the left around the table; the auction may change it
         self.pending = []  # questions that interrupt: discard, consent, forced, robber
         self.bribes = []   # this stock round's bribes for the robber: [seat, total, when it reached that], the money set aside
         self.turn = None   # the operating company's turn
@@ -184,7 +185,7 @@ class Game:
     def clone(self):
         g = copy.copy(self)
         g.board = self.board.clone()
-        for k in ("cash", "stock", "rung", "left"):
+        for k in ("cash", "stock", "rung", "left", "seating"):
             setattr(g, k, list(getattr(self, k)))
         g.co = {}
         for k, c in self.co.items():
@@ -318,7 +319,7 @@ class Game:
     def successor(self, cid, seat, minimum):
         best, n = None, max(1, minimum)
         for k in range(1, self.n):
-            s = (seat + k) % self.n
+            s = self.next_seat(seat, k)
             if self.shares[cid][s] > n:
                 best, n = s, self.shares[cid][s]
         return best
@@ -366,8 +367,22 @@ class Game:
         b = self.auc["bids"][i]
         return b[-1][1] + 5 if b else self.auc["price"][i]
 
+    def next_seat(self, seat, k=1):
+        """The seat k places to the left of this one, in the current seating."""
+        return self.seating[(self.seating.index(seat) + k) % self.n]
+
     def opener(self, i):
-        return (self.auc["first"] + i) % self.n
+        return self.next_seat(self.auc["first"], i)
+
+    def _reseat(self):
+        """After the auction, players change seats into order of cash, least first; equal cash keeps the order they
+        sat in, counting to the left from the first bidder on the first private. The least cash takes priority."""
+        start = self.seating.index(self.auc["first"])
+        old = self.seating[start:] + self.seating[:start]
+        self.seating = sorted(old, key=lambda s: (self.cash[s], old.index(s)))
+        self.priority = self.seating[0]
+        self.say("Players change seats by cash, least first: " + ", ".join(f"seat {s} (${self.cash[s]})" for s in self.seating) + f". Seat {self.priority} has priority.")
+        self.event("reseat", seating=list(self.seating))
 
     def _take_private(self, i, seat, n):
         self.auc["sold"][i] = True
@@ -380,14 +395,14 @@ class Game:
         if i + 1 < len(self.rules.privates):
             self.auc["seat"] = self.opener(i + 1)
         else:
-            self.priority = self.opener(i + 1)
+            self._reseat()
             self.mode = "sr"
             self._start_sr()
 
     def _next_bidder(self, s):
         a = self.auc
         while True:
-            s = (s + 1) % self.n
+            s = self.next_seat(s)
             if s not in a["out"]:
                 return s
 
@@ -446,7 +461,7 @@ class Game:
         if s["passes"] >= self.n:
             self._end_sr()
         else:
-            s["seat"] = (s["seat"] + 1) % self.n
+            s["seat"] = self.next_seat(s["seat"])
 
     def over_sixty(self, seat):
         """Companies out of the yellow zone of which this seat holds more than 60% (bought while they were yellow)."""
@@ -688,7 +703,7 @@ class Game:
             if c.cell[1] >= 0 and to in self.rules.cells and self.rules.may_enter(to, self.levels(c.id)):
                 self.place_token(c.id, to)
         if self.srs["last"] is not None:
-            self.priority = (self.srs["last"] + 1) % self.n
+            self.priority = self.next_seat(self.srs["last"])
         self.mode, self.or_in_set = "or", 0
         self.set_ors = self.rules.harvesters[self.phase]["ors"]
         self._start_or()

@@ -272,10 +272,16 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 **2.8.11** If the price of a [private]{.term} drops to $0, the player with the first bid on it must take it for $0.
 
-**2.8.12** After the last [private]{.term} is sold, the player to the left of the one who had the first bid on Population Explosion takes the [priority marker]{.term} for the first SR.
+**2.8.12** After the last [private]{.term} is sold, players change seats so that, going to the left, they sit in order of cash: the player with the least cash first. Players with the same cash keep the order they sat in, counting to the left from the player who had the first bid on Windfall.
+
+**2.8.13** The player with the least cash takes the [priority marker]{.term} for the first SR.
 
 ::: example
 Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cleo and Dev pass; Ann passes. Ben takes Windfall for $20. Ben, Ann's neighbor to the left, has the first bid on Importer.
+:::
+
+::: example
+Ann, Ben, Cleo, and Dev sit in that order, and Ann had the first bid on Windfall. After the auction, Ann and Cleo each have $510, Ben has $580, and Dev has $600. Ann and Cleo tie for the least cash, and Ann comes first counting from the first bidder on Windfall, so the new seating, going to the left, is Ann, Cleo, Ben, Dev. Ann takes the priority marker.
 :::
 
 ## 3. Companies and shares

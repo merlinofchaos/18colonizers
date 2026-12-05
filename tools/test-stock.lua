@@ -524,7 +524,9 @@ do -- one private at a time: bidding goes round, a pass is out of this one, the 
   for _ = 1, 20 do pass() end; eq(owner(2), 2, "at $0 its opener takes it"); eq(cash(2), 575, "for nothing"); eq(TURN, 3, "Green opens the third")
   -- the rest: each opener bids and the others pass
   for k = 3, 7 do local o = TURN; go(k); pass(); pass(); pass(); eq(owner(k), o, DATA.privates[k].name .. " to its opener") end
-  eq(AUC, nil, "over"); eq(ui["au.active"], "false", "panel closed"); eq(holder(), 4, "priority: whoever would open the next one"); eq(TURN, 4, "who starts the stock round"); everything(); noneLocked()
+  eq(AUC, nil, "over"); eq(ui["au.active"], "false", "panel closed"); local least = ACTIVE[1]; for _, s in ipairs(ACTIVE) do assert(cash(s) >= cash(least), "turn order by cash, least first") end
+  for i = 2, #ACTIVE do assert(cash(ACTIVE[i]) >= cash(ACTIVE[i - 1]), "each no richer than the next") end
+  eq(holder(), least, "priority: the least cash"); eq(TURN, least, "who starts the stock round"); assert(heard("New turn order"), "the new order is announced"); everything(); noneLocked()
 end
 do -- a bid needs the money; the last one in may take it alone
   start(3, 1); setCounter("pl:Red", 10); settleTable(); refreshAuction(); eq(ui["au_go_1.interactable"], "false", "Red can't pay $15"); go(1); eq(AUC.high, nil, "refused"); pass(); pass()

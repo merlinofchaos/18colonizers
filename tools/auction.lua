@@ -1,4 +1,5 @@
 -- The opening auction of the privates, as 1880 does it. Included into the save after turns.lua.
+--   After the last one, the turn order becomes the order of cash, least first, and the least cash has priority.
 --   One private at a time, in order. The first bid on the first private is the priority holder's, on the second the
 --   next player's, and so on round the table. Bidding goes round: each bid at least the price, each raise at least $5,
 --   and a pass puts that player out of this private. The last one left gets it. If everyone passes before anyone has
@@ -59,6 +60,23 @@ function companyById(id)
   return nil
 end
 
+-- After the auction players change seats into order of cash, least first (rule 2.8.12). Here the seats stay put and
+-- the turn order changes: ACTIVE, the order round the table, is sorted by cash; equal cash keeps the order they sat in,
+-- counting from the first bidder on the first private.
+function reseatByCash()
+  local start = 1
+  for i, s in ipairs(ACTIVE) do if s == AUC.first then start = i end end
+  local order, pos = {}, {}
+  for j = 0, #ACTIVE - 1 do order[#order + 1] = ACTIVE[(start - 1 + j) % #ACTIVE + 1] end
+  for i, s in ipairs(order) do pos[s] = i end
+  local cash = function(s) return counterValue(DATA.seats[s].counter) end
+  table.sort(order, function(a, b) if cash(a) ~= cash(b) then return cash(a) < cash(b) end return pos[a] < pos[b] end)
+  ACTIVE = order
+  local names = {}
+  for _, s in ipairs(ACTIVE) do names[#names + 1] = seatName(s) .. " ($" .. cash(s) .. ")" end
+  broadcastToAll("New turn order, by cash, least first: " .. table.concat(names, ", ") .. ".", { 1, 0.95, 0.7 })
+end
+
 -- ---------------------------------------------------------------- running it
 -- who has the first bid on private i
 function opener(i)
@@ -115,7 +133,8 @@ local function sellPrivate(i, s, n)
   end
   AUC.lot, AUC.out, AUC.pick, AUC.high = i + 1, {}, 0, nil
   if AUC.lot > #DATA.privates then
-    LAST_SEAT = opener(#DATA.privates) -- so the player who would open the next one has priority
+    reseatByCash()
+    LAST_SEAT = ACTIVE[#ACTIVE] -- so the player now first in the order, the one with the least cash, takes priority
     endAuction()
   else
     setTurn(opener(AUC.lot))

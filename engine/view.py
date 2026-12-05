@@ -35,7 +35,7 @@ def table(g, seat):
     where = {"auction": "The auction of the privates", "sr": f"Stock round {g.sr}",
              "or": f"Operating round: {g.or_name()}, {g.or_in_set} of {g.set_ors} in its set"}[g.mode]
     L.append(f"{where}. Phase {g.phase_number()}, {g.color()}. Harvester limit {g.limit()}, storage {g.storage()}. "
-             f"Bank ${g.bank}{' (BROKEN: this set is the last)' if g.broke else ''}. {ending(g)}Priority: seat {g.priority}.")
+             f"Bank ${g.bank}{' (BROKEN: this set is the last)' if g.broke else ''}. {ending(g)}Priority: seat {g.priority}. Seating, going to the left: " + ", ".join(f"seat {s}" for s in g.seating) + ".")
     L.append("(OR X (Y.Z) is the Xth operating round of the game, the Zth since stock round Y. Write them that way.)")
     if g.opt["robber"]:
         L.append(robber(g))

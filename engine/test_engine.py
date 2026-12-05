@@ -271,7 +271,15 @@ def t_auction():
     for k in range(4):
         do(g, bid(g.min_bid(3 + k)), PASS, PASS, PASS)
     eq(([g.private_owner[i] for i in (3, 4, 5, 6)], g.mode), ([(a + k) % 4 for k in (3, 0, 1, 2)], "sr"), "each opener gets its own, and the stock round begins")
-    eq((g.priority, g.question()["seat"]), ((a + 3) % 4,) * 2, "with the player who would open the next")
+    # then players change seats by cash, least first, and the least cash has priority (as in 1880)
+    eq([g.cash[s] for s in g.seating], sorted(g.cash), "reseated in order of cash, least first")
+    eq((g.priority, g.question()["seat"]), (g.seating[0],) * 2, "the least cash has priority and the first turn")
+    eq(g.next_seat(g.seating[0]), g.seating[1], "and the turn goes to the left in the new seating")
+    # equal cash keeps the order the players sat in, counting from the first bidder on the first private
+    h = Game(4, 5, {}, rules=R)
+    h.cash, h.auc["first"] = [500, 500, 400, 500], 2
+    h._reseat()
+    eq(h.seating, [2, 3, 0, 1], "least first; the three on $500 in their old order from seat 2: 3, 0, 1")
     eq(sum(g.cash), 2400 - 30 - 30 - 45 - 60 - 75 - 90, "all paid")
     g = Game(4, 3, rules=R)
     a = g.auc["seat"]
