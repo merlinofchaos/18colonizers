@@ -87,7 +87,7 @@ const goodsList = goods.flatMap((g) => Array(g.tiles).fill(g));
 const hexGuids = goodsList.map((g, i) => put(model(`hex:${g.id}:${i}`, "hex.obj", `hex-${g.id}.png`, { x: spots[i].x, y: HEX_Y, z: spots[i].z },
   { x: EDGE * 0.985, y: 1, z: EDGE * 0.985 }, { name: g.name, locked: true, snap: false })).GUID);
 // the sea frame: the print frame's band, flush with the hex tops
-put(model("sea frame", "sea-frame.obj", "blank.png", { x: IS.x, y: HEX_Y, z: IS.z }, { x: EDGE, y: 0.12, z: EDGE }, { name: "Sea", color: rgb("#536C8B"), locked: true, snap: false, convex: false }));
+put(model("sea frame", "sea-frame.obj", "blank.png", { x: IS.x, y: HEX_Y, z: IS.z }, { x: EDGE, y: 0.12, z: EDGE }, { name: "Sea", color: rgb("#0353BA"), locked: true, snap: false, convex: false }));
 const FRAME = (16 / 38) * EDGE; // its width beyond the island's outermost corners
 for (const c of corners) { const s = spot(c); snap({ x: s.x, y: TOP, z: s.z }, "site"); }
 for (const e of edges) { const s = spot(e); snap({ x: s.x, y: TOP, z: s.z }, "road", (360 - e.deg) % 180); }

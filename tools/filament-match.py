@@ -96,7 +96,7 @@ def needs():
         seen.setdefault(m.group(1).upper(), set()).add(f"{g.title()}: hexes and cubes")
     for c in json.load(open(ROOT / "data/companies.json"))["companies"]:
         seen.setdefault(c["color"].upper(), set()).add(f"{c['id']}: markers, tokens and company box")
-    for h, use in (("#536C8B", "Sea frame"), ("#D6D6D6", "Settlements"), ("#8A5C45", "Roads; the Gold inlay"),
+    for h, use in (("#0353BA", "Sea frame"), ("#D6D6D6", "Settlements"), ("#8A5C45", "Roads; the Gold inlay"),
                    ("#FFFEFA", "Inlays on Brick, Lumber, Iron; par discs"), ("#50311E", "The Bread inlay")):
         seen.setdefault(h, set()).add(use)
     return seen

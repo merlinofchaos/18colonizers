@@ -50,10 +50,10 @@ module print_section(a) rotate(90 - a) translate(-concat(140 * dir(a), [0])) sec
 
 for (s = SIDES) if (part == s[0]) print_section(s[1]);
 if (part == "frame_preview") {
-  color("#536C8B") frame();
+  color("#0353BA") frame();
   for (c = CENTERS) translate(c) color("#d8d0b8", 0.6) linear_extrude(T_LOW + T_TOP) offset(delta = -0.3) hex2d();
 }
-if (part == "sections_preview") for (s = SIDES) translate(concat(8 * dir(s[1]), [0])) color(s[1] % 120 == 0 ? "#536C8B" : "#7A90AA") section(s[1]);
+if (part == "sections_preview") for (s = SIDES) translate(concat(8 * dir(s[1]), [0])) color(s[1] % 120 == 0 ? "#0353BA" : "#4A7FD0") section(s[1]);
 
 // the mod's sea frame (tools/gen-art.mjs): the band alone, flat, in hex-edge units, 1 unit thick and centered on z = 0
 if (part == "tts_band") scale([1 / L, 1 / L, 1]) linear_extrude(1, center = true) frame_top2d();

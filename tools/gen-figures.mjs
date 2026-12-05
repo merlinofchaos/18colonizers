@@ -78,7 +78,7 @@ function label([x, y], text, [dx, dy], from = 0) {   // from: how far out from t
 function island(name, box, inner, px = 160) {
   const [x0, y0, x1, y1] = box, w = Math.round((x1 - x0) * px), h = Math.round((y1 - y0) * px);
   shoot(name, w, h, `<svg width="${w}" height="${h}" viewBox="${x0} ${-y1} ${x1 - x0} ${y1 - y0}" xmlns="http://www.w3.org/2000/svg">
-    <rect x="${x0}" y="${-y1}" width="${x1 - x0}" height="${y1 - y0}" fill="#536C8B"/>${inner}</svg>`);
+    <rect x="${x0}" y="${-y1}" width="${x1 - x0}" height="${y1 - y0}" fill="#0353BA"/>${inner}</svg>`);
 }
 
 // ---------------------------------------------------------------- figures
@@ -152,7 +152,7 @@ function seaFrame() {
     const half = (l) => { const h = []; for (const q of l) { while (h.length >= 2 && cr(h.at(-2), h.at(-1), q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
     return [...half(p), ...half([...p].reverse())]; })();
   const d = hull.map(([x, y]) => `${x.toFixed(3)},${(-y).toFixed(3)}`).join(" ");
-  return `<polygon points="${d}" fill="#536C8B" stroke="#536C8B" stroke-width="${2 * 16 / 38}" stroke-linejoin="round"/>`;
+  return `<polygon points="${d}" fill="#0353BA" stroke="#0353BA" stroke-width="${2 * 16 / 38}" stroke-linejoin="round"/>`;
 }
 const wholeIsland = (hexOverlay = "") => seaFrame() + ISLAND.map((h, i) => hex(h, DEAL[i])).join("") + hexOverlay;
 function islandSvg(box, inner, wpx, bg = "none") {
