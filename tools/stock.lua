@@ -391,6 +391,26 @@ local function marketPrice(ci)
   return cell ~= nil and DATA.cells[tonumber(cell)].value or nil
 end
 
+-- What a certificate or pile of them is worth, for its tooltip: IPO shares at par, any others at the market price.
+function certPriceText(o)
+  local info = certInfo(o)
+  if info == nil then return nil end
+  local at = placeAt(o.getPosition())
+  local ipo = at ~= nil and at.kind == "ipo"
+  local price = ipo and PAR[info.c] or marketPrice(info.c)
+  if price == nil then return ipo and "Not started: no par price yet." or "Not on the market yet." end
+  local each = (ipo and "IPO price: $" or "Market price: $") .. price .. " a share"
+  if info.shares == 1 then return each .. "." end
+  return each .. "; " .. info.shares .. " shares here, $" .. price * info.shares .. "."
+end
+
+-- prices change all the time, so a certificate's tooltip is written as the pointer reaches it
+function onObjectHover(color, o)
+  if o == nil or (o.type ~= "Card" and o.type ~= "Deck") then return end
+  local s = certPriceText(o)
+  if s ~= nil and o.getDescription() ~= s then o.setDescription(s) end
+end
+
 local function poolShares(ci)
   local c = company(ci)
   return (sharesWhere(c, function(p) return inSlot(p, c.pool) end))

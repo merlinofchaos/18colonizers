@@ -40,6 +40,7 @@ spawn = function(d)
   local t = d.Transform
   f.pos = { x = t.posX, y = t.posY, z = t.posZ }; f.rot = { x = t.rotX, y = t.rotY, z = t.rotZ }
   f.getGUID = function() return f.guid end; f.getName = function() return f.name end
+  f.desc = d.Description or ""; f.getDescription = function() return f.desc end; f.setDescription = function(s) f.desc = s end
   f.hasTag = function(x) for _, k in ipairs(d.Tags or {}) do if k == x then return true end end return false end
   f.getPosition = function() return v(f.pos) end; f.setPosition = function(p) f.pos = v(p) end; f.setPositionSmooth = function(p) f.pos = v(p) end
   f.getRotation = function() return f.rot end; f.setRotation = function(r) f.rot = v(r) end; f.setLock = function(x) f.locked = x end; f.getLock = function() return f.locked end
@@ -218,6 +219,16 @@ sell(1, 4); choose(1); sell(1, 4); choose(1); eq(where(1, "pool"), 5, "pool 50%"
 -- nobody to take over
 newGame(firstSeats(3)); settleTable(); eq(PAR[1], nil, "New Game forgets pars"); eq(next(STACKS), nil, "and the market"); eq(where(1, "ipo"), 10, "and puts the certificates back"); everything(); for k = 1, 3 do eq(cash(k), 800, "three players") end
 drag(DATA.companies[3].ipo, seatPoint(1)); choose(1); dump(3, 1); assert(not open(), "refused"); assert(heard("Nobody else has 20%"), "explained"); eq(sh(1, 3), 2, "kept"); everything(); noneLocked()
+-- hovering a certificate shows what it is worth: IPO at par, everywhere else at the market price
+do
+  newGame(firstSeats(4)); settleTable(); setCounter("pl:Red", 3000)
+  local function tip(p) local best; for _, o in ipairs(getObjects()) do if (o.type == "Card" or o.type == "Deck") and certInfo(o) and math.abs(o.pos.x - p.x) < 1 and math.abs(o.pos.z - p.z) < 1 then best = o end end onObjectHover("Red", best); return best.desc end
+  eq(tip(DATA.companies[1].ipo), "Not started: no par price yet.", "before its par")
+  drag(DATA.companies[1].ipo, seatPoint(1)); choose(1); local par = PAR[1]
+  assert(tip(DATA.companies[1].ipo):find("^IPO price: %$" .. par .. " a share; 8 shares here"), "IPO: par, and the pile: " .. tip(DATA.companies[1].ipo))
+  local m = DATA.cells[tonumber((stackOf(DATA.companies[1].token)))].value
+  eq(tip(certHome(1, 1, true)), "Market price: $" .. m .. " a share; 2 shares here, $" .. 2 * m .. ".", "a player's: the market price")
+end
 -- a whole holding at once, all at one price, presidency and all
 do
   newGame(firstSeats(4)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end
