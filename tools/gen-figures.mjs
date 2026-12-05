@@ -350,7 +350,7 @@ FIG.components = () => {
     ${item(svgOf(marker(0, 0, "SV").replace(/r="[\d.]+"/, 'r="0.115"'), 44, [-0.13, -0.13, 0.13, 0.13]), "Share price and revenue tokens")}
     ${item(disc(`PAR<span style="font-size:14px">80</span>`), "Par discs")}
     ${item(disc("SR"), "Round marker")}
-    ${item(disc("P", "#2A292B").replace("color", "x").replace(`font:700 10px`, `color:#fff;font:700 14px`), "Priority marker")}
+    ${item(`<svg width="44" height="40" viewBox="-0.55 -0.9 1.1 0.95"><path d="M-0.5,0 L-0.5,-0.07 L-0.325,-0.07 L-0.325,-0.21 L-0.305,-0.21 L-0.33,-0.86 L0.33,-0.86 L0.305,-0.21 L0.325,-0.21 L0.325,-0.07 L0.5,-0.07 L0.5,0 Z" fill="#1E2226"/><rect x="-0.322" y="-0.2" width="0.644" height="0.1" fill="#5A5850"/></svg>`, "Priority marker")}
     ${item(pawn, "Bandit (variant)")}
     ${item(`<svg width="150" height="44" viewBox="0 0 150 44">${chipStack(20, 30, 100, 3, 14)}${chipStack(56, 30, 20, 2, 14)}${chipStack(92, 30, 10, 2, 14)}${chipStack(128, 30, 1, 1, 14)}</svg>`, "Poker chips (not included)")}</div>`;
   shootBoard(artboard("PlayerAidFront"), resolve(OUT, "_aid.png"), 1);

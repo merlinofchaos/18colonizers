@@ -53,7 +53,7 @@ Counts are for 3 to 5 players.
 | Share price markers | 8 | 12 mm, double-sided: the front shows the company; the back, once it has operated this OR, is pale with a bar. Flipped back at the start of the next OR. On the model of the 1889 sticker set. | designed |
 | Par discs | 24: eight each of 65\|70, 75\|80, 90\|100 | 12 mm, double-sided, "PAR" over the value. Sits on the spot left of the company's IPO space. | designed |
 | Round marker | 1 | 12 mm disc with the round-marker art shared with 18Dragon. The track runs right to left: SR ← OR 1 ← OR 2 ← OR 3. | decided |
-| Priority marker | 1 | The one from the mod's design; the designer already has some printed | decided |
+| Priority marker | 1 | A robber baron's top hat, 22 mm across and 19 mm tall, printed in black (`priority.stl`); the mod uses the same shape | modeled |
 
 ## 5. Stickers
 

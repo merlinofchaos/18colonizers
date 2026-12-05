@@ -4,6 +4,7 @@
 //                         and marker wells on top
 //   road                  25 x 6 x 3 mm, square ends
 //   bandit                the pawn from the TTS mod, 25 mm tall
+//   priority              the priority marker: a top hat, 22 mm across, 19 mm tall
 //   good_one, good_five   8 mm and 12 mm goods cubes; goods_set (plain), lumber_set, brick_set, bread_set: one good's
 //                         26 small and 8 large cubes on one plate, in its color
 //   marker, token         a 10 x 5 mm and a 12 x 5 mm disc for the stickers; company_plate (4 markers + its share price and revenue tokens), tokens_plate (24 par + 1 round)
@@ -67,6 +68,12 @@ pawn = concat([[0, 0], [0.34, 0], [0.34, 0.07], [0.3, 0.1], [0.27, 0.12], [0.2, 
               [for (i = [0:8]) let(a = -90 + 180 * (i + 1) / 10) [0.17 * cos(a), 0.86 + 0.17 * sin(a)]],
               [[0.001, 1.03], [0, 1.03]]);
 module bandit() rotate_extrude($fn = 96) scale(PAWN) polygon(pawn);
+
+// the priority marker: a robber baron's top hat, turned from the same (radius, height) profile as the mod's tophat.obj
+// (tools/gen-art.mjs): a brim flat on the bed, a raised band, a crown flaring a little to the top. 22 mm across, 19 mm tall.
+HAT = 22;
+hat = [[0.5, 0], [0.5, 0.07], [0.325, 0.07], [0.325, 0.21], [0.305, 0.21], [0.33, 0.86]];
+module priority_hat() rotate_extrude($fn = 96) scale(HAT) polygon(concat([[0, 0]], hat, [[0, hat[len(hat) - 1][1]]]));
 
 // discs for the stickers (print/stickers): 10 mm company markers, 12 mm share price tokens, par discs and the round marker.
 // The sticker is 1 mm smaller across than its disc.
@@ -208,6 +215,7 @@ module edge_fit() {
 if (part == "village" || part == "town" || part == "city") print_settlement(part);
 else if (part == "road") road();
 else if (part == "bandit") bandit();
+else if (part == "priority") priority_hat();
 else if (part == "edge_fit") edge_fit();
 else if (part == "marker") disc(MARKER_DISC);
 else if (part == "token") disc(TOKEN_DISC);

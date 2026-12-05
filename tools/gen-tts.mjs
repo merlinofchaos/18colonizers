@@ -224,7 +224,7 @@ const bankPlate = put(block("bank plate", { x: COLX + 2.6, y: 1.05, z: COLZ - 10
 const roundMarker = put(block("round marker", { x: roundSpots[0].x, y: 1.25, z: roundSpots[0].z }, { x: 0.5, y: 0.3, z: 0.5 }, { name: "Round", color: { r: 0.8, g: 0.2, b: 0.15 }, tags: ["round"] }));
 const phaseMarker = put(block("phase marker", { x: phaseSpots[0].x, y: 1.25, z: phaseSpots[0].z }, { x: 0.36, y: 0.3, z: 0.36 }, { name: "Phase", color: { r: 0.1, g: 0.1, b: 0.1 }, tags: ["phase"] }));
 const prioritySpots = seatMats.map((m) => ({ x: m.x - 3.6, z: m.z + SEAT.d / 2 - 0.95 })); // beside the player's money
-const priority = put(model("priority", "train.obj", "blank.png", { x: prioritySpots[0].x, y: 1.35, z: prioritySpots[0].z }, 1, { name: "Priority deal", color: { r: 0.12, g: 0.12, b: 0.14 }, tags: ["priority"] }));
+const priority = put(model("priority", "tophat.obj", "blank.png", { x: prioritySpots[0].x, y: 1.35, z: prioritySpots[0].z }, 1.1, { name: "Priority deal", color: { r: 0.12, g: 0.12, b: 0.14 }, tags: ["priority"] }));
 const plate = put(block("new game plate", { x: COLX + 9.6, y: 1.05, z: COLZ - 9.6 }, { x: 2.6, y: 0.1, z: 2.6 }, { name: "New game", color: { r: 0.2, g: 0.2, b: 0.22 }, locked: true }));
 
 // ---------------------------------------------------------------- script and save
