@@ -527,6 +527,13 @@ function handleCert(o, from)
   if PEND ~= nil then refuse(o, from, "Answer the question on screen first.") return end
   if AUC ~= nil then refuse(o, from, "The stock round starts when the auction is over.") return end
   if BRIBED and roundIndex() == 1 then refuse(o, from, "A bribe is the last action of a turn: buy and sell before bribing.") return end
+  -- a player's certificate dropped anywhere on the shares board is a sale: it goes to its own company's pool
+  local inPool = to ~= nil and to.kind == "pool" and to.c == ci
+  local board = DATA.sharesBoard
+  local p = o.getPosition()
+  if from.kind == "seat" and (to ~= nil and to.kind ~= "seat" or math.abs(p.x - board.x) <= board.w / 2 and math.abs(p.z - board.z) <= board.d / 2) then
+    to = { kind = "pool", c = ci }
+  end
   if to == nil then refuse(o, from, "Drop a certificate in a player's area, the IPO or the bank pool.") return end
   if to.kind == from.kind and (to.kind ~= "seat" or to.s == from.s) then putBack(o, from) return end
   if to.kind ~= "seat" and to.c ~= ci then refuse(o, from, "That is not " .. c.name .. "'s space.") return end
@@ -579,7 +586,7 @@ function handleCert(o, from)
     end
     local seat, price = DATA.seats[from.s], marketPrice(ci)
     if price == nil then refuse(o, from, c.name .. " has no share price.") return end
-    local already = poolShares(ci) - info.shares -- the dropped ones are lying in the pool now
+    local already = poolShares(ci) - (inPool and info.shares or 0) -- the dropped ones may be lying in the pool now
     local who = playerName(seat.color)
     -- what the seller has: ordinary shares and perhaps the presidency, counting what was dropped
     local inArea, presThere = sharesWhere(c, inSeat(seat))

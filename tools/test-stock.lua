@@ -219,6 +219,17 @@ sell(1, 4); choose(1); sell(1, 4); choose(1); eq(where(1, "pool"), 5, "pool 50%"
 -- nobody to take over
 newGame(firstSeats(3)); settleTable(); eq(PAR[1], nil, "New Game forgets pars"); eq(next(STACKS), nil, "and the market"); eq(where(1, "ipo"), 10, "and puts the certificates back"); everything(); for k = 1, 3 do eq(cash(k), 800, "three players") end
 drag(DATA.companies[3].ipo, seatPoint(1)); choose(1); dump(3, 1); assert(not open(), "refused"); assert(heard("Nobody else has 20%"), "explained"); eq(sh(1, 3), 2, "kept"); everything(); noneLocked()
+-- selling: a certificate dropped anywhere on the shares board goes to its own company's pool
+do
+  newGame(firstSeats(4)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end
+  drag(DATA.companies[1].ipo, seatPoint(1)); choose(1); buy(1, 1); buy(1, 1); FIRST_SR = false
+  local before = cash(1)
+  drag(certHome(1, 1, false), DATA.companies[3].ipo); assert(open(), "another company's IPO: still a sale"); choose(1)
+  eq(where(1, "pool"), 1, "into its own pool"); eq(where(3, "ipo"), 10, "not the other company's"); assert(cash(1) > before, "paid")
+  local b = DATA.sharesBoard
+  drag(certHome(1, 1, false), { x = b.x + b.w / 2 - 0.3, z = b.z + b.d / 2 - 0.3 }); assert(open(), "a corner of the board: still a sale"); choose(1)
+  eq(where(1, "pool"), 2, "into its own pool again")
+end
 -- a company started at a par price another company's token is already on goes under it (rule 4.2.3)
 do
   newGame(firstSeats(4)); settleTable(); for _, x in ipairs(DATA.seats) do setCounter(x.counter, 3000) end
@@ -260,8 +271,8 @@ end
 newGame(firstSeats(3)); settleTable(); drag(DATA.companies[3].ipo, seatPoint(1)); choose(1); said = {}
 -- things that aren't allowed
 drag(homeP(1, 3), seatPoint(2)); assert(heard("can't trade certificates"), "no trading between players"); eq(sh(1, 3), 2, "sent back")
-drag(homeP(1, 3), DATA.companies[3].ipo); assert(heard("can't go there"), "no selling to the IPO"); eq(sh(1, 3), 2, "sent back")
-drag(homeP(1, 3), DATA.companies[4].pool); assert(heard("is not Harvest Home Society's space"), "wrong company's pool"); eq(sh(1, 3), 2, "sent back")
+said = {}; drag(homeP(1, 3), DATA.companies[3].ipo); assert(heard("Nobody else has 20%"), "its IPO is a sale (refused: nobody to take the presidency)"); eq(sh(1, 3), 2, "sent back")
+said = {}; drag(homeP(1, 3), DATA.companies[4].pool); assert(heard("Nobody else has 20%"), "another company's pool is a sale too"); eq(sh(1, 3), 2, "sent back")
 drag(homeP(1, 3), { x = 0, z = 3 }); eq(sh(1, 3), 2, "dropped on the island: sent back")
 drag(DATA.companies[3].ipo, DATA.companies[3].pool); eq(where(3, "ipo"), 8, "IPO to pool refused"); noneLocked(); everything()
 drag(homeP(1, 3), { x = seatPoint(1).x + 1, z = seatPoint(1).z - 2 }); assert(not open(), "moved within the area"); eq(sh(1, 3), 2, "still there"); assert(pileAt(homeP(1, 3)), "tidied home")
