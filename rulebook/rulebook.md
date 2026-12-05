@@ -66,7 +66,8 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 **2.1.1** The game contains:
 
-- 19 terrain hexes and 5 spare hexes
+- 24 terrain hexes: 6 Brick, 5 Lumber, 5 Bread, 4 Iron, and 4 Gold
+- 1 cloth bag, for drawing the hexes
 - 1 sea frame, in 6 sections
 - 12 villages
 - 6 towns
@@ -210,7 +211,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 
 **2.7.1** Set up in this order:
 
-1. Shuffle the 19 terrain hexes face down. Place them face up, one at a time, in rows of 3, 4, 5, 4, and 3 inside the sea frame. Set the 5 spare hexes aside.
+1. Take 1 hex of each good out of the 24 terrain hexes and set those 5 aside. They are used only in the resource variance (section 16.2). Put the other 19 in the bag. Draw them one at a time and place them in rows of 3, 4, 5, 4, and 3 inside the sea frame.
 2. Put the [stock market]{.term}, the shares board, and the [resource market]{.term} on the table.
 3. On the [resource market]{.term}, place each good's [price cube]{.term} on its starting space, outlined in its color, and put its starting stock in its bin (rule 2.7.2).
 4. Put the other goods in the [supply]{.term}.
@@ -1242,9 +1243,9 @@ Four players. Ann has the first bid on Windfall. She bids $15; Ben bids $20; Cle
 
 **16.2.2** Use all 24 terrain hexes: 6 Brick, 5 Lumber, 5 Bread, 4 Iron, and 4 Gold.
 
-**16.2.3** Shuffle them face down. Place 19 face up to build the [island]{.term}, and set the other 5 aside unseen.
+**16.2.3** Put all 24 in the bag. Draw 19, one at a time, to build the [island]{.term}, and set the other 5 aside without looking at them.
 
-**16.2.4** If any good has no hex on the [island]{.term}, shuffle all 24 and place them again.
+**16.2.4** If any good has no hex on the [island]{.term}, return all 24 to the bag and draw again.
 :::
 
 ## 17. Glossary

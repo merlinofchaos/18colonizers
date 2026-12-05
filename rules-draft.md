@@ -221,6 +221,6 @@ Used only when the players agree to it before the game. The bandit is a piece th
 Used only when the players agree to it before the game. It makes some islands short of a good, so where you build and what you trade for matter more.
 
 - Use all 24 hexes: 6 brick, 5 lumber, 5 bread, 4 iron and 4 gold.
-- Shuffle them face down, deal 19 to build the island, and set the other 5 aside unseen.
+- Put them all in the bag, draw 19 to build the island, and set the other 5 aside unseen.
 - If any good has no hex on the island, deal again.
 - Everything else is unchanged.
