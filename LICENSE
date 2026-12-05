@@ -1,0 +1,39 @@
+18Colonizers: Robber Barons of Isla Dorada
+Copyright (c) 2026 E. Halsey Miles
+
+This repository is under two licenses: one for the software, one for the game itself.
+
+SOFTWARE: the MIT License, below.
+  engine/, model/, and tools/ (the simulation engine, the Tabletop Simulator mod, and the scripts that build the
+  rulebook, boards, print files, art, and 3D models), except as noted under "Other licenses".
+
+GAME CONTENT: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), in LICENSE-CC-BY-SA-4.0.txt.
+  The rules, rulebook, and player aids; the game data in data/; the component designs in design/; the art, figures,
+  and print files; and the other documents in this repository. You may share and adapt them, including commercially,
+  if you credit "18Colonizers: Robber Barons of Isla Dorada, by E. Halsey Miles" and release your adaptation under
+  CC BY-SA 4.0 as well.
+
+OTHER LICENSES: these keep their own.
+  tools/fonts/: the Barlow, Barlow Semi Condensed, Libre Caslon Display, and Playfair Display fonts, under the
+  SIL Open Font License 1.1, in the OFL-*.txt files beside them.
+  tools/print3d/storage/box_template.scad and company_box.scad, and the boxes made from them: based on c_sharper's
+  1862 storage boxes, under CC BY 4.0, as credited in those files.
+
+-------------------------------------------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 E. Halsey Miles
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
