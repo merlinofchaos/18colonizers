@@ -187,6 +187,14 @@ do
   failCompany(2); settleTable(); eq(HOME[2], nil, "a company started again needs a new one"); HOME[1] = nil; OPS = {}; setFace(objs[DATA.companies[1].token], false); setCounter("co:TW", 20); openOperate(1); eq(mustBuildHome(1), false, "one that can't pay for a village isn't held up"); fresh(); eq(next(HOME), nil, "New Game forgets them")
   found(1, 1); toOR(); toPhase(3); for _, i in ipairs({ 4, 5 }) do giveP(i) end; openOperate(1); eff(1); assert(privateCard(4), "no free roads before a home"); eff(2); eq(HOME[1], true, "Settlers may build the home")
 end
-print("harvesters ok: buying, sides, phases, rusting, limits, discards, forced purchases, failing, restarting, privates, effects, deals")
+do -- fix mode: a missed purchase is put right by hand, with no checks and no money
+  fresh(); found(1, 1); toOR(); local cash = co(1)
+  fixClick(); local o = letgo(lift(assert(cardAt(DATA.harvesters[1], "harv"))), onC(1))
+  assert(not open(), "no question asked"); eq(hs(1), "1", "it lands on the charter, though it is not the company's turn"); eq(co(1), cash, "and no money moves")
+  o = letgo(lift(assert(cardAt(DATA.harvesters[1], "harv"))), onC(1)); o = letgo(lift(o), DATA.harvesters[1])
+  eq(hs(1), "1", "taken back off the charter"); eq(supplyCount(1) > 0, true, "onto its pile")
+  fixClick(); settleTable(); eq(hs(1), "1", "kept when fix mode ends")
+end
+print("harvesters ok: buying, sides, phases, rusting, limits, discards, forced purchases, failing, restarting, privates, effects, deals, fix mode")
 ]==]
 assert(load(head .. "\n" .. body, "=test"))()

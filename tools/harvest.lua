@@ -496,6 +496,23 @@ function cardLifted(o, container)
   end
 end
 
+-- Fix mode: a harvester or private goes where it is dropped, with no checks and no money. A harvester dropped on a
+-- charter lines up there; on its supply pile, it rejoins the pile; anywhere else it stays, out of the game. A private
+-- dropped in a player's area goes to its place there. The phase marker is moved by hand.
+local function fixCard(o)
+  local to = cardPlace(o.getPosition())
+  if isHarvester(o) then
+    if o.type ~= "Card" then letGo(o) return end
+    local i = harvIndex(o.getName())
+    if to ~= nil and to.kind == "charter" then placeHarvester(to.c, o, isFlipped(o)) return end
+    if to ~= nil and to.kind == "supply" and i ~= nil then cardBack(o, { kind = "supply", i = i }) return end
+    letGo(o)
+    return
+  end
+  if to ~= nil and to.kind == "seat" then cardBack(o, to) return end
+  letGo(o)
+end
+
 function cardDropped(o)
   local guid = o.getGUID()
   local from = HARV_FROM[guid]
@@ -507,6 +524,7 @@ function cardDropped(o)
   Wait.frames(function()
     local q = getObjectFromGUID(guid)
     if q == nil then return end
-    if isHarvester(q) then handleHarvester(q, from) else handlePrivate(q, from) end
+    if FIX then fixCard(q)
+    elseif isHarvester(q) then handleHarvester(q, from) else handlePrivate(q, from) end
   end, 2)
 end

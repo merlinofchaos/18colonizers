@@ -5,7 +5,8 @@
 -- token, par disc, charter and marker lies. Undo goes back one checkpoint at a time, as far as the start of the
 -- stock round, and even past the pass that ended it, until the operating round's first action.
 --
--- Fix mode: certificates go wherever they are dropped, with no checks, prompts or money. Money is fixed with the
+-- Fix mode: certificates, harvesters and privates go wherever they are dropped, with no checks, prompts or money
+-- (see fixCard in harvest.lua). Money is fixed with the
 -- money panel (click a balance). Leaving fix mode reads each company's par from the disc on its par spot, and
 -- checks presidencies and floating.
 
@@ -145,7 +146,7 @@ end
 function fixClick()
   FIX = not FIX
   if FIX then
-    broadcastToAll("Fix mode: certificates go wherever they are dropped, with no checks and no money. Click a balance to move money. Press Fix again when the table is right.", { 1, 0.85, 0.5 })
+    broadcastToAll("Fix mode: certificates, harvesters and privates go wherever they are dropped, with no checks and no money. Click a balance to move money; move the phase marker by hand if the phase changed. Press Fix again when the table is right.", { 1, 0.85, 0.5 })
   else
     -- a company's par is the disc on its par spot
     for ci in ipairs(DATA.companies) do

@@ -178,7 +178,7 @@ function showTurn()
     s = OVER and "The game is over" or "OR " .. ((r or 2) - 1) .. ": " .. (NOW ~= nil and (color .. " operates " .. company(NOW).name) or "no company to operate")
     btn("tb_end", NOW ~= nil and "End turn" or "End OR", true)
   end
-  if FIX then s = "FIX MODE: move certificates freely" end
+  if FIX then s = "FIX MODE: move certificates, harvesters and privates freely" end
   txt("tb_text", s)
   btn("tb_undo", #UNDO_SR > 0 and "Undo" or "Undo", #UNDO_SR > 0)
   btn("tb_fix", FIX and "Done fixing" or "Fix", true)
