@@ -277,7 +277,7 @@ class Greedy:
             need = self.next_needs(g, cid) if t["built"] else [0] * 5
             pref = {GOODS[i]: g.sell_price(i) + (15 if need[i] > c.goods[i] else 0) for i in range(5)}
             a = {"do": "harvest", "prefer": pref}
-            if g.board.best_harvest(cid, g.harv_xy(cid), [pref[x] for x in GOODS], g.opt["visit_must_harvest"]):
+            if g.board.best_harvest(cid, g.harv_n(cid), [pref[x] for x in GOODS], g.opt["visit_must_harvest"]):
                 return a
         # nothing to harvest: sell what won't be needed
         need = self.next_needs(g, cid)
@@ -309,12 +309,9 @@ class Greedy:
         if g.why_not_harvester(cid) and "limit" in g.why_not_harvester(cid):
             return None
         worth = lambda hs: sum(w[g.board.tiles[x]] for v in g.board.best_harvest(cid, hs, w, must) for x in v[2]) + sum(w[b] for v in g.board.best_harvest(cid, hs, w, must) for b in v[3])
-        now, best = worth(g.harv_xy(cid)), None
-        for f, xy in zip(h["faces"], h["xy"]):
-            keep = [x for x, (k, _) in zip(g.harv_xy(cid), c.harvesters) if not (i > g.phase and g.rules.harvesters[k]["phase"] == h["rusts"])]
-            e = worth(keep + [xy]) - now
-            if best is None or e > best[0]:
-                best = (e, f)
+        now, best = worth(g.harv_n(cid)), None
+        keep = [x for x, (k, _) in zip(g.harv_n(cid), c.harvesters) if not (i > g.phase and g.rules.harvesters[k]["phase"] == h["rusts"])]
+        best = (worth(keep + [h["n"]]) - now, h["faces"][0])
         extra = best[0] * self.horizon - h["price"] + (self.push if i > g.phase else 0)
         return best if extra > 0 else None
 

@@ -21,13 +21,13 @@ For every answer:
 **What is worth what.** Every move should be geared toward maximizing your value, and that takes careful planning.
 - Money in your company is not the same as money in your hands.
 - Money in your hands doesn't grow: cash left uninvested earns nothing. Stock in companies that grow and pay dividends earns both ways.
-- A company is value, but until it owns a permanent harvester (a 5, 6 or 8: 3+2/2+3, 4+2/3+3, 4+4) it is also a liability. If it must buy a harvester and can't pay, its president pays. Plan for this.
+- A company is value, but until it owns a permanent harvester (a 5, 6 or 8) it is also a liability. If it must buy a harvester and can't pay, its president pays. Plan for this.
 
 **IMPORTANT RULE: if no one is buying harvesters, whoever is paying the highest dividend is winning and everyone else is losing.** Whoever is losing might have to make a non-optimal play, breaking the next rank of harvesters, to change the balance.
 
 **A reserve needs a date.** Cash kept back "for a harvester" that is never bought earns nothing. If you can't name the turn you'll spend it, it is idle money.
 
-**A harvester can cap a company harder than its settlements.** A company with one small harvester can only visit so many places, whatever it has built. If it pays everything out, it may never afford the next one; plan the withhold that buys it before slots and upgrades it can't harvest.
+**A harvester can cap a company harder than its settlements.** A company with one small harvester can only work so many hexes, whatever it has built. If it pays everything out, it may never afford the next one; plan the withhold that buys it before slots and upgrades it can't harvest.
 
 **Your shares are already your reserve.** A harvester a company must buy is paid from its treasury, then from its president's cash, then by selling the president's shares in other companies. So don't also hoard cash for it. And a president's cash helps only a company that has no harvester at all: while it still owns one, only its treasury can buy another, so cash you keep "for its next harvester" does nothing for it. When nobody is starting companies or buying harvesters, the phases stall, and that favors whoever is ahead. If you are behind, starting a company, even by selling other shares to float it, is often how you change the game.
 
@@ -42,7 +42,7 @@ For every answer:
 
 **Standing still at a cap.** When a company's payouts are above its share price but a cap holds it, paying out only holds the price, so every turn there is a rise lost. One withhold to fund the slot or upgrade that lifts the cap costs a step and can earn several back. It matters most where you hold 60%. Towns and cities come from a fixed supply, and when they're gone the caps are frozen: if a company needs one more to lift a cap, count what's left each round, because it's a race.
 
-**Unused capacity.** A company with spare markers and a harvester that can visit more settlements than it holds is wasting capacity: an open slot raises its cap and its harvest at once, and its fee may go to your own other company.
+**Unused capacity.** A company with spare markers and a harvester that can work more hexes than its settlements offer is wasting capacity: an open slot raises its cap and its harvest at once, and its fee may go to your own other company.
 
 **Places are limited too.** Good village sites and open slots are few, and the other companies are looking at the same ones. A place you can reach in one build may be gone in a round, and the sites left after it may be worse. When you weigh waiting against going now, count what your next-best site would give.
 
@@ -107,13 +107,13 @@ Trading doesn't move a good's price. Prices move only at the end of each operati
 
 ## Harvesters, and breaking green
 
-When green breaks (the first 2+1 is bought; the 2/1+1s are still yellow), towns can be built, 1s rust, and the abilities that need green can be used, also by the company that broke it, if the ability doesn't need the steps of its turn that are over. So consider who can break the next phase, when, and whose abilities and whose harvesters that helps or ends. Starting a phase opens every ability tied to it, for everyone: check which rivals' privates it unlocks.
+When green breaks (the first 3 is bought; the 2s are still yellow), towns can be built, 1s rust, and the abilities that need green can be used, also by the company that broke it, if the ability doesn't need the steps of its turn that are over. So consider who can break the next phase, when, and whose abilities and whose harvesters that helps or ends. Starting a phase opens every ability tied to it, for everyone: check which rivals' privates it unlocks.
 
 **The harvester limit can trap you.** Harvesters that will rust still count toward the limit. A company that holds as many as the limit allows, all of them ones that will rust, can't buy a permanent harvester until they are gone, and then it may have nothing to harvest that turn and only a dearer one to buy.
 
 **Count the cheap permanent harvesters left.** Know how many remain and who could buy them first, including companies about to float with full treasuries. When they are gone, a company whose harvester rusts must buy the dearest one, and its president pays what its treasury can't.
 
-**The cheapest permanent harvesters.** The 3+2/2+3 costs far less than the 4+2/3+3 and isn't much worse, and like every brown harvester it never rusts. A company that can buy two holds the most permanent harvesting for its money, and if it doesn't need both, one can go to a sibling company. There are only three.
+**The cheapest permanent harvesters.** The 5 costs far less than the 6 and isn't much worse, and like every brown harvester it never rusts. A company that can buy two holds the most permanent harvesting for its money, and if it doesn't need both, one can go to a sibling company. There are only three.
 
 # 4. How to answer
 
@@ -148,7 +148,7 @@ Operating, in this order:
            {"do":"harvest","visits":[[0,"c12",[3],[]]]}     exactly: [harvester, corner, [hexes], [bonus goods]]
  4 sell    {"do":"sell","good":"iron","n":1}          only the new harvest, or a deal giving it, with negative pay
    and pay {"do":"pay"}  or  {"do":"withhold"}        all of it, either way. Without a harvest, pay pays nothing.
- 5 buy     {"do":"harvester","face":"1+1"}
+ 5 buy     {"do":"harvester","face":"2"}
            {"do":"buy_harvester","with":"CC","phase":2,"price":100}
  6 storage {"do":"give","good":"gold","n":1}          gives up goods over the limit
  7 end     {"do":"end"}

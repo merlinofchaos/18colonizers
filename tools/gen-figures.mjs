@@ -216,7 +216,7 @@ FIG.network = () => {
     <div>${panelTitle("B upgraded, with an open slot: TW's network runs on to C and D")}${panel(true)}</div></div>`);
 };
 
-// 9.3.4: the harvest example
+// 9.3: the harvest example (a 4 works 4 hexes)
 FIG.harvest = () => {
   const A = [-S3, 1], B = [0.5 * S3, 0.5], mid1 = [-0.5 * S3, 0.5], mid2 = [0, 1];
   const goodsAt = new Map([["-1.73,0", "bread"], ["-2.6,1.5", "lumber"], ["-0.87,1.5", "iron"], ["0,0", "gold"], ["1.73,0", "gold"], ["0.87,1.5", "brick"]]);
@@ -243,9 +243,8 @@ FIG.harvest = () => {
   const row = (cells) => `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">${cells.join("")}</div>`;
   const cell = (inner) => `<span style="display:inline-flex;align-items:center;gap:3px">${inner}</span>`;
   const total = `<div style="font:600 15px 'Barlow Semi Condensed';color:${K.ink};margin-top:8px;display:flex;flex-direction:column;gap:6px">
-    ${row([cell(`${step(1)} visit at A: ${cubePx("iron", 14)} <span style="font-weight:500;color:#6B655C">· could have been Bread or Lumber</span>`), cell(`${step(2)} visit at B: ${cubePx("gold", 14)}`)])}
-    ${row([cell(`${step(3)} extra at A: ${cubePx("lumber", 14)} <span style="font-weight:500;color:#6B655C">· a hex not yet worked from A, so Lumber or Bread</span>`)])}
-    ${row([cell(`${step(4)} extra at B: ${cubePx("gold", 14)} <span style="font-weight:500;color:#6B655C">· a hex not yet worked from B, so Brick or the other Gold</span>`)])}
+    ${row([cell(`${step(1)} at A: ${cubePx("iron", 14)}`), cell(`${step(2)} at B: ${cubePx("gold", 14)}`), cell(`${step(3)} at A: ${cubePx("lumber", 14)}`), cell(`${step(4)} at B: ${cubePx("gold", 14)}`)])}
+    ${row([cell(`<span style="font-weight:500;color:#6B655C">The 4 works any 4 hexes at A and B, each once: it could have taken Bread at A, or all 3 hexes at A and 1 at B</span>`)])}
     ${row([cell(`City bonus: ${cubePx("iron", 14)}${cubePx("iron", 14)} <span style="font-weight:500;color:#6B655C">· must be Iron or Lumber, the goods taken at A</span>`)])}
     ${row([cell(`Town bonus: ${cubePx("gold", 14)} <span style="font-weight:500;color:#6B655C">· must be Gold, the only good taken at B</span>`)])}
     <div><b>In all, 7 goods:</b> 1 Lumber ${cubePx("lumber", 14)}, 3 Iron ${cubePx("iron", 14)}${cubePx("iron", 14)}${cubePx("iron", 14)}, 3 Gold ${cubePx("gold", 14)}${cubePx("gold", 14)}${cubePx("gold", 14)}</div></div>`;

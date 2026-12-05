@@ -18,10 +18,10 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
 <div style="width: 1056px; height: 816px; box-sizing: border-box; padding: 36px 22px; background: #F5F2EA; color: #1E2226; font-family: Barlow, sans-serif; display: flex; flex-direction: column; gap: 18px">
   <div style="display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid #1E2226; padding: 0 0 12px">
     <h1 style="margin: 0; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 44px; line-height: 1">Harvesters</h1>
-    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5A5850">Actual size · 63 × 44 mm · printed duplex</div>
+    <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5A5850">Actual size · 63 × 44 mm · single-sided</div>
   </div>
   <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 20px">
-    <sc-for list="{{cards}}" as="h" hint-placeholder-count="11">
+    <sc-for list="{{cards}}" as="h" hint-placeholder-count="7">
       <div style="display: flex; flex-direction: column; gap: 4px">
         <div style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #5A5850">{{h.side}}</div>
         <div style="width: 238px; height: 166px; box-sizing: border-box; background: #FBFAF6; border: 1px solid #1E2226; border-radius: 7px; display: flex; flex-direction: column; overflow: hidden">
@@ -35,7 +35,7 @@ a{color:#2D5F7E}a:hover{color:#1E4258}
       </div>
     </sc-for>
   </div>
-  <div style="font-size: 13px; color: #5A5850; line-height: 1.45; max-width: 820px">Each pair is one card, printed back to back: the buyer chooses which side faces up when buying it. Cards with one face carry it on both sides.</div>
+  <div style="font-size: 13px; color: #5A5850; line-height: 1.45; max-width: 820px">Each card shows one number: how many goods the harvester works, each from a settlement and one of its hexes. Printed on one side.</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1056,"height":816}}'>
@@ -46,17 +46,13 @@ class Component extends DCLogic {
     const ph = (col, n) => ({ ...col, n });
     return {
       cards: [
-        c(ph(Y, 2), '$80', '2', 'Rusts in phase 4', 'Phase 2 · side A'),
-        c(ph(Y, 2), '$80', '1+1', 'Rusts in phase 4', 'side B'),
-        c(ph(G, 4), '$200', '3+1', 'Rusts in phase 8', 'Phase 4 · side A'),
-        c(ph(G, 4), '$200', '2+2', 'Rusts in phase 8', 'side B'),
-        c(ph(B, 5), '$350', '3+2', 'Never rusts', 'Phase 5 · side A'),
-        c(ph(B, 5), '$350', '2+3', 'Never rusts', 'side B'),
-        c(ph(B, 6), '$500', '4+2', 'Never rusts', 'Phase 6 · side A'),
-        c(ph(B, 6), '$500', '3+3', 'Never rusts', 'side B'),
-        c(ph(Y, 1), '$40', '1', 'Rusts in phase 3', 'Phase 1 · both sides'),
-        c(ph(G, 3), '$120', '2+1', 'Rusts in phase 6', 'Phase 3 · both sides'),
-        c(ph(B, 8), '$800', '4+4', 'Never rusts', 'Phase 8 · both sides')
+        c(ph(Y, 1), '$40', '1', 'Rusts in phase 3', 'Phase 1 · 8 cards'),
+        c(ph(Y, 2), '$80', '2', 'Rusts in phase 4', 'Phase 2 · 4 cards'),
+        c(ph(G, 3), '$120', '3', 'Rusts in phase 6', 'Phase 3 · 4 cards'),
+        c(ph(G, 4), '$200', '4', 'Rusts in phase 8', 'Phase 4 · 2 cards'),
+        c(ph(B, 5), '$350', '5', 'Never rusts', 'Phase 5 · 3 cards'),
+        c(ph(B, 6), '$500', '6', 'Never rusts', 'Phase 6 · 2 cards'),
+        c(ph(B, 8), '$800', '8', 'Never rusts', 'Phase 8 · 12 cards')
       ]
     };
   }

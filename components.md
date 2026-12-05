@@ -26,9 +26,9 @@ Counts are for 3 to 5 players.
 | Card | Count | Size | Status |
 |---|---|---|---|
 | Share certificates | 72: 8 companies × (1 president + 8 shares) | 63 × 44 mm, landscape | designed |
-| Harvesters | 35: 1 ×8, 2/1+1 ×4, 2+1 ×4, 3+1/2+2 ×2, 3+2/2+3 ×3, 4+2/3+3 ×2, 4+4 ×12 | 63 × 44 mm, printed duplex: one face per side, single-faced cards the same face on both sides. The 4+4 is unlimited in the rules; 12 has always been enough. | designed |
+| Harvesters | 35: 1 ×8, 2 ×4, 3 ×4, 4 ×2, 5 ×3, 6 ×2, 8 ×12 | 63 × 44 mm, single-sided: each shows one number, the goods it works. The 8 is unlimited in the rules; 12 has always been enough. | designed |
 | Privates | 7 | 63 × 44 mm, landscape, the certificate size, printed duplex with a sea-blue back; they store with the harvesters | designed |
-| Card backs | for the privates, and the certificates if printed singly | sea blue, "18Colonizers" | designed (harvester back) |
+| Card backs | for the privates, and the certificates if printed singly | sea blue, "18Colonizers" | designed |
 
 ## 3. 3D printed
 
@@ -76,7 +76,7 @@ Counts are for 3 to 5 players.
 | **Corner well and peg** | Three tiles round one corner, with a village, town and city on it: peg clearance (`PEG_CLR`, 0.2 mm), and whether the pieces sit square and stay put | to make (only the village exists) |
 | **Settlement pieces and roads** | First print: pegs loose (5.2 mm in a 6 mm well), towns and cities tippy on a 12 mm post, marker wells too shallow (0.6 mm). Remodeled: 5.8 mm peg, full-width base with road channels, 2 mm wells with 0.4 mm clearance. | reprinting |
 | **Cube colors and sizes** | The printed cubes held against the printed hexes, markets and charters, to match colors (iron especially), and whether a 12 mm five reads at a glance beside the 8 mm ones | to print |
-| **Card print** | Duplex alignment for the harvesters, readable text at 63 × 44 mm, and sleeve fit | to make |
+| **Card print** | Duplex alignment for the privates, readable text at 63 × 44 mm, and sleeve fit | to make |
 | **Stock market spacing** | Whether a stack of share price markers fits a market cell, and whether the IPO spaces hold the certificates | after the markers are chosen |
 
 ## What has a generator today

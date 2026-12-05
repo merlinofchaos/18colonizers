@@ -8,8 +8,8 @@
 #   tools/render-pdfs.sh [dir/name ...]     # e.g. cards/charters; default: every file below
 #
 # Print settings: US Letter, scale 100% / actual size (NOT fit to page).
-#   cards/cards-single, cards/charters, boards/stock-market, boards/shares, boards/resource-market, boards/revenue-track: single-sided
-#   cards/harvesters-duplex, cards/privates-duplex, boards/player-aid: two-sided, flip on the LONG edge
+#   cards/cards-single, cards/harvesters, cards/charters, boards/stock-market, boards/shares, boards/resource-market, boards/revenue-track: single-sided
+#   cards/privates-duplex, boards/player-aid: two-sided, flip on the LONG edge
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,7 +17,7 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 [ -x "$CHROME" ] || { echo "Google Chrome not found at $CHROME" >&2; exit 1; }
 
 DECKS=("$@")
-[ ${#DECKS[@]} -gt 0 ] || DECKS=(cards/cards-single cards/harvesters-duplex cards/privates-duplex cards/charters
+[ ${#DECKS[@]} -gt 0 ] || DECKS=(cards/cards-single cards/harvesters cards/privates-duplex cards/charters
   boards/stock-market boards/shares boards/resource-market boards/revenue-track boards/player-aid)
 
 status=0

@@ -157,7 +157,10 @@ end
 -- ---------------------------------------------------------------- buying
 local function buyOptions(i, ok)
   local list = {}
-  for k, f in ipairs(DATA.harvesters[i].faces) do list[#list + 1] = { label = f, face = k, ok = ok } end
+  local h = DATA.harvesters[i]
+  -- one-sided cards are just bought; the face choice stays for any two-sided ones
+  if #h.faces == 1 then return { { label = "Buy the " .. h.faces[1] .. ", $" .. h.price, face = 1, ok = ok } } end
+  for k, f in ipairs(h.faces) do list[#list + 1] = { label = f, face = k, ok = ok } end
   return list
 end
 

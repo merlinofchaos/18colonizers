@@ -18,7 +18,7 @@ PAR_VALUES = (65, 70, 75, 80, 90, 100)
 OPTIONS = {
     "strict_limits": True,       # 60% and the certificate limit refuse a purchase (the mod only warns)
     "one_hex_homes": True,       # homes may be on coast corners touching one hex
-    "visit_must_harvest": True,  # each settlement a harvester visits must give a hex
+    "visit_must_harvest": True,  # kept for old matches: a harvester always works at least one hex where it visits
     "limit_before": True,        # the harvester limit is checked before a purchase rusts anything
     "discards_to_bank": False,   # discarded harvesters go back on sale
     "failed_to_bank": False,     # a failed company's harvesters go back on sale
@@ -52,7 +52,7 @@ class Rules:
         self.markers = co["markers"]
         self.harvesters = copy.deepcopy(hv["harvesters"])
         for h in self.harvesters:
-            h["xy"] = [tuple(int(n) for n in (f.split("+") + ["0"])[:2]) for f in h["faces"]]
+            h["n"] = int(h["faces"][0])   # the goods it works: its number
         for i, n in enumerate(ch.get("copies", ())):
             self.harvesters[i]["count"] = n
         self.privates = pv["privates"]
@@ -266,8 +266,8 @@ class Game:
     def worth(self, seat):
         return self.cash[seat] + self.bribe_of(seat) + sum(self.shares[c][seat] * self.price(c) for c in self.co if self.co[c].cell is not None)
 
-    def harv_xy(self, cid):
-        return [self.rules.harvesters[i]["xy"][f] for i, f in self.co[cid].harvesters]
+    def harv_n(self, cid):
+        return [self.rules.harvesters[i]["n"] for i, f in self.co[cid].harvesters]
 
     def has_home(self, cid):
         return any(cid in s[1] for s in self.board.sites.values())
@@ -1135,7 +1135,7 @@ class Game:
         cid = q["co"]
         if self.must_build_home(cid):
             raise Illegal(f"{cid} must build its home first")
-        hs, must = self.harv_xy(cid), self.opt["visit_must_harvest"]
+        hs, must = self.harv_n(cid), self.opt["visit_must_harvest"]
         if "visits" in act:
             visits = [[h, c, x, [good(g) for g in b]] for h, c, x, b in act["visits"]]
         else:
@@ -1432,7 +1432,7 @@ class Game:
                 out += [{"do": "slot", "at": x} for x in self.slot_sites(c.id) if c.cash >= self.rules.fees[self.board.sites[x][0]]]
             out += self._legal_use(c.id)
             if not home:
-                if c.harvesters and self.has_home(c.id) and self.board.best_harvest(c.id, self.harv_xy(c.id), [1] * 5, self.opt["visit_must_harvest"]):
+                if c.harvesters and self.has_home(c.id) and self.board.best_harvest(c.id, self.harv_n(c.id), [1] * 5, self.opt["visit_must_harvest"]):
                     out.append({"do": "harvest"})
                 out.append({"do": "pay"})
         elif t["step"] == "sell":

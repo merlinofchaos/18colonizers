@@ -165,8 +165,8 @@ def t_plans():
     m.g.turn["built"], m.g.left, m.g.phase = True, [0, 0, 0, 0, 1, 1, 12], 2
     m.g.co["TW"].harvesters = [[2, 0], [3, 0]]
     m.g.apply({"do": "pay"})
-    done, why = m.try_plan([{"do": "harvester", "face": "3+2"}, {"do": "discard", "n": 0}], m.g.question())
-    eq(done, [{"do": "harvester", "face": "3+2"}], "it stops where a discard is asked for")
+    done, why = m.try_plan([{"do": "harvester", "face": "5"}, {"do": "discard", "n": 0}], m.g.question())
+    eq(done, [{"do": "harvester", "face": "5"}], "it stops where a discard is asked for")
 
 
 def t_meant():
@@ -524,7 +524,7 @@ def t_replay():
     eq(off(g, bid(20), P, bid(25), P, P), [[], [], [], [], [[(s + 2) % 4, "gets Windfall for $25"]]], "who gets it is told when the last drops out")
     g = started((("TW", 80), ("CC", 70)), cash=3000)
     g.turn["built"], g.left, g.co["CC"].harvesters = True, [0, 1, 1, 1, 1, 1, 12], [[0, 0], [0, 0], [1, 1]]
-    got = off(g, {"do": "pay"}, {"do": "harvester", "face": "1+1"}, {"do": "harvester", "face": "2+1"}, {"do": "harvester", "face": "2+2"}, {"do": "harvester", "face": "3+2"})
+    got = off(g, {"do": "pay"}, {"do": "harvester", "face": "2"}, {"do": "harvester", "face": "3"}, {"do": "harvester", "face": "4"}, {"do": "harvester", "face": "5"})
     eq(got[1:], [[[None, "phase 2 begins"]], [[None, "phase 3 begins; the 1s rust: 2 of CC's"]], [[None, "phase 4 begins; the 2s rust: TW's, CC's"]],
                  [[None, "phase 5 begins; the privates stop paying"]]], "a phase, what rusts, and the privates")
     g = started()
@@ -573,9 +573,9 @@ def t_the_view():
     g.turn["built"], g.left, g.phase = True, [0, 0, 0, 0, 1, 1, 12], 2
     g.co["TW"].harvesters = [[2, 0], [3, 0]]
     g.apply({"do": "pay"})
-    g.apply({"do": "harvester", "face": "3+2"})
+    g.apply({"do": "harvester", "face": "5"})
     text = S.Claude().prompt(g, g.question(), {"news": [], "note": "", "error": ""})
-    assert "Discard one: n=0 is a 2+1, n=1 is a 3+1" in text, text[-300:]
+    assert "Discard one: n=0 is a 3, n=1 is a 4" in text, text[-300:]
     kinds.add((g.question()["kind"], ""))
     for k in (("auction", ""), ("stock", ""), ("consent", ""), ("forced", ""), ("discard", ""), ("operate", "trade"), ("operate", "sell"), ("operate", "buy")):
         assert k in kinds, f"never asked {k}"
@@ -753,7 +753,7 @@ def t_the_view():
     eq(set(seen), known, "every action has an example")
     R = g.rules
     for fact in ("three times what it pays", "until phase 5", "($130 to $200)", f"storage is {R.harvesters[0]['storage']}, {R.harvesters[2]['storage']} or {R.harvesters[4]['storage']}",
-                 f"fewer than {R.rise}, up one", "none, up two steps", f"more than {R.fall}, down one", f"{R.fall2} or more, down two", "3+2/2+3, 4+2/3+3, 4+4"):
+                 f"fewer than {R.rise}, up one", "none, up two steps", f"more than {R.fall}, down one", f"{R.fall2} or more, down two", "(a 5, 6 or 8)"):
         assert fact in text, fact
     draft = view.rules_text()
     for i, p in enumerate(R.privates):
@@ -761,7 +761,7 @@ def t_the_view():
         assert f'"private":{i}' in text and p["name"] in text, p["name"]
     for gone in ("Private 5", "Private 6", "buy in your", "be bought in,", "twice its face", "cheapest private"):
         assert gone not in text and gone not in draft, gone
-    eq([h["faces"] for h in R.harvesters if h["phase"] >= 5], [["3+2", "2+3"], ["4+2", "3+3"], ["4+4"]], "the permanent ones")
+    eq([h["faces"] for h in R.harvesters if h["phase"] >= 5], [["5"], ["6"], ["8"]], "the permanent ones")
     assert all(h["rusts"] not in (5, 6, 8) for h in R.harvesters), "which never rust"
     t = view.rules_text()
     for bad in ("[CHECK]", "[OPEN]", "designer", "playtest-sheet", "design-plan"):

@@ -130,12 +130,12 @@ class Component extends DCLogic {
       ],
       phases: [
         { n: 1, ...Y, h: '1', cost: '$40', count: 8, limit: 4, store: 3, ors: 1, rusts: '' },
-        { n: 2, ...Y, h: '2 / 1+1', cost: '$80', count: 4, limit: 4, store: 3, ors: 1, rusts: '' },
-        { n: 3, ...G, h: '2+1', cost: '$120', count: 4, limit: 4, store: 5, ors: 2, rusts: '1' },
-        { n: 4, ...G, h: '3+1 / 2+2', cost: '$200', count: 2, limit: 3, store: 5, ors: 2, rusts: '2, 1+1' },
-        { n: 5, ...B, h: '3+2 / 2+3', cost: '$350', count: 3, limit: 2, store: 7, ors: 3, rusts: '' },
-        { n: 6, ...B, h: '4+2 / 3+3', cost: '$500', count: 2, limit: 2, store: 7, ors: 3, rusts: '2+1' },
-        { n: 8, ...B, h: '4+4', cost: '$800', count: '∞', limit: 2, store: 7, ors: 3, rusts: '3+1, 2+2' }
+        { n: 2, ...Y, h: '2', cost: '$80', count: 4, limit: 4, store: 3, ors: 1, rusts: '' },
+        { n: 3, ...G, h: '3', cost: '$120', count: 4, limit: 4, store: 5, ors: 2, rusts: '1' },
+        { n: 4, ...G, h: '4', cost: '$200', count: 2, limit: 3, store: 5, ors: 2, rusts: '2' },
+        { n: 5, ...B, h: '5', cost: '$350', count: 3, limit: 2, store: 7, ors: 3, rusts: '' },
+        { n: 6, ...B, h: '6', cost: '$500', count: 2, limit: 2, store: 7, ors: 3, rusts: '3' },
+        { n: 8, ...B, h: '8', cost: '$800', count: '∞', limit: 2, store: 7, ors: 3, rusts: '4' }
       ],
       companies: [
         { id: 'TW', edge: '#1056C6', path: 'M2 10q5-6 10 0t10 0v4q-5 6-10 0t-10 0z' },

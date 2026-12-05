@@ -169,7 +169,7 @@ def t_harvest_solver():
             if b.free_corner(c) and len(b.markers("TW")) < 2:
                 b.sites[c] = [rnd.randrange(3), ["TW"]]
         b.roads = set(R.geo.edges) if rnd.random() < .7 else set()
-        hs = [rnd.choice([(1, 0), (1, 1), (2, 0), (2, 1), (2, 2)]) for _ in range(rnd.choice([1, 2]))]
+        hs = [rnd.choice([1, 2, 3, 4]) for _ in range(rnd.choice([1, 2]))]
         w = [rnd.choice((10, 15, 20, 25, 30)) for _ in range(5)]
         for must in (True, False):
             plan = b.best_harvest("TW", hs, w, must)
@@ -187,21 +187,21 @@ def brute(b, hs, w, must):
     def go(i, worked):
         if i == len(hs):
             return 0
-        x, y = hs[i]
+        n = hs[i]
         best = go(i + 1, worked)
-        for k in range(1, min(x, len(sites)) + 1):
+        for k in range(1, min(n, len(sites)) + 1):
             for cs in itertools.combinations(sites, k):
                 if len({where[c] for c in cs}) > 1:
                     continue
                 options = []
                 for c in cs:
                     free = [h for h in R.geo.touch[c] if (c, h) not in worked]
-                    options.append([s for n in range(1 if must else 0, len(free) + 1) for s in itertools.combinations(free, n)])
+                    options.append([s for m in range(1, len(free) + 1) for s in itertools.combinations(free, m)])
                 for pick in itertools.product(*options):
-                    if sum(max(0, len(s) - 1) for s in pick) > y:
+                    if sum(len(s) for s in pick) > n:
                         continue
                     v = sum(val(h) for s in pick for h in s)
-                    v += sum(b.sites[c][0] * max(val(h) for h in (s or R.geo.touch[c])) for c, s in zip(cs, pick))
+                    v += sum(b.sites[c][0] * max(val(h) for h in s) for c, s in zip(cs, pick))
                     best = max(best, v + go(i + 1, worked | {(c, h) for c, s in zip(cs, pick) for h in s}))
         return best
     return go(0, frozenset())
@@ -616,17 +616,16 @@ def t_harvesters():
     g.co["CC"].harvesters = [[0, 0], [0, 0], [1, 1]]
     c = g.co["TW"]
     do(g, PAY)
-    refuse(g, {"do": "harvester"}, "choose a face")
-    do(g, {"do": "harvester", "face": "1+1"})
+    do(g, {"do": "harvester"})
     eq(g.phase_number(), 2, "phase 2")
     do(g, {"do": "harvester"})
-    eq((g.phase_number(), len(g.co["CC"].harvesters)), (3, 1), "the 2+1 rusts the 1s")
-    do(g, {"do": "harvester", "face": "2+2"})
+    eq((g.phase_number(), len(g.co["CC"].harvesters)), (3, 1), "the 3 rusts the 1s")
+    do(g, {"do": "harvester"})
     eq((g.phase_number(), g.limit(), len(c.harvesters), g.co["CC"].harvesters), (4, 3, 2, []), "the 2s rust")
-    do(g, {"do": "harvester", "face": "3+2"})
+    do(g, {"do": "harvester", "face": "5"})
     eq((g.phase_number(), g.question()["kind"]), (5, "discard"), "over the new limit of 2: the president chooses")
     do(g, {"do": "discard", "n": 0})
-    refuse(g, {"do": "harvester", "face": "4+2"}, "limit of 2")
+    refuse(g, {"do": "harvester", "face": "6"}, "limit of 2")
     eq([R.harvesters[h[0]]["phase"] for h in c.harvesters], [4, 5], "what it kept")
     # forced purchases
     g = started(cash=50)
@@ -883,13 +882,13 @@ def t_robber():
     home = g.board.markers("TW")[0]
     h = R.geo.touch[home][0]
     assert len(R.geo.touch[home]) == 2, "a two-hex home"
-    before = sum(g.board.check_harvest("TW", [(1, 1)], g.board.best_harvest("TW", [(1, 1)], [20] * 5))[1])
+    before = sum(g.board.check_harvest("TW", [2], g.board.best_harvest("TW", [2], [20] * 5))[1])
     g.co["TW"].goods = [0, 0, 0, 0, 0]
     do(g, {"do": "move", "hex": h})
     eq(g.board.robber, h, "on the hex, and nothing to take")
-    after = sum(g.board.check_harvest("TW", [(1, 1)], g.board.best_harvest("TW", [(1, 1)], [20] * 5))[1])
+    after = sum(g.board.check_harvest("TW", [2], g.board.best_harvest("TW", [2], [20] * 5))[1])
     eq(after, before - 1, "which produces nothing")
-    eq(g.board.check_harvest("TW", [(2, 0)], [[0, home, [h], []]])[0], f"hex {h} is under the robber and produces nothing", "and can't be taken")
+    eq(g.board.check_harvest("TW", [2], [[0, home, [h], []]])[0], f"hex {h} is under the robber and produces nothing", "and can't be taken")
     # the theft: a company there that holds goods must lose one, of the winner's choice
     g.pending.append({"seat": 1, "kind": "robber"})
     g.co["TW"].goods = [0, 0, 2, 1, 0]
@@ -1100,7 +1099,7 @@ def t_privates():
     for i in range(7):
         own(g, i, 1)
     g.turn["built"], g.left = True, [0, 0, 0, 0, 1, 1, 12]
-    do(g, PAY, {"do": "harvester", "face": "3+2"})
+    do(g, PAY, {"do": "harvester", "face": "5"})
     eq([g.private_owner[i] for i in range(7)], [1] * 7, "none closes: each stops paying and can still be used")
     # what may be used is offered, and all of it can be done
     g = started()
@@ -1191,22 +1190,23 @@ def t_harvest_rules():
     h = lambda visits, hs, must=True: b.check_harvest("TW", hs, visits, must)[0] or ""
     P, Q = list(R.geo.touch[p]), list(R.geo.touch[q])
     tp = b.tiles[P[0]]
-    eq(h([[0, p, P[:1], [tp]]], [(1, 0)]), "", "one good and the town's bonus")
-    eq("extra goods" in h([[0, p, P[:2], []]], [(1, 0)]), True, "X+0 takes one a settlement")
-    eq("worked twice" in h([[0, p, P[:1], []], [1, p, P[:1], []]], [(1, 0)] * 2), True, "a hex once from a settlement")
-    eq("twice" in h([[0, p, P[:1], []], [0, p, P[1:2], []]], [(2, 0)]), True, "a settlement once a harvester")
-    eq("aren't connected" in h([[0, p, P[:1], []], [0, q, Q[:1], []]], [(2, 0)]), True, "unconnected")
-    eq("bonus" in h([[0, p, P[:1], [tp, tp]]], [(1, 0)]), True, "a town gives one")
-    eq("bonus" in h([[0, p, P[:1], [b.tiles[P[1]]]]], [(1, 0)]), b.tiles[P[1]] != tp, "of what it took there")
+    eq(h([[0, p, P[:1], [tp]]], [1]), "", "one good and the town's bonus")
+    eq("more than its 1" in h([[0, p, P[:2], []]], [1]), True, "a 1 works one hex")
+    eq(h([[0, p, P[:2], []]], [2]), "", "a 2 may work two at one settlement")
+    eq("worked twice" in h([[0, p, P[:1], []], [1, p, P[:1], []]], [1] * 2), True, "a hex once from a settlement")
+    eq("twice" in h([[0, p, P[:1], []], [0, p, P[1:2], []]], [2]), True, "a settlement once a harvester")
+    eq("aren't connected" in h([[0, p, P[:1], []], [0, q, Q[:1], []]], [2]), True, "unconnected")
+    eq("bonus" in h([[0, p, P[:1], [tp, tp]]], [1]), True, "a town gives one")
+    eq("bonus" in h([[0, p, P[:1], [b.tiles[P[1]]]]], [1]), b.tiles[P[1]] != tp, "of what it took there")
     other = next(g for g in range(5) if g not in b.goods_at(p))
     eq("bonus" in h([[0, p, P[:1], [other]]], [(1, 0)]), True, "produced there")
     b.roads = set(R.geo.edges)
-    eq("too many settlements" in h([[0, p, P[:1], []], [0, q, Q[:1], []]], [(1, 5)]), True, "X settlements")
-    eq(h([[0, p, P[:1], []], [0, q, Q[:1], []]], [(2, 0)]), "", "connected")
-    eq("must take a hex" in h([[0, p, [], []]], [(1, 0)]), True, "a visit takes a hex")
-    # the example in the draft: a 2+2 visiting two cities makes 8
+    eq("more than its 1" in h([[0, p, P[:1], []], [0, q, Q[:1], []]], [1]), True, "a 1 works one hex, so one settlement")
+    eq(h([[0, p, P[:1], []], [0, q, Q[:1], []]], [2]), "", "connected")
+    eq("must work a hex" in h([[0, p, [], []]], [1]), True, "a visit works a hex")
+    # the example in the draft: a 4 working two hexes at each of two cities makes 8
     b.sites[p][0] = b.sites[q][0] = 2
-    eq(sum(b.check_harvest("TW", [(2, 2)], b.best_harvest("TW", [(2, 2)], [20] * 5))[1]), 8, "a 2+2 at two cities")
+    eq(sum(b.check_harvest("TW", [4], b.best_harvest("TW", [4], [20] * 5))[1]), 8, "a 4 at two cities")
 
 
 def state(g):
@@ -1219,7 +1219,7 @@ def t_refusals_change_nothing():
     rnd, words = random.Random(9), ["pass", "buy", "bid", "par", "sell", "deal", "road", "village", "upgrade", "slot", "harvest", "pay", "withhold",
                                     "harvester", "buy_harvester", "give", "end", "use", "accept", "refuse", "discard"]
     junk = [None, 0, 1, -1, 3, 10 ** 6, 2.5, True, "TW", "CC", "iron", "c01", "c01-c02", "ipo", {}, [], {"iron": 1}, {"iron": -1}, {"x": 1}, [["a"]], ["c01-c02"],
-            [[0, "c01", [0], []]], "1", "1+1"]
+            [[0, "c01", [0], []]], "1", "2"]
     keys = ["n", "co", "good", "at", "from", "par", "bid", "private", "price", "with", "give", "take", "pay", "face", "visits", "prefer", "marker", "phase", "say", "to"]
     tried = 0
     for seed in range(6):

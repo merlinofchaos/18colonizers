@@ -295,8 +295,8 @@ click("op_transfer"); trPick(red, "-1", "tr_pick_1"); tclick("tr_step_g1_m1"); t
 -- harvesters: only to the company operating, only after its dividend; loose and inside a deck, and the limit
 local function at(c) local p = charterPoint(c, DATA.harvX, DATA.harvZ, 0.3); return { x = p[1], z = p[3] } end
 local function deal(paid) OPS = {}; setFace(objs[A.token], paid); openOperate(1); TR = nil; click("op_transfer"); trPick(red, "-1", "tr_pick_1") end
-obj({ type = "Card", name = "2: 2 / 1+1, $150", pos = { x = at(B).x, y = 2, z = at(B).z } })
-deck({ "1: 1, $80", "1: 1, $80", "3: 2+1, $250" }, at(B)); obj({ type = "Card", name = "1: 1, $80", pos = { x = at(A).x, y = 2, z = at(A).z } })
+obj({ type = "Card", name = "2: 2, $150", pos = { x = at(B).x, y = 2, z = at(B).z } })
+deck({ "1: 1, $80", "1: 1, $80", "3: 3, $250" }, at(B)); obj({ type = "Card", name = "1: 1, $80", pos = { x = at(A).x, y = 2, z = at(A).z } })
 eq(#harvestersOf(B), 4, "counted, loose and in a deck"); eq(#harvestersOf(A), 1, "and A's one"); setCounter(A.counter, 300)
 deal(false); tclick("tr_step_h1_m1"); eq(TR.h[1], 0, "not before the dividend"); eq(ui["tr_row_h1.active"], "false", "not even shown"); tclick("tr_cancel")
 deal(true); addGoods(1, 1, 1); tclick("tr_step_g1_p1"); eq(TR.n[1], 0, "no goods after it"); eq(ui["tr_row_g1.active"], "false", "nor shown"); eq(ui["tr_row_h1.active"], "true", "harvesters are"); tclick("tr_step_h1_p1"); eq(TR.h[1], 0, "it can't sell its own"); for _ = 1, 3 do tclick("tr_step_h1_m1") end; eq(TR.h[1], -2, "only the two B has")

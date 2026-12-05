@@ -644,7 +644,7 @@ At the start of an OR, SV is at $110, TW at $100 on its par space in row 3, and 
 6. Buy harvesters: TW must buy a harvester. It buys a 1 from the bank for $40, leaving $681. It may buy more, up to its harvester limit of 4.
 7. Storage: TW holds no goods.
 
-In its next OR, TW's 1 visits its village and harvests 1 good from a hex there.
+In its next OR, TW's 1 works 1 hex at its village and harvests 1 good.
 :::
 
 ## 7. Step 1 · Trade
@@ -811,45 +811,37 @@ A city holds CC and HH markers and has 1 open slot. TW buys the slot for $200: C
 
 **9.1.3** They are its [harvested goods]{.term} until the end of [step]{.term} 4.
 
-### 9.2 Visits
+### 9.2 Working hexes
 
-**9.2.1** An X+Y harvester visits up to X settlements with the company's markers.
+**9.2.1** A [harvester]{.term} works as many hexes as its number, or fewer. Each hex it works gives 1 good of its kind.
 
-**9.2.2** All settlements a harvester visits must be [connected]{.term} to each other (rule 8.3.4).
+**9.2.2** A harvester works hexes from the settlements with the company's markers: several hexes at one settlement, one hex at each of several, or any mix.
 
-**9.2.3** A harvester visits each settlement at most once.
+**9.2.3** All settlements a harvester works from must be [connected]{.term} to each other (rule 8.3.4).
 
-**9.2.4** At each settlement it visits, the harvester takes 1 good from a hex there that the company has not yet worked from that settlement in this Operating Round (OR).
+**9.2.4** The company works each hex at most once from each of its settlements in an Operating Round (OR), whichever harvester works it.
 
-**9.2.5** A settlement whose hexes the company has all worked from it in this OR cannot be visited.
-
-**9.2.6** Then the harvester may take up to Y extra goods, spread over the settlements it visited as the president chooses.
-
-**9.2.7** Each extra good comes from a different hex at its settlement, one the company has not yet worked from that settlement in this OR.
-
-**9.2.8** Two settlements of a company may both work a hex they share.
-
-**9.2.9** A hex produces 1 good of its kind each time it is worked.
+**9.2.5** Two settlements of a company may both work a hex they share.
 
 ### 9.3 Bonus goods
 
-**9.3.1** Each town a harvester visits gives 1 [bonus good]{.term}, matching a good this harvester took there.
+**9.3.1** Each town a harvester works at least 1 hex from gives 1 [bonus good]{.term}, matching a good this harvester took there.
 
-**9.3.2** Each [city]{.term} a harvester visits gives 2 [bonus good]{.term}s, the same or different, each matching a good this harvester took there.
+**9.3.2** Each [city]{.term} a harvester works at least 1 hex from gives 2 [bonus good]{.term}s, the same or different, each matching a good this harvester took there.
 
 **9.3.3** A village gives no [bonus good]{.term}.
 
-**9.3.4** If several harvesters visit the same settlement and each takes a good from a hex there, each collects its bonus.
+**9.3.4** If several harvesters each work a hex from the same settlement, each collects its bonus there.
 
 ::: example
-A 2+2 harvester that visits 2 cities takes 2 goods for the visits, 2 extra goods, and 4 bonus goods, 8 goods in all.
+A 4 that works 2 hexes at each of 2 cities takes 4 goods from the hexes and 4 bonus goods, 8 goods in all. Working all 4 hexes at one city would give 3 goods at most, since a city touches only 3 hexes, plus 2 bonus goods.
 :::
 
 ::: example
-FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corner B, touching Brick, Gold, and Gold. Roads connect them. Its 2+2 visits A and takes Iron; it could have taken Bread or Lumber instead. It visits B and takes Gold. Each extra good must come from a hex not yet worked from its settlement: Lumber or Bread at A, and Brick or the other Gold at B. FH chooses Lumber at A and the second Gold at B. The city's bonus must match the goods taken at A, so each bonus good is Iron or Lumber; FH takes 2 Iron. The town's bonus must match the goods taken at B, so it is 1 Gold. FH harvests 7 goods: 1 Lumber, 3 Iron, and 3 Gold.
+FH has a city at corner A, touching Lumber, Bread, and Iron, and a town at corner B, touching Brick, Gold, and Gold. Roads connect them. Its 4 works 4 hexes: Iron and Lumber at A, and both Gold at B. It could have worked Bread at A instead, or all 3 hexes at A and 1 at B. The city's bonus must match the goods taken at A, so each bonus good is Iron or Lumber; FH takes 2 Iron. The town's bonus must match the goods taken at B, so it is 1 Gold. FH harvests 7 goods: 1 Lumber, 3 Iron, and 3 Gold.
 :::
 
-![The harvest example: FH's 2+2 visits A and B and harvests 7 goods.](figures/harvest.png)
+![The harvest example: FH's 4 works 2 hexes at A and 2 at B and harvests 7 goods.](figures/harvest.png)
 
 ## 10. Steps 4 and 5 · Sales and dividends
 
@@ -1042,9 +1034,9 @@ The end of an OR in green. Brick sells for $25 with 0 in stock. It exports none 
 
 ### 13.2 Harvesters
 
-**13.2.1** A [harvester]{.term} is a card showing X+Y, or a single number X, which is X+0.
+**13.2.1** A [harvester]{.term} is a card showing a number: 1, 2, 3, 4, 5, 6, or 8.
 
-**13.2.2** X is the number of settlements the [harvester]{.term} may visit. Y is the number of extra goods it may take (chapter 9).
+**13.2.2** The number is how many hexes the [harvester]{.term} works in each OR (chapter 9).
 
 ::: keep
 **13.2.3** The bank has these [harvester]{.term}s:
@@ -1052,19 +1044,17 @@ The end of an OR in green. Brick sells for $25 with 0 in stock. It exports none 
 | Phase | Harvester | Price | Copies | Rusts in phase |
 |---|---|---|---|---|
 | 1 | 1 | $40 | 8 | 3 |
-| 2 | 2 or 1+1 | $80 | 4 | 4 |
-| 3 | 2+1 | $120 | 4 | 6 |
-| 4 | 3+1 or 2+2 | $200 | 2 | 8 |
-| 5 | 3+2 or 2+3 | $350 | 3 | never |
-| 6 | 4+2 or 3+3 | $500 | 2 | never |
-| 8 | 4+4 | $800 | unlimited | never |
+| 2 | 2 | $80 | 4 | 4 |
+| 3 | 3 | $120 | 4 | 6 |
+| 4 | 4 | $200 | 2 | 8 |
+| 5 | 5 | $350 | 3 | never |
+| 6 | 6 | $500 | 2 | never |
+| 8 | 8 | $800 | unlimited | never |
 :::
 
-**13.2.4** When a company buys a card with 2 faces, its president chooses the face. The face does not change afterward.
+**13.2.4** A [harvester]{.term} is on sale from the bank only when every harvester of a lower phase has been sold.
 
-**13.2.5** A [harvester]{.term} is on sale from the bank only when every harvester of a lower phase has been sold.
-
-**13.2.6** If the 4+4 cards run out, players use a substitute.
+**13.2.5** If the 8 cards run out, players use a substitute.
 
 ### 13.3 Phase start
 
@@ -1257,7 +1247,7 @@ Phase 3 starts green: towns may be built, and a home may be an open slot or an u
 - **Bank breaks**: the bank holding $0 or less (2.6.3)
 - **Bank pool**: the shares board spaces for shares sold by players (3.2.1)
 - **Blocking settlement**: a settlement with no open slot and no marker of the company (8.3.2)
-- **Bonus good**: an extra good from a town or city a harvester visits (9.3.1)
+- **Bonus good**: an extra good from a town or city a harvester works a hex from (9.3.1)
 - **Bribe**: money a player sets aside for the bandit (16.1.3)
 - **Brown**: phases 5, 6, and 8 (1.2.8)
 - **Build action**: the 1 build a company may make in step 2 (8.2.1)
@@ -1283,7 +1273,7 @@ Phase 3 starts green: towns may be built, and a home may be an open slot or an u
 - **Goods**: Brick, Lumber, Bread, Iron, and Gold (2.5.1)
 - **Green**: phases 3 and 4 (1.2.8)
 - **Harvested goods**: goods a company harvested this turn, until step 4 ends (9.1.3)
-- **Harvester**: a card that harvests goods, X+Y (13.2.1)
+- **Harvester**: a card that harvests goods: it works as many hexes as its number (13.2.1)
 - **Harvester limit**: the most harvesters a company may hold (13.4.1)
 - **Hex**: 1 of the island's terrain tiles (2.3.2)
 - **Highway Team, Importer, Migration, Population Explosion, Settlers, Unexpected Demand, Windfall**: the 7 privates (14.1.2, 14.3)

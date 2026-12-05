@@ -140,28 +140,27 @@ One action per company per OR, paid with goods the company already holds. Goods 
 
 ## 7. Harvest
 
-Each harvester X+Y visits up to X of your settlements, all connected to each other (as above), each settlement only once per harvester. It must harvest one good, from a hex that settlement hasn't worked this OR, at each settlement it visits (so a settlement whose hexes have all been worked this OR cannot be visited), then up to Y extra goods spread over those settlements as you choose, each from a different hex at that settlement.
+Each harvester N works up to N hexes from your settlements, all connected to each other (as above): several hexes at one settlement, one at each of several, or any mix. Each hex worked gives 1 good.
 
 - Each settlement works each of its hexes at most once per company per OR. Two settlements of a company may both work a hex they share, and what other companies harvest doesn't matter.
-- **Bonus**: each town visited gives 1 extra good matching one this harvester produced there; each city gives 2, the same or different, both matching goods this harvester produced there. Several harvesters visiting the same settlement each collect the bonus, if they each take a hex there.
-- Example: a 2+2 visiting two cities makes 2 + 2 + 4 = 8 goods.
+- **Bonus**: each town a harvester works a hex from gives 1 extra good matching one this harvester produced there; each city gives 2, the same or different, both matching goods this harvester produced there. Several harvesters working the same settlement each collect the bonus.
+- Example: a 4 working two hexes at each of two cities makes 4 + 4 = 8 goods.
 
 ## 8. Harvesters and phases
 
-A harvester's number is X+Y, the same on both faces, and buying the first one of a number starts the phase of that number.
+A harvester's number is how many hexes it works, and buying the first one of a number starts the phase of that number. (Until December 2026 harvesters were X+Y: X settlements visited, Y extra goods; playtesters found it more complex than it was worth.)
 
 | Phase | Harvester | Price | Copies | Color | Limit | ORs per set | When the phase starts |
 |---|---|---|---|---|---|---|---|
 | 1 | 1 | $40 | 8 | Yellow | 4 | 1 | |
-| 2 | 2 / 1+1 | $80 | 4 | Yellow | 4 | 1 | |
-| 3 | 2+1 | $120 | 4 | Green | 4 | 2 | towns; homes in open slots or by upgrade; 1s rust |
-| 4 | 3+1 / 2+2 | $200 | 2 | Green | 3 | 2 | 2s rust |
-| 5 | 3+2 / 2+3 | $350 | 3 | Brown | 2 | 3 | cities; privates stop paying |
-| 6 | 4+2 / 3+3 | $500 | 2 | Brown | 2 | 3 | 3s rust |
-| 8 | 4+4 | $800 | unlimited | Brown | 2 | 3 | 4s rust |
+| 2 | 2 | $80 | 4 | Yellow | 4 | 1 | |
+| 3 | 3 | $120 | 4 | Green | 4 | 2 | towns; homes in open slots or by upgrade; 1s rust |
+| 4 | 4 | $200 | 2 | Green | 3 | 2 | 2s rust |
+| 5 | 5 | $350 | 3 | Brown | 2 | 3 | cities; privates stop paying |
+| 6 | 6 | $500 | 2 | Brown | 2 | 3 | 3s rust |
+| 8 | 8 | $800 | unlimited | Brown | 2 | 3 | 4s rust |
 
 - There is no phase 7. 5s, 6s and 8s never rust.
-- Two-sided cards: choose the side when you buy.
 - Harvesters are bought in order. A company may buy a harvester from another company at any agreed price of at least $1. Only the operating company buys, and only in step 6, after its dividend.
 
 ## 9. Forced purchase and closing

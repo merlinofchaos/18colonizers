@@ -177,7 +177,7 @@ function sheet(name, faces, cols) {
   shoot(name, cols * W, rows * H, `<div style="display:grid;grid-template-columns:repeat(${cols},${W}px)">${faces.join("")}</div>`);
   return { name, cols, rows };
 }
-// double-sided harvesters carry one face a side; single-face ones the same face on both
+// a harvester shows its number on both sides of the TTS card
 const sheets = {
   certs: sheet("certs", companies.flatMap((c) => [cert(c, true), cert(c, false)]), 4),
   harvesters: sheet("harvesters", harvesters.map((h) => harv(h, h.faces[0])), 4),

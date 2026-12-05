@@ -103,7 +103,8 @@ class Board:
 
     # ---- harvesting
     def best_harvest(self, co, harvesters, weights, must_harvest=True):
-        """harvesters: [(X, Y), ...]. The most valuable goods by `weights`, as a list of visits.
+        """harvesters: [N, ...], each working up to N settlement-hex pairs. The most valuable goods by `weights`, as a
+        list of visits.
 
         A visit is (harvester, corner, [hexes], [bonus goods]). Exact for linear weights: at a settlement it is always
         best to take its most valuable hexes first, so only the counts per harvester have to be searched."""
@@ -131,18 +132,17 @@ class Board:
         n = len(mine)
 
         @lru_cache(maxsize=None)
-        def go(i, xs, ys):
+        def go(i, rs):
             if i == len(info):
                 return 0, ()
-            best = go(i + 1, xs, ys)
+            best = go(i + 1, rs)
             c, hexes, level = info[i]
-            # how many hexes each harvester takes here: None is no visit
-            for ks in itertools.product(*[_counts(xs[j], ys[j], len(hexes), level, must) for j in range(n)]):
+            # how many hexes each harvester works here: None is no visit
+            for ks in itertools.product(*[_counts(rs[j], len(hexes)) for j in range(n)]):
                 used = sum(k or 0 for k in ks)
-                if used == 0 and all(k is None for k in ks) or used > len(hexes):
+                if used == 0 or used > len(hexes):
                     continue
-                x2 = tuple(x - (k is not None) for x, k in zip(xs, ks))
-                y2 = tuple(y - max(0, (k or 0) - 1) for y, k in zip(ys, ks))
+                r2 = tuple(r - (k or 0) for r, k in zip(rs, ks))
                 # every visiting harvester should have one of the best hexes for its bonus: first picks in order, then extras
                 takes = [[] for _ in ks]
                 deck = list(hexes[:used])
@@ -161,17 +161,17 @@ class Board:
                     bonus = [top] * level
                     value += sum(weights[self.tiles[h]] for h in takes[j]) + sum(weights[g] for g in bonus)
                     plan.append((mine[j], c, tuple(takes[j]), tuple(bonus)))
-                rest = go(i + 1, x2, y2)
+                rest = go(i + 1, r2)
                 if value + rest[0] > best[0]:
                     best = (value + rest[0], tuple(plan) + rest[1])
             return best
 
-        return go(0, tuple(harvesters[h][0] for h in mine), tuple(harvesters[h][1] for h in mine))
+        return go(0, tuple(harvesters[h] for h in mine))
 
     def check_harvest(self, co, harvesters, visits, must_harvest=True):
         """Why these visits aren't legal, or None; and the goods they give."""
         out, worked, seen = [0] * 5, set(), set()
-        xs, ys = {}, {}
+        used = {}
         where = {c: k for k, comp in enumerate(self.components(co)) for c in comp}
         comp_of = {}
         for v in visits:
@@ -189,8 +189,8 @@ class Board:
             seen.add((h, c))
             if comp_of.setdefault(h, where[c]) != where[c]:
                 return f"harvester {h} visits settlements that aren't connected", None
-            if not hexes and must_harvest:
-                return f"harvester {h} must take a hex at {c}", None
+            if not hexes:
+                return f"harvester {h} must work a hex at {c}", None
             for x in hexes:
                 if x not in self.geo.touch[c]:
                     return f"hex {x} isn't at {c}", None
@@ -200,26 +200,21 @@ class Board:
                     return f"hex {x} is worked twice from {c}", None
                 worked.add((c, x))
                 out[self.tiles[x]] += 1
-            xs[h] = xs.get(h, 0) + 1
-            ys[h] = ys.get(h, 0) + max(0, len(hexes) - 1)
-            made = {self.tiles[x] for x in (hexes or self.hexes_at(c))}
+            used[h] = used.get(h, 0) + len(hexes)
+            made = {self.tiles[x] for x in hexes}
             if len(bonus) > self.sites[c][0] or any(g not in made for g in bonus):
                 return f"the bonus at {c} is wrong", None
             for g in bonus:
                 out[g] += 1
-        for h in xs:
-            if xs[h] > harvesters[h][0]:
-                return f"harvester {h} visits too many settlements", None
-            if ys[h] > harvesters[h][1]:
-                return f"harvester {h} takes too many extra goods", None
+        for h in used:
+            if used[h] > harvesters[h]:
+                return f"harvester {h} works {used[h]} hexes, more than its {harvesters[h]}", None
         return None, out
 
 
-def _counts(x, y, hexes, level, must):
-    if x <= 0:
-        return (None,)
-    low = () if must or level == 0 else (0,)
-    return (None,) + low + tuple(range(1, min(hexes, y + 1) + 1))
+def _counts(r, hexes):
+    """How many hexes a harvester with r works left may work at a settlement: None is no visit."""
+    return (None,) + tuple(range(1, min(hexes, r) + 1))
 
 
 def scarcity(tiles):

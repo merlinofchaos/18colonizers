@@ -4,7 +4,7 @@
 //
 // Writes print/cards/*.html, one US Letter PORTRAIT page per <section class="sheet">:
 //   cards-single       72 share certificates, 63 x 44 mm, single-sided
-//   harvesters-duplex  35 harvesters, 63 x 44 mm, front and back sheets interleaved
+//   harvesters         35 harvesters, 63 x 44 mm, single-sided
 //   privates-duplex    7 privates, 63 x 44 mm (the certificate size), with a sea-blue back, interleaved
 //   charters           8 charters, 190 x 123 mm, two a sheet, single-sided
 // Print at 100% (actual size) on Letter; duplex files two-sided, flipping on the LONG edge.
@@ -144,14 +144,13 @@ const charter = (c) => `<div class="fill" style="background:${c.color}">
 // ---------------------------------------------------------------- the decks
 const SMALL_CSS = `.fill{position:absolute;inset:0;overflow:hidden}`;
 const certs = companies.flatMap((c) => [{ c, pres: true }, ...Array.from({ length: 8 }, () => ({ c, pres: false }))]);
-// double-faced harvesters first (first face on the front, second on the back), then the single-faced (the same face both sides)
-const harvCards = [...harvesters.filter((h) => h.faces.length > 1), ...harvesters.filter((h) => h.faces.length === 1)]
-  .flatMap((h) => Array.from({ length: h.count }, () => h));
+// one face each, in phase order
+const harvCards = harvesters.flatMap((h) => Array.from({ length: h.count }, () => h));
 mkdirSync(OUT, { recursive: true });
 const made = [
   deck({ name: "cards-single", title: "Share certificates (single-sided)", w: 63, h: 44, bleed: SB, cols: 3, rows: 5, cards: certs, front: cert, css: SMALL_CSS }),
-  deck({ name: "harvesters-duplex", title: "Harvesters (two-sided)", w: 63, h: 44, bleed: SB, cols: 3, rows: 5, cards: harvCards,
-    front: (h) => harv({ h, f: h.faces[0] }), backs: true, back: (h) => harv({ h, f: h.faces[1] ?? h.faces[0] }), css: SMALL_CSS }),
+  deck({ name: "harvesters", title: "Harvesters (single-sided)", w: 63, h: 44, bleed: SB, cols: 3, rows: 5, cards: harvCards,
+    front: (h) => harv({ h, f: h.faces[0] }), css: SMALL_CSS }),
   deck({ name: "privates-duplex", title: "Privates (two-sided)", w: 63, h: 44, bleed: SB, cols: 3, rows: 5, cards: privates, front: priv, backs: true, back: privBack, css: SMALL_CSS }),
   deck({ name: "charters", title: "Charters (single-sided)", w: CHW, h: +CHH.toFixed(3), bleed: CB, cols: 1, rows: 2, cards: companies, front: charter, css: SMALL_CSS }),
 ];

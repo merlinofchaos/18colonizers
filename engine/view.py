@@ -140,7 +140,7 @@ def gain(g, cid, c, roads=()):
         b.sites[c] = [level, b.sites[c][1] + [cid]]
     else:
         b.sites[c] = [0, [cid]]
-    out, hs, p = [], g.harv_xy(cid), prices(g)
+    out, hs, p = [], g.harv_n(cid), prices(g)
     if hs:
         def crop(board):
             got = board.check_harvest(cid, hs, board.best_harvest(cid, hs, p), g.opt["visit_must_harvest"])[1]
@@ -175,7 +175,7 @@ def homes(g, cid):
     tiles = ", ".join(f"{GOODS[x]} {b.tiles.count(x)}" for x in sorted(range(5), key=lambda x: b.tiles.count(x)))
     L = [f"{cid} has no home. Where it goes decides what the company can earn for a long time:",
          "  - A settlement gives one good from EACH hex it touches per OR, so a 2-hex home can earn twice what a 1-hex home can. "
-         "Working both hexes takes two 1s, or one 1+1.",
+         "Working both hexes takes two 1s, or one 2.",
          f"  - Valuable and rare goods are better. Hexes on the island, rarest first: {tiles}.",
          "  - Different goods can be built with. brick+lumber is a road every turn.",
          "  - Its next villages are two roads away. Corners with 3 hexes, and more than one of them, are room to grow; others will take them."]
@@ -240,11 +240,11 @@ def harvest_hint(g, cid):
     c = g.co[cid]
     if not c.harvesters or not g.has_home(cid):
         return ""
-    L = ["Harvesters by number: " + ", ".join(f"{k} is a {x}+{y}" for k, (x, y) in enumerate(g.harv_xy(cid))) + ". Connected settlements: "
+    L = ["Harvesters by number: " + ", ".join(f"{k} is a {n} (works {n} hexes)" for k, n in enumerate(g.harv_n(cid))) + ". Connected settlements: "
          + " | ".join(" ".join(comp) for comp in g.board.components(cid))]
-    best = g.board.best_harvest(cid, g.harv_xy(cid), [g.sell_price(x) for x in range(5)], g.opt["visit_must_harvest"])
+    best = g.board.best_harvest(cid, g.harv_n(cid), [g.sell_price(x) for x in range(5)], g.opt["visit_must_harvest"])
     if best:
-        got = g.board.check_harvest(cid, g.harv_xy(cid), best, g.opt["visit_must_harvest"])[1]
+        got = g.board.check_harvest(cid, g.harv_n(cid), best, g.opt["visit_must_harvest"])[1]
         L.append(f"The harvest worth most at today's prices: {bag(got)}.")
     return "\n".join(L)
 

@@ -10,8 +10,8 @@ export const companies = load("companies").companies;
 export const harvesters = load("harvesters").harvesters;
 for (const h of harvesters)
   for (const f of h.faces)
-    if (f.split("+").reduce((a, n) => a + Number(n), 0) !== h.phase)
-      throw new Error(`harvester ${f} does not add up to its phase, ${h.phase}`);
+    if (Number(f) !== h.phase)
+      throw new Error(`harvester ${f} is not its phase number, ${h.phase}`);
 export const privates = load("privates").privates;
 export const goodsData = load("goods");
 export const goods = goodsData.goods;
