@@ -215,7 +215,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 2. Put the [stock market]{.term}, the shares board, and the [resource market]{.term} on the table.
 3. On the [resource market]{.term}, place each good's [price cube]{.term} on its starting space, outlined in its color, and put its starting stock in its bin (rule 2.7.2).
 4. Put the other goods in the [supply]{.term}.
-5. For each company, place its 9 certificates in its [IPO]{.term} space on the shares board and its 4 markers on its [charter]{.term}'s marker spaces. Put its charter, its [share price token]{.term}, and its [revenue token]{.term} on the table.
+5. For each company, stack its 9 certificates in its [IPO]{.term} space on the shares board with the [president's certificate]{.term} on top, and place its 4 markers on its [charter]{.term}'s marker spaces. Put its charter, its [share price token]{.term}, and its [revenue token]{.term} on the table.
 6. Put the [par disc]{.term}s on the table.
 7. Sort the harvester cards by phase into a stack, phase 1 on top. This is the bank's harvester stack.
 8. Put the villages, towns, cities, and roads on the table.
