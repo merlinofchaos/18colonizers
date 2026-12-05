@@ -1,55 +1,48 @@
 # 18Colonizers playtest sheet
 
-Thank you for testing 18Colonizers: Robber Barons of Isla Dorada. This sheet lists what the designer most wants to
-learn from your game. Read it before you start, keep it open while you play, and send your notes afterward.
+Thank you for testing 18Colonizers: Robber Barons of Isla Dorada. The designer most wants to know how the decisions
+felt: which ones were interesting to make, and which ones played themselves. Read this sheet before you start, keep it
+open while you play, and send your notes afterward.
 
 ## Before you play
 
 - Read the rulebook. Keep the player aid beside you.
-- Agree on the variants: the bandit and the random island are each optional (rulebook chapter 16). Note which you
-  used.
-- Note the number of players. The game is for 3 to 5.
-- In Tabletop Simulator, the mod places and pays for most things. It trusts the table to place settlements and roads
-  correctly and to count each harvest. If the mod does something the rulebook does not allow, note it.
+- Note which variants you used (rulebook chapter 16) and how many players you had.
+- In Tabletop Simulator, the mod places and pays for most things. If it does something the rulebook does not allow,
+  note it.
 
-## Watch for
+## While you play
 
-Answer what you can. A sentence is enough; an example with the round number is better.
+When a decision makes you stop and think, jot it down. When a turn plays itself, jot that down too. A line with the
+round (SR 2, OR 3.1) is enough.
 
-1. **The opening.** In the first OR, did a company buy up a good the others needed for their home villages? What did
-   the later companies pay for their villages? Could they answer it, by buying elsewhere, building elsewhere, or
-   dealing?
-2. **The first harvesters.** How many did each company buy in the first OR? Did yellow last only 1 OR? Did a company's
-   harvesters rust before they had harvested much?
-3. **Holding goods.** Did anyone keep a good off the market to shut others out? Did the storage limit stop it, or help it?
-4. **Selling and dumping.** Did anyone sell part of a company round after round? Did anyone leave another player as
-   president of a failing company? Did the share price punish it?
-5. **Sibling companies.** Did a player move money or goods between two companies they ran? Could the others see it
-   coming, and answer it?
-6. **Space.** Was any company boxed in, with nowhere to build? Could a company started in green find a good home?
-7. **Phases.** Who bought the first 2, 3, 4, 5, 6, and 8, and why? Did anyone gain by pushing a phase?
-8. **Closing.** Did a company close? Did it feel deserved?
-9. **Deals.** Did companies trade with each other? With other players' companies, or only their own?
-10. **The share price.** Did a price ever move twice in one go? Did anything reach a B space?
-11. **The end.** How did the game end: the island fully colonized, or the bank breaking? Did the end come too soon or
-    too late?
-12. **Time.** How long did it take? Where did it drag?
-13. **The rules.** Where did you look something up? What did the rulebook or player aid leave unclear? Quote the rule
-    number if you can.
+## Afterward: the decisions
 
-## Record
+For each, say where the decision was interesting and where it was not, and why. "Obvious", "no real choice", "agonizing"
+and "fun" are all useful answers.
 
-| | When (SR or OR) | Who |
-|---|---|---|
-| First 2, 3, 4, 5, 6, and 8 bought | | |
-| Companies started (and their par prices) | | |
-| Companies closed | | |
-| Highest and lowest price of each good | | |
-| Goods imported, roughly | | |
-| Bank broke | | |
-| Final scores | | |
-| Hours played | | |
+1. **Building.** Where to build, what to build, and when to upgrade: were these real choices? Did a build ever pull
+   you between two good options, or was the best one always plain?
+2. **Town and city spots.** Did companies compete for the same spots? Did you build to get somewhere first, or to
+   block someone? Did losing a spot change your plans, or hardly matter?
+3. **Other players' shares.** Did you buy shares in companies other players ran? Did you sell them to hurt the
+   company, or to take a presidency? Did it feel like a weapon, an investment, or something you ignored?
+4. **The rest.** Was there another decision that stood out, good or bad: harvesters, the auction, the harvest itself,
+   deals between companies?
 
-## Afterward
+## Afterward: the resource market
 
-Send this sheet, your notes, and anything that surprised you to the designer. Saves of the game help too.
+5. **Did it add something?** Did buying and selling goods add an interesting dimension to the game, or feel like
+   bookkeeping?
+6. **Could you steer it?** Did you move a price on purpose: buying a good up before a rival needed it, selling one
+   down, holding goods back? Did it work, and was it worth doing?
+7. **Did it feel like yours?** Did the market feel like something you could play with, or something that happened
+   to you?
+
+## Also useful
+
+- How the game ended (island colonized or bank broke), the final scores, and how long it took.
+- Where you looked up a rule, or where the rulebook or player aid left you unsure. Quote the rule number if you can.
+- Saves of the game, if you played online.
+
+Send this sheet and your notes to the designer.
