@@ -219,7 +219,7 @@ The phase color sets what may be built (section 8.2), the number of ORs in an OR
 6. Put the [par disc]{.term}s on the table.
 7. Sort the harvester cards by phase into a stack, phase 1 on top. This is the bank's harvester stack.
 8. Put the villages, towns, cities, and roads on the table.
-9. Deal each player their starting cash from the bank (rule 2.7.3).
+9. Give each player their starting cash from the bank (rule 2.7.3).
 10. Place the [round marker]{.term} on the SR space of the [round track]{.term}.
 11. Lay out the 7 privates in order of number, P0 to P6.
 12. Choose a random player to bid first on Windfall (rule 14.2.2).
