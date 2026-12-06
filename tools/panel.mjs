@@ -18,6 +18,7 @@ export function panelXml(goods, companies, harvesters, privates) {
   // boxes that group the panel, drawn first so they sit underneath; the script frames the current step's in gold
   const box = (id, x, y, w, h, fill, line, size = "1 1") => `<Panel${id ? ` id="${id}"` : ""} ${at(x, y, w, h)} color="${fill}" outline="${line}" outlineSize="${size}" raycastTarget="false"></Panel>`;
   const op = [
+    `<Panel id="op_head" ${at(0, 0, 676, 44)} color="#33506e" outline="#4a5a6a" outlineSize="1 1" raycastTarget="false"></Panel>`,
     box(null, 10, 60, 656, 54, "#1a222b", "#33414f"),
     box(null, 10, 144, 656, 50, "#2a2410", "#4a3f1c"),
     box("op_box_table", 10, 196, 656, 192, "#161c23", "#33414f", "2 2"),
@@ -59,7 +60,8 @@ export function panelXml(goods, companies, harvesters, privates) {
   tr.push(text("tr_mode", 16, 74, 584, 20, 13, 'color="#8fa3b8"'));
   // a box behind each company's column, and one around what happens: drawn first, so they sit underneath
   tr.push(box(null, 10, 94, 296, 246, "#1a222b", "#33414f"), box(null, 308, 94, 296, 246, "#1a222b", "#33414f"), box(null, 10, 362, 596, 114, "#1d2a1f", "#3d7a4f"));
-  tr.push(text("tr_head_a", 16, 98, 286, 22, 15, 'fontStyle="Bold"'), text("tr_head_b", 314, 98, 286, 22, 15, 'fontStyle="Bold"'));
+  for (const [s, x] of [["a", 10], ["b", 308]]) tr.push(`<Panel id="tr_band_${s}" ${at(x, 94, 296, 28)} color="#1a222b" outline="#4a5a6a" outlineSize="1 1" raycastTarget="false"></Panel>`);
+  tr.push(text("tr_head_a", 16, 97, 286, 22, 15, 'fontStyle="Bold"'), text("tr_head_b", 314, 97, 286, 22, 15, 'fontStyle="Bold"'));
   // slots: goods 1-5 and cash 6 on both sides; after the dividend, harvesters 1-7 on the seller's side
   const rowsOf = [...goods.map((g, i) => [`g${i + 1}`, g.name, i + 1]), ["c", "Cash", 6], ...harvesters.map((h, i) => [`h${i + 1}`, `A ${h.phase}`, i + 1])];
   for (const side of ["a", "b"]) {
@@ -84,10 +86,10 @@ export function panelXml(goods, companies, harvesters, privates) {
   tr.push(button("tr_confirm", "trClick", 16, 554, 300, 36, "Agree"), button("tr_clear", "trClick", 322, 554, 130, 36, "Clear"), button("tr_cancel", "trClick", 458, 554, 142, 36, "Cancel deal"));
   tr.push(label("Changing anything after a president agrees asks both again.", 16, 594, 584, 18, 12));
   // the question: a header in the deciding player's color, the choices, and Cancel
-  const sd = [`<Panel id="sd_head" ${at(0, 0, 500, 42)} color="#33506e" raycastTarget="false"></Panel>`,
+  const sd = [`<Panel id="sd_head" ${at(0, 0, 500, 42)} color="#33506e" outline="#4a5a6a" outlineSize="1 1" raycastTarget="false"></Panel>`,
     text("sd_title", 14, 6, 340, 30, 18, 'fontStyle="Bold" color="#ffffff"'), text("sd_for", 354, 8, 134, 26, 13, 'color="#ffffff" alignment="MiddleRight"'),
     text("sd_body", 16, 50, 468, 64, 15, 'alignment="UpperLeft"')];
-  for (let k = 1; k <= 7; k++) sd.push(button(`sd_opt_${k}`, "sdClick", 16 + ((k - 1) % 4) * 118, 118 + Math.floor((k - 1) / 4) * 42, 112, 36));
+  for (let k = 1; k <= 7; k++) sd.push(button(`sd_opt_${k}`, "sdClick", 16 + ((k - 1) % 4) * 118, 118 + Math.floor((k - 1) / 4) * 42, 112, 38, "-", 13));
   sd.push(text("sd_note", 16, 202, 340, 22, 12, 'color="#8fa3b8"'), button("sd_cancel", "sdClick", 370, 160, 112, 36, "Cancel"));
 
   // moving money by hand: from one holder to another, like a deal

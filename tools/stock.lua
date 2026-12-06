@@ -480,14 +480,17 @@ function ask(p, title, body, options)
   -- the header in the color of the player who decides
   local s = askSeat(p)
   local color = s ~= nil and DATA.seats[s].color or nil
-  att("sd_head", "color", color and SEAT_HEX[color] or "#33506e")
+  local co = p.ci ~= nil and company(p.ci) or nil
+  att("sd_head", "color", co and co.color or color and SEAT_HEX[color] or "#33506e")
+  local ink = co and co.ink or "#ffffff"
+  att("sd_title", "color", ink); att("sd_for", "color", ink)
   txt("sd_for", color and ("for " .. shortName(color) .. " to answer") or "")
   for k = 1, 7 do
     local op = options[k]
     att("sd_opt_" .. k, "active", op ~= nil and "true" or "false")
     if op ~= nil then
       btn("sd_opt_" .. k, op.label, op.ok ~= false)
-      if op.ok ~= false then att("sd_opt_" .. k, "color", "#3d7a4f") end
+      if op.ok ~= false then att("sd_opt_" .. k, "color", op.dim and "#2c4634" or "#3d7a4f"); att("sd_opt_" .. k, "textColor", op.dim and "#aab8ad" or "#ffffff") end
     end
   end
   txt("sd_note", p.kind == "freepar" and "This must be answered." or "Cancel puts the card back where it came from.")
@@ -609,9 +612,14 @@ function handleCert(o, from)
     end
     if info.pres and from.kind == "ipo" and PAR[ci] == nil then
       local options = {}
-      for _, b in ipairs(DATA.pars) do options[#options + 1] = { label = "$" .. b.value .. " ($" .. 2 * b.value .. ")", par = b, ok = cash >= 2 * b.value } end
+      -- each par says how many shares the player's cash buys at it, the president's two included; one where that is
+      -- too few to float the company alone (6 shares, 60%) is dimmed, though others may buy the rest
+      for _, b in ipairs(DATA.pars) do
+        local n = math.min(10, math.floor(cash / b.value))
+        options[#options + 1] = { label = "$" .. b.value .. " ($" .. 2 * b.value .. ")\n" .. (n >= 2 and ("up to " .. n .. " shares") or "too little cash"), par = b, ok = cash >= 2 * b.value, dim = n < 6 }
+      end
       ask({ kind = "par", o = o.getGUID(), from = from, ci = ci, s = to.s }, playerName(seat.color) .. " starts " .. c.name,
-        "Choose its par price. The president's certificate is 20% and costs twice par. " .. playerName(seat.color) .. " has $" .. cash .. ".", options)
+        "Choose its par price; the president's certificate costs twice par. It floats when 60% (6 shares) is sold. " .. playerName(seat.color) .. " has $" .. cash .. "; at the dimmed prices that is too few shares to float it alone.", options)
       return
     end
     if NO_REBUY and SOLD[to.s .. ":" .. ci] then refuse(o, from, playerName(seat.color) .. " has sold " .. c.name .. " this stock round, and can't buy it back until the next.") return end

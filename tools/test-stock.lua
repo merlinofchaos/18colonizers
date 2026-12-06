@@ -160,7 +160,7 @@ eq(getObjectFromGUID(DATA.seats[1].plate).buttons[1].label, "Red\n$600", "shown 
 
 -- par: the charter and everything on it goes to the area, tokens to their places
 local riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "four markers on the charter")
-drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(#DATA.pars, 6, "six pars"); eq(ui["sd_opt_1.text"], "$65 ($130)", "from 65, with what it costs"); eq(ui["sd_opt_6.text"], "$100 ($200)", "to 100"); eq(ui["sd_opt_6.interactable"], "true", "can afford 100")
+drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(#DATA.pars, 6, "six pars"); eq(ui["sd_opt_1.text"], "$65 ($130)\nup to 9 shares", "from 65: its cost, and the shares Red's $600 buys"); eq(ui["sd_opt_6.text"], "$100 ($200)\nup to 6 shares", "to 100"); eq(ui["sd_opt_6.color"], "#3d7a4f", "6 floats it alone"); eq(ui["sd_opt_6.interactable"], "true", "can afford 100")
 local held = PEND.o; assert(objs[held].locked, "held in the air while the question is open")
 cancel(); eq(where(1, "ipo"), 10, "canceled: back in the IPO"); eq(cash(1), 600, "nothing paid"); eq(PAR[1], nil, "not parred"); assert(not open(), "closed"); noneLocked()
 drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); eq(PAR[1], 80, "par 80"); eq(cash(1), 440, "paid twice par"); eq(sh(1, 1), 2, "has 20%"); everything(); noneLocked()

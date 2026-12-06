@@ -483,6 +483,8 @@ function refreshOperate()
   table.sort(hs)
   local lock = opLocked()
   txt("op_title", c.name .. "   $" .. cash)
+  att("op_head", "color", c.color or "#33506e")
+  att("op_title", "color", c.ink or "#ffffff")
   txt("op_sub", "President: " .. (presidentOf(c) ~= nil and playerName(presidentOf(c)) or "no one") .. ".   Harvesters: " .. (#hs > 0 and table.concat(hs, ", ") or "none") .. ", limit " .. DATA.phaseLimits[phaseNow()] .. ".   Goods: " .. goodsTotal(OP.c) .. ", may keep " .. storageNow() .. ".")
   -- the operating order as chips: done, operating, next, later
   local now, after = NOW or nextI, nil
@@ -846,9 +848,14 @@ function refreshTransfer()
     att("tr_pick_" .. k, "active", i ~= nil and "true" or "false")
     if i ~= nil then
       att("tr_pick_" .. k, "text", company(i).id)
-      att("tr_pick_" .. k, "color", i == TR.b and "#c9a227" or "#33506e")
-      att("tr_pick_" .. k, "textColor", i == TR.b and "#12171d" or "#ffffff")
+      local co = company(i)
+      att("tr_pick_" .. k, "color", (co.color or "#33506e") .. (i == TR.b and "" or "59"))
+      att("tr_pick_" .. k, "textColor", i == TR.b and (co.ink or "#ffffff") or "#dce8f6")
     end
+  end
+  for s, co in pairs({ a = a, b = b }) do
+    att("tr_band_" .. s, "active", co ~= nil and "true" or "false")
+    if co ~= nil then att("tr_band_" .. s, "color", co.color or "#1a222b"); att("tr_head_" .. s, "color", co.ink or "#ffffff") end
   end
   txt("tr_head_a", b ~= nil and (a.id .. " gives " .. b.id .. "  →") or "")
   txt("tr_head_b", b ~= nil and ("←  " .. b.id .. " gives " .. a.id) or "")
