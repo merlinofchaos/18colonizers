@@ -510,6 +510,10 @@ function refreshOperate()
     att("op_step_" .. k, "colors", bg .. "|" .. bg .. "|" .. bg .. "|" .. bg)
     att("op_step_" .. k, "textColor", cur and "#12171d" or done and "#a9e0b8" or "#8fa3b8")
   end
+  -- the current step's box framed in gold: the table for trading, harvesting and selling; the builds; paying
+  att("op_box_table", "outline", (step == 1 or step == 3 or step == 4) and "#c9a227" or "#33414f")
+  att("op_box_build", "outline", step == 2 and "#c9a227" or "#33414f")
+  att("op_box_pay", "outline", step == 5 and "#c9a227" or "#33414f")
   for k, name in ipairs({ "1. Trade with the market", "2. Build one (pays the goods; place the piece yourself)", "3. Harvest", "4. Sell harvest" }) do
     txt("op_lbl_" .. k, name)
     att("op_lbl_" .. k, "color", k == step and "#ffe08a" or "#8fa3b8")

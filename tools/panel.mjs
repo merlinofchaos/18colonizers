@@ -15,7 +15,15 @@ export function panelXml(goods, companies, harvesters, privates) {
   // a chip: a button nobody clicks, colored by the script (done, now, next, later)
   const chip = (id, x, y, w, h, size = 13) =>
     `<Button id="${id}" interactable="false" ${at(x, y, w, h)} fontSize="${size}" color="#1a222b" textColor="#8fa3b8" colors="#1a222b|#1a222b|#1a222b|#1a222b">-</Button>`;
-  const op = [];
+  // boxes that group the panel, drawn first so they sit underneath; the script frames the current step's in gold
+  const box = (id, x, y, w, h, fill, line, size = "1 1") => `<Panel${id ? ` id="${id}"` : ""} ${at(x, y, w, h)} color="${fill}" outline="${line}" outlineSize="${size}" raycastTarget="false"></Panel>`;
+  const op = [
+    box(null, 10, 60, 656, 54, "#1a222b", "#33414f"),
+    box(null, 10, 144, 656, 50, "#2a2410", "#4a3f1c"),
+    box("op_box_table", 10, 196, 656, 192, "#161c23", "#33414f", "2 2"),
+    box("op_box_build", 10, 390, 656, 140, "#161c23", "#33414f", "2 2"),
+    box("op_box_pay", 10, 532, 656, 92, "#161c23", "#33414f", "2 2"),
+  ];
   op.push(text("op_title", 16, 8, 430, 34, 22, 'fontStyle="Bold"'), button("op_end", "opClick", 452, 10, 128, 30, "End turn"), button("op_close", "opClick", 588, 10, 72, 30, "Close"));
   op.push(text("op_sub", 16, 42, 644, 22, 14, 'color="#8fa3b8"'));
   // the operating order: who has gone, who is operating, who is next
