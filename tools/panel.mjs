@@ -31,13 +31,17 @@ export function panelXml(goods, companies, harvesters, privates) {
       button(`op_harv_${n}`, "opClick", 448, y, 94, 30, "-", 14), button(`op_div_${n}`, "opClick", 548, y, 112, 30, "-", 14));
   });
   op.push(text("op_lbl_2", 16, 394, 600, 20, 14));
-  ["road", "village", "town", "city"].forEach((k, i) => op.push(button(`op_build_${k}`, "opClick", 16 + i * 162, 416, 156, 30), text(`op_need_${k}`, 18 + i * 162, 446, 154, 34, 12, 'color="#8fa3b8" alignment="UpperLeft" resizeTextForBestFit="true" resizeTextMinSize="9" resizeTextMaxSize="12"')));
-  ["village", "town", "city"].forEach((k, i) => op.push(button(`op_slot_${k}`, "opClick", 16 + i * 162, 482, 156, 30, "-", 14)));
-  op.push(button("op_transfer", "opClick", 502, 482, 158, 30, "Deal with a company"));
-  op.push(text("op_div", 16, 518, 644, 48, 15, 'alignment="UpperLeft"'));
-  op.push(button("op_pay", "opClick", 16, 570, 150, 34), button("op_hold", "opClick", 172, 570, 150, 34), button("op_undo", "opClick", 328, 570, 332, 34, "-", 14));
-  for (let k = 1; k <= 8; k++) op.push(button(`op_eff_${k}`, "opClick", 16 + ((k - 1) % 4) * 162, 610 + Math.floor((k - 1) / 4) * 34, 156, 30, "-", 13));
-  op.push(text("op_free", 16, 678, 644, 22, 14, 'color="#ffe08a"'));
+  ["road", "village", "town", "city"].forEach((k, i) => {
+    op.push(button(`op_build_${k}`, "opClick", 16 + i * 162, 416, 156, 30));
+    for (let n = 1; n <= 5; n++) op.push(`<Image id="op_cost_${k}_${n}" active="false" ${at(18 + i * 162 + (n - 1) * 26, 450, 22, 22)} preserveAspect="true"></Image>`);
+    op.push(text(`op_need_${k}`, 18 + i * 162, 476, 154, 18, 12, 'color="#8fa3b8" resizeTextForBestFit="true" resizeTextMinSize="9" resizeTextMaxSize="12"'));
+  });
+  ["village", "town", "city"].forEach((k, i) => op.push(button(`op_slot_${k}`, "opClick", 16 + i * 162, 498, 156, 30, "-", 14)));
+  op.push(button("op_transfer", "opClick", 502, 498, 158, 30, "Deal with a company"));
+  op.push(text("op_div", 16, 534, 644, 48, 15, 'alignment="UpperLeft"'));
+  op.push(button("op_pay", "opClick", 16, 586, 150, 34), button("op_hold", "opClick", 172, 586, 150, 34), button("op_undo", "opClick", 328, 586, 332, 34, "-", 14));
+  for (let k = 1; k <= 8; k++) op.push(button(`op_eff_${k}`, "opClick", 16 + ((k - 1) % 4) * 162, 626 + Math.floor((k - 1) / 4) * 34, 156, 30, "-", 13));
+  op.push(text("op_free", 16, 694, 644, 22, 14, 'color="#ffe08a"'));
 
   // the deal panel: what each company gives in its own column, what happens in words, and who has agreed
   const tr = [];
@@ -83,5 +87,5 @@ export function panelXml(goods, companies, harvesters, privates) {
   });
   const ay = 46 + privates.length * 38;
   au.push(text("au_cash", 16, ay + 2, 598, 34, 13), button("au_pass", "auClick", 16, ay + 34, 460, 34, "Pass"), button("au_skip", "auClick", 484, ay + 34, 130, 34, "Skip auction", 13));
-  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 746, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 74, "UpperCenter", "0 -190", rb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 708, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 616, 600, "MiddleLeft", "20 0", tr);
+  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 746, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 74, "UpperCenter", "0 -190", rb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 724, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 616, 600, "MiddleLeft", "20 0", tr);
 }

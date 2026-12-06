@@ -550,9 +550,22 @@ function refreshOperate()
     local short = missing(DATA.recipes[k])
     local early = (k == "town" and DATA.harvesters[phaseNow()].color == "yellow") or (k == "city" and ph < 5)
     btn("op_build_" .. k, k == "road" and "Roads (1 or 2)" or k:sub(1, 1):upper() .. k:sub(2), #short == 0 and not early and not over and not OP.built and not (k == "road" and needsHome(OP.c)) and not BUSY)
-    -- the cost on top, then what is still to buy and its price, or why it can't be built
+    -- the recipe as the charter's chips, bright where the company has the good and faded where it must buy it;
+    -- under them, what the rest costs, or why it can't be built
+    local n, had = 0, {}
+    for gi, g in ipairs(DATA.goods) do
+      for _ = 1, DATA.recipes[k][g.id] or 0 do
+        n = n + 1
+        had[gi] = (had[gi] or 0) + 1
+        local id = "op_cost_" .. k .. "_" .. n
+        att(id, "active", "true")
+        att(id, "image", "good-" .. g.id)
+        att(id, "color", had[gi] <= goodsOf(OP.c, gi) and "#FFFFFF" or "#FFFFFF4D")
+      end
+    end
+    for m = n + 1, 5 do att("op_cost_" .. k .. "_" .. m, "active", "false") end
     local need = #short > 0 and ("buy " .. table.concat(short, ", ") .. ": $" .. recipeCost(OP.c, DATA.recipes[k])) or "ready"
-    txt("op_need_" .. k, recipeText(DATA.recipes[k]) .. "\n" .. (OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and (k == "town" and "from green" or "from phase 5") or need))
+    txt("op_need_" .. k, OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and (k == "town" and "from green" or "from phase 5") or need)
     att("op_need_" .. k, "color", (#short > 0 and recipeCost(OP.c, DATA.recipes[k]) > cash) and "#ffb37a" or "#8fa3b8")
   end
   for _, k in ipairs({ "village", "town", "city" }) do

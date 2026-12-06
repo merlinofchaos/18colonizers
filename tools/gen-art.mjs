@@ -197,6 +197,9 @@ const limits = harvesters.reduce((a, h) => { const l = a.at(-1); if (l && l.limi
   .map((g) => `${g.from === g.to ? `phase ${g.from}` : `${g.from}–${g.to}`}: <b>${g.limit}</b>`).join(" · ");
 const storage = [...new Map(harvesters.map((h) => [h.color, h.storage])).entries()];
 const chip = (id, s = 32) => `<div class="ctr" style="width:${s}px;height:${s}px;border-radius:4px;background:${GOODS_ART[id].color}">${icon(id, GOODS_ART[id].ink, `${Math.round(s * 0.7)}px`)}</div>`;
+// the same chips as small images, for the operating panel's recipes in TTS
+// square: a screenshot has no transparency, so rounded corners would show white on the dark panel
+for (const g of goods) shoot(`good-${g.id}`, 64, 64, chip(g.id, 64).replace("border-radius:4px;", ""));
 const builds = BUILDS
   .map(([name, r, when]) => `<div style="display:flex;flex-direction:column;gap:4px"><div class="sc" style="font-size:19px;line-height:1;white-space:nowrap">${name}</div><div style="display:flex;gap:4px;align-items:center">${goods.filter((g) => goodsData.recipes[r][g.id]).flatMap((g) => Array(goodsData.recipes[r][g.id]).fill(chip(g.id, 26))).join("")}${when ? `<span style="font-size:17px;color:${K.quiet};margin-left:4px;white-space:nowrap">${when}</span>` : ""}</div></div>`).join("") +
   `<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:16px;line-height:1;white-space:nowrap"><span class="sc" style="font-size:19px">Open slot</span>&nbsp; village $${goodsData.slotFee.village} · town $${goodsData.slotFee.town} · city $${goodsData.slotFee.city}</div><div style="font-size:16px;line-height:1.2;color:${K.quiet};white-space:nowrap">to the companies there, else the bank</div></div>`;

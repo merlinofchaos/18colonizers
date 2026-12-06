@@ -262,6 +262,7 @@ const tags = ["robber", "site", "road", "marker", "price", "price-marker", "roun
 const save = {
   SaveName: arg("out")?.endsWith("-online") ? "18Colonizers online" : "18Colonizers", GameMode: "18Colonizers", Gravity: 0.5, PlayArea: 1, Date: "", Table: "Table_Custom_Square", TableURL: url("felt.png"),
   Sky: "", Note: "", Rules: "", VersionNumber: "", LuaScript: lua, LuaScriptState: "", XmlUI: xml,
+  CustomUIAssets: goods.map((g) => ({ Type: 0, Name: `good-${g.id}`, URL: url(`good-${g.id}.png`) })),
   Grid: { Type: 0, Lines: false, Color: { r: 0, g: 0, b: 0 }, Opacity: 0.75, ThickLines: false, Snapping: false, Offset: false, BothSnapping: false, xSize: 2, ySize: 2, PosOffset: { x: 0, y: 1, z: 0 } },
   Lighting: { LightIntensity: 0.54, LightColor: { r: 1, g: 1, b: 1 }, AmbientIntensity: 1.3, AmbientColor: { r: 0.5, g: 0.5, b: 0.5 }, AmbientType: 0, ReflectionIntensity: 1, LutContribution: 1 },
   Hands: { Enable: true, DisableUnused: true, Hiding: 2 },
