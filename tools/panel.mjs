@@ -49,6 +49,9 @@ export function panelXml(goods, companies, harvesters, privates) {
   tr.push(text("tr_title", 16, 8, 584, 28, 19, 'fontStyle="Bold"'));
   for (let k = 1; k <= companies.length - 1; k++) tr.push(`<Button id="tr_pick_${k}" onClick="trPick" ${at(16 + (k - 1) * 84, 40, 80, 30)} fontSize="16" color="#33506e" textColor="#ffffff">-</Button>`);
   tr.push(text("tr_mode", 16, 74, 584, 20, 13, 'color="#8fa3b8"'));
+  // a box behind each company's column, and one around what happens: drawn first, so they sit underneath
+  const box = (x, y, w, h, fill, line) => `<Panel ${at(x, y, w, h)} color="${fill}" outline="${line}" outlineSize="1 1" raycastTarget="false"></Panel>`;
+  tr.push(box(10, 94, 296, 246, "#1a222b", "#33414f"), box(308, 94, 296, 246, "#1a222b", "#33414f"), box(10, 362, 596, 114, "#1d2a1f", "#3d7a4f"));
   tr.push(text("tr_head_a", 16, 98, 286, 22, 15, 'fontStyle="Bold"'), text("tr_head_b", 314, 98, 286, 22, 15, 'fontStyle="Bold"'));
   // slots: goods 1-5 and cash 6 on both sides; after the dividend, harvesters 1-7 on the seller's side
   const rowsOf = [...goods.map((g, i) => [`g${i + 1}`, g.name, i + 1]), ["c", "Cash", 6], ...harvesters.map((h, i) => [`h${i + 1}`, `A ${h.phase}`, i + 1])];
