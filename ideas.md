@@ -46,7 +46,27 @@ This seeks to keep the idea of the Catan island, with resource production, roads
 * Par values go from $60-$100 in $10 increments.
 * 8 companies?
 * Should city/town pieces have stickers or with 8 companies can we rely purely on color to distinguish?
- 
+
+#### Company powers (under consideration, not decided; December 2026)
+To make the companies less bland, each could have one small power. None too strong, and none clearly the best;
+early and late companies may differ. Each bends one rule at one step of the turn, none compounds (no extra goods
+every OR), and none copies a private.
+
+| Company | Power | When it pays |
+|---|---|---|
+| Ravensport Charter | Its home does not count as its build: it builds its home and builds again in its first OR. | Early, once; worth fighting over in the first SR |
+| Harvest Home Society | It may keep 2 more goods than the storage limit (5 in yellow). | Early: enough to corner a good |
+| Fernhollow Colony | A road build lays up to 3 roads instead of 2. | Early to mid: two road builds are worth three |
+| Tidewater Company | Once per OR, in trading, it may import 1 good for $40 (imports are $60). | Mid; open: whether it may while the market still has that good |
+| Amber Shoals Company | A town or city bonus at a coastal settlement may be Bread, whatever was worked there. | Mid |
+| Stargazer Venture | One phase early: it may build towns from phase 2 and cities from phase 4. | Mid: the race for town and city spots |
+| Cinder Cape Company | In a build, 1 Iron may stand in for 1 Brick. | Later: cities need iron and brick |
+| Lantern Point Company | Settlements with no open slot do not block its connections. | Late: a crowded island |
+
+Considered and dropped: half-pay (Stargazer), buying a good from another company without consent (Ravensport), one
+harvester over the limit, one road per build costing only Lumber. Next, if pursued: try each power alone in bot
+games to catch one clearly too strong or too weak, then human playtests.
+
 ### Harvesters
 * Yellow phase
   * 1
