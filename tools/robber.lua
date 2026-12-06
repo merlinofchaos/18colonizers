@@ -99,13 +99,24 @@ function refreshRobber()
   BRIBE_PICK = BRIBE_PICK - BRIBE_PICK % 5
   local list = {}
   for _, b in ipairs(BRIBES) do list[#list + 1] = shortName(DATA.seats[b.s].color) .. " $" .. b.n end
-  txt("rb_text", "Bandit: " .. (#list > 0 and table.concat(list, ", ") or "no bribe yet") .. (robberNote() ~= "" and ("   " .. robberNote()) or ""))
+  txt("rb_title", "Bandit (variant)")
+  txt("rb_help", "At the end of this stock round the highest bribe moves the bandit; the others are returned. A bribe ends your turn.")
+  table.sort(BRIBES, function(x, y) return x.n > y.n end)
+  for k = 1, 5 do
+    local b = BRIBES[k]
+    att("rb_bid_" .. k, "active", (b ~= nil or k == 1) and "true" or "false")
+    att("rb_bid_" .. k, "text", b ~= nil and (shortName(DATA.seats[b.s].color) .. " $" .. b.n .. (k == 1 and " · highest" or "")) or "no bribe yet")
+    att("rb_bid_" .. k, "textColor", b ~= nil and k == 1 and "#dce8f6" or "#8fa3b8")
+  end
+  txt("rb_where", robberNote() ~= "" and robberNote() or "The bandit is off the island.")
+  txt("rb_cash", seatName(s) .. " has $" .. counterValue(DATA.seats[s].counter) .. (mine > 0 and (", and $" .. mine .. " set aside") or ""))
   btn("rb_go", (mine > 0 and "Raise to $" or "Bribe $") .. (least + BRIBE_PICK), least + BRIBE_PICK <= room)
   btn("rb_up", "+5", least + BRIBE_PICK + 5 <= room)
   btn("rb_dn", "-5", BRIBE_PICK > 0)
 end
 
 function rbClick(player, value, id)
+  if not mayActFor(player, TURN) then broadcastToAll("It is " .. seatName(TURN) .. "'s turn.", { 1, 0.8, 0.5 }) return end
   if id == "rb_go" then bribe()
   elseif id == "rb_up" then BRIBE_PICK = BRIBE_PICK + 5
   elseif id == "rb_dn" then BRIBE_PICK = math.max(0, BRIBE_PICK - 5) end

@@ -128,18 +128,51 @@ function moneyParties()
 end
 
 function openMoney(key)
-  XFER = { from = key, amount = 0 }
+  XFER = { from = key, to = nil, amount = 0 }
   UI.setAttribute("mp", "active", "true")
   refreshMoney()
 end
 
+local function moneyLabel(key)
+  if key == "bank" then return "Bank" end
+  if key:sub(1, 3) == "pl:" then return shortName(key:sub(4)) end
+  return key:sub(4)
+end
+
+-- whose seat or company a party is, to show it only when it is in the game
+local function moneyShown(key)
+  if key == "bank" then return true end
+  for _, s in ipairs(ACTIVE or {}) do if DATA.seats[s].counter == key then return true end end
+  for _, c in ipairs(DATA.companies) do if c.counter == key then return true end end
+  return false
+end
+
 function refreshMoney()
   if XFER == nil then return end
-  txt("mp_title", "Transfer from " .. holderName(XFER.from) .. " ($" .. counterValue(XFER.from) .. ")")
-  txt("mp_amount", "$" .. XFER.amount)
-  for k, key in ipairs(moneyParties()) do
-    btn("mp_to_" .. k, key == "bank" and "Bank" or key:sub(1, 3) == "pl:" and shortName(key:sub(4)) or key:sub(4), key ~= XFER.from and XFER.amount > 0 and XFER.amount <= counterValue(XFER.from))
+  local list, f, to, n = moneyParties(), XFER.from, XFER.to, XFER.amount
+  txt("mp_title", "Move money from " .. holderName(f) .. (to ~= nil and (" to " .. holderName(to)) or ""))
+  txt("mp_from_h", "From  →")
+  txt("mp_to_h", "→  To")
+  for k, key in ipairs(list) do
+    for _, side in ipairs({ "from", "to" }) do
+      local id = "mp_" .. side .. "_" .. k
+      att(id, "active", moneyShown(key) and "true" or "false")
+      local chosen = (side == "from" and key == f) or (side == "to" and key == to)
+      btn(id, moneyLabel(key), not (side == "to" and key == f))
+      if chosen then att(id, "color", "#c9a227"); att(id, "textColor", "#12171d") end
+    end
   end
+  local cf = counterValue(f)
+  txt("mp_from_after", holderName(f) .. ": $" .. cf .. (n > 0 and (" → $" .. (cf - n)) or ""))
+  txt("mp_to_after", to ~= nil and (holderName(to) .. ": $" .. counterValue(to) .. (n > 0 and (" → $" .. (counterValue(to) + n)) or "")) or "Choose who gets it.")
+  txt("mp_amount", "$" .. n)
+  for _, s in ipairs({ "m50", "m10", "m1" }) do btn("mp_step_" .. s, "-" .. s:sub(2), n > 0) end
+  for _, s in ipairs({ "p1", "p10", "p50", "p100" }) do btn("mp_step_" .. s, "+" .. s:sub(2), n < cf) end
+  local ok = to ~= nil and to ~= f and n > 0 and n <= cf
+  txt("mp_what", to == nil and "What happens: choose who gets it, and how much." or n == 0 and "What happens: nothing yet. Choose the amount."
+    or ("What happens: $" .. n .. " moves from " .. holderName(f) .. " to " .. holderName(to) .. "."))
+  btn("mp_go", ok and ("Move $" .. n) or "Move", ok)
+  btn("mp_clear", "Clear", n > 0 or to ~= nil)
 end
 
 function mpClick(player, value, id)
@@ -149,17 +182,28 @@ function mpClick(player, value, id)
     UI.setAttribute("mp", "active", "false")
     return
   end
+  local list = moneyParties()
   local sign, n = id:match("^mp_step_(%a)(%d+)$")
   if sign ~= nil then
     XFER.amount = math.max(0, math.min(counterValue(XFER.from), XFER.amount + tonumber(n) * (sign == "p" and 1 or -1)))
   end
-  if id == "mp_clear" then XFER.amount = 0 end
-  local to = moneyParties()[tonumber(id:match("^mp_to_(%d+)$"))]
-  if to ~= nil and to ~= XFER.from and XFER.amount > 0 and XFER.amount <= counterValue(XFER.from) then
-    transfer(XFER.from, to, XFER.amount)
-    say(holderName(XFER.from) .. " gives $" .. XFER.amount .. " to " .. holderName(to) .. ".", { 1, 0.9, 0.7 })
-    XFER = nil
-    UI.setAttribute("mp", "active", "false")
+  if id == "mp_clear" then XFER.amount, XFER.to = 0, nil end
+  local k = tonumber(id:match("^mp_from_(%d+)$"))
+  if k ~= nil and list[k] ~= nil then
+    XFER.from = list[k]
+    if XFER.to == XFER.from then XFER.to = nil end
+    XFER.amount = math.min(XFER.amount, counterValue(XFER.from))
+  end
+  k = tonumber(id:match("^mp_to_(%d+)$"))
+  if k ~= nil and list[k] ~= nil and list[k] ~= XFER.from then XFER.to = list[k] end
+  if id == "mp_go" then
+    local to = XFER.to
+    if to ~= nil and to ~= XFER.from and XFER.amount > 0 and XFER.amount <= counterValue(XFER.from) then
+      transfer(XFER.from, to, XFER.amount)
+      say(holderName(XFER.from) .. " gives $" .. XFER.amount .. " to " .. holderName(to) .. ".", { 1, 0.9, 0.7 })
+      XFER = nil
+      UI.setAttribute("mp", "active", "false")
+    end
   end
   refreshMoney()
   refreshPanels()
@@ -433,11 +477,21 @@ function ask(p, title, body, options)
   UI.setAttribute("sd", "active", "true")
   txt("sd_title", title)
   txt("sd_body", body)
+  -- the header in the color of the player who decides
+  local s = askSeat(p)
+  local color = s ~= nil and DATA.seats[s].color or nil
+  att("sd_head", "color", color and SEAT_HEX[color] or "#33506e")
+  txt("sd_for", color and ("for " .. shortName(color) .. " to answer") or "")
   for k = 1, 7 do
     local op = options[k]
     att("sd_opt_" .. k, "active", op ~= nil and "true" or "false")
-    if op ~= nil then btn("sd_opt_" .. k, op.label, op.ok ~= false) end
+    if op ~= nil then
+      btn("sd_opt_" .. k, op.label, op.ok ~= false)
+      if op.ok ~= false then att("sd_opt_" .. k, "color", "#3d7a4f") end
+    end
   end
+  txt("sd_note", p.kind == "freepar" and "This must be answered." or "Cancel puts the card back where it came from.")
+  att("sd_cancel", "active", p.kind == "freepar" and "false" or "true")
 end
 
 -- ---------------------------------------------------------------- par discs
@@ -555,7 +609,7 @@ function handleCert(o, from)
     end
     if info.pres and from.kind == "ipo" and PAR[ci] == nil then
       local options = {}
-      for _, b in ipairs(DATA.pars) do options[#options + 1] = { label = "$" .. b.value, par = b, ok = cash >= 2 * b.value } end
+      for _, b in ipairs(DATA.pars) do options[#options + 1] = { label = "$" .. b.value .. " ($" .. 2 * b.value .. ")", par = b, ok = cash >= 2 * b.value } end
       ask({ kind = "par", o = o.getGUID(), from = from, ci = ci, s = to.s }, playerName(seat.color) .. " starts " .. c.name,
         "Choose its par price. The president's certificate is 20% and costs twice par. " .. playerName(seat.color) .. " has $" .. cash .. ".", options)
       return
@@ -659,9 +713,21 @@ local function settle(ci)
   whenSettled(ci, function() afterTrade(ci) end)
 end
 
+-- the seat that answers a question: the player it names, else the president of the company it is for, else whose turn it is
+function askSeat(p)
+  if p == nil then return nil end
+  if p.s ~= nil then return p.s end
+  if p.ci ~= nil and presidentSeat then return presidentSeat(p.ci) or TURN end
+  return TURN
+end
+
 function sdClick(player, value, id)
   local p = PEND
   if p == nil then return end
+  if not mayActFor(player, askSeat(p)) then
+    broadcastToAll("This is for " .. seatName(askSeat(p)) .. " to answer.", { 1, 0.8, 0.5 })
+    return
+  end
   local o = getObjectFromGUID(p.o)
   if p.kind == "freepar" and id == "sd_cancel" then return end -- it must be answered
   if (id == "sd_cancel" or o == nil) and cardCanceled(p, o) then

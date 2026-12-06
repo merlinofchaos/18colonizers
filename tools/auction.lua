@@ -186,41 +186,71 @@ function refreshAuction()
   local room = counterValue(DATA.seats[TURN].counter)
   AUC.pick = math.max(0, math.min(AUC.pick, room - minBid(i)))
   AUC.pick = AUC.pick - AUC.pick % 5
-  txt("au_title", seatName(TURN) .. ": bid on " .. DATA.privates[i].name .. ", or pass (out of this one)")
-  for k, p in ipairs(DATA.privates) do
-    txt("au_name_" .. k, p.name .. "  $" .. AUC.price[k] .. "  pays $" .. p.pays)
-    local h, o = AUC.high, privateOwner(k)
-    txt("au_bids_" .. k, AUC.sold[k] and (o ~= nil and ("sold to " .. shortName(DATA.seats[o].color)) or "sold")
-      or k == i and (h ~= nil and (shortName(DATA.seats[h.s].color) .. " $" .. h.n) or "no bid yet")
-      or ("first bid: " .. shortName(DATA.seats[opener(k)].color)))
-    local now = k == i
-    local n = minBid(i) + AUC.pick
-    btn("au_go_" .. k, AUC.sold[k] and "-" or now and ("Bid $" .. n) or "later", now and n <= room)
-    btn("au_up_" .. k, "+5", now and n + 5 <= room)
-    btn("au_dn_" .. k, "-5", now and AUC.pick > 0)
+  local pr, h = DATA.privates[i], AUC.high
+  local who = DATA.seats[TURN].color
+  txt("au_title", "Private auction · lot " .. i .. " of " .. #DATA.privates)
+  att("au_who", "text", shortName(who) .. " bids")
+  local hex = SEAT_HEX[who] or "#33506e"
+  att("au_who", "color", hex); att("au_who", "colors", hex .. "|" .. hex .. "|" .. hex .. "|" .. hex); att("au_who", "textColor", "#ffffff")
+  -- the players: cash, who bids, who holds the high bid, who is out of this one
+  for k = 1, 5 do
+    local s = ACTIVE[k]
+    att("au_pl_" .. k, "active", s ~= nil and "true" or "false")
+    if s ~= nil then
+      local out = false
+      for _, x in ipairs(AUC.out) do if x == s then out = true end end
+      local c = DATA.seats[s].color
+      local state = s == TURN and " · bids" or h ~= nil and h.s == s and " · high" or out and " · out" or ""
+      att("au_pl_" .. k, "text", shortName(c) .. " $" .. counterValue(DATA.seats[s].counter) .. state)
+      local bg = s == TURN and (SEAT_HEX[c] or "#33506e") or "#1a222b"
+      att("au_pl_" .. k, "color", bg); att("au_pl_" .. k, "colors", bg .. "|" .. bg .. "|" .. bg .. "|" .. bg)
+      att("au_pl_" .. k, "textColor", s == TURN and "#ffffff" or out and "#6b7a88" or "#dce8f6")
+    end
   end
+  -- the lot on sale
+  txt("au_lot_name", "P" .. (i - 1) .. " · " .. pr.name)
+  txt("au_lot_price", "price $" .. AUC.price[i] .. " · pays $" .. pr.pays .. " an OR")
+  txt("au_lot_text", pr.ability or pr.text or "")
+  local n = minBid(i) + AUC.pick
+  txt("au_lot_state", (h ~= nil and ("High bid: " .. shortName(DATA.seats[h.s].color) .. " $" .. h.n .. ". ") or "No bid yet. ")
+    .. shortName(who) .. " may bid $" .. minBid(i) .. " or more, or pass and be out of this one.")
+  btn("au_go", "Bid $" .. n, n <= room)
+  btn("au_up", "+5", n + 5 <= room)
+  btn("au_dn", "-5", AUC.pick > 0)
   btn("au_pass", "Pass", true)
-  local out = {}
-  for _, s in ipairs(AUC.out) do out[#out + 1] = shortName(DATA.seats[s].color) end
-  local cash = {}
-  for _, s in ipairs(ACTIVE) do cash[#cash + 1] = shortName(DATA.seats[s].color) .. " $" .. counterValue(DATA.seats[s].counter) end
-  txt("au_cash", "Cash: " .. table.concat(cash, ", ") .. (#out > 0 and ("    Out of this one: " .. table.concat(out, ", ")) or ""))
+  -- every private
+  for k, p in ipairs(DATA.privates) do
+    local o = privateOwner(k)
+    local now = k == i
+    txt("au_num_" .. k, "P" .. (k - 1)); txt("au_name_" .. k, p.name); txt("au_price_" .. k, "$" .. AUC.price[k]); txt("au_pays_" .. k, "pays $" .. p.pays)
+    txt("au_bids_" .. k, AUC.sold[k] and (o ~= nil and ("sold to " .. shortName(DATA.seats[o].color)) or "sold")
+      or now and (h ~= nil and (shortName(DATA.seats[h.s].color) .. " $" .. h.n) or "on sale now")
+      or ("first bid: " .. shortName(DATA.seats[opener(k)].color)))
+    local col = now and "#ffe08a" or AUC.sold[k] and "#a9e0b8" or "#8fa3b8"
+    for _, id in ipairs({ "au_num_", "au_bids_" }) do att(id .. k, "color", col) end
+    for _, id in ipairs({ "au_name_", "au_price_" }) do att(id .. k, "color", now and "#ffe08a" or "#dce8f6") end
+  end
+  txt("au_note", "Only the player whose turn it is can bid or pass. After the last private, players reseat by cash, least first.")
 end
 
 function auClick(player, value, id)
   if AUC == nil then return end
-  local what, n = id:match("^au_(%a+)_?(%d*)$")
-  local i = tonumber(n)
+  local what = id:match("^au_(%a+)")
   if what == "skip" then -- for trying things out: straight to the stock round, with no privates sold
     AUC = nil
     UI.setAttribute("au", "active", "false")
     broadcastToAll("The auction was skipped.", { 1, 1, 1 })
     beginTurns()
     return
-  elseif what == "pass" then auctionPass()
-  elseif what == "go" and i == AUC.lot then auctionBid()
-  elseif what == "up" and i == AUC.lot then AUC.pick = AUC.pick + 5
-  elseif what == "dn" and i == AUC.lot then AUC.pick = math.max(0, AUC.pick - 5) end
+  end
+  if not mayActFor(player, TURN) then
+    broadcastToAll("It is " .. seatName(TURN) .. "'s turn to bid.", { 1, 0.8, 0.5 })
+    return
+  end
+  if what == "pass" then auctionPass()
+  elseif what == "go" then auctionBid()
+  elseif what == "up" then AUC.pick = AUC.pick + 5
+  elseif what == "dn" then AUC.pick = math.max(0, AUC.pick - 5) end
   refreshAuction()
   refreshMoney()
 end

@@ -78,6 +78,18 @@ function seatOfPlayer(color)
 end
 
 -- Hotseat: several seats, one person. They share a Steam account.
+-- May this player act for this seat? The one sitting there may; anyone may when nobody sits there, or when one
+-- person plays every seat. A click from the script itself (no player) always may.
+SEAT_HEX = { White = "#E6E6E6", Brown = "#713B17", Red = "#DA1918", Orange = "#F4641D", Yellow = "#E7E52C", Green = "#31B32B", Teal = "#21B19B", Blue = "#1F87FF", Purple = "#A020F0", Pink = "#F570CE" }
+function mayActFor(player, s)
+  if player == nil or player.color == nil or s == nil then return true end
+  local c = DATA.seats[s].color
+  if player.color == c or isHotseat() then return true end
+  local sitting = false
+  pcall(function() for _, p in ipairs(Player.getPlayers()) do if p.color == c then sitting = true end end end)
+  return not sitting
+end
+
 function isHotseat()
   local ok, result = pcall(function()
     local seen = {}
@@ -167,20 +179,29 @@ function showTurn()
   att("tb", "active", "true")
   if refreshRobber then refreshRobber() end
   local color, r = seatName(TURN), roundIndex()
-  local s
+  local hex = SEAT_HEX[DATA.seats[TURN].color] or "#33506e"
+  att("tb_sw", "text", "")
+  att("tb_sw", "color", hex); att("tb_sw", "colors", hex .. "|" .. hex .. "|" .. hex .. "|" .. hex)
+  local s, sub
   if AUC ~= nil then
-    s = "Auction: " .. color .. "'s turn"
+    s = "Private auction · " .. color .. "'s turn"
+    sub = "Bidding on " .. DATA.privates[AUC.lot].name .. ". Bid or pass in the auction panel."
     btn("tb_end", "Pass", true)
   elseif r == 1 then
-    s = "Stock round: " .. color .. (ACTED and " has acted" or "'s turn") .. (PASSES > 0 and ("  (" .. PASSES .. " of " .. #ACTIVE .. " passed)") or "")
+    s = "Stock round · " .. color .. "'s turn"
+    local p = priorityHolder()
+    sub = color .. (ACTED and " has acted." or " has not acted yet.") .. " Passed in a row: " .. PASSES .. " of " .. #ACTIVE .. "." .. (p ~= nil and (" Priority: " .. seatName(p) .. ".") or "")
     btn("tb_end", ACTED and "End turn" or "Pass", true)
   else
-    s = OVER and "The game is over" or "OR " .. ((r or 2) - 1) .. ": " .. (NOW ~= nil and (color .. " operates " .. company(NOW).name) or "no company to operate")
+    s = OVER and "The game is over" or "OR " .. ((r or 2) - 1) .. " · " .. (NOW ~= nil and (color .. " operates " .. company(NOW).name) or "no company to operate")
+    sub = NOW ~= nil and "End the turn when its dividend is paid; the panel shows each step." or "Every company has operated."
     btn("tb_end", NOW ~= nil and "End turn" or "End OR", true)
   end
-  if FIX then s = "FIX MODE: move certificates, harvesters and privates freely" end
+  if FIX then s, sub = "FIX MODE", "Move certificates, harvesters and privates freely; click a balance to move money. Press Done fixing when the table is right." end
   txt("tb_text", s)
-  btn("tb_undo", #UNDO_SR > 0 and "Undo" or "Undo", #UNDO_SR > 0)
+  txt("tb_sub", sub)
+  local u = UNDO_SR[#UNDO_SR]
+  btn("tb_undo", u ~= nil and ("Undo: " .. u.what) or "Undo", u ~= nil)
   btn("tb_fix", FIX and "Done fixing" or "Fix", true)
 end
 
@@ -289,7 +310,12 @@ function timedEndTurn()
   if took > 0.25 then say(string.format("(Ending the turn took the script %.1f seconds.)", took), { 0.6, 0.6, 0.6 }) end
 end
 
-function tbClick()
+function tbClick(player)
+  -- the panel is shared: only the player whose turn it is may end it (the script may always)
+  if player ~= nil and not mayActFor(player, TURN) then
+    broadcastToAll("It is " .. seatName(TURN) .. "'s turn.", { 1, 0.8, 0.5 })
+    return
+  end
   if AUC == nil and TURN ~= nil and PEND == nil and roundIndex() == 1 then
     local turn, passes = TURN, PASSES
     checkpoint(seatName(TURN) .. (ACTED and " ending the turn" or " passing"))

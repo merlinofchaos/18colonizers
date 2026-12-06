@@ -9,7 +9,7 @@ assert(DATA.harvesters[1].price == 40, "the 1s cost $40"); assert(supplyCount(1)
 -- these tests open a company's panel by hand to act for it: that makes it the operating company (the lock on
 -- other companies' panels has its own test in test-panel.lua)
 do local real = openOperate; openOperate = function(i) NOW = i; real(i) end end
-local function bar() return ui["tb_text"] or "" end
+local function bar() return (ui["tb_text"] or "") .. " | " .. (ui["tb_sub"] or "") end
 local function co(i) return counterValue(DATA.companies[i].counter) end
 local function endTurnNow() tbClick(); settleTable() end
 local function hs(ci) local r = {}; for _, h in ipairs(harvestersOf(DATA.companies[ci])) do r[#r + 1] = h.phase end; table.sort(r); return table.concat(r, ",") end

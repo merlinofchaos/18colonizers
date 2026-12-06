@@ -83,25 +83,50 @@ export function panelXml(goods, companies, harvesters, privates) {
   tr.push(text("tr_sum", 16, 526, 584, 24, 14, 'color="#ffb37a"'));
   tr.push(button("tr_confirm", "trClick", 16, 554, 300, 36, "Agree"), button("tr_clear", "trClick", 322, 554, 130, 36, "Clear"), button("tr_cancel", "trClick", 458, 554, 142, 36, "Cancel deal"));
   tr.push(label("Changing anything after a president agrees asks both again.", 16, 594, 584, 18, 12));
-  // the certificate question, and the money transfer
-  const sd = [text("sd_title", 16, 8, 468, 32, 20, 'fontStyle="Bold"'), text("sd_body", 16, 44, 468, 66, 16, 'alignment="UpperLeft"')];
-  for (let k = 1; k <= 7; k++) sd.push(button(`sd_opt_${k}`, "sdClick", 16 + ((k - 1) % 4) * 118, 114 + Math.floor((k - 1) / 4) * 42, 112, 36));
-  sd.push(button("sd_cancel", "sdClick", 370, 156, 112, 36, "Cancel"));
-  const mp = [text("mp_title", 16, 8, 468, 32, 18, 'fontStyle="Bold"'), text("mp_amount", 16, 42, 120, 36, 26)];
-  [100, 50, 10, 5, 1].forEach((n, i) => mp.push(button(`mp_step_p${n}`, "mpClick", 140 + i * 68, 42, 62, 30, `+${n}`), button(`mp_step_m${n}`, "mpClick", 140 + i * 68, 76, 62, 30, `-${n}`)));
-  mp.push(button("mp_clear", "mpClick", 16, 78, 110, 28, "Clear"), label("Give it to", 16, 112, 200, 22));
-  const coRows = Math.ceil(companies.length / 5);
-  for (let k = 1; k <= 6 + companies.length; k++) mp.push(button(`mp_to_${k}`, "mpClick", k <= 6 ? 16 + ((k - 1) % 3) * 158 : 16 + ((k - 7) % 5) * 94, 136 + (k <= 6 ? Math.floor((k - 1) / 3) : 2 + Math.floor((k - 7) / 5)) * 36, k <= 6 ? 152 : 88, 32, "-", 14));
-  mp.push(button("mp_cancel", "mpClick", 16, 140 + (2 + coRows) * 36, 468, 32, "Cancel"));
-  const tb = [text("tb_text", 14, 4, 400, 36, 17, 'fontStyle="Bold"'), button("tb_end", "tbClick", 420, 6, 110, 32), button("tb_undo", "undoClick", 536, 6, 80, 32, "Undo"), button("tb_fix", "fixClick", 622, 6, 110, 32, "Fix")];
-  const rb = [text("rb_text", 14, 4, 520, 30, 14), button("rb_dn", "rbClick", 14, 38, 50, 30, "-5", 13), button("rb_go", "rbClick", 70, 38, 160, 30, "Bribe", 14), button("rb_up", "rbClick", 236, 38, 50, 30, "+5", 13)];
-  const au = [text("au_title", 16, 8, 600, 32, 18, 'fontStyle="Bold"')];
+  // the question: a header in the deciding player's color, the choices, and Cancel
+  const sd = [`<Panel id="sd_head" ${at(0, 0, 500, 42)} color="#33506e" raycastTarget="false"></Panel>`,
+    text("sd_title", 14, 6, 340, 30, 18, 'fontStyle="Bold" color="#ffffff"'), text("sd_for", 354, 8, 134, 26, 13, 'color="#ffffff" alignment="MiddleRight"'),
+    text("sd_body", 16, 50, 468, 64, 15, 'alignment="UpperLeft"')];
+  for (let k = 1; k <= 7; k++) sd.push(button(`sd_opt_${k}`, "sdClick", 16 + ((k - 1) % 4) * 118, 118 + Math.floor((k - 1) / 4) * 42, 112, 36));
+  sd.push(text("sd_note", 16, 202, 340, 22, 12, 'color="#8fa3b8"'), button("sd_cancel", "sdClick", 370, 160, 112, 36, "Cancel"));
+
+  // moving money by hand: from one holder to another, like a deal
+  const mp = [text("mp_title", 16, 8, 584, 26, 19, 'fontStyle="Bold"'), label("For putting things right. In play the panels move money themselves.", 16, 36, 584, 18, 12),
+    box(null, 10, 58, 296, 178, "#1a222b", "#33414f"), box(null, 310, 58, 296, 178, "#1a222b", "#33414f"),
+    text("mp_from_h", 16, 62, 280, 22, 15, 'fontStyle="Bold"'), text("mp_to_h", 316, 62, 280, 22, 15, 'fontStyle="Bold"')];
+  const parties = 1 + 5 + companies.length;
+  for (const [side, x0] of [["from", 16], ["to", 316]]) {
+    for (let k = 1; k <= parties; k++) mp.push(button(`mp_${side}_${k}`, "mpClick", x0 + ((k - 1) % 4) * 71, 88 + Math.floor((k - 1) / 4) * 32, 67, 28, "-", 13));
+    mp.push(text(`mp_${side}_after`, x0, 214, 284, 20, 14, 'color="#8fa3b8"'));
+  }
+  mp.push(label("Amount", 16, 244, 60, 30, 14));
+  [["m50", "-50", 44], ["m10", "-10", 40], ["m1", "-1", 34]].forEach(([id, s, w], k) => mp.push(button(`mp_step_${id}`, "mpClick", [80, 128, 172][k], 244, w, 30, s, 13)));
+  mp.push(text("mp_amount", 210, 244, 80, 30, 22, 'fontStyle="Bold" color="#ffe08a" alignment="MiddleCenter"'));
+  [["p1", "+1", 34], ["p10", "+10", 40], ["p50", "+50", 44], ["p100", "+100", 50]].forEach(([id, s, w], k) => mp.push(button(`mp_step_${id}`, "mpClick", [294, 332, 376, 424][k], 244, w, 30, s, 13)));
+  mp.push(box(null, 10, 282, 596, 34, "#1d2a1f", "#3d7a4f"), text("mp_what", 16, 286, 584, 26, 15, 'color="#bfe6c8"'));
+  mp.push(button("mp_go", "mpClick", 16, 324, 320, 34, "Move", 15), button("mp_clear", "mpClick", 342, 324, 124, 34, "Clear", 14), button("mp_cancel", "mpClick", 472, 324, 128, 34, "Cancel", 14));
+
+  // the turn bar: whose turn in their color, what has happened, End turn, Undo, Fix
+  const tb = [chip("tb_sw", 8, 7, 14, 34, 1), text("tb_text", 28, 2, 400, 24, 17, 'fontStyle="Bold"'), text("tb_sub", 28, 26, 400, 20, 12, 'color="#8fa3b8"'),
+    button("tb_end", "tbClick", 436, 8, 110, 34), button("tb_undo", "undoClick", 552, 8, 180, 34, "Undo", 13), button("tb_fix", "fixClick", 738, 8, 72, 34, "Fix")];
+  // the bandit's bribes
+  const rb = [text("rb_title", 14, 4, 150, 24, 16, 'fontStyle="Bold"'), text("rb_help", 166, 4, 380, 30, 11, 'color="#8fa3b8" alignment="UpperLeft"')];
+  for (let k = 1; k <= 5; k++) rb.push(chip(`rb_bid_${k}`, 14 + (k - 1) * 107, 36, 103, 24, 13));
+  rb.push(text("rb_where", 14, 62, 530, 18, 12, 'color="#8fa3b8"'), button("rb_dn", "rbClick", 14, 84, 50, 32, "-5", 13), button("rb_go", "rbClick", 70, 84, 170, 32, "Bribe", 15), button("rb_up", "rbClick", 246, 84, 50, 32, "+5", 13), text("rb_cash", 306, 84, 240, 32, 13, 'color="#8fa3b8"'));
+  // the auction: who bids, the lot on sale in a gold box, and every private in a list
+  const au = [text("au_title", 16, 8, 470, 28, 19, 'fontStyle="Bold"'), chip("au_who", 496, 8, 144, 28, 14)];
+  for (let k = 1; k <= 5; k++) au.push(chip(`au_pl_${k}`, 16 + (k - 1) * 125, 42, 121, 26, 13));
+  au.push(box(null, 10, 74, 636, 150, "#161c23", "#c9a227", "2 2"));
+  au.push(text("au_lot_name", 16, 80, 420, 26, 18, 'fontStyle="Bold"'), text("au_lot_price", 440, 80, 200, 26, 13, 'color="#8fa3b8" alignment="MiddleRight"'));
+  au.push(text("au_lot_text", 16, 106, 624, 40, 13, 'color="#c8d4e4" alignment="UpperLeft"'), text("au_lot_state", 16, 148, 624, 24, 15, 'color="#ffe08a"'));
+  au.push(button("au_dn", "auClick", 16, 180, 50, 36, "-5", 14), button("au_go", "auClick", 70, 180, 180, 36, "Bid", 16), button("au_up", "auClick", 254, 180, 50, 36, "+5", 14), button("au_pass", "auClick", 490, 180, 150, 36, "Pass", 15));
+  au.push(label("All privates", 16, 230, 300, 18, 12));
   privates.forEach((p, i) => {
-    const n = i + 1, y = 46 + i * 38;
-    au.push(text(`au_name_${n}`, 16, y, 210, 34, 15), text(`au_bids_${n}`, 228, y, 180, 34, 13, 'color="#ffe08a"'),
-      button(`au_dn_${n}`, "auClick", 412, y, 40, 32, "-5", 13), button(`au_go_${n}`, "auClick", 456, y, 114, 32), button(`au_up_${n}`, "auClick", 574, y, 40, 32, "+5", 13));
+    const n = i + 1, y = 250 + i * 22;
+    au.push(text(`au_num_${n}`, 16, y, 32, 20, 14, 'color="#8fa3b8"'), text(`au_name_${n}`, 50, y, 200, 20, 14), text(`au_price_${n}`, 256, y, 60, 20, 14),
+      text(`au_pays_${n}`, 320, y, 80, 20, 14, 'color="#8fa3b8"'), text(`au_bids_${n}`, 404, y, 236, 20, 14, 'color="#8fa3b8"'));
   });
-  const ay = 46 + privates.length * 38;
-  au.push(text("au_cash", 16, ay + 2, 598, 34, 13), button("au_pass", "auClick", 16, ay + 34, 460, 34, "Pass"), button("au_skip", "auClick", 484, ay + 34, 130, 34, "Skip auction", 13));
-  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 746, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 74, "UpperCenter", "0 -190", rb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 724, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 616, 620, "MiddleLeft", "20 0", tr);
+  const ay = 250 + privates.length * 22;
+  au.push(text("au_note", 16, ay + 6, 480, 30, 11, 'color="#8fa3b8" alignment="UpperLeft"'), button("au_skip", "auClick", 510, ay + 6, 130, 30, "Skip auction", 13));
+  return panel("au", 656, ay + 44, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 820, 50, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 124, "UpperCenter", "0 -196", rb) + "\n" + panel("sd", 500, 232, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 616, 368, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 724, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 616, 620, "MiddleLeft", "20 0", tr);
 }

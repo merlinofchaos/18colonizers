@@ -127,9 +127,9 @@ local function choose(k)
   if PEND ~= nil and (PEND.kind == "par" or PEND.kind == "freepar") then
     for i, b in ipairs(DATA.pars) do if b.value == PARS[k] then k = i; break end end
   end
-  sdClick({ color = "Red" }, "-1", "sd_opt_" .. k); settleTable()
+  local s = askSeat(PEND); sdClick({ color = s and DATA.seats[s].color or "Red" }, "-1", "sd_opt_" .. k); settleTable()
 end
-local function cancel() sdClick({ color = "Red" }, "-1", "sd_cancel"); settleTable() end
+local function cancel() local s = askSeat(PEND); sdClick({ color = s and DATA.seats[s].color or "Red" }, "-1", "sd_cancel"); settleTable() end
 local function open() return ui["sd.active"] == "true" end
 local function home(s, c) return certHome(s, c, false) end
 local function homeP(s, c) return certHome(s, c, true) end
@@ -151,15 +151,16 @@ local TWc = getObjectFromGUID(DATA.companies[1].charter); assert(TWc and #TWc.bu
 
 -- money: only ever transfers
 local function mp(id) mpClick({ color = "Red" }, "-1", id) end
-openMoney("pl:Red"); mp("mp_step_p100"); mp("mp_step_p10"); eq(XFER.amount, 110, "amount"); mp("mp_to_3"); eq(cash(1), 490, "Red pays"); eq(cash(2), 710, "Blue gets it"); eq(total(), 12000, "total"); eq(XFER, nil, "closed")
-openMoney("pl:Blue"); for _ = 1, 12 do mp("mp_step_p100") end; eq(XFER.amount, 710, "can't give more than it has"); mp("mp_to_3"); eq(cash(2), 710, "can't pay itself"); mp("mp_clear"); mp("mp_to_2"); eq(cash(2), 710, "nothing is not a transfer"); mp("mp_cancel")
-openMoney("pl:Blue"); mp("mp_step_p100"); mp("mp_step_p10"); mp("mp_to_2"); eq(cash(1), 600, "paid back"); openMoney("bank"); mp("mp_step_p50"); mp("mp_to_7"); eq(co(1), 50, "bank pays a company"); eq(TWc.buttons[7].label, "$50", "shown on its charter")
-openMoney("co:TW"); mp("mp_step_p50"); mp("mp_to_1"); eq(co(1), 0, "and back to the bank"); eq(bankValue(), 9600, "bank")
+openMoney("pl:Red"); mp("mp_step_p100"); mp("mp_step_p10"); eq(XFER.amount, 110, "amount"); mp("mp_to_3"); mp("mp_go"); eq(cash(1), 490, "Red pays"); eq(cash(2), 710, "Blue gets it"); eq(total(), 12000, "total"); eq(XFER, nil, "closed")
+openMoney("pl:Blue"); for _ = 1, 12 do mp("mp_step_p100") end; eq(XFER.amount, 710, "can't give more than it has"); mp("mp_to_3"); mp("mp_go"); eq(cash(2), 710, "can't pay itself"); mp("mp_clear"); mp("mp_to_2"); mp("mp_go"); eq(cash(2), 710, "nothing is not a transfer"); mp("mp_cancel")
+openMoney("pl:Blue"); mp("mp_step_p100"); mp("mp_step_p10"); mp("mp_to_2"); mp("mp_go"); eq(cash(1), 600, "paid back"); openMoney("bank"); mp("mp_step_p50"); mp("mp_to_7"); mp("mp_go"); eq(co(1), 50, "bank pays a company"); eq(TWc.buttons[7].label, "$50", "shown on its charter")
+do local before = cash(1); openMoney("pl:Red"); mp("mp_step_p10"); mp("mp_to_3"); eq(cash(1), before, "choosing who gets it moves nothing yet"); assert(ui["mp_what"]:find("$10 moves from"), ui["mp_what"]); mp("mp_cancel") end
+openMoney("co:TW"); mp("mp_step_p50"); mp("mp_to_1"); mp("mp_go"); eq(co(1), 0, "and back to the bank"); eq(bankValue(), 9600, "bank")
 eq(getObjectFromGUID(DATA.seats[1].plate).buttons[1].label, "Red\n$600", "shown on Red's plate")
 
 -- par: the charter and everything on it goes to the area, tokens to their places
 local riders = 0; for _, o in ipairs(getObjects()) do if o.hasTag("marker") and onCharter(DATA.companies[1], o.pos) then riders = riders + 1 end end; eq(riders, 4, "four markers on the charter")
-drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(#DATA.pars, 6, "six pars"); eq(ui["sd_opt_1.text"], "$65", "from 65"); eq(ui["sd_opt_6.text"], "$100", "to 100"); eq(ui["sd_opt_6.interactable"], "true", "can afford 100")
+drag(DATA.companies[1].ipo, seatPoint(1)); assert(open(), "par question"); eq(#DATA.pars, 6, "six pars"); eq(ui["sd_opt_1.text"], "$65 ($130)", "from 65, with what it costs"); eq(ui["sd_opt_6.text"], "$100 ($200)", "to 100"); eq(ui["sd_opt_6.interactable"], "true", "can afford 100")
 local held = PEND.o; assert(objs[held].locked, "held in the air while the question is open")
 cancel(); eq(where(1, "ipo"), 10, "canceled: back in the IPO"); eq(cash(1), 600, "nothing paid"); eq(PAR[1], nil, "not parred"); assert(not open(), "closed"); noneLocked()
 drag(DATA.companies[1].ipo, seatPoint(1)); choose(5); eq(PAR[1], 80, "par 80"); eq(cash(1), 440, "paid twice par"); eq(sh(1, 1), 2, "has 20%"); everything(); noneLocked()
@@ -411,7 +412,7 @@ do
   ONE_PURCHASE, SELL_FIRST = false, false
 end
 -- turns: the seated players, whichever seats they are in
-local function bar() return ui["tb_text"] or "" end
+local function bar() return (ui["tb_text"] or "") .. " | " .. (ui["tb_sub"] or "") end
 local function endTurnNow() tbClick(); settleTable() end
 local function go(s, c, what) if what == "par" then drag(DATA.companies[c].ipo, seatPoint(s)); choose(1) else buy(c, s) end end
 do
@@ -444,7 +445,9 @@ do
   -- out of turn is pointed out, and clears the passes
   said = {}; buy(1, 5); assert(heard("Out of turn"), "pointed out"); eq(PASSES, 0, "cleared"); eq(ACTED, false, "but it isn't Green who acted")
   -- a question on screen stops the turn from ending
-  drag(DATA.companies[2].ipo, seatPoint(3)); ttsEnd(); eq(TURN, 3, "not while a question is open"); eq(real.turn_color, "Green", "and TTS is put back"); cancel()
+  drag(DATA.companies[2].ipo, seatPoint(3)); ttsEnd(); eq(TURN, 3, "not while a question is open"); eq(real.turn_color, "Green", "and TTS is put back")
+  said = {}; sdClick({ color = "Red" }, "-1", "sd_cancel"); assert(PEND ~= nil and heard("for Green to answer"), "Red can't answer Green's question"); cancel()
+  said = {}; tbClick({ color = "Red" }); eq(TURN, 3, "nor end Green's turn"); assert(heard("It is Green's turn"), "and is told")
   for _ = 1, 3 do ttsEnd() end
   eq(roundIndex(), 2, "all three passed in a row: OR 1"); eq(holder(), 1, "priority to the player after Purple, the last to act")
   eq(NOW, 1, "Tidewater operates"); eq(TURN, 1, "its president's turn"); eq(OP.c, 1, "its panel is open"); eq(real.turn_color, "Red", "TTS agrees"); assert(bar():find("Red operates Tidewater"), bar())
@@ -534,20 +537,20 @@ do
 end
 -- ------------------------------------------------------------ the auction
 seated = {}; SKIP_AUCTION = false
-local function au(id) auClick({ color = "Red" }, "-1", id); settleTable() end
-local function go(i) au("au_go_" .. i) end
+local function au(id) auClick({ color = TURN and DATA.seats[TURN].color or "Red" }, "-1", id); settleTable() end
+local function go(i) au("au_go") end
 local function pass() au("au_pass") end
 local function start(n, first) newGame(firstSeats(n)); settleTable(); givePriority(first); settleTable(); beginAuction(first); settleTable() end
 local function owner(i) local nm = DATA.privates[i].name .. ","; for _, o in ipairs(getObjects()) do if o.name:sub(1, #nm) == nm then for s, q in ipairs(DATA.seats) do if inSeat(q)(o.pos) then return s end end end end end
 do -- New Game starts it, with the priority holder
-  newGame(firstSeats(4)); settleTable(); assert(AUC, "auction"); eq(TURN, holder(), "priority holder first"); eq(ui["au.active"], "true", "panel up"); assert(bar():find("Auction"), bar())
+  newGame(firstSeats(4)); settleTable(); assert(AUC, "auction"); eq(TURN, holder(), "priority holder first"); eq(ui["au.active"], "true", "panel up"); assert(bar():find("Private auction"), bar())
   said = {}; drag(DATA.companies[3].ipo, seatPoint(1)); assert(heard("when the auction is over"), "no shares yet"); eq(where(3, "ipo"), 10, "sent back"); noneLocked()
   endRound(); settleTable(); eq(roundIndex(), 1, "the round can't be ended during it")
 end
 do -- one private at a time: bidding goes round, a pass is out of this one, the last left pays its bid
-  start(4, 1); eq(ui["au_go_1.text"], "Bid $15", "at its price"); eq(ui["au_go_2.interactable"], "false", "the others wait"); eq(ui["au_go_2.text"], "later", "and say so")
-  eq(ui["au_bids_1"], "no bid yet", "nobody yet"); eq(ui["au_bids_2"], "first bid: " .. shortName("Blue"), "each opener is named")
-  go(1); eq(AUC.high.n, 15, "Red bids"); eq(TURN, 2, "Blue"); eq(ui["au_go_1.text"], "Bid $20", "at least $5 more"); au("au_up_1"); eq(ui["au_go_1.text"], "Bid $25", "raised"); go(1); eq(AUC.high.s, 2, "Blue bids $25")
+  start(4, 1); eq(ui["au_go.text"], "Bid $15", "at its price"); eq(ui["au_bids_1"], "on sale now", "the lot on sale"); eq(ui["au_lot_name"], "P0 · Windfall", "named in its box")
+  eq(ui["au_lot_state"]:sub(1, 12), "No bid yet. ", "nobody yet"); eq(ui["au_bids_2"], "first bid: " .. shortName("Blue"), "each opener is named")
+  go(1); eq(AUC.high.n, 15, "Red bids"); eq(TURN, 2, "Blue"); eq(ui["au_go.text"], "Bid $20", "at least $5 more"); au("au_up"); eq(ui["au_go.text"], "Bid $25", "raised"); go(1); eq(AUC.high.s, 2, "Blue bids $25")
   pass(); pass(); eq(TURN, 1, "Green and Yellow are out"); eq(cash(1), 600, "no money moves until it is sold"); go(1); eq(TURN, 2, "Red raises: Blue"); go(1); eq(TURN, 1, "Blue raises: Green and Yellow are skipped"); pass(); eq(cash(2), 565, "Blue wins at $35"); setCounter("pl:Blue", 575); settleTable()
   eq(owner(1), 2, "Blue, the last one left, gets it"); eq(AUC.lot, 2, "the next"); eq(TURN, 2, "Blue opens the second"); eq(#AUC.out, 0, "everyone is back in"); everything()
   -- nobody bids: $5 cheaper, from the same opener; at $0 the opener takes it
@@ -559,8 +562,13 @@ do -- one private at a time: bidding goes round, a pass is out of this one, the 
   for i = 2, #ACTIVE do assert(cash(ACTIVE[i]) >= cash(ACTIVE[i - 1]), "each no richer than the next") end
   eq(holder(), least, "priority: the least cash"); eq(TURN, least, "who starts the stock round"); assert(heard("New turn order"), "the new order is announced"); everything(); noneLocked()
 end
+do -- only the bidder may bid or pass: the panel is shared, so anyone else's click is refused
+  local all = seated; seated = { "Red", "Blue", "Green", "Yellow" }; start(4, 1); said = {}
+  local who = TURN; auClick({ color = DATA.seats[who % 4 + 1].color }, "-1", "au_pass"); settleTable()
+  eq(TURN, who, "someone else's pass is refused"); assert(heard("turn to bid"), "and they are told"); seated = all
+end
 do -- a bid needs the money; the last one in may take it alone
-  start(3, 1); setCounter("pl:Red", 10); settleTable(); refreshAuction(); eq(ui["au_go_1.interactable"], "false", "Red can't pay $15"); go(1); eq(AUC.high, nil, "refused"); pass(); pass()
+  start(3, 1); setCounter("pl:Red", 10); settleTable(); refreshAuction(); eq(ui["au_go.interactable"], "false", "Red can't pay $15"); go(1); eq(AUC.high, nil, "refused"); pass(); pass()
   eq(TURN, 3, "Green, the last one in"); go(1); eq(owner(1), 3, "takes it at once, alone"); eq(cash(3), 785, "for $15")
 end
 do -- the turn bar's Pass does the same, and skipping
@@ -590,7 +598,7 @@ do -- saved and loaded in the middle of it
 end
 -- the bandit variant: off by default; bribes set aside, the highest spent at the end of the stock round, the rest returned
 do
-  local function rb(id) rbClick({ color = "Red" }, "-1", id); settleTable() end
+  local function rb(id) rbClick({ color = DATA.seats[TURN].color }, "-1", id); settleTable() end
   newGame(firstSeats(3)); settleTable(); AUC = nil; UI.setAttribute("au", "active", "false")
   eq(ROBBER_ON, false, "off by default"); local r = objs[DATA.robber]; eq(r.pos.z, DATA.robberAway.z, "and put away")
   toggleRobber(); settleTable(); eq(ROBBER_ON, true, "switched on"); eq(r.pos.x, DATA.robberHome.x, "beside the island")
@@ -624,11 +632,11 @@ do
   names = { Red = "Merlin", Blue = "Sam", Green = "Sam", Yellow = "Bartholomew the Great", White = "Watcher" }
   seated = { "Red", "Blue", "Green", "Yellow", "White" }; newGameSeated(); settleTable(); givePriority(1); settleTable(); beginAuction(1); settleTable()
   eq(playerName("Red"), "Merlin", "by name"); eq(playerName("Blue"), "Blue", "two Sams go by color"); eq(playerName("Green"), "Green", "both of them"); eq(playerName("Purple"), "Purple", "an empty seat"); eq(shortName("Yellow"), "Bartholomew.", "shortened"); eq(NAMES.White, nil, "spectators don't count")
-  eq(plate(1), "Merlin\n$600", "on the plate"); eq(plate(5), "Purple\n$0", "empty seat's plate"); assert(bar():find("Merlin's turn"), bar()); assert(ui["au_title"]:find("^Merlin:"), ui["au_title"]); assert(ui["au_cash"]:find("Merlin $600", 1, true) and ui["au_cash"]:find("Bartholomew. $600", 1, true), ui["au_cash"])
+  eq(plate(1), "Merlin\n$600", "on the plate"); eq(plate(5), "Purple\n$0", "empty seat's plate"); assert(bar():find("Merlin's turn"), bar()); assert(ui["au_who.text"]:find("^Merlin bids"), ui["au_who.text"]); assert(ui["au_pl_1.text"]:find("Merlin $600", 1, true), ui["au_pl_1.text"]); local all = ""; for k = 1, 5 do all = all .. (ui["au_pl_" .. k .. ".text"] or "") .. "|" end; assert(all:find("Bartholomew. $600", 1, true), all)
   said = {}; go(1); assert(heard("Merlin bids $15"), "bids"); eq(ui["au_bids_1"], "Merlin $15", "in the panel"); pass(); assert(heard("Blue passes on Windfall"), "passes"); pass(); pass(); pass(); assert(heard("Merlin gets Windfall"), "sales")
   au("au_skip"); givePriority(4); settleTable(); beginTurns(); drag(DATA.companies[1].ipo, seatPoint(4)); assert(ui["sd_title"]:find("^Bartholomew the Great starts"), ui["sd_title"]); choose(1); assert(heard("Bartholomew the Great starts Tidewater"), "par")
   drag(DATA.companies[1].ipo, seatPoint(1)); assert(ui["sd_title"]:find("^Merlin buys"), ui["sd_title"]); said = {}; choose(1); assert(heard("Merlin buys"), "buy"); assert(heard("it is Bartholomew the Great's turn"), "out of turn")
-  openMoney("pl:Red"); assert(ui["mp_title"]:find("from Merlin"), ui["mp_title"]); eq(ui["mp_to_5.text"], "Bartholomew.", "on the buttons"); mp("mp_step_p10"); said = {}; mp("mp_to_5"); assert(heard("Merlin gives $10 to Bartholomew the Great"), "transfer")
+  openMoney("pl:Red"); assert(ui["mp_title"]:find("from Merlin"), ui["mp_title"]); eq(ui["mp_to_5.text"], "Bartholomew.", "on the buttons"); mp("mp_step_p10"); said = {}; mp("mp_to_5"); mp("mp_go"); assert(heard("Merlin gives $10 to Bartholomew the Great"), "transfer")
   openOperate(1); assert(ui["op_sub"]:find("President: Bartholomew the Great"), ui["op_sub"]); local d = dividendSplit(DATA.companies[1], 100); eq(d.seats[1].color, "Red", "money still goes by color")
   -- renamed, left, replaced
   seated = { "Red", "Blue", "Green", "White" }; onPlayerDisconnect(); settleTable(); eq(playerName("Yellow"), "Bartholomew the Great", "kept after leaving")
