@@ -233,4 +233,5 @@ else if (part == "grain_test") grain_test();
 else if (part == "brick_test") brick_test();
 else if (part == "bread_test") bread_test();
 
+else if (part == "round_marker") disc(ROUND_DISC);                 // the round marker alone, to reprint just it
 else if (part == "tokens_plate") { plate(TOKEN_DISC, 24, 8); translate([0, 3 * (TOKEN_DISC[0] + 3), 0]) disc(ROUND_DISC); }  // 24 par discs + the round marker, taller (share price tokens are on the company plates)
