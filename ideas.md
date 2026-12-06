@@ -60,7 +60,7 @@ every OR), and none copies a private.
 | Tidewater Company | Once per OR, in trading, it may import 1 good for $40 (imports are $60). | Mid; open: whether it may while the market still has that good |
 | Amber Shoals Company | A town or city bonus at a coastal settlement may be Bread, whatever was worked there. | Mid |
 | Stargazer Venture | One phase early: it may build towns from phase 2 and cities from phase 4. | Mid: the race for town and city spots |
-| Cinder Cape Company | In a build, 1 Iron may stand in for 1 Brick. | Later: cities need iron and brick |
+| Cinder Cape Company | Once per build, 1 Iron may stand in for 1 of any other good. | Later, and flexible: cities need iron, and any missing good can be covered |
 | Lantern Point Company | Settlements with no open slot do not block its connections. | Late: a crowded island |
 
 Considered and dropped: half-pay (Stargazer), buying a good from another company without consent (Ravensport), one
