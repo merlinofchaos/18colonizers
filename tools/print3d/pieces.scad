@@ -79,6 +79,7 @@ module priority_hat() rotate_extrude($fn = 96) scale(HAT) polygon(concat([[0, 0]
 // The sticker is 1 mm smaller across than its disc.
 MARKER_DISC = [10, 5];      // diameter, height
 TOKEN_DISC = [12, 5];
+ROUND_DISC = [12, 10];     // the round marker: twice a par disc's height, so it stands out on the round track
 module disc(dh) cylinder(d = dh[0], h = dh[1], $fn = 96);
 module plate(dh, n, cols) for (i = [0:n - 1]) translate([(i % cols) * (dh[0] + 3), floor(i / cols) * (dh[0] + 3), 0]) disc(dh);
 
@@ -232,4 +233,4 @@ else if (part == "grain_test") grain_test();
 else if (part == "brick_test") brick_test();
 else if (part == "bread_test") bread_test();
 
-else if (part == "tokens_plate") plate(TOKEN_DISC, 25, 8);     // 24 par discs + 1 round marker (share price tokens are on the company plates)
+else if (part == "tokens_plate") { plate(TOKEN_DISC, 24, 8); translate([0, 3 * (TOKEN_DISC[0] + 3), 0]) disc(ROUND_DISC); }  // 24 par discs + the round marker, taller (share price tokens are on the company plates)

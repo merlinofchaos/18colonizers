@@ -3,5 +3,5 @@
 include <box_template.scad>
 x_sizes = [169.5];
 y_sizes = [62, 84];
-z_size = 40;
+z_size = 46;   // 46: two stacks of 12 printed hexes and their bag need 6 mm more than 40
 addScurve = false;

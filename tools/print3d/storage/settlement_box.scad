@@ -3,5 +3,5 @@
 include <box_template.scad>
 x_sizes = [54.1, 54.1];
 y_sizes = [70.5, 70.5];
-z_size = 20;
+z_size = 23;
 addScurve = true;
