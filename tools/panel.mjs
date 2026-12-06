@@ -11,6 +11,7 @@ const panel = (id, w, h, align, off, inner) =>
   `<Panel id="${id}" active="false" width="${w}" height="${h}" rectAlignment="${align}" offsetXY="${off}" color="#12171dF5" outline="#4a5a6a" outlineSize="2 2" allowDragging="true" returnToOriginalPositionWhenReleased="false">\n${inner.join("\n")}\n</Panel>`;
 
 export function panelXml(goods, companies, harvesters, privates) {
+  const goodChip = (id, g, x, y, s = 24) => `<Image${id ? ` id="${id}"` : ""} image="good-${g.id}" tooltip="${esc(g.name)}" ${at(x, y, s, s)} preserveAspect="true"></Image>`;
   // a chip: a button nobody clicks, colored by the script (done, now, next, later)
   const chip = (id, x, y, w, h, size = 13) =>
     `<Button id="${id}" interactable="false" ${at(x, y, w, h)} fontSize="${size}" color="#1a222b" textColor="#8fa3b8" colors="#1a222b|#1a222b|#1a222b|#1a222b">-</Button>`;
@@ -23,10 +24,10 @@ export function panelXml(goods, companies, harvesters, privates) {
   // the steps of a turn, and what to do now
   ["1 Trade", "2 Build", "3 Harvest", "4 Sell", "5 Pay", "6 Harvesters", "End"].forEach((s, k) => op.push(chip(`op_step_${k + 1}`, 16 + k * 92.6, 116, 88.6, 26, 13)));
   op.push(text("op_now", 16, 146, 488, 46, 14, 'color="#ffe08a" alignment="UpperLeft"'), button("op_skip", "opClick", 510, 150, 150, 36, "-", 14));
-  op.push(label("Stock", 96, 198, 60, 20), label("Company", 150, 198, 90, 20), text("op_lbl_1", 236, 198, 200, 20, 14), text("op_lbl_3", 448, 198, 100, 20, 14), text("op_lbl_4", 548, 198, 120, 20, 14));
+  op.push(label("Good", 16, 198, 60, 20), label("Stock", 96, 198, 60, 20), label("Company", 150, 198, 90, 20), text("op_lbl_1", 236, 198, 200, 20, 14), text("op_lbl_3", 448, 198, 100, 20, 14), text("op_lbl_4", 548, 198, 120, 20, 14));
   goods.forEach((g, i) => {
     const n = i + 1, y = 220 + i * 34;
-    op.push(text(`op_g${n}`, 16, y, 80, 30), text(`op_s${n}`, 100, y, 44, 30), text(`op_h${n}`, 154, y, 80, 30),
+    op.push(goodChip(null, g, 20, y + 2, 26), text(`op_s${n}`, 100, y, 44, 30), text(`op_h${n}`, 154, y, 80, 30),
       button(`op_buy_${n}`, "opClick", 236, y, 102, 30), button(`op_sell_${n}`, "opClick", 342, y, 98, 30),
       button(`op_harv_${n}`, "opClick", 448, y, 94, 30, "-", 14), button(`op_div_${n}`, "opClick", 548, y, 112, 30, "-", 14));
   });
@@ -57,16 +58,21 @@ export function panelXml(goods, companies, harvesters, privates) {
       const y = 124 + (slot - 1) * 30, b = (k, s, x, w) => button(`tr_give_${side}_${id}_${k}`, "trClick", x, 1, w, 27, s, 14);
       const inner = id === "c"
         ? [label(name, 0, 0, 44, 28, 14), b("m10", "-10", 46, 30), b("m1", "-1", 78, 26), text(`tr_v_${side}_${id}`, 106, 0, 44, 28, 15, 'alignment="MiddleCenter"'), b("p1", "+1", 152, 26), b("p10", "+10", 180, 30), b("p50", "+50", 212, 32)]
-        : [label(name, 0, 0, 58, 28, 14), b("m1", "-", 60, 30), text(`tr_v_${side}_${id}`, 92, 0, 48, 28, 15, 'alignment="MiddleCenter"'), b("p1", "+", 142, 30), text(`tr_note_${side}_${id}`, 178, 0, 108, 28, 12, 'color="#8fa3b8"')];
+        : [id[0] === "g" ? goodChip(null, goods[Number(id.slice(1)) - 1], 4, 2, 24) : label(name, 0, 0, 58, 28, 14), b("m1", "-", 60, 30), text(`tr_v_${side}_${id}`, 92, 0, 48, 28, 15, 'alignment="MiddleCenter"'), b("p1", "+", 142, 30), text(`tr_note_${side}_${id}`, 178, 0, 108, 28, 12, 'color="#8fa3b8"')];
       tr.push(`<Panel id="tr_row_${side}_${id}" active="false" ${at(x0, y, 286, 30)}>` + inner.join("") + `</Panel>`);
     });
   }
-  tr.push(text("tr_what", 16, 366, 584, 76, 14, 'color="#bfe6c8" alignment="UpperLeft"'));
-  tr.push(text("tr_after_a", 16, 444, 286, 36, 12, 'color="#8fa3b8" alignment="UpperLeft"'), text("tr_after_b", 314, 444, 286, 36, 12, 'color="#8fa3b8" alignment="UpperLeft"'));
-  tr.push(text("tr_status_a", 16, 482, 286, 22, 14), text("tr_status_b", 314, 482, 286, 22, 14));
-  tr.push(text("tr_sum", 16, 506, 584, 24, 14, 'color="#ffb37a"'));
-  tr.push(button("tr_confirm", "trClick", 16, 534, 300, 36, "Agree"), button("tr_clear", "trClick", 322, 534, 130, 36, "Clear"), button("tr_cancel", "trClick", 458, 534, 142, 36, "Cancel deal"));
-  tr.push(label("Changing anything after a president agrees asks both again.", 16, 574, 584, 18, 12));
+  tr.push(text("tr_what", 16, 366, 584, 20, 14, 'color="#bfe6c8"'));
+  for (const [w, y] of [["a", 388], ["b", 414]]) {
+    tr.push(text(`tr_w${w}_lead`, 16, y, 250, 24, 14, 'color="#bfe6c8"'));
+    for (let k = 1; k <= goods.length; k++) tr.push(`<Image id="tr_w${w}_i${k}" active="false" ${at(266 + (k - 1) * 64, y + 1, 22, 22)} preserveAspect="true"></Image>`, text(`tr_w${w}_n${k}`, 290 + (k - 1) * 64, y, 38, 24, 14, 'color="#bfe6c8"'));
+  }
+  tr.push(text("tr_what_more", 16, 440, 584, 38, 13, 'color="#bfe6c8" alignment="UpperLeft"'));
+  tr.push(text("tr_after_a", 16, 480, 286, 18, 12, 'color="#8fa3b8"'), text("tr_after_b", 314, 480, 286, 18, 12, 'color="#8fa3b8"'));
+  tr.push(text("tr_status_a", 16, 502, 286, 22, 14), text("tr_status_b", 314, 502, 286, 22, 14));
+  tr.push(text("tr_sum", 16, 526, 584, 24, 14, 'color="#ffb37a"'));
+  tr.push(button("tr_confirm", "trClick", 16, 554, 300, 36, "Agree"), button("tr_clear", "trClick", 322, 554, 130, 36, "Clear"), button("tr_cancel", "trClick", 458, 554, 142, 36, "Cancel deal"));
+  tr.push(label("Changing anything after a president agrees asks both again.", 16, 594, 584, 18, 12));
   // the certificate question, and the money transfer
   const sd = [text("sd_title", 16, 8, 468, 32, 20, 'fontStyle="Bold"'), text("sd_body", 16, 44, 468, 66, 16, 'alignment="UpperLeft"')];
   for (let k = 1; k <= 7; k++) sd.push(button(`sd_opt_${k}`, "sdClick", 16 + ((k - 1) % 4) * 118, 114 + Math.floor((k - 1) / 4) * 42, 112, 36));
@@ -87,5 +93,5 @@ export function panelXml(goods, companies, harvesters, privates) {
   });
   const ay = 46 + privates.length * 38;
   au.push(text("au_cash", 16, ay + 2, 598, 34, 13), button("au_pass", "auClick", 16, ay + 34, 460, 34, "Pass"), button("au_skip", "auClick", 484, ay + 34, 130, 34, "Skip auction", 13));
-  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 746, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 74, "UpperCenter", "0 -190", rb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 724, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 616, 600, "MiddleLeft", "20 0", tr);
+  return panel("au", 630, ay + 78, "MiddleRight", "-20 0", au) + "\n" + panel("tb", 746, 44, "UpperCenter", "0 -140", tb) + "\n" + panel("rb", 560, 74, "UpperCenter", "0 -190", rb) + "\n" + panel("sd", 500, 204, "MiddleCenter", "0 120", sd) + "\n" + panel("mp", 500, 182 + (2 + Math.ceil(companies.length / 5)) * 36, "MiddleCenter", "0 -160", mp) + "\n" + panel("op", 676, 724, "MiddleRight", "-20 0", op) + "\n" + panel("tr", 616, 620, "MiddleLeft", "20 0", tr);
 }

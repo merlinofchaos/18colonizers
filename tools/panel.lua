@@ -534,7 +534,6 @@ function refreshOperate()
     local i = stepOf(g)
     local stock, have = STOCK[gi], goodsOf(OP.c, gi)
     local price = stock > 0 and DATA.pay[i] or DATA.import
-    txt("op_g" .. gi, g.name)
     txt("op_s" .. gi, stock)
     txt("op_h" .. gi, have .. (OP.got[gi] > 0 and ("  (+" .. OP.got[gi] .. ")") or ""))
     btn("op_buy_" .. gi, (stock > 0 and "Buy $" or "Import $") .. price, cash >= price and not over and not BUSY and not strandsHome(OP.c, -price, { g = gi, n = 1, fromStock = stock > 0 }))
@@ -564,7 +563,7 @@ function refreshOperate()
       end
     end
     for m = n + 1, 5 do att("op_cost_" .. k .. "_" .. m, "active", "false") end
-    local need = #short > 0 and ("buy " .. table.concat(short, ", ") .. ": $" .. recipeCost(OP.c, DATA.recipes[k])) or "ready"
+    local need = #short > 0 and ("buy: $" .. recipeCost(OP.c, DATA.recipes[k])) or "ready"
     txt("op_need_" .. k, OP.built and "built this turn" or (k == "road" and needsHome(OP.c)) and "its home comes first" or early and (k == "town" and "from green" or "from phase 5") or need)
     att("op_need_" .. k, "color", (#short > 0 and recipeCost(OP.c, DATA.recipes[k]) > cash) and "#ffb37a" or "#8fa3b8")
   end
@@ -872,7 +871,9 @@ function refreshTransfer()
     else
       btn("tr_give_" .. side .. "_" .. id .. "_m1", "-", not BUSY and n > 0)
       btn("tr_give_" .. side .. "_" .. id .. "_p1", "+", not BUSY and other == 0 and n < most)
-      txt("tr_note_" .. side .. "_" .. id, most == 0 and n == 0 and "has none" or ("of " .. most))
+      local have = kind == "g" and goodsOf(side == "a" and TR.a or TR.b, i) or most
+      local change = kind == "g" and (side == "a" and -v or v) or 0
+      txt("tr_note_" .. side .. "_" .. id, "has " .. have .. (change ~= 0 and (" → " .. (have + change)) or ""))
     end
   end
   for side in ("ab"):gmatch(".") do
@@ -880,18 +881,31 @@ function refreshTransfer()
     row(side, "c", "c", 0, TR.cash)
     for i in ipairs(DATA.phaseNumbers) do row(side, "h" .. i, "h", i, TR.h[i]) end
   end
-  -- what happens, in words: from where to where
+  -- what happens: a line of chips each way, charter to charter; cash and harvesters in words
   local lines, after = {}, { a = {}, b = {} }
-  if b ~= nil then
-    for i, n in ipairs(TR.n) do
-      if n ~= 0 then
-        local from, to = n > 0 and a or b, n > 0 and b or a
-        local name = DATA.goods[i].name
-        lines[#lines + 1] = math.abs(n) .. " " .. name .. " " .. plural(math.abs(n), "moves", "move") .. " from " .. from.id .. "'s charter to " .. to.id .. "'s charter."
-        after.a[#after.a + 1] = name .. " " .. goodsOf(TR.a, i) .. "→" .. (goodsOf(TR.a, i) - n)
-        after.b[#after.b + 1] = name .. " " .. goodsOf(TR.b, i) .. "→" .. (goodsOf(TR.b, i) + n)
+  for w, sign in pairs({ a = 1, b = -1 }) do
+    local from, to = w == "a" and a or b, w == "a" and b or a
+    local k = 0
+    if b ~= nil then
+      for gi, n in ipairs(TR.n) do
+        if n * sign > 0 then
+          k = k + 1
+          att("tr_w" .. w .. "_i" .. k, "active", "true")
+          att("tr_w" .. w .. "_i" .. k, "image", "good-" .. DATA.goods[gi].id)
+          att("tr_w" .. w .. "_i" .. k, "tooltip", DATA.goods[gi].name)
+          txt("tr_w" .. w .. "_n" .. k, "×" .. math.abs(n))
+        end
       end
     end
+    txt("tr_w" .. w .. "_lead", k > 0 and (from.id .. "'s charter → " .. to.id .. "'s charter:") or "")
+    for m = k + 1, #DATA.goods do
+      att("tr_w" .. w .. "_i" .. m, "active", "false")
+      txt("tr_w" .. w .. "_n" .. m, "")
+    end
+  end
+  local moved = false
+  if b ~= nil then
+    for _, n in ipairs(TR.n) do moved = moved or n ~= 0 end
     for i, n in ipairs(TR.h) do
       if n ~= 0 then
         local from, to = n > 0 and a or b, n > 0 and b or a
@@ -902,18 +916,19 @@ function refreshTransfer()
       local from, to = TR.cash > 0 and a or b, TR.cash > 0 and b or a
       local m = math.abs(TR.cash)
       if mode == "dividend" then
-        lines[#lines + 1] = "$" .. m .. " from " .. b.id .. "'s treasury goes into " .. a.id .. "'s dividend (proceeds $" .. OP.sold .. "→$" .. (OP.sold - TR.cash) .. ")."
-        after.b[#after.b + 1] = "cash $" .. counterValue(b.counter) .. "→$" .. (counterValue(b.counter) + TR.cash)
+        lines[#lines + 1] = "$" .. m .. " from " .. b.id .. "'s treasury goes into " .. a.id .. "'s dividend (proceeds $" .. OP.sold .. " → $" .. (OP.sold - TR.cash) .. ")."
+        after.b[#after.b + 1] = "cash $" .. counterValue(b.counter) .. " → $" .. (counterValue(b.counter) + TR.cash)
       else
         lines[#lines + 1] = "$" .. m .. " moves from " .. from.id .. "'s treasury to " .. to.id .. "'s treasury."
-        after.a[#after.a + 1] = "cash $" .. counterValue(a.counter) .. "→$" .. (counterValue(a.counter) - TR.cash)
-        after.b[#after.b + 1] = "cash $" .. counterValue(b.counter) .. "→$" .. (counterValue(b.counter) + TR.cash)
+        after.a[#after.a + 1] = "cash $" .. counterValue(a.counter) .. " → $" .. (counterValue(a.counter) - TR.cash)
+        after.b[#after.b + 1] = "cash $" .. counterValue(b.counter) .. " → $" .. (counterValue(b.counter) + TR.cash)
       end
     end
   end
-  txt("tr_what", b == nil and "" or #lines > 0 and ("What happens:\n" .. table.concat(lines, "\n")) or "Nothing yet: use + in each column for what that company gives.")
-  txt("tr_after_a", #after.a > 0 and (a.id .. " after: " .. table.concat(after.a, ", ")) or "")
-  txt("tr_after_b", b ~= nil and #after.b > 0 and (b.id .. " after: " .. table.concat(after.b, ", ")) or "")
+  txt("tr_what", b == nil and "" or (moved or #lines > 0) and "What happens:" or "Nothing yet: use + in each column for what that company gives.")
+  txt("tr_what_more", table.concat(lines, "\n"))
+  txt("tr_after_a", #after.a > 0 and (a.id .. " " .. table.concat(after.a, ", ")) or "")
+  txt("tr_after_b", b ~= nil and #after.b > 0 and (b.id .. " " .. table.concat(after.b, ", ")) or "")
   -- who has agreed
   local problem = dealProblem()
   local ca, cb = b ~= nil and needs("a") or nil, b ~= nil and needs("b") or nil
