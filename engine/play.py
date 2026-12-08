@@ -37,7 +37,7 @@ def public(data):
 def refused(error):
     """Only why the last answer was refused: the runner keeps a list of every try."""
     last = error.strip().split("\n")[-1].strip()
-    return last.split(": ", 1)[1] if last.startswith("action ") and ": " in last else last
+    return last.split("}: ", 1)[1] if last.startswith("action ") and "}: " in last else last
 
 
 class Box:
