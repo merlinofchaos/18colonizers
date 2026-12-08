@@ -6,6 +6,7 @@ tournament.
   python3 engine/train.py init NAME [--files 4] [--changes FILE] [--seed 7000]
   python3 engine/train.py run NAME [--games 10]       play and review until the league has played that many games
   python3 engine/train.py final NAME [--games 4]      the frozen files against each other, seats rotating
+  python3 engine/train.py baseline NAME [--games 2]   each frozen file against three players of the original advice
   python3 engine/train.py show NAME                   standings, versions, sizes
 
 Leagues live in engine/leagues/NAME (git-ignored): league.json, advice/<file>/vNN.md, advice/<file>/log.md, and the
@@ -51,7 +52,7 @@ class League:
             (root / "advice" / f / "v00.md").write_text(base)
             (root / "advice" / f / "log.md").write_text(f"# Advice file {f}: its changes, game by game\n")
         (root / "league.json").write_text(json.dumps({"files": list(LETTERS[:files]), "changes": changes or {}, "seed": seed,
-                                                      "played": 0, "version": {f: 0 for f in LETTERS[:files]}, "games": [], "finals": []}, indent=1) + "\n")
+                                                      "played": 0, "version": {f: 0 for f in LETTERS[:files]}, "games": [], "finals": [], "baseline": []}, indent=1) + "\n")
         return cls(name)
 
     def save(self):
@@ -62,10 +63,10 @@ class League:
 
     # ---- a game
     def play(self, name, order, seed, effort):
-        """order[k] is the file seat k plays. Returns the finished match."""
+        """order[k] is the file seat k plays ("original": the advice every file started from). Returns the finished match."""
         mroot = self.root / "matches"
         if not (mroot / name).exists():
-            seats = [{"model": "opus", "effort": effort, "advice": str(self.path(f))} for f in order]
+            seats = [{"model": "opus", "effort": effort, "advice": str(self.path(self.meta["files"][0], 0) if f == "original" else self.path(f))} for f in order]
             Match.new(name, seats, seed, changes=self.meta["changes"], root=mroot)
         m = Match(name, root=mroot)
         out = m.run(budget=5000, dollars=1000)
@@ -175,6 +176,24 @@ class League:
             self.save()
             print(f"final {n}: " + ", ".join(f"{order[k]} {rank.index(k) + 1}th ${worth[k]}" for k in range(len(order))), flush=True)
 
+    def baseline(self, games, effort="low"):
+        """Each frozen file plays with three players of the original advice, its seat moving round from game to game."""
+        done = self.meta.setdefault("baseline", [])
+        for j in range(games):
+            for i, f in enumerate(self.meta["files"]):
+                name = f"{self.name}-b{f}{j + 1}"
+                if any(r["match"] == name for r in done):
+                    continue
+                seat = (j + i) % len(self.meta["files"])
+                order = ["original"] * len(self.meta["files"])
+                order[seat] = f
+                m = self.play(name, order, self.meta["seed"] + 900 + 10 * j + i, effort)
+                rank, worth = self.standings(m)
+                done.append({"match": name, "file": f, "seat": seat, "place": rank.index(seat) + 1, "worth": worth[seat],
+                             "best_original": max(w for k, w in enumerate(worth) if k != seat)})
+                self.save()
+                print(f"baseline {name}: {f} at seat {seat} finished {rank.index(seat) + 1} of {len(order)} (${worth[seat]})", flush=True)
+
     def show(self):
         L = [f"League {self.name}: {self.meta['played']} games played, {len(self.meta['finals'])} finals"]
         for part in ("games", "finals"):
@@ -185,6 +204,13 @@ class League:
             for f in self.meta["files"]:
                 ps = [r["places"][f] for r in rows]
                 L.append(f"  {f}: places {ps}, mean {sum(ps) / len(ps):.2f}, wins {ps.count(1)}")
+        rows = self.meta.get("baseline", [])
+        if rows:
+            L.append("\nagainst the original advice (2.5 is no better than it):")
+            for f in self.meta["files"]:
+                ps = [r["place"] for r in rows if r["file"] == f]
+                if ps:
+                    L.append(f"  {f}: places {ps}, mean {sum(ps) / len(ps):.2f}, wins {ps.count(1)} of {len(ps)}")
         L.append("\nfiles: " + ", ".join(f"{f} v{self.meta['version'][f]:02d} ({words(self.path(f).read_text())} words)" for f in self.meta["files"]))
         return "\n".join(L)
 
@@ -195,6 +221,7 @@ def main():
     i = sub.add_parser("init"); i.add_argument("name"); i.add_argument("--files", type=int, default=4); i.add_argument("--changes"); i.add_argument("--seed", type=int, default=7000)
     r = sub.add_parser("run"); r.add_argument("name"); r.add_argument("--games", type=int, default=10); r.add_argument("--effort", default="low"); r.add_argument("--review-effort", default="medium")
     f = sub.add_parser("final"); f.add_argument("name"); f.add_argument("--games", type=int, default=4); f.add_argument("--effort", default="low")
+    b = sub.add_parser("baseline"); b.add_argument("name"); b.add_argument("--games", type=int, default=2); b.add_argument("--effort", default="low")
     s = sub.add_parser("show"); s.add_argument("name")
     a = p.parse_args()
     if a.cmd == "init":
@@ -204,6 +231,8 @@ def main():
         League(a.name).run(a.games, a.effort, a.review_effort)
     elif a.cmd == "final":
         League(a.name).final(a.games, a.effort)
+    elif a.cmd == "baseline":
+        League(a.name).baseline(a.games, a.effort)
     else:
         print(League(a.name).show())
 
