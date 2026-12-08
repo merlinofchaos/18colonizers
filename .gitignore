@@ -40,3 +40,5 @@ __pycache__/
 # matches and notebooks of the agents
 /engine/matches/
 /engine/notebooks/
+# leagues of advice files (engine/train.py)
+/engine/leagues/

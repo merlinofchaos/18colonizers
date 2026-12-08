@@ -101,11 +101,12 @@ def call_claude(system, prompt, schema, model, effort, claude="claude", timeout=
 
 
 class Claude:
-    def __init__(self, model="opus", effort="medium", goal="", notebook=None, call=call_claude):
+    def __init__(self, model="opus", effort="medium", goal="", notebook=None, call=call_claude, advice=None):
         self.model, self.effort, self.goal, self.notebook, self.call = model, effort, goal, notebook, call
+        self.advice = advice   # this seat's own advice, in place of instructions.md (engine/train.py)
 
     def system(self, g):
-        return INSTRUCTIONS.read_text() + "\nTHE RULES\n\n" + view.rules_text() + "\n\n" + view.island(g)
+        return (self.advice or INSTRUCTIONS.read_text()) + "\nTHE RULES\n\n" + view.rules_text() + "\n\n" + view.island(g)
 
     def prompt(self, g, q, ctx):
         P = [f"You are seat {q['seat']} of {g.n}."]
@@ -144,7 +145,7 @@ class Claude:
         return (" ".join(text.split(" ")[:int(NOTEBOOK_WORDS * 1.5)]) if isinstance(text, str) else None), use
 
 
-def make_seat(spec, seed, notebook=None, call=call_claude):
+def make_seat(spec, seed, notebook=None, call=call_claude, advice=None):
     """"greedy", "random", "human", or {"model": "haiku", "effort": "low", "goal": "...", "notebook": "name"}."""
     if spec == "greedy":
         return Bot(Greedy(seed))
@@ -152,4 +153,4 @@ def make_seat(spec, seed, notebook=None, call=call_claude):
         return Bot(Random(seed))
     if spec == "human":
         return Human()
-    return Claude(spec.get("model", "opus"), spec.get("effort", "medium"), spec.get("goal", ""), notebook, call)
+    return Claude(spec.get("model", "opus"), spec.get("effort", "medium"), spec.get("goal", ""), notebook, call, advice)

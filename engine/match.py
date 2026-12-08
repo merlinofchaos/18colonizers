@@ -70,7 +70,8 @@ class Match:
             for a in d["actions"]:
                 self.g.apply(a)
             self._after(d)
-        self.seats = [make_seat(s, m["seed"] * 100 + k, self._notebook(s), **({"call": call} if call else {})) for k, s in enumerate(m["seats"])]
+        self.seats = [make_seat(s, m["seed"] * 100 + k, self._notebook(s), **({"call": call} if call else {}), advice=self._advice(k, s))
+                      for k, s in enumerate(m["seats"])]
         self.fallback = Greedy(m["seed"])
 
     @classmethod
@@ -80,6 +81,15 @@ class Match:
         (d / "match.json").write_text(json.dumps({"players": len(seats), "seed": seed, "seats": seats, "options": options or {},
                                                   "changes": changes or {}, "rules": rules_version()}, indent=1) + "\n")
         return cls(name, root, **kw)
+
+    # ---- a seat's own advice (engine/train.py): copied when the match begins, so a revision can't change a match under way
+    def _advice(self, k, spec):
+        if not isinstance(spec, dict) or not spec.get("advice"):
+            return None
+        frozen = self.root / f"advice-{k}.md"
+        if not frozen.exists():
+            frozen.write_text(Path(spec["advice"]).read_text())
+        return frozen.read_text()
 
     # ---- notebooks
     def _book(self, spec):
