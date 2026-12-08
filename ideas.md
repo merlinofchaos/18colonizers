@@ -67,6 +67,27 @@ Considered and dropped: half-pay (Stargazer), buying a good from another company
 harvester over the limit, one road per build costing only Lumber. Next, if pursued: try each power alone in bot
 games to catch one clearly too strong or too weak, then human playtests.
 
+#### Market privates (under consideration, not decided; December 2026)
+A replacement for the current privates, focused on the resource market, the thing this game does that no other does.
+Every one makes selling better or moves prices; none makes buying cheaper. None pays income.
+
+- **Ten privates; deal players + 1 at random each game** and auction those. Bidding starts at $0 and the table sets
+  the price; a private everyone passes on is discarded. After the auction, players reseat **most cash first** (the
+  reverse of the 1880 rule now in the rulebook).
+- **Ports, one for each good (5):** buy that good for $30, up to 2 a round, in the trade step only: goods must be
+  stored first, and the money goes to the treasury, never the dividend. Like a Catan 2:1 harbor: plentiful goods into
+  building money. The owner's companies use it; other companies by agreement.
+- **General port:** buys any good for $20, up to 3 a round, in the trade step only. The 3:1 harbor.
+- **Warehouse:** 3 storage spaces shared by the owner's companies; goods move between those companies in the trade
+  step, with no money.
+- **Exchange:** at the price change, the owner may count one good's stock as 1 more or 1 less (one good a round).
+- **Customs House:** once a round, name one good: its exports are doubled, or stopped.
+- **Export Agent:** at every export step, exports 1 cube of a good the owner chooses, whatever its price.
+
+Why: in play the building privates went unused until brown, since closing them early gave up too much income; and the
+market is where this game is distinctive. Dropped from consideration: a broker that buys at the sell price (makes
+buying cheaper), a direct price move (too strong). Next: test in the engine on a branch, then playtests.
+
 ### Harvesters
 * Yellow phase
   * 1
