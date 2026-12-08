@@ -24,7 +24,7 @@ from seats import INSTRUCTIONS, call_claude
 
 HERE = Path(__file__).resolve().parent
 LEAGUES = HERE / "leagues"
-CAP = 8000          # words an advice file may grow to
+CAP = 8000          # words an advice file may grow to, unless the league sets its own ("cap" in league.json, or init --cap)
 LETTERS = "ABCDEFGH"
 EDITS = {"type": "object", "required": ["edits", "summary"], "additionalProperties": False, "properties": {
     "edits": {"type": "array", "items": {"type": "object", "required": ["find", "replace", "why"], "additionalProperties": False, "properties": {
@@ -43,7 +43,7 @@ class League:
         self.meta = json.loads((self.root / "league.json").read_text())
 
     @classmethod
-    def init(cls, name, files=4, changes=None, seed=7000):
+    def init(cls, name, files=4, changes=None, seed=7000, cap=CAP):
         root = LEAGUES / name
         root.mkdir(parents=True, exist_ok=False)
         base = INSTRUCTIONS.read_text()
@@ -52,8 +52,12 @@ class League:
             (root / "advice" / f / "v00.md").write_text(base)
             (root / "advice" / f / "log.md").write_text(f"# Advice file {f}: its changes, game by game\n")
         (root / "league.json").write_text(json.dumps({"files": list(LETTERS[:files]), "changes": changes or {}, "seed": seed,
-                                                      "played": 0, "version": {f: 0 for f in LETTERS[:files]}, "games": [], "finals": [], "baseline": []}, indent=1) + "\n")
+                                                      "played": 0, "version": {f: 0 for f in LETTERS[:files]}, "games": [], "finals": [], "baseline": [], "cap": cap}, indent=1) + "\n")
         return cls(name)
+
+    @property
+    def cap(self):
+        return self.meta.get("cap", CAP)
 
     def save(self):
         (self.root / "league.json").write_text(json.dumps(self.meta, indent=1) + "\n")
@@ -96,14 +100,14 @@ class League:
                   "YOUR DECISIONS AND YOUR REASONS:\n" + history + "\n\nWHAT EVERYONE COULD SEE (the public record of the game):\n" + public
                   + "\n\nYOUR EARLIER CHANGE NOTES:\n" + notes
                   + "\n\nEVERYTHING YOU HAVE CHANGED SO FAR, against the original advice (- original, + yours):\n" + (changed or "nothing yet")
-                  + "\n\nYOUR ADVICE FILE (" + str(words(text)) + f" words; it may grow to {CAP}):\n" + text
+                  + "\n\nYOUR ADVICE FILE (" + str(words(text)) + f" words; it may grow to {self.cap}):\n" + text
                   + "\n\nWork out why you won or lost: which decisions mattered, which advice helped, which misled you, and what was missing. "
                   "Then improve the advice file with edits. Each edit replaces one exact piece of the file (find, copied exactly, and found only once) "
                   "with new text (replace); to add, find a nearby sentence and replace it with itself plus the new text; to delete, replace with nothing. "
                   "You may undo any earlier change, or put back the original wording, if this game shows it misled you. "
                   "Prefer advice that helps you analyze a position over fixed recipes that will fail when the position differs. One game proves little: "
                   "change what the game shows clearly, and say how sure you are in each edit's why. Keep it true to the rules. "
-                  f"If the file is near {CAP} words, cut what matters least to make room. Then a summary, in a few sentences, of what you learned.")
+                  f"If the file is near {self.cap} words, cut what matters least to make room. Then a summary, in a few sentences, of what you learned.")
         ans, use = call_claude(system, prompt, EDITS, "opus", effort)
         text, done, skipped = self.apply(text, ans)
         # then a pass that looks only for contradictions, and resolves them
@@ -135,8 +139,8 @@ class League:
             new = text.replace(e["find"], e["replace"]) if n == 1 else None
             if new is None:
                 skipped.append(f"not found exactly once ({n}): {e['find'][:80]!r}")
-            elif words(new) > CAP:
-                skipped.append(f"over {CAP} words: {e['find'][:80]!r}")
+            elif words(new) > self.cap:
+                skipped.append(f"over {self.cap} words: {e['find'][:80]!r}")
             else:
                 text = new
                 done.append(e)
@@ -218,14 +222,14 @@ class League:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    i = sub.add_parser("init"); i.add_argument("name"); i.add_argument("--files", type=int, default=4); i.add_argument("--changes"); i.add_argument("--seed", type=int, default=7000)
+    i = sub.add_parser("init"); i.add_argument("name"); i.add_argument("--files", type=int, default=4); i.add_argument("--changes"); i.add_argument("--seed", type=int, default=7000); i.add_argument("--cap", type=int, default=CAP)
     r = sub.add_parser("run"); r.add_argument("name"); r.add_argument("--games", type=int, default=10); r.add_argument("--effort", default="low"); r.add_argument("--review-effort", default="medium")
     f = sub.add_parser("final"); f.add_argument("name"); f.add_argument("--games", type=int, default=4); f.add_argument("--effort", default="low")
     b = sub.add_parser("baseline"); b.add_argument("name"); b.add_argument("--games", type=int, default=2); b.add_argument("--effort", default="low")
     s = sub.add_parser("show"); s.add_argument("name")
     a = p.parse_args()
     if a.cmd == "init":
-        League.init(a.name, a.files, json.loads(Path(a.changes).read_text()) if a.changes else None, a.seed)
+        League.init(a.name, a.files, json.loads(Path(a.changes).read_text()) if a.changes else None, a.seed, a.cap)
         print(League(a.name).show())
     elif a.cmd == "run":
         League(a.name).run(a.games, a.effort, a.review_effort)
