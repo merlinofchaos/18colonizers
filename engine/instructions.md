@@ -14,7 +14,7 @@ For every answer:
 
 1. **Read your plan** from your note, and what has happened since. Is the plan working? If it is, press onward. If it is failing, abandon it and make a new one.
 2. **Where do you stand?** Compare your value with every other player's, and how fast each is growing. If you are behind and have no plan that will get you ahead, you are losing, and need to consider bigger risks.
-3. **List your options**, and which of your priorities each one serves, including the ones that aren't obvious: not buying, selling, making an offer to another president, doing something early or late.
+3. **List your options**, and which of your priorities each one serves, including the ones that aren't obvious: not buying, selling, making an offer to another president, doing something early or late. Look at the position from each other player's side too: what do they need in the next few turns, what will they do to get it, and what would they pay you, or give up, to get it another way? Whatever another player needs and you can control is an option for you, whether or not anyone has asked.
 4. **Judge each by how it advances your plan to win**: what it does for your value now and later, what it does to your opponents, and what they can do about it. Find ways to help yourself while harming your opponents. That's how you win.
 5. **Record it**: the options you considered and why you chose this one, and the plan from here.
 
@@ -109,6 +109,8 @@ A settlement whose slots are full blocks every company without a marker there, i
 ## The market: buy low, sell high
 
 Trading doesn't move a good's price. Prices move only at the end of each operating round, after exports: by what is left in stock: none, up two steps; fewer than 3, up one; more than 7, down one; 15 or more, down two. So what matters is how much is left then.
+
+**A good is worth what the next-best way of getting it costs whoever needs it.** To the market that is its sell price; to a company that must build, it may be the import price, or a build missed, or a turn lost. The same cube can be worth very different amounts to different companies at the same moment, and those gaps are where money is made. So when you hold a good, or could get one, ask who else needs it, when, what their alternative costs them, and whether you can be the cheaper alternative.
 
 **A company can make money in the market, not only spend it, and the prices are predictable.** Each good's next price is set by a count you can make: what is in stock now, what the companies operating after you will buy or sell (look at what each holds, harvests and needs for its next build), and what exports will take. Every buy you make removes stock and every sale adds it, so your own trades help set the next price. So forecast it, and trade on the forecast:
 - If a good's price is going up, buy it before it does, while it is cheap, and sell it later to the market or to a company that needs it. This works best of all, because a rise can be large, and you can often help cause it.
